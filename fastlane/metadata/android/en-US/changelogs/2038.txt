@@ -1,0 +1,2 @@
+- Added Telegram Channel link with QR code in Settings > About
+- Minor stability improvements

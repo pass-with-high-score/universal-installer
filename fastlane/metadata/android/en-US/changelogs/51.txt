@@ -1,0 +1,5 @@
+- Fast multi-connection URL downloads with dynamic part splitting, parallel queue, and Pause/Resume
+- New Download connections setting (1x/2x/4x/8x) in Installer Settings
+- New Milestone Pro Reward Track (2-5-7-10-15) and tap-to-dismiss NEW badges
+- Upgraded security scan UI with linear progress cards, step sheet, and 0-100 score
+- Added Telegram Channel link and fixed bottom sheet jitter, hidden tabs sync, and error messages
