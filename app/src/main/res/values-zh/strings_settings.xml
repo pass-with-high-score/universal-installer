@@ -405,4 +405,6 @@
     <string name="setting_group_downloads">下载</string>
     <string name="setting_download_threads_title">下载线程数</string>
     <string name="setting_download_threads_subtitle">每个 URL 下载的最大并行连接数。数值越高，大文件下载越快（默认：4x）。</string>
+    <string name="setting_telegram_channel_title">Telegram 频道</string>
+    <string name="setting_telegram_channel_subtitle">更新与公告</string>
 </resources>

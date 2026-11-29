@@ -81,12 +81,8 @@ fun StatsScreen(
     var activeTab by rememberSaveable { mutableIntStateOf(if (isStoreUser) initialTab else 0) }
 
     LaunchedEffect(isStoreUser) {
-        if (isStoreUser) {
-            if (initialTab == 1) {
-                AnalyticsHelper.logStatsTabChanged("milestones")
-            }
-            delay(2_500L)
-            viewModel.markMilestonesSeen()
+        if (isStoreUser && initialTab == 1) {
+            AnalyticsHelper.logStatsTabChanged("milestones")
         }
     }
 
@@ -336,6 +332,9 @@ fun StatsScreen(
                                 item = row[0],
                                 modifier = Modifier.weight(1f),
                                 onClick = {
+                                    if (row[0].isNewlyUnlocked) {
+                                        viewModel.markMilestoneSeen(row[0].id)
+                                    }
                                     AnalyticsHelper.logMilestoneClicked(row[0].id.name, row[0].isUnlocked)
                                 },
                             )
@@ -344,6 +343,9 @@ fun StatsScreen(
                                     item = row[1],
                                     modifier = Modifier.weight(1f),
                                     onClick = {
+                                        if (row[1].isNewlyUnlocked) {
+                                            viewModel.markMilestoneSeen(row[1].id)
+                                        }
                                         AnalyticsHelper.logMilestoneClicked(row[1].id.name, row[1].isUnlocked)
                                     },
                                 )
@@ -363,6 +365,9 @@ fun StatsScreen(
                                 .padding(horizontal = 16.dp)
                                 .animateItem(),
                             onClick = {
+                                if (milestone.isNewlyUnlocked) {
+                                    viewModel.markMilestoneSeen(milestone.id)
+                                }
                                 AnalyticsHelper.logMilestoneClicked(milestone.id.name, milestone.isUnlocked)
                             },
                         )

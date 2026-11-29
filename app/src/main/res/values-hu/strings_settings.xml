@@ -390,4 +390,6 @@
     <string name="setting_group_downloads">Letöltések</string>
     <string name="setting_download_threads_title">Letöltési kapcsolatok</string>
     <string name="setting_download_threads_subtitle">Párhuzamos kapcsolatok max. száma URL-letöltésenként. A magasabb érték gyorsítja a nagy fájlokat (alapértelmezett: 4x).</string>
+    <string name="setting_telegram_channel_title">Telegram-csatorna</string>
+    <string name="setting_telegram_channel_subtitle">Frissítések és közlemények</string>
 </resources>

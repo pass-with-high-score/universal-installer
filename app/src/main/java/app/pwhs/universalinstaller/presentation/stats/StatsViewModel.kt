@@ -122,4 +122,10 @@ class StatsViewModel(
             UserStatsTracker.markMilestonesSeen(application)
         }
     }
+
+    fun markMilestoneSeen(id: app.pwhs.universalinstaller.domain.stats.MilestoneId) {
+        viewModelScope.launch {
+            UserStatsTracker.markMilestoneSeen(application, id)
+        }
+    }
 }

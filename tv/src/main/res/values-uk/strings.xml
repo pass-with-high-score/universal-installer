@@ -176,5 +176,7 @@
     <string name="found_chip_installed">Встановлено</string>
     <string name="found_chip_new">Нове</string>
     <string name="dialog_chip_downgrade">Зниження версії</string>
+    <string name="tv_settings_telegram_channel_title">Канал Telegram</string>
+    <string name="tv_settings_telegram_channel_subtitle">Оновлення та анонси</string>
 </resources>
     

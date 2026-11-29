@@ -176,4 +176,6 @@
     <string name="found_chip_installed">Installato</string>
     <string name="found_chip_new">Nuovo</string>
     <string name="dialog_chip_downgrade">Downgrade</string>
+    <string name="tv_settings_telegram_channel_title">Canale Telegram</string>
+    <string name="tv_settings_telegram_channel_subtitle">Aggiornamenti e annunci</string>
 </resources>

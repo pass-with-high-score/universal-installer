@@ -259,4 +259,6 @@
     <string name="tv_vt_action_retry">Retry Scan</string>
     <string name="tv_vt_strict_warning_title">Security Warning</string>
     <string name="tv_vt_strict_warning_desc">AppShield detected threats in this package (%d threat(s)). Do you still want to install?</string>
+    <string name="tv_settings_telegram_channel_title">Telegram Channel</string>
+    <string name="tv_settings_telegram_channel_subtitle">Updates &amp; announcements</string>
 </resources>

@@ -236,4 +236,6 @@
     <string name="tv_settings_section_backends">安裝後端與權限</string>
     <string name="tv_settings_install_options_title">進階安裝選項</string>
     <string name="tv_settings_install_options_desc">設定覆寫安裝、降級安裝與使用者權限旗標</string>
+    <string name="tv_settings_telegram_channel_title">Telegram 頻道</string>
+    <string name="tv_settings_telegram_channel_subtitle">更新與公告</string>
 </resources>

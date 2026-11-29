@@ -405,4 +405,6 @@
     <string name="setting_group_downloads">Λήψεις</string>
     <string name="setting_download_threads_title">Συνδέσεις λήψης</string>
     <string name="setting_download_threads_subtitle">Μέγιστες παράλληλες συνδέσεις ανά λήψη URL. Υψηλότερες τιμές επιταχύνουν μεγάλα αρχεία (προεπιλογή: 4x).</string>
+    <string name="setting_telegram_channel_title">Κανάλι Telegram</string>
+    <string name="setting_telegram_channel_subtitle">Ενημερώσεις &amp; ανακοινώσεις</string>
 </resources>

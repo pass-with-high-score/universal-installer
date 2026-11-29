@@ -57,6 +57,7 @@ import app.pwhs.tv.R
 import app.pwhs.tv.ui.components.QrCode
 
 private const val TELEGRAM_URL = "https://t.me/blockads_android_chat"
+private const val TELEGRAM_CHANNEL_URL = "https://t.me/blockads_android"
 private const val GITHUB_URL = "https://github.com/pass-with-high-score/universal-installer"
 private const val WEBSITE_URL = "https://universal-installer.pwhs.app/"
 private const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=app.pwhs.universalinstaller"
@@ -243,6 +244,20 @@ fun AboutSettingsPane(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
+        )
+
+        TvSettingRow(
+            title = stringResource(R.string.tv_settings_telegram_channel_title),
+            subtitle = stringResource(R.string.tv_settings_telegram_channel_subtitle),
+            iconPainter = painterResource(R.drawable.ic_telegram),
+            iconTint = Color(0xFF2AABEE),
+            onClick = {
+                activeLinkDialog = LinkDialogInfo(
+                    title = "Telegram Channel",
+                    url = TELEGRAM_CHANNEL_URL
+                )
+            },
+            trailingContent = openInNewTrailing
         )
 
         TvSettingRow(

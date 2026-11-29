@@ -390,4 +390,6 @@
     <string name="setting_group_downloads">دانلودها</string>
     <string name="setting_download_threads_title">اتصال‌های دانلود</string>
     <string name="setting_download_threads_subtitle">حداکثر اتصال همزمان برای هر دانلود از لینک. مقادیر بیشتر سرعت فایل‌های حجیم را افزایش می‌دهد (پیش‌فرض: 4x).</string>
+    <string name="setting_telegram_channel_title">کانال تلگرام</string>
+    <string name="setting_telegram_channel_subtitle">به‌روزرسانی‌ها و اطلاعیه‌ها</string>
 </resources>

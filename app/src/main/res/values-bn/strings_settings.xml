@@ -391,4 +391,6 @@
     <string name="setting_group_downloads">ডাউনলোড</string>
     <string name="setting_download_threads_title">ডাউনলোড সংযোগ</string>
     <string name="setting_download_threads_subtitle">প্রতিটি URL ডাউনলোডের জন্য সর্বোচ্চ সমান্তরাল সংযোগ। বেশি মান বড় ফাইল দ্রুত ডাউনলোড করে (ডিফল্ট: 4x)।</string>
+    <string name="setting_telegram_channel_title">Telegram চ্যানেল</string>
+    <string name="setting_telegram_channel_subtitle">আপডেট ও ঘোষণা</string>
 </resources>

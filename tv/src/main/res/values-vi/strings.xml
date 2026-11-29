@@ -229,4 +229,6 @@
     <string name="tv_vt_action_retry">Thử lại</string>
     <string name="tv_vt_strict_warning_title">Cảnh báo bảo mật</string>
     <string name="tv_vt_strict_warning_desc">AppShield phát hiện mối đe dọa trong gói cài đặt này (%d nguy cơ). Bạn có chắc chắn muốn cài đặt?</string>
+    <string name="tv_settings_telegram_channel_title">Kênh Telegram</string>
+    <string name="tv_settings_telegram_channel_subtitle">Cập nhật &amp; thông báo mới</string>
 </resources>

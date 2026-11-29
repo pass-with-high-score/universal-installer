@@ -405,4 +405,6 @@
     <string name="setting_group_downloads">التنزيلات</string>
     <string name="setting_download_threads_title">اتصالات التنزيل</string>
     <string name="setting_download_threads_subtitle">الحد الأقصى للاتصالات المتوازية لكل تنزيل عبر الرابط. القيم الأعلى تسرّع تنزيل الملفات الكبيرة (الافتراضي: 4x).</string>
+    <string name="setting_telegram_channel_title">قناة Telegram</string>
+    <string name="setting_telegram_channel_subtitle">التحديثات والإعلانات</string>
 </resources>

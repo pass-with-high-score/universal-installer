@@ -390,4 +390,6 @@
     <string name="setting_group_downloads">Pobieranie</string>
     <string name="setting_download_threads_title">Połączenia pobierania</string>
     <string name="setting_download_threads_subtitle">Maks. liczba równoległych połączeń na pobieranie z URL. Wyższe wartości przyspieszają duże pliki (domyślnie: 4x).</string>
+    <string name="setting_telegram_channel_title">Kanał Telegram</string>
+    <string name="setting_telegram_channel_subtitle">Aktualizacje i ogłoszenia</string>
 </resources>

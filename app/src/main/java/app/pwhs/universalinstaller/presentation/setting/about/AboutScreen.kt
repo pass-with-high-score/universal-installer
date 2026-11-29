@@ -219,6 +219,15 @@ private fun AboutUi(
             item {
                 AboutRowPainter(
                     iconPainter = painterResource(R.drawable.ic_telegram),
+                    title = stringResource(R.string.setting_telegram_channel_title),
+                    subtitle = stringResource(R.string.setting_telegram_channel_subtitle),
+                    onClick = { uriHandler.openUriSafely(context, "https://t.me/blockads_android") },
+                )
+            }
+            item { AboutRowDivider() }
+            item {
+                AboutRowPainter(
+                    iconPainter = painterResource(R.drawable.ic_telegram),
                     title = stringResource(R.string.setting_telegram_title),
                     subtitle = stringResource(R.string.setting_telegram_subtitle),
                     onClick = { uriHandler.openUriSafely(context, "https://t.me/blockads_android_chat") },

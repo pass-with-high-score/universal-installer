@@ -390,4 +390,6 @@
     <string name="setting_group_downloads">下載</string>
     <string name="setting_download_threads_title">下載執行緒數</string>
     <string name="setting_download_threads_subtitle">每個 URL 下載的最大平行連線數。數值越高，大檔案下載越快（預設：4x）。</string>
+    <string name="setting_telegram_channel_title">Telegram 頻道</string>
+    <string name="setting_telegram_channel_subtitle">更新與公告</string>
 </resources>

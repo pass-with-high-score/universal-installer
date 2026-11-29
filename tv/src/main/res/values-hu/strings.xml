@@ -236,4 +236,6 @@
     <string name="tv_vt_action_retry">Vizsgálat újrapróbálása</string>
     <string name="tv_vt_strict_warning_title">Biztonsági figyelmeztetés</string>
     <string name="tv_vt_strict_warning_desc">Az AppShield fenyegetést észlelt ebben a csomagban (%d fenyegetés). Biztosan telepíteni szeretnéd?</string>
+    <string name="tv_settings_telegram_channel_title">Telegram-csatorna</string>
+    <string name="tv_settings_telegram_channel_subtitle">Frissítések és közlemények</string>
 </resources>

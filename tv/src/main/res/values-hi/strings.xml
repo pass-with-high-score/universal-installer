@@ -176,4 +176,6 @@
     <string name="found_chip_installed">इंस्टॉल किया गया</string>
     <string name="found_chip_new">नया</string>
     <string name="dialog_chip_downgrade">डाउनग्रेड</string>
+    <string name="tv_settings_telegram_channel_title">Telegram चैनल</string>
+    <string name="tv_settings_telegram_channel_subtitle">अपडेट और घोषणाएँ</string>
 </resources>

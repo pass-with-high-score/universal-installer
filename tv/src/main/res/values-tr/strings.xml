@@ -176,4 +176,6 @@
     <string name="found_chip_installed">Yüklü</string>
     <string name="found_chip_new">Yeni</string>
     <string name="dialog_chip_downgrade">Eski sürüme düşür</string>
+    <string name="tv_settings_telegram_channel_title">Telegram Kanalı</string>
+    <string name="tv_settings_telegram_channel_subtitle">Güncellemeler ve duyurular</string>
 </resources>

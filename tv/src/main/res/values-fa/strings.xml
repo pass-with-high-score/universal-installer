@@ -178,4 +178,6 @@
     <string name="found_chip_installed">نصب‌شده</string>
     <string name="found_chip_new">جدید</string>
     <string name="dialog_chip_downgrade">برگشت به نسخه قبل</string>
+    <string name="tv_settings_telegram_channel_title">کانال تلگرام</string>
+    <string name="tv_settings_telegram_channel_subtitle">به‌روزرسانی‌ها و اطلاعیه‌ها</string>
 </resources>

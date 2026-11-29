@@ -176,4 +176,6 @@
     <string name="found_chip_installed">مثبت</string>
     <string name="found_chip_new">جديد</string>
     <string name="dialog_chip_downgrade">إرجاع</string>
+    <string name="tv_settings_telegram_channel_title">قناة Telegram</string>
+    <string name="tv_settings_telegram_channel_subtitle">التحديثات والإعلانات</string>
 </resources>

@@ -155,6 +155,18 @@ object UserStatsTracker {
         }.onFailure { Timber.w(it, "Failed to mark milestones seen") }
     }
 
+    suspend fun markMilestoneSeen(context: Context, id: MilestoneId) {
+        runCatching {
+            context.dataStore.edit { prefs ->
+                val unseen = prefs[KEY_UNSEEN_MILESTONES].orEmpty().toMutableSet()
+                if (unseen.remove(id.name)) {
+                    prefs[KEY_UNSEEN_MILESTONES] = unseen
+                    prefs[SharedPrefsKeys.UNSEEN_MILESTONE_COUNT] = unseen.size
+                }
+            }
+        }.onFailure { Timber.w(it, "Failed to mark milestone ${id.name} seen") }
+    }
+
     /**
      * Backfills lifetime counters from existing Room history if Room has larger numbers than
      * DataStore (e.g. for existing users upgrading to the version with Stats).

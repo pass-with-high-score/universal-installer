@@ -405,4 +405,6 @@
     <string name="setting_group_downloads">İndirmeler</string>
     <string name="setting_download_threads_title">İndirme bağlantıları</string>
     <string name="setting_download_threads_subtitle">URL indirmesi başına maks. paralel bağlantı. Daha yüksek değerler büyük dosyaları hızlandırır (varsayılan: 4x).</string>
+    <string name="setting_telegram_channel_title">Telegram Kanalı</string>
+    <string name="setting_telegram_channel_subtitle">Güncellemeler ve duyurular</string>
 </resources>

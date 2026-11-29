@@ -405,4 +405,6 @@
     <string name="setting_group_downloads">다운로드</string>
     <string name="setting_download_threads_title">다운로드 연결 수</string>
     <string name="setting_download_threads_subtitle">URL 다운로드당 최대 병렬 연결 수입니다. 값이 높을수록 대용량 파일이 빨라집니다 (기본값: 4x).</string>
+    <string name="setting_telegram_channel_title">Telegram 채널</string>
+    <string name="setting_telegram_channel_subtitle">업데이트 및 공지</string>
 </resources>

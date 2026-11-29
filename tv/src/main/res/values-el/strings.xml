@@ -176,4 +176,6 @@
     <string name="found_chip_installed">Εγκατεστημένο</string>
     <string name="found_chip_new">Νέο</string>
     <string name="dialog_chip_downgrade">Υποβάθμιση έκδοσης</string>
+    <string name="tv_settings_telegram_channel_title">Κανάλι Telegram</string>
+    <string name="tv_settings_telegram_channel_subtitle">Ενημερώσεις &amp; ανακοινώσεις</string>
 </resources>

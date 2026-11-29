@@ -176,4 +176,6 @@
     <string name="found_chip_installed">インストール済み</string>
     <string name="found_chip_new">新規</string>
     <string name="dialog_chip_downgrade">ダウングレード</string>
+    <string name="tv_settings_telegram_channel_title">Telegram チャンネル</string>
+    <string name="tv_settings_telegram_channel_subtitle">アップデートとお知らせ</string>
 </resources>

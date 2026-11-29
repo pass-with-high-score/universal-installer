@@ -405,4 +405,6 @@
     <string name="setting_group_downloads">Téléchargements</string>
     <string name="setting_download_threads_title">Connexions de téléchargement</string>
     <string name="setting_download_threads_subtitle">Nombre maximal de connexions parallèles par URL. Des valeurs plus élevées accélèrent les gros fichiers (par défaut : 4x).</string>
+    <string name="setting_telegram_channel_title">Chaîne Telegram</string>
+    <string name="setting_telegram_channel_subtitle">Mises à jour et annonces</string>
 </resources>

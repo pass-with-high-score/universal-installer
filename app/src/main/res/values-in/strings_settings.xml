@@ -405,4 +405,6 @@
     <string name="setting_group_downloads">Unduhan</string>
     <string name="setting_download_threads_title">Koneksi unduhan</string>
     <string name="setting_download_threads_subtitle">Maksimal koneksi paralel per unduhan URL. Nilai lebih tinggi mempercepat file besar (default: 4x).</string>
+    <string name="setting_telegram_channel_title">Saluran Telegram</string>
+    <string name="setting_telegram_channel_subtitle">Pembaruan &amp; pengumuman</string>
 </resources>

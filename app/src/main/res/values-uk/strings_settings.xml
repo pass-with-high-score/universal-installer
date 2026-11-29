@@ -405,4 +405,6 @@
     <string name="setting_group_downloads">Завантаження</string>
     <string name="setting_download_threads_title">Потоки завантаження</string>
     <string name="setting_download_threads_subtitle">Макс. кількість паралельних підключень на одне завантаження за URL. Пришвидшує великі файли (типово: 4x).</string>
+    <string name="setting_telegram_channel_title">Канал Telegram</string>
+    <string name="setting_telegram_channel_subtitle">Оновлення та анонси</string>
 </resources>

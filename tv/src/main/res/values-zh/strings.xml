@@ -176,4 +176,6 @@
     <string name="found_chip_installed">已安装</string>
     <string name="found_chip_new">新应用</string>
     <string name="dialog_chip_downgrade">降级</string>
+    <string name="tv_settings_telegram_channel_title">Telegram 频道</string>
+    <string name="tv_settings_telegram_channel_subtitle">更新与公告</string>
 </resources>

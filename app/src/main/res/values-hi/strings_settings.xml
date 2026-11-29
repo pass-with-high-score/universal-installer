@@ -405,4 +405,6 @@
     <string name="setting_group_downloads">डाउनलोड</string>
     <string name="setting_download_threads_title">डाउनलोड कनेक्शन</string>
     <string name="setting_download_threads_subtitle">प्रति URL डाउनलोड अधिकतम समानांतर कनेक्शन। अधिक मान बड़ी फ़ाइलों को तेज़ करते हैं (डिफ़ॉल्ट: 4x)।</string>
+    <string name="setting_telegram_channel_title">Telegram चैनल</string>
+    <string name="setting_telegram_channel_subtitle">अपडेट और घोषणाएँ</string>
 </resources>
