@@ -2,6 +2,7 @@ package app.pwhs.universalinstaller.presentation.install
 
 import android.content.Context
 import android.os.Build
+import app.pwhs.core.util.AndroidVersionUtil
 import app.pwhs.core.util.DeviceCompat
 import app.pwhs.universalinstaller.R
 import ru.solrudev.ackpine.installer.InstallFailure
@@ -63,26 +64,7 @@ object InstallErrorHelper {
         }
     }
 
-    fun sdkToAndroidVersion(sdk: Int): String = when (sdk) {
-        21 -> "5.0"
-        22 -> "5.1"
-        23 -> "6.0"
-        24 -> "7.0"
-        25 -> "7.1"
-        26 -> "8.0"
-        27 -> "8.1"
-        28 -> "9"
-        29 -> "10"
-        30 -> "11"
-        31 -> "12"
-        32 -> "12L"
-        33 -> "13"
-        34 -> "14"
-        35 -> "15"
-        36 -> "16"
-        37 -> "17"
-        else -> sdk.toString()
-    }
+    fun sdkToAndroidVersion(sdk: Int): String = AndroidVersionUtil.versionName(sdk)
 
     private fun incompatibleErrorInfo(context: Context, message: String?): ErrorInfo {
         val raw = message.orEmpty().uppercase()

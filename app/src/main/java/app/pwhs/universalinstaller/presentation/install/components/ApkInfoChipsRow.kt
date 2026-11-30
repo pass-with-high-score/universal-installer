@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.pwhs.core.util.AndroidVersionUtil
 import app.pwhs.core.util.openUriSafely
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.ApkInfo
@@ -147,7 +148,7 @@ fun ApkInfoChipsRow(
         }
         if (apkInfo.targetSdkVersion > 0) {
             InfoChip(
-                label = "API ${apkInfo.targetSdkVersion}",
+                label = AndroidVersionUtil.formatAndroidVersion(apkInfo.targetSdkVersion),
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Rounded.Android,

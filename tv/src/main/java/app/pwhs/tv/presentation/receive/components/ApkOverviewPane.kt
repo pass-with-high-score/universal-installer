@@ -36,6 +36,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import app.pwhs.core.domain.model.VtResult
+import app.pwhs.core.util.AndroidVersionUtil
 import app.pwhs.tv.R
 import app.pwhs.tv.formatSize
 import app.pwhs.tv.presentation.install.TvVirusTotalCard
@@ -433,22 +434,4 @@ fun ApkOverviewPane(
     }
 }
 
-internal fun getAndroidVersion(sdk: Int): String? = when (sdk) {
-    21 -> "5.0"
-    22 -> "5.1"
-    23 -> "6.0"
-    24 -> "7.0"
-    25 -> "7.1"
-    26 -> "8.0"
-    27 -> "8.1"
-    28 -> "9"
-    29 -> "10"
-    30 -> "11"
-    31 -> "12"
-    32 -> "12L"
-    33 -> "13"
-    34 -> "14"
-    35 -> "15"
-    36 -> "16"
-    else -> null
-}
+internal fun getAndroidVersion(sdk: Int): String? = AndroidVersionUtil.versionNameOrNull(sdk)

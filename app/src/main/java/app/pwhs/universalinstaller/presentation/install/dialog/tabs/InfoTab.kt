@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import app.pwhs.core.util.AndroidVersionUtil
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.ApkInfo
 import app.pwhs.universalinstaller.presentation.install.dialog.components.DetailRow
@@ -65,10 +66,16 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.infoTab(
                     )
                 }
                 if (apkInfo.minSdkVersion > 0) {
-                    DetailRow(stringResource(R.string.apk_info_label_min_sdk), "API ${apkInfo.minSdkVersion}")
+                    DetailRow(
+                        stringResource(R.string.apk_info_label_min_sdk),
+                        AndroidVersionUtil.formatAndroidVersionWithApi(apkInfo.minSdkVersion),
+                    )
                 }
                 if (apkInfo.targetSdkVersion > 0) {
-                    DetailRow(stringResource(R.string.apk_info_label_target_sdk), "API ${apkInfo.targetSdkVersion}")
+                    DetailRow(
+                        stringResource(R.string.apk_info_label_target_sdk),
+                        AndroidVersionUtil.formatAndroidVersionWithApi(apkInfo.targetSdkVersion),
+                    )
                 }
                 if (apkInfo.fileSizeBytes > 0) {
                     DetailRow(stringResource(R.string.install_storage_title), Formatter.formatFileSize(context, apkInfo.fileSizeBytes))

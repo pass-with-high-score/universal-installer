@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.pwhs.core.util.AndroidVersionUtil
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.ApkInfo
 import app.pwhs.universalinstaller.domain.model.SplitEntry
@@ -191,22 +192,6 @@ fun InfoRow(label: String, value: String) {
     }
 }
 
-fun sdkToAndroid(sdk: Int): String = when {
-    sdk >= 35 -> "15"
-    sdk >= 34 -> "14"
-    sdk >= 33 -> "13"
-    sdk >= 32 -> "12L"
-    sdk >= 31 -> "12"
-    sdk >= 30 -> "11"
-    sdk >= 29 -> "10"
-    sdk >= 28 -> "9"
-    sdk >= 26 -> "8"
-    sdk >= 24 -> "7"
-    sdk >= 23 -> "6"
-    sdk >= 21 -> "5"
-    else -> "$sdk"
-}
-
 @Composable
 fun DetailsCard(apkInfo: ApkInfo) {
     SectionCard(
@@ -221,10 +206,16 @@ fun DetailsCard(apkInfo: ApkInfo) {
                 InfoRow(stringResource(R.string.apk_info_label_version), apkInfo.versionName)
             }
             if (apkInfo.minSdkVersion > 0) {
-                InfoRow(stringResource(R.string.apk_info_label_min_sdk), sdkToAndroid(apkInfo.minSdkVersion))
+                InfoRow(
+                    stringResource(R.string.apk_info_label_min_sdk),
+                    AndroidVersionUtil.formatAndroidVersionWithApi(apkInfo.minSdkVersion),
+                )
             }
             if (apkInfo.targetSdkVersion > 0) {
-                InfoRow(stringResource(R.string.apk_info_label_target_sdk), sdkToAndroid(apkInfo.targetSdkVersion))
+                InfoRow(
+                    stringResource(R.string.apk_info_label_target_sdk),
+                    AndroidVersionUtil.formatAndroidVersionWithApi(apkInfo.targetSdkVersion),
+                )
             }
             if (apkInfo.isAndroidAutoSupported) {
                 InfoRow(stringResource(R.string.aa_compatibility_title), stringResource(R.string.aa_compatibility_ok))
