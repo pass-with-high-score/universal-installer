@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -66,6 +67,7 @@ fun WatchSendSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -109,6 +111,7 @@ fun WatchSendSheet(
                 wearOnly = wearOnly,
                 onGrantPermission = onGrantPermission,
                 onSendFound = onSendFound,
+                modifier = Modifier.weight(1f, fill = false),
             )
 
             TextButton(onClick = onPickFile, modifier = Modifier.fillMaxWidth()) {

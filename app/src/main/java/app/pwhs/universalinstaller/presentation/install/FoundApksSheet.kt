@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -151,6 +152,7 @@ internal fun FoundApksSheet(
                     onPickOne = onPick,
                     onPickMany = onPickMany,
                     onDeleteMany = onDeleteMany,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 ScanState.Idle -> Unit
             }
@@ -165,6 +167,7 @@ private fun ResultsBody(
     onPickOne: (FoundPackageFile) -> Unit,
     onPickMany: (List<FoundPackageFile>) -> Unit,
     onDeleteMany: (List<FoundPackageFile>) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     if (files.isEmpty()) {
@@ -172,7 +175,7 @@ private fun ResultsBody(
             text = stringResource(R.string.find_auto_empty),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxWidth()
                 .padding(vertical = 32.dp),
             textAlign = TextAlign.Center,
@@ -223,7 +226,7 @@ private fun ResultsBody(
         else -> ToggleableState.Indeterminate
     }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth()) {
         // ── Search bar ──────────────────────────────────────
         OutlinedTextField(
             value = searchQuery,
@@ -341,6 +344,7 @@ private fun ResultsBody(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .weight(1f, fill = false)
                     .heightIn(max = 380.dp)
                     .nestedScroll(blockUpwardOverscroll),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -368,6 +372,7 @@ private fun ResultsBody(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .navigationBarsPadding()
                     .padding(horizontal = 20.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -381,6 +386,8 @@ private fun ResultsBody(
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 FilledTonalIconButton(
@@ -420,6 +427,8 @@ private fun ResultsBody(
                         } else {
                             stringResource(R.string.find_auto_install_selected, selected.size)
                         },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

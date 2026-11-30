@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -109,7 +110,7 @@ internal fun StorageCard(modifier: Modifier = Modifier) {
                     onClick = onClearCache,
                     enabled = !isClearing,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                    modifier = Modifier.height(32.dp),
+                    modifier = Modifier.heightIn(min = 32.dp),
                     shape = MaterialTheme.shapes.small,
                 ) {
                     if (isClearing) {

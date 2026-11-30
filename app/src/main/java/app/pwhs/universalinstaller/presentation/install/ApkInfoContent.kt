@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -46,8 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import app.pwhs.core.data.local.SharedPrefsKeys
@@ -93,8 +90,6 @@ import app.pwhs.universalinstaller.presentation.install.dialog.isScanInProgress
 import app.pwhs.universalinstaller.presentation.setting.SettingActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-
-private const val APK_SHEET_SCROLL_FRACTION = 0.65f
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -162,15 +157,11 @@ internal fun ApkInfoContent(
         apkInfo.installedVersionCode > 0 &&
         apkInfo.versionCode < apkInfo.installedVersionCode
 
-    val windowHeightDp = with(LocalDensity.current) {
-        LocalWindowInfo.current.containerSize.height.toDp()
-    }
-    val scrollCap = windowHeightDp * APK_SHEET_SCROLL_FRACTION
     Column(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (isExpanded) Modifier.heightIn(max = scrollCap) else Modifier)
+                .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(top = 8.dp),
