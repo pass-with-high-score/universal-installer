@@ -57,4 +57,10 @@ data class VtResult(
     val scanPhase: VtScanPhase = VtScanPhase.NONE,
     /** Optional backend-provided description of the active analysis stage. */
     val stageDescription: String = "",
+    /** Public shareable report URL returned by AppShield / VirusDetec. */
+    val shareUrl: String? = null,
+    /** Official developer signature verification intelligence. */
+    val signatureIntel: SignatureIntel? = null,
+    /** Community install & report trust score summary. */
+    val communityTrust: CommunityTrust? = null,
 )

@@ -16,6 +16,7 @@ import app.pwhs.core.domain.scanner.SecurityScanResult
 import app.pwhs.core.domain.scanner.toSecurityScanResult
 import app.pwhs.core.network.DeviceIdProvider
 import app.pwhs.core.network.ProTokenStore
+import app.pwhs.core.network.SyncTokenStore
 import app.pwhs.core.network.VirusDetecApiException
 import app.pwhs.core.network.VirusDetecService
 import app.pwhs.core.network.VirusTotalKeyManager
@@ -96,6 +97,9 @@ class VirusDetecScanner(
         if (service.proTokenProvider == null) {
             service.proTokenProvider = { ProTokenStore.getValidToken(context) }
         }
+        if (service.syncTokenProvider == null) {
+            service.syncTokenProvider = { SyncTokenStore.getValidToken(context) }
+        }
         VirusTotalQuotaStore.syncWithServer(service)
         if (!isBuiltInQuotaAvailable(context, sha256)) {
             return@withContext Result.failure(
@@ -120,6 +124,7 @@ class VirusDetecScanner(
                 permissions = metadata.permissions,
                 services = metadata.services,
                 receivers = metadata.receivers,
+                installerPackage = metadata.installerPackage,
             )
             val response = service.lookup(req).getOrThrow()
             val isPrecheck = response.report == null && response.precheckReport != null
@@ -150,6 +155,9 @@ class VirusDetecScanner(
         }
         if (service.proTokenProvider == null) {
             service.proTokenProvider = { ProTokenStore.getValidToken(context) }
+        }
+        if (service.syncTokenProvider == null) {
+            service.syncTokenProvider = { SyncTokenStore.getValidToken(context) }
         }
         VirusTotalQuotaStore.syncWithServer(service)
         // 1. File size verification
