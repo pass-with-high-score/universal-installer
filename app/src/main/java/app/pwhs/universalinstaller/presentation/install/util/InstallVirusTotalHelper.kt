@@ -15,6 +15,7 @@ import app.pwhs.core.domain.scanner.toVtResult
 import app.pwhs.core.network.VirusDetecService
 import app.pwhs.core.domain.model.VtScanPhase
 import app.pwhs.universalinstaller.R
+import app.pwhs.universalinstaller.data.remote.TrustDoctorServiceProvider
 import app.pwhs.universalinstaller.data.remote.VirusTotalNotifier
 import app.pwhs.universalinstaller.domain.model.ApkInfo
 import app.pwhs.universalinstaller.domain.model.VtResult
@@ -75,6 +76,10 @@ object InstallVirusTotalHelper {
                 "" to VtResult(status = VtStatus.ERROR, errorMessage = "Could not hash file")
             } else {
                 onAutoLookupStart()
+                val installerPkg = TrustDoctorServiceProvider.resolveInstallerPackage(
+                    context = context,
+                    packageName = apkInfo?.packageName.orEmpty(),
+                )
                 val metadata = ScanApkMetadata(
                     sha256 = sha256,
                     packageName = apkInfo?.packageName.orEmpty(),
@@ -86,6 +91,7 @@ object InstallVirusTotalHelper {
                     certSha256 = apkInfo?.certSha256.orEmpty(),
                     fileSizeBytes = apkInfo?.fileSizeBytes ?: 0L,
                     permissions = apkInfo?.permissions.orEmpty(),
+                    installerPackage = installerPkg,
                 )
                 val lookupResult = scannerOrchestrator.lookupHash(context, sha256, metadata)
                 if (lookupResult.isSuccess) {
@@ -177,6 +183,10 @@ object InstallVirusTotalHelper {
             }
             onUpdateSha256(sha256)
 
+            val installerPkg = TrustDoctorServiceProvider.resolveInstallerPackage(
+                context = context,
+                packageName = current.packageName,
+            )
             val metadata = ScanApkMetadata(
                 sha256 = sha256,
                 packageName = current.packageName,
@@ -188,6 +198,7 @@ object InstallVirusTotalHelper {
                 certSha256 = current.certSha256,
                 fileSizeBytes = current.fileSizeBytes,
                 permissions = current.permissions,
+                installerPackage = installerPkg,
             )
             val preferredLanguage = try {
                 context.resources.configuration.locales[0]?.language ?: "vi"

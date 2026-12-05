@@ -2,47 +2,40 @@ package app.pwhs.universalinstaller.presentation.install
 
 import android.app.Application
 import android.content.Context
-import app.pwhs.universalinstaller.presentation.install.util.InstallScanHelper
-import android.os.SystemClock
 import android.net.Uri
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.pwhs.core.data.local.dataStore
-import app.pwhs.core.util.StorageUtil
-import timber.log.Timber
+import app.pwhs.core.domain.scanner.ScannerProviderId
+import app.pwhs.core.domain.scanner.SecurityScannerOrchestrator
+import app.pwhs.core.domain.scanner.impl.VirusDetecScanner
+import app.pwhs.core.network.DownloadProgress
+import app.pwhs.core.network.VirusDetecService
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.data.local.DownloadHistoryDao
 import app.pwhs.universalinstaller.data.local.InstallHistoryDao
 import app.pwhs.universalinstaller.data.remote.PackageDownloadService
-import app.pwhs.core.domain.scanner.SecurityScannerOrchestrator
-import app.pwhs.core.network.VirusDetecService
+import app.pwhs.universalinstaller.data.remote.TrustDoctorServiceProvider
 import app.pwhs.universalinstaller.data.remote.VirusTotalNotifier
 import app.pwhs.universalinstaller.domain.manager.InstallBlacklist
 import app.pwhs.universalinstaller.domain.model.InstallerProfile
 import app.pwhs.universalinstaller.domain.repository.SessionDataRepository
 import app.pwhs.universalinstaller.presentation.install.controller.BaseInstallController
-import app.pwhs.universalinstaller.presentation.install.controller.CustomInstallController
-import app.pwhs.universalinstaller.presentation.install.controller.DefaultInstallController
-import app.pwhs.universalinstaller.presentation.install.controller.DhizukuInstallController
 import app.pwhs.universalinstaller.presentation.install.controller.InstallerBackendFactory
-import app.pwhs.universalinstaller.presentation.install.controller.ManualInstallController
-import app.pwhs.universalinstaller.presentation.install.controller.MicroGInstallController
-import app.pwhs.universalinstaller.presentation.install.controller.ShizukuInstallController
 import app.pwhs.universalinstaller.presentation.install.dialog.StorageWarningInfo
+import app.pwhs.universalinstaller.presentation.install.util.AbiOverrideUtil
 import app.pwhs.universalinstaller.presentation.install.util.InstallActionDelegate
 import app.pwhs.universalinstaller.presentation.install.util.InstallBatchDelegate
+import app.pwhs.universalinstaller.presentation.install.util.InstallControllerHolder
 import app.pwhs.universalinstaller.presentation.install.util.InstallDialogDelegate
-import app.pwhs.universalinstaller.presentation.install.util.InstallExecutionCoordinator
 import app.pwhs.universalinstaller.presentation.install.util.InstallObbDelegate
 import app.pwhs.universalinstaller.presentation.install.util.InstallParseDelegate
 import app.pwhs.universalinstaller.presentation.install.util.InstallScanDelegate
-import app.pwhs.universalinstaller.presentation.install.util.InstallSessionManager
-import app.pwhs.universalinstaller.presentation.install.util.InstallUiStateBuilder
+import app.pwhs.universalinstaller.presentation.install.util.InstallViewModelHelper
 import app.pwhs.universalinstaller.presentation.install.util.InstallWearDelegate
-import app.pwhs.universalinstaller.presentation.setting.PreferencesKeys
 import app.pwhs.universalinstaller.telemetry.Telemetry
 import app.pwhs.universalinstaller.telemetry.TelemetryEvents
-import app.pwhs.universalinstaller.util.DhizukuCompat
 import app.pwhs.universalinstaller.util.SignatureCheck
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,14 +43,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.solrudev.ackpine.installer.PackageInstaller
 import ru.solrudev.ackpine.splits.SplitPackage
 import ru.solrudev.ackpine.uninstaller.PackageUninstaller
+import timber.log.Timber
+import java.io.File
 import java.util.UUID
 
 class InstallViewModel(
@@ -69,8 +62,8 @@ class InstallViewModel(
     packageDownloadService: PackageDownloadService,
     private val historyDao: InstallHistoryDao,
     downloadHistoryDao: DownloadHistoryDao,
-    private val backendFactory: InstallerBackendFactory,
-    private val packageUninstaller: PackageUninstaller,
+    backendFactory: InstallerBackendFactory,
+    packageUninstaller: PackageUninstaller,
     private val appScope: CoroutineScope,
     private val installNotifier: InstallProgressNotifier,
 ) : ViewModel() {
@@ -93,7 +86,7 @@ class InstallViewModel(
         packageInstaller = packageInstaller,
         sessionDataRepository = sessionDataRepository,
         securityScannerOrchestrator = SecurityScannerOrchestrator(
-            mapOf(app.pwhs.core.domain.scanner.ScannerProviderId.VIRUSDETEC to app.pwhs.core.domain.scanner.impl.VirusDetecScanner(virusDetecService))
+            mapOf(ScannerProviderId.VIRUSDETEC to VirusDetecScanner(virusDetecService))
         ),
         virusTotalNotifier = virusTotalNotifier,
         packageDownloadService = packageDownloadService,
@@ -105,27 +98,13 @@ class InstallViewModel(
         installNotifier = installNotifier,
     )
 
-    private val defaultController = DefaultInstallController(
-        application, packageInstaller, sessionDataRepository, historyDao,
-    )
-    private val shizukuController = ShizukuInstallController(
-        application, packageInstaller, sessionDataRepository, historyDao,
-    )
-    private val manualController = ManualInstallController(
-        application, packageInstaller, sessionDataRepository, historyDao, backendFactory,
-    )
-    private val dhizukuController: BaseInstallController? by lazy {
-        if (!DhizukuCompat.isSupported) null
-        else DhizukuInstallController(application, packageInstaller, sessionDataRepository, historyDao)
-    }
-    private val rootController: BaseInstallController? = backendFactory.createRootController(
-        application, packageInstaller, sessionDataRepository, historyDao,
-    )
-    private val customController = CustomInstallController(
-        application, packageInstaller, sessionDataRepository, historyDao,
-    )
-    private val microGController = MicroGInstallController(
-        application, packageInstaller, sessionDataRepository, historyDao,
+    private val controllers = InstallControllerHolder(
+        application = application,
+        packageInstaller = packageInstaller,
+        sessionDataRepository = sessionDataRepository,
+        historyDao = historyDao,
+        backendFactory = backendFactory,
+        packageUninstaller = packageUninstaller,
     )
 
     private val dialogDelegate = InstallDialogDelegate()
@@ -175,7 +154,6 @@ class InstallViewModel(
 
     private companion object {
         const val INSTALL_TRIGGER_DEBOUNCE_MS = 1000L
-        const val MAX_DIALOG_RETRIES = 3
     }
 
     private val _mergeSplits = MutableStateFlow(false)
@@ -195,77 +173,30 @@ class InstallViewModel(
 
     val history = historyDao.getAll().stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    val uiState = combine(
-        listOf(
-            sessionDataRepository.sessions,
-            sessionDataRepository.sessionsProgress,
-            parseDelegate.isLoading,
-            parseDelegate.pendingApkInfo,
-            scanDelegate.downloadState,
-            scanDelegate.scanState,
-            obbDelegate.obbCopyState,
-            obbDelegate.attachedObbFiles,
-            batchDelegate.batchState,
-            dialogDelegate.dialogStage,
-            _mergeSplits,
-            application.dataStore.data.map { it[PreferencesKeys.INSTALLER_PROFILES] },
-            application.dataStore.data.map { it[PreferencesKeys.APP_PROFILE_MAPPING] },
-            app.pwhs.universalinstaller.presentation.sync.SyncManager.state,
-            _selectedProfileId,
-            application.dataStore.data.map { it[PreferencesKeys.SHIZUKU_ALL_USERS] ?: false },
-            application.dataStore.data.map { it[PreferencesKeys.INSTALL_USER_ID] },
-            parseDelegate.isApk,
-            batchDelegate.batchDetailUri,
-            dialogDelegate.downloadProgress,
-            wearDelegate.sendState,
-            _abiOverride,
-        )
-    ) { flows ->
-        InstallUiStateBuilder.build(flows)
-    }
-        .onStart { activeController().restoreSessionsFromSavedState(viewModelScope) }
-        .stateIn(viewModelScope, SharingStarted.Lazily, InstallUiState())
+    val uiState = InstallViewModelHelper.buildUiStateFlow(
+        application = application,
+        viewModelScope = viewModelScope,
+        sessionDataRepository = sessionDataRepository,
+        parseDelegate = parseDelegate,
+        scanDelegate = scanDelegate,
+        obbDelegate = obbDelegate,
+        batchDelegate = batchDelegate,
+        dialogDelegate = dialogDelegate,
+        wearDelegate = wearDelegate,
+        mergeSplits = _mergeSplits,
+        selectedProfileId = _selectedProfileId,
+        abiOverride = _abiOverride,
+        controllers = controllers,
+    )
 
     private suspend fun activeController(profileId: String? = null): BaseInstallController =
-        InstallSessionManager.activeController(
-            context = application,
-            profileId = profileId,
-            defaultController = defaultController,
-            shizukuController = shizukuController,
-            rootController = rootController,
-            dhizukuController = dhizukuController,
-            customController = customController,
-            microGController = microGController,
-            backendFactory = backendFactory,
-        )
+        controllers.activeController(profileId)
 
-    fun clearHistory() {
-        viewModelScope.launch {
-            historyDao.clearAll()
-        }
-    }
-
-    fun deleteHistoryEntry(id: Long) {
-        viewModelScope.launch {
-            historyDao.deleteById(id)
-        }
-    }
-
-    fun setAllUsers(enabled: Boolean) {
-        viewModelScope.launch {
-            InstallActionDelegate.setAllUsers(application, enabled)
-        }
-    }
-
-    fun setUserId(id: Int?) {
-        viewModelScope.launch {
-            InstallActionDelegate.setUserId(application, id)
-        }
-    }
-
-    fun setAbiOverride(abi: String?) {
-        _abiOverride.value = app.pwhs.universalinstaller.presentation.install.util.AbiOverrideUtil.sanitize(abi)
-    }
+    fun clearHistory() { viewModelScope.launch { historyDao.clearAll() } }
+    fun deleteHistoryEntry(id: Long) { viewModelScope.launch { historyDao.deleteById(id) } }
+    fun setAllUsers(enabled: Boolean) { viewModelScope.launch { InstallActionDelegate.setAllUsers(application, enabled) } }
+    fun setUserId(id: Int?) { viewModelScope.launch { InstallActionDelegate.setUserId(application, id) } }
+    fun setAbiOverride(abi: String?) { _abiOverride.value = AbiOverrideUtil.sanitize(abi) }
 
     // ── Dialog Delegates ────────────────────────────────────────────────────
 
@@ -279,6 +210,7 @@ class InstallViewModel(
     fun dialogReadFailed(reason: String) = dialogDelegate.readFailed(reason)
     fun dialogParseFailed(reason: String) = dialogDelegate.parseFailed(reason)
     fun dialogPermissionRequired() = dialogDelegate.permissionRequired()
+
     private val _storageWarningInfo = MutableStateFlow<StorageWarningInfo?>(null)
     val storageWarningInfo: StateFlow<StorageWarningInfo?> = _storageWarningInfo.asStateFlow()
 
@@ -290,16 +222,16 @@ class InstallViewModel(
         _storageWarningInfo.value = null
     }
 
-    fun updateDialogDownloadProgress(progress: app.pwhs.core.network.DownloadProgress?) =
+    fun updateDialogDownloadProgress(progress: DownloadProgress?) =
         dialogDelegate.updateDownloadProgress(progress)
-    fun dialogClose() = dialogDelegate.close()
 
+    fun dialogClose() = dialogDelegate.close()
     fun cancelDialogDownload() = dialogDelegate.cancelDownload(application)
 
     fun startDialogNetworkDownload(
         context: Context,
         uri: Uri,
-        onFileDownloaded: (java.io.File, String) -> Unit,
+        onFileDownloaded: (File, String) -> Unit,
     ) = dialogDelegate.startNetworkDownload(context, uri, onFileDownloaded)
 
     fun setMergeSplits(merge: Boolean) {
@@ -324,7 +256,8 @@ class InstallViewModel(
         _selectedProfileId.value = null
     }
 
-    fun getAppLaunchIntent(packageName: String) = application.packageManager.getLaunchIntentForPackage(packageName)
+    fun getAppLaunchIntent(packageName: String) =
+        application.packageManager.getLaunchIntentForPackage(packageName)
 
     fun setAppProfileMapping(packageName: String, profileId: String?) {
         viewModelScope.launch {
@@ -360,11 +293,13 @@ class InstallViewModel(
     }
 
     fun toggleSplit(index: Int) = parseDelegate.toggleSplit(index)
+
     fun dismissPendingInstall() {
         _installError.value = null
         _abiOverride.value = null
         parseDelegate.dismissPendingInstall()
     }
+
     suspend fun stashPendingInstall() = parseDelegate.stashPendingInstall()
     fun restorePendingInstall(entry: PendingInstallStore.Entry) = parseDelegate.restorePendingInstall(entry)
     fun scanVirusTotal(context: Context) = parseDelegate.scanVirusTotal(context)
@@ -376,90 +311,27 @@ class InstallViewModel(
             return
         }
         lastInstallTriggerTime = now
-        scanDelegate.resetScanState()
-        val apkInfo = parseDelegate.pendingApkInfo.value
-        val uris = if (apkInfo != null && apkInfo.splitEntries.isNotEmpty()) {
-            apkInfo.splitEntries.filter { it.selected }.map { it.uri }
-        } else {
-            parseDelegate.pendingApkUris
-        }
-        if (uris.isNullOrEmpty()) {
-            android.widget.Toast.makeText(
-                application,
-                application.getString(R.string.install_no_splits_error),
-                android.widget.Toast.LENGTH_LONG,
-            ).show()
-            return
-        }
-        val blockedPackage = apkInfo?.packageName.orEmpty()
-        if (blockedPackage.isNotBlank() && blockedPackage in blacklist.value) {
-            val msg = application.getString(R.string.install_blocked_by_blacklist, blockedPackage)
-            android.widget.Toast.makeText(
-                application,
-                msg,
-                android.widget.Toast.LENGTH_LONG,
-            ).show()
-            _installError.value = msg
-            return
-        }
-        val apkSize = apkInfo?.fileSizeBytes ?: 0L
-        if (!StorageUtil.hasSufficientStorage(apkSize)) {
-            showStorageWarning(apkSize)
-            return
-        }
-        val fn = parseDelegate.pendingFileName ?: return
-        val originalUri = parseDelegate.pendingOriginalUri
-        val obbEntries = obbDelegate.pendingObbEntries
-        val attachedObbs = obbDelegate.attachedObbFiles.value
-        parseDelegate.stashCurrentParsed()
-        dialogDelegate.resetRetry()
-        _installError.value = null
-
-        val abiOverride = _abiOverride.value
-        val installScope = appScope
-        installScope.launch {
-            InstallExecutionCoordinator.executeSingleInstall(
-                application = application,
-                scope = installScope,
-                appScope = appScope,
-                trackDialogTarget = trackDialogTarget,
-                keepApk = keepApk,
-                apkInfo = apkInfo,
-                fileName = fn,
-                originalUri = originalUri,
-                uris = uris,
-                obbEntries = obbEntries,
-                attachedObbs = attachedObbs,
-                currentProfileId = _selectedProfileId.value,
-                abiOverride = abiOverride,
-                rootController = rootController,
-                backendFactory = backendFactory,
-                manualController = manualController,
-                resolveActiveController = { activeController(it) },
-                onDialogTargetCreated = { dialogDelegate.setTarget(it) },
-                onCopyObbs = { src, obbs, attached, pkg, name ->
-                    obbDelegate.copyObbFiles(src, obbs, attached, pkg, name)
-                },
-                onSessionTracked = { id, pkg, app, icon ->
-                    installNotifier.track(id, pkg, app, icon)
-                },
-                onStarted = {
-                    if (!trackDialogTarget) {
-                        dismissPendingInstall()
-                    }
-                },
-                onAbort = {
-                    dialogDelegate.backToPrepare()
-                },
-                onFailed = { error ->
-                    if (trackDialogTarget) {
-                        dialogDelegate.installFailed(error)
-                    } else {
-                        _installError.value = error
-                    }
-                },
-            )
-        }
+        InstallViewModelHelper.executeConfirmInstall(
+            application = application,
+            appScope = appScope,
+            trackDialogTarget = trackDialogTarget,
+            keepApk = keepApk,
+            parseDelegate = parseDelegate,
+            obbDelegate = obbDelegate,
+            dialogDelegate = dialogDelegate,
+            scanDelegate = scanDelegate,
+            controllers = controllers,
+            installNotifier = installNotifier,
+            blacklist = blacklist.value,
+            selectedProfileId = _selectedProfileId.value,
+            abiOverride = _abiOverride.value,
+            onStorageWarning = { showStorageWarning(it) },
+            onDismissPending = { dismissPendingInstall() },
+            onError = { _installError.value = it },
+            onPreSessionFailureSignal = { sha256, pkg ->
+                TrustDoctorServiceProvider.reportInstallOutcomeAsync(application, sha256, pkg, success = false)
+            },
+        )
     }
 
     // ── OBB Delegates ───────────────────────────────────────────────────────
@@ -482,45 +354,26 @@ class InstallViewModel(
     fun openBatchDetail(uri: Uri) = batchDelegate.openBatchDetail(uri)
     fun closeBatchDetail() = batchDelegate.closeBatchDetail()
     fun saveBatchDetail(uri: Uri, newSplitUris: List<Uri>) = batchDelegate.saveBatchDetail(uri, newSplitUris)
+
     fun confirmBatchInstall() {
         scanDelegate.resetScanState()
         batchDelegate.confirmBatchInstall(_selectedProfileId.value)
     }
+
     fun skipBatchParseAndInstall() {
         scanDelegate.resetScanState()
         batchDelegate.skipBatchParseAndInstall()
     }
 
     fun skipParseAndInstallSingle() {
-        scanDelegate.resetScanState()
-        parseDelegate.stopParsing()
-        val uri = parseDelegate.pendingOriginalUri ?: return
-        val fileName = parseDelegate.pendingFileName ?: uri.lastPathSegment ?: "Unknown"
-        dialogDelegate.startInstalling()
-        viewModelScope.launch {
-            val deleteAfterInstall = InstallSessionManager.readDeleteApkPref(application)
-            val newTarget = DialogTarget(
-                sessionId = UUID.randomUUID(),
-                packageName = "",
-                appName = fileName,
-                iconPath = null,
-                apkUri = uri,
-                deleteAfterInstall = deleteAfterInstall,
-            )
-            dialogDelegate.setTarget(newTarget)
-            InstallExecutionCoordinator.executeSkipSingle(
-                application = application,
-                scope = viewModelScope,
-                uri = uri,
-                fileName = fileName,
-                sessionId = newTarget.sessionId,
-                resolveActiveController = { activeController() },
-                onSuccess = {
-                    dialogDelegate.installSuccess()
-                    dialogDelegate.clearTarget()
-                },
-            )
-        }
+        InstallViewModelHelper.executeSkipParseAndInstallSingle(
+            application = application,
+            viewModelScope = viewModelScope,
+            parseDelegate = parseDelegate,
+            dialogDelegate = dialogDelegate,
+            scanDelegate = scanDelegate,
+            controllers = controllers,
+        )
     }
 
     // ── Download & Device Scan Delegates ────────────────────────────────────
@@ -541,59 +394,35 @@ class InstallViewModel(
 
     // ── Session Controls ────────────────────────────────────────────────────
 
-    fun cancelSession(id: UUID) {
-        viewModelScope.launch {
-            activeController().cancel(id, viewModelScope)
-        }
-    }
-
-    fun dismissSession(id: UUID) {
-        viewModelScope.launch {
-            activeController().dismiss(id)
-        }
-    }
+    fun cancelSession(id: UUID) { viewModelScope.launch { activeController().cancel(id, viewModelScope) } }
+    fun dismissSession(id: UUID) { viewModelScope.launch { activeController().dismiss(id) } }
 
     fun retrySession(id: UUID) {
         val now = SystemClock.elapsedRealtime()
-        if (now - lastInstallTriggerTime < INSTALL_TRIGGER_DEBOUNCE_MS) {
-            Timber.w("retrySession debounced (too rapid)")
-            return
-        }
+        if (now - lastInstallTriggerTime < INSTALL_TRIGGER_DEBOUNCE_MS) return
         lastInstallTriggerTime = now
-        val session = sessionDataRepository.sessions.value.find { it.id == id }
-        val uri = session?.originalUri ?: session?.uris?.firstOrNull()
-        if (session != null && uri != null) {
-            sessionDataRepository.removeSessionData(id)
-            viewModelScope.launch {
-                val ext = session.name.substringAfterLast('.', "").lowercase()
-                val splitProvider = app.pwhs.universalinstaller.presentation.install.util.InstallApkSplitsHelper.buildSplitProvider(application, uri, ext)
-                parseApkInfo(application, uri, splitProvider, session.name)
-            }
-            return
-        }
-        viewModelScope.launch {
-            activeController().retry(id, viewModelScope, application)
-        }
+        InstallViewModelHelper.executeRetrySession(
+            application = application,
+            viewModelScope = viewModelScope,
+            id = id,
+            sessionDataRepository = sessionDataRepository,
+            controllers = controllers,
+            onParseApk = { uri, splitProvider, name -> parseApkInfo(application, uri, splitProvider, name) },
+        )
     }
 
     fun retryDialogInstall() {
         val now = SystemClock.elapsedRealtime()
-        if (now - lastInstallTriggerTime < INSTALL_TRIGGER_DEBOUNCE_MS) {
-            Timber.w("retryDialogInstall debounced (too rapid)")
-            return
-        }
+        if (now - lastInstallTriggerTime < INSTALL_TRIGGER_DEBOUNCE_MS) return
         lastInstallTriggerTime = now
-        val target = dialogDelegate.dialogTarget.value
-        if (target != null) {
-            viewModelScope.launch {
-                activeController().cancel(target.sessionId, appScope)
-            }
-            sessionDataRepository.removeSessionData(target.sessionId)
-        }
-        dialogDelegate.clearTarget()
-        parseDelegate.restoreLastParsedIfEmpty()
-        dialogDelegate.markRetry()
-        dialogDelegate.showPrepare()
+        InstallViewModelHelper.executeRetryDialogInstall(
+            viewModelScope = viewModelScope,
+            appScope = appScope,
+            dialogDelegate = dialogDelegate,
+            parseDelegate = parseDelegate,
+            sessionDataRepository = sessionDataRepository,
+            controllers = controllers,
+        )
     }
 
     fun unblockPackage(packageName: String) {
@@ -605,19 +434,7 @@ class InstallViewModel(
     }
 
     suspend fun uninstallConflictingApp(packageName: String): Boolean {
-        val removed = InstallSessionManager.uninstallConflictingApp(
-            context = application,
-            packageName = packageName,
-            profileId = _selectedProfileId.value,
-            defaultController = defaultController,
-            shizukuController = shizukuController,
-            rootController = rootController,
-            dhizukuController = dhizukuController,
-            customController = customController,
-            microGController = microGController,
-            backendFactory = backendFactory,
-            packageUninstaller = packageUninstaller,
-        )
+        val removed = controllers.uninstallConflictingApp(packageName, _selectedProfileId.value)
         if (removed) {
             onConflictingAppUninstalled()
         }
@@ -644,44 +461,16 @@ class InstallViewModel(
     val watchApkScanState: StateFlow<ScanState> = wearDelegate.apkScanState
 
     fun refreshWatch() = wearDelegate.refreshWatch()
-
     fun scanApksForWatch(force: Boolean = false) = wearDelegate.scanForApks(force)
 
-    fun sendToWatch(apkUri: Uri? = null, fileName: String? = null) {
-        if (apkUri != null) {
-            wearDelegate.sendToWatch(apkUri, fileName ?: fallbackFileName(), null)
-            return
-        }
-
-        val originalUri = parseDelegate.pendingOriginalUri
-        val splitUris = parseDelegate.pendingApkUris.orEmpty()
-        val name = fileName ?: parseDelegate.pendingFileName ?: fallbackFileName()
-
-        // Loose splits have no single file to hand over; only a bundle archive or one APK works.
-        if (originalUri == null && splitUris.size > 1) {
-            wearDelegate.reportUnsupported(
-                application.getString(R.string.watch_send_unsupported_splits)
-            )
-            return
-        }
-
-        val uri = originalUri ?: splitUris.firstOrNull() ?: return
-        wearDelegate.sendToWatch(uri, name, parseDelegate.pendingApkInfo.value?.isWearOsSupported)
-    }
+    fun sendToWatch(apkUri: Uri? = null, fileName: String? = null) =
+        InstallViewModelHelper.sendToWatch(application, apkUri, fileName, parseDelegate, wearDelegate)
 
     fun confirmSendToWatch() = wearDelegate.confirmSendToWatch()
 
-    fun sendFoundFileToWatch(context: Context, found: FoundPackageFile) {
-        val file = java.io.File(found.path)
-        if (!file.exists()) return
-        val uri = InstallScanHelper.resolveUriForFile(context, file)
-        wearDelegate.sendToWatch(uri, found.name, found.isWearOsSupported)
-    }
-
-    private fun fallbackFileName(): String =
-        "${parseDelegate.pendingApkInfo.value?.appName ?: "app"}.apk"
+    fun sendFoundFileToWatch(context: Context, found: FoundPackageFile) =
+        InstallViewModelHelper.sendFoundFileToWatch(context, found, wearDelegate)
 
     fun cancelWatchSend() = wearDelegate.cancelWatchSend()
-
     fun dismissWatchSend() = wearDelegate.dismissWatchSend()
 }

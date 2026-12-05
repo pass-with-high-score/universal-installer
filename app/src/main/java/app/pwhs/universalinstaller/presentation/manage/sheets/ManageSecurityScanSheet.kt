@@ -57,6 +57,7 @@ import app.pwhs.universalinstaller.domain.model.InstalledApp
 import app.pwhs.universalinstaller.presentation.install.components.AppShieldDailyQuotaBadge
 import app.pwhs.universalinstaller.presentation.install.dialog.resolveVtErrorMessage
 import app.pwhs.universalinstaller.presentation.install.components.SecurityFindingsSection
+import app.pwhs.universalinstaller.presentation.install.components.SignatureTrustPanel
 import app.pwhs.universalinstaller.presentation.install.components.VtBreakdownSection
 import app.pwhs.universalinstaller.ui.theme.LocalExtendedColors
 import coil3.compose.SubcomposeAsyncImage
@@ -339,6 +340,19 @@ fun ManageSecurityScanSheet(
                 }
 
                 // SHA-256 Hash Card
+                val effectiveSig = vtResult?.signatureIntel ?: vtResult?.report?.signatureIntel
+                val effectiveTrust = vtResult?.communityTrust ?: vtResult?.report?.communityTrust
+                val effectiveShareUrl = vtResult?.shareUrl ?: vtResult?.report?.shareUrl
+                if (effectiveSig != null || effectiveTrust != null || sha256.isNotBlank()) {
+                    SignatureTrustPanel(
+                        sha256 = sha256,
+                        packageName = app.packageName,
+                        appLabel = app.appName,
+                        signatureIntel = effectiveSig,
+                        communityTrust = effectiveTrust,
+                        shareUrl = effectiveShareUrl,
+                    )
+                }
                 if (sha256.isNotBlank()) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),

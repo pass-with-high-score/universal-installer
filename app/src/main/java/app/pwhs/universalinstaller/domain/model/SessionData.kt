@@ -28,4 +28,5 @@ data class SessionData(
     val operationType: String? = null,
     val fileSizeBytes: Long = 0,
     val filePath: String? = null,
+    val sha256: String = "",
 ): Parcelable

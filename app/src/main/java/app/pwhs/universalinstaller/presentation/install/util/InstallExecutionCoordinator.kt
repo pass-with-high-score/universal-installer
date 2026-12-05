@@ -109,6 +109,7 @@ object InstallExecutionCoordinator {
             operationType = opType,
             fileSizeBytes = apkInfo?.fileSizeBytes ?: 0L,
             filePath = originalUri?.path,
+            sha256 = apkInfo?.sha256.orEmpty(),
         )
         val hasZipObbs = obbEntries.isNotEmpty() && originalUri != null
         val hasAttachedObbs = attachedObbs.isNotEmpty()
@@ -263,6 +264,7 @@ object InstallExecutionCoordinator {
                 operationType = opType,
                 fileSizeBytes = entry.apkInfo.fileSizeBytes,
                 filePath = entry.uri.path,
+                sha256 = entry.apkInfo.sha256,
             )
             val batchOnSuccess: (suspend () -> Unit)? = if (dex2oatEnabled && isPrivilegedBackend && backendFactory != null) {
                 {

@@ -1,5 +1,6 @@
 package app.pwhs.universalinstaller.presentation.install
 
+import android.os.Build
 import app.pwhs.universalinstaller.presentation.install.util.AbiCompatibilityHelper
 import ru.solrudev.ackpine.installer.InstallFailure
 
@@ -121,5 +122,89 @@ object InstallErrorClassifier {
                 "verification_timeout"
             else -> "os_blocked"
         }
+    }
+
+    /**
+     * Normalizes a free-form or localized error message into a standard Android PackageManager
+     * error code for Smart Install Error Doctor diagnosis.
+     */
+    fun extractErrorCodeFromMessage(rawMessage: String): String {
+        if (InstallErrorHelper.isFrpMessage(rawMessage)) {
+            return "INSTALL_FAILED_SECURITY_FRP"
+        }
+        val match = PM_ERROR_CODE_REGEX.find(rawMessage.uppercase())
+        if (match != null) {
+            return match.groupValues[1]
+        }
+        if (AbiCompatibilityHelper.isAbiErrorMessage(rawMessage)) {
+            return "INSTALL_FAILED_CPU_ABI_INCOMPATIBLE"
+        }
+        if (InstallErrorHelper.isNoCertificatesMessage(rawMessage)) {
+            return "INSTALL_PARSE_FAILED_NO_CERTIFICATES"
+        }
+        if (InstallErrorHelper.isMissingSplitMessage(rawMessage)) {
+            return "INSTALL_FAILED_MISSING_SPLIT"
+        }
+        if (InstallErrorHelper.isIsolationViolationMessage(rawMessage)) {
+            return "INSTALL_FAILED_HYPEROS_ISOLATION_VIOLATION"
+        }
+        if (InstallErrorHelper.isSecurityMessage(rawMessage)) {
+            return "INSTALL_FAILED_SECURITY_EXCEPTION"
+        }
+        val upper = rawMessage.uppercase()
+        return when {
+            "VERSION_DOWNGRADE" in upper || "DOWNGRADE" in upper ->
+                "INSTALL_FAILED_VERSION_DOWNGRADE"
+            "UPDATE_INCOMPATIBLE" in upper || "SIGNATURES DO NOT MATCH" in upper || "DIFFERENT KEY" in upper || "SIGNATURE" in upper ->
+                "INSTALL_FAILED_UPDATE_INCOMPATIBLE"
+            "INSUFFICIENT_STORAGE" in upper || "NOT ENOUGH STORAGE" in upper || "NO SPACE" in upper ->
+                "INSTALL_FAILED_INSUFFICIENT_STORAGE"
+            "DEPRECATED_SDK_VERSION" in upper || "LOW TARGET SDK" in upper || "OLDER ANDROID" in upper ->
+                "INSTALL_FAILED_DEPRECATED_SDK_VERSION"
+            "OLDER_SDK" in upper || "NEWER SDK" in upper ->
+                "INSTALL_FAILED_OLDER_SDK"
+            "PLAY PROTECT" in upper || "VERIFICATION" in upper ->
+                "INSTALL_FAILED_VERIFICATION_FAILURE"
+            "USER_RESTRICTED" in upper || "MIUI OPTIMIZATION" in upper || "BLOCKED" in upper ->
+                "INSTALL_FAILED_USER_RESTRICTED"
+            "PARSE" in upper || "INVALID_APK" in upper || "CORRUPT" in upper ->
+                "INSTALL_FAILED_INVALID_APK"
+            "INTERNAL_ERROR" in upper ->
+                "INSTALL_FAILED_INTERNAL_ERROR"
+            "ABORTED" in upper || "CANCELLED" in upper ->
+                "INSTALL_FAILED_ABORTED"
+            else -> "INSTALL_FAILED_UNKNOWN"
+        }
+    }
+
+    /**
+     * Detects the OEM ROM family (`HYPEROS`, `MIUI`, `ONEUI`, `COLOROS`, `PIXEL`, or `ANY`).
+     */
+    fun detectRomFamily(
+        manufacturer: String = Build.MANUFACTURER.orEmpty(),
+        brand: String = Build.BRAND.orEmpty(),
+        display: String = Build.DISPLAY.orEmpty(),
+        sdkInt: Int = Build.VERSION.SDK_INT,
+    ): String {
+        val mfg = manufacturer.lowercase()
+        val brd = brand.lowercase()
+        val disp = display.lowercase()
+        val isXiaomiVendor = listOf("xiaomi", "redmi", "poco").any { it in mfg || it in brd }
+        if (isXiaomiVendor || "hyperos" in disp || "miui" in disp) {
+            val isHyperOs = "hyperos" in disp ||
+                disp.startsWith("os1.") ||
+                disp.startsWith("os2.") ||
+                disp.startsWith("os3.") ||
+                "os1." in disp ||
+                "os2." in disp ||
+                sdkInt >= 34
+            return if (isHyperOs) "HYPEROS" else "MIUI"
+        }
+        if ("samsung" in mfg || "samsung" in brd) return "ONEUI"
+        if (listOf("oppo", "realme", "oneplus").any { it in mfg || it in brd } || "coloros" in disp || "oxygenos" in disp) {
+            return "COLOROS"
+        }
+        if ("google" in mfg || "google" in brd || "pixel" in brd) return "PIXEL"
+        return "ANY"
     }
 }

@@ -1,0 +1,76 @@
+<resources>
+    <!-- Phase 1: Verified Signature Badge -->
+    <string name="trust_sig_verified_title">Official Developer Signature</string>
+    <string name="trust_sig_verified_subtitle">Signed by %1$s</string>
+    <string name="trust_sig_verified_desc">Cryptographic certificate matches verified official releases.</string>
+    <string name="trust_sig_modified_title">Modified / Unofficial Signature</string>
+    <string name="trust_sig_modified_desc">Differs from Play Store original — verify the source before installing.</string>
+    <string name="trust_sig_critical_title">Critical Warning: Unofficial signature on a protected banking/sensitive app!</string>
+    <string name="trust_sig_critical_desc">This APK does NOT match the official %1$s certificate. Do not enter credentials or sensitive data.</string>
+    <string name="trust_sig_critical_desc_generic">This APK does NOT match the official developer certificate. Do not enter credentials or sensitive data.</string>
+
+    <!-- Phase 1: Community Trust & Voting -->
+    <string name="trust_community_header">Community Trust</string>
+    <string name="trust_community_score_badge">Trust %1$d/100</string>
+    <string name="trust_safe_installs_count">✓ %1$s safe installs</string>
+    <string name="trust_safe_installs_empty">Be the first to rate this build</string>
+    <string name="trust_flags_warning_count">%1$d community flags</string>
+    <string name="trust_pro_upsell_chip">Pro: View detailed community reports</string>
+    <string name="trust_pro_breakdown_show">View breakdown</string>
+    <string name="trust_pro_breakdown_hide">Hide breakdown</string>
+    <string name="trust_breakdown_safe_votes">Safe votes: %1$d</string>
+    <string name="trust_breakdown_install_fails">Failed installs: %1$d</string>
+    <string name="trust_breakdown_hidden_ads">Hidden ads: %1$d</string>
+    <string name="trust_breakdown_fake_mod">Fake / Mod: %1$d</string>
+    <string name="trust_breakdown_crash">Crashes: %1$d</string>
+    <string name="trust_breakdown_malware">Malware flags: %1$d</string>
+    <string name="trust_vote_prompt">Report your experience:</string>
+    <string name="trust_vote_safe">Safe</string>
+    <string name="trust_vote_hidden_ads">Hidden Ads</string>
+    <string name="trust_vote_fake_mod">Fake/Mod</string>
+    <string name="trust_vote_crash">Crash</string>
+    <string name="trust_vote_submitted_toast">Thanks! Your community signal was recorded.</string>
+    <string name="trust_vote_failed_toast">Could not submit signal right now. Please try again later.</string>
+    <string name="trust_share_report_btn">Share Security Report</string>
+    <string name="trust_share_report_subject">AppShield Security Report — %1$s</string>
+    <string name="trust_share_report_body">Check the AppShield security report for %1$s:\n%2$s</string>
+
+    <!-- Phase 1: Pro Cloud Scan History -->
+    <string name="cloud_scan_history_title">Cloud Scan History</string>
+    <string name="cloud_scan_history_subtitle">View, share, and manage your synced AppShield security scans across devices</string>
+    <string name="cloud_scan_history_pro_badge">PRO</string>
+    <string name="cloud_scan_history_preview_title">Pro Cloud Scan History</string>
+    <string name="cloud_scan_history_preview_desc">Keep an automatic cloud log of every APK scanned with AppShield across your devices — complete with risk scores, verified signature badges, and one-tap shareable security links.</string>
+    <string name="cloud_scan_history_preview_bullet_1">Synced scan timeline across your devices</string>
+    <string name="cloud_scan_history_preview_bullet_2">Instant verdict, risk score &amp; signature verification badges</string>
+    <string name="cloud_scan_history_preview_bullet_3">Share verified security reports or delete entries anytime</string>
+    <string name="cloud_scan_history_unlock_pro_btn">Unlock with Pro</string>
+    <string name="cloud_scan_history_foss_hint">Available with Universal Installer Pro or via Cloud Vault device pairing.</string>
+    <string name="cloud_scan_history_empty_title">No Cloud Scans Yet</string>
+    <string name="cloud_scan_history_empty_desc">APKs scanned with AppShield while Pro is active will automatically appear here.</string>
+    <string name="cloud_scan_history_offline_title">Could Not Load Scan History</string>
+    <string name="cloud_scan_history_offline_desc">Check your internet connection or try again in a moment.</string>
+    <string name="cloud_scan_history_load_more">Load more</string>
+    <string name="cloud_scan_history_delete_cd">Delete from history</string>
+    <string name="cloud_scan_history_deleted_toast">Removed from cloud scan history</string>
+    <string name="cloud_scan_history_risk_score">Risk %1$d/100</string>
+
+    <!-- Phase 3: Smart Install Error Doctor -->
+    <string name="error_doctor_card_title">Smart Error Doctor</string>
+    <string name="error_doctor_diagnosing">Analyzing error for %1$s (%2$s)…</string>
+    <string name="error_doctor_occurrence_badge">Seen in %1$d%% of community reports on this ROM</string>
+    <string name="error_doctor_offline_header">Quick Diagnosis</string>
+    <string name="error_doctor_steps_header">Recommended Steps for Your Device</string>
+    <string name="error_doctor_pro_teaser_title">Unlock OEM 1-Tap Fix with Pro</string>
+    <string name="error_doctor_pro_teaser_desc">Get ROM-tailored step-by-step remediation and instant 1-Tap fixes for HyperOS, MIUI, OneUI, ColorOS, and Pixel restrictions.</string>
+    <string name="error_doctor_one_tap_open_dev_options">1-Tap Fix: Open Developer Options</string>
+    <string name="error_doctor_one_tap_open_play_protect">1-Tap Fix: Open Play Protect Settings</string>
+    <string name="error_doctor_one_tap_bypass_low_sdk">1-Tap Fix: Enable Bypass Low Target SDK</string>
+    <string name="error_doctor_one_tap_allow_downgrade">1-Tap Fix: Enable Downgrade Flag &amp; Retry</string>
+    <string name="error_doctor_one_tap_uninstall_keep_data">1-Tap Fix: Uninstall (Keep Data) &amp; Retry</string>
+    <string name="error_doctor_one_tap_switch_default">1-Tap Fix: Switch to Default Installer</string>
+    <string name="error_doctor_one_tap_strip_abi">1-Tap Fix: Strip Incompatible ABI Splits</string>
+    <string name="error_doctor_dev_options_fallback_toast">Unlock Developer Options first by tapping Build Number 7 times in About Phone.</string>
+    <string name="error_doctor_action_applied_toast">Applied fix! You can retry the installation now.</string>
+    <string name="error_doctor_uninstall_manual_toast">Opening app info so you can uninstall the conflicting version.</string>
+</resources>

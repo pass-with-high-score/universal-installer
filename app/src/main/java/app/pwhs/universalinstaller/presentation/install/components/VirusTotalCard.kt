@@ -58,6 +58,8 @@ fun VirusTotalCard(
     vt: VtResult?,
     fileSizeBytes: Long,
     sha256: String = "",
+    packageName: String = "",
+    appName: String = "",
     onCheck: () -> Unit,
     onOpenSettings: () -> Unit = {},
     onGetKey: () -> Unit = {},
@@ -209,6 +211,22 @@ fun VirusTotalCard(
 
             Spacer(Modifier.height(10.dp))
             AppShieldDailyQuotaBadge()
+
+            val effectiveSig = vt?.signatureIntel ?: vt?.report?.signatureIntel
+            val effectiveTrust = vt?.communityTrust ?: vt?.report?.communityTrust
+            val effectiveShareUrl = vt?.shareUrl ?: vt?.report?.shareUrl
+            if (effectiveSig != null || effectiveTrust != null || (hasResult && sha256.isNotBlank())) {
+                Spacer(Modifier.height(12.dp))
+                SignatureTrustPanel(
+                    sha256 = sha256,
+                    packageName = packageName,
+                    appLabel = appName.ifBlank { packageName },
+                    signatureIntel = effectiveSig,
+                    communityTrust = effectiveTrust,
+                    shareUrl = effectiveShareUrl,
+                    onUpgradeProClick = onUpgradeProClick,
+                )
+            }
 
             if (hasResult && vt != null) {
                 val total = vt.malicious + vt.suspicious + vt.harmless + vt.undetected

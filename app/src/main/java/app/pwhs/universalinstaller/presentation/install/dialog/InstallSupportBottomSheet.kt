@@ -133,6 +133,10 @@ fun InstallSupportBottomSheet(
     errorMessage: String,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    isUpdate: Boolean? = null,
+    certMismatch: Boolean? = null,
+    onRetryInstall: (() -> Unit)? = null,
+    onStripIncompatibleSplits: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
@@ -225,6 +229,19 @@ fun InstallSupportBottomSheet(
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Smart Error Doctor — shows nothing when offline/404, so the offline guidance stays intact.
+            SmartErrorDoctorCard(
+                errorMessage = errorMessage,
+                packageName = target?.packageName.orEmpty(),
+                isUpdate = isUpdate,
+                certMismatch = certMismatch,
+                onRetryInstall = onRetryInstall,
+                onStripIncompatibleSplits = onStripIncompatibleSplits,
+                onDismiss = onDismiss,
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
