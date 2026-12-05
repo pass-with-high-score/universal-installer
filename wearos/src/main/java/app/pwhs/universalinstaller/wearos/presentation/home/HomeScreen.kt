@@ -2,8 +2,12 @@ package app.pwhs.universalinstaller.wearos.presentation.home
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -12,6 +16,7 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.EdgeButton
+import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ListHeaderDefaults
@@ -38,17 +43,41 @@ fun HomeScreen(
     val receiveState by viewModel.receiveState.collectAsState()
     val storage by viewModel.storage.collectAsState()
     val queueBytes by viewModel.queueBytes.collectAsState()
-    HomeScreenContent(
-        apks = apks,
-        isLoading = isLoading,
-        receiveState = receiveState,
-        queueBytes = queueBytes,
-        freeBytes = storage.freeBytes,
-        usedFraction = storage.progress,
-        onApkClick = onApkClick,
-        onMoreClick = onMoreClick,
-        onDelete = viewModel::delete,
-    )
+    val quickDropState by viewModel.quickDropState.collectAsState()
+    var showQuickDrop by remember { mutableStateOf(false) }
+
+    LaunchedEffect(quickDropState.completedApkId) {
+        val apkId = quickDropState.completedApkId ?: return@LaunchedEffect
+        showQuickDrop = false
+        viewModel.resetQuickDrop()
+        onApkClick(apkId)
+    }
+
+    if (showQuickDrop) {
+        WearQuickDropSheet(
+            state = quickDropState,
+            onResolvePin = viewModel::resolveQuickDrop,
+            onDownloadResolved = viewModel::downloadQuickDrop,
+            onReset = viewModel::resetQuickDrop,
+            onDismiss = {
+                viewModel.resetQuickDrop()
+                showQuickDrop = false
+            },
+        )
+    } else {
+        HomeScreenContent(
+            apks = apks,
+            isLoading = isLoading,
+            receiveState = receiveState,
+            queueBytes = queueBytes,
+            freeBytes = storage.freeBytes,
+            usedFraction = storage.progress,
+            onApkClick = onApkClick,
+            onMoreClick = onMoreClick,
+            onDelete = viewModel::delete,
+            onQuickDropClick = { showQuickDrop = true },
+        )
+    }
 }
 
 @Composable
@@ -62,6 +91,7 @@ fun HomeScreenContent(
     onApkClick: (String) -> Unit,
     onMoreClick: () -> Unit,
     onDelete: (String) -> Unit,
+    onQuickDropClick: () -> Unit = {},
 ) {
     val listState = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
@@ -102,6 +132,18 @@ fun HomeScreenContent(
                     usedFraction = usedFraction,
                     modifier = Modifier.transformedHeight(this, spec),
                 )
+            }
+
+            item {
+                FilledTonalButton(
+                    onClick = onQuickDropClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .transformedHeight(this, spec),
+                    transformation = SurfaceTransformation(spec),
+                ) {
+                    Text(text = stringResource(R.string.wear_quick_drop_btn), maxLines = 1)
+                }
             }
 
             if (receiveState !is WearReceiveState.Idle) {

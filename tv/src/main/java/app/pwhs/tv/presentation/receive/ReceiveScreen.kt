@@ -53,8 +53,10 @@ import app.pwhs.tv.presentation.components.TvInstallerModeBadge
 import app.pwhs.tv.presentation.receive.components.DownloadUrlContent
 import app.pwhs.tv.presentation.receive.components.InstallStatusOverlay
 import app.pwhs.tv.presentation.receive.components.LocalFilesContent
+import app.pwhs.tv.presentation.receive.components.QuickDropPinDialog
 import app.pwhs.tv.presentation.receive.components.ReceiveContent
 import app.pwhs.tv.presentation.receive.components.SidebarTab
+import app.pwhs.tv.presentation.receive.components.TvCloudSyncPairDialog
 import app.pwhs.tv.presentation.receive.components.TvStorageCard
 
 private enum class InstallTab { Receive, DownloadUrl, LocalFiles }
@@ -75,10 +77,14 @@ fun ReceiveScreen(
     val deleteOutcome by viewModel.deleteOutcome.collectAsState()
     val installingLabel by viewModel.installingLabel.collectAsState()
     val installProgress by viewModel.installProgress.collectAsState()
+    val quickDropState by viewModel.quickDropState.collectAsState()
+    val cloudPairState by viewModel.cloudPairState.collectAsState()
 
     var storageRefreshKey by remember { mutableStateOf(0) }
     val storageStats = remember(storageRefreshKey) { StorageUtil.getStorageStats() }
-    var selectedApk by remember { mutableStateOf<TvApkItem?>(null) } 
+    var selectedApk by remember { mutableStateOf<TvApkItem?>(null) }
+    var showQuickDropDialog by remember { mutableStateOf(false) }
+    var showCloudPairDialog by remember { mutableStateOf(false) }
     var currentTab by remember { mutableStateOf(InstallTab.Receive) }
 
     val installFocus = remember { FocusRequester() }
@@ -137,6 +143,31 @@ fun ReceiveScreen(
                 storageRefreshKey++
                 selectedApk = null
             }
+        )
+    }
+
+    if (showQuickDropDialog) {
+        QuickDropPinDialog(
+            state = quickDropState,
+            onResolvePin = viewModel::resolveQuickDropPin,
+            onDownloadResolved = { viewModel.downloadQuickDrop { showQuickDropDialog = false } },
+            onResetResolved = viewModel::resetQuickDropState,
+            onDismiss = {
+                viewModel.resetQuickDropState()
+                showQuickDropDialog = false
+            },
+        )
+    }
+
+    if (showCloudPairDialog) {
+        TvCloudSyncPairDialog(
+            state = cloudPairState,
+            onClaimCode = viewModel::claimCloudPairingCode,
+            onUnlink = viewModel::unlinkCloudVault,
+            onDismiss = {
+                viewModel.clearCloudPairFeedback()
+                showCloudPairDialog = false
+            },
         )
     }
 
@@ -214,7 +245,13 @@ fun ReceiveScreen(
                             onInstall = { selectedApk = TvApkItem.Received(it) },
                             onDismissPending = { viewModel.dismissPending() },
                             onDisconnectClient = { viewModel.disconnect() },
-                            onOpenUrlDownload = { currentTab = InstallTab.DownloadUrl }
+                            onOpenUrlDownload = { currentTab = InstallTab.DownloadUrl },
+                            onOpenQuickDrop = { showQuickDropDialog = true },
+                            onOpenCloudPair = {
+                                viewModel.refreshCloudPairStatus()
+                                showCloudPairDialog = true
+                            },
+                            isCloudVaultLinked = cloudPairState.isLinked,
                         )
                         InstallTab.DownloadUrl -> {
                             val isDownloadingUrl by viewModel.isDownloadingUrl.collectAsState()

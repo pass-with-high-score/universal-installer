@@ -1,0 +1,33 @@
+<resources>
+    <!-- Android TV Quick Drop (6-Digit PIN) -->
+    <string name="tv_quick_drop_card_title">Quick Drop (6-Digit Code)</string>
+    <string name="tv_quick_drop_card_subtitle">Enter a 6-digit PIN from your phone — works across any network</string>
+    <string name="tv_quick_drop_dialog_title">Quick Drop Receive</string>
+    <string name="tv_quick_drop_dialog_desc">Use your TV remote number keys or the on-screen numpad to enter the 6-digit PIN.</string>
+    <string name="tv_quick_drop_resolve_btn">Check Code</string>
+    <string name="tv_quick_drop_resolving">Checking code…</string>
+    <string name="tv_quick_drop_download_install_btn">Download &amp; Install</string>
+    <string name="tv_quick_drop_downloading">Downloading… %1$d%%</string>
+    <string name="tv_quick_drop_clear">Clear</string>
+    <string name="tv_quick_drop_backspace">Del</string>
+    <string name="tv_quick_drop_change_pin">Change PIN</string>
+    <string name="tv_quick_drop_badge_verified">Verified Official Signature</string>
+    <string name="tv_quick_drop_badge_unofficial">Modified / Unofficial Signature</string>
+    <string name="tv_quick_drop_badge_impersonation">Critical Warning: Impersonation Signature!</string>
+    <string name="tv_quick_drop_badge_safe">AppShield: Safe</string>
+    <string name="tv_quick_drop_badge_risk">AppShield: Risk Detected</string>
+
+    <!-- Android TV Link Pro Cloud Vault (8-Char Code) -->
+    <string name="tv_cloud_pair_card_title">Link Pro Cloud Vault (8-Char Code)</string>
+    <string name="tv_cloud_pair_card_subtitle">Pair with your Pro phone to unlock Cloud Sync &amp; Pro perks on TV</string>
+    <string name="tv_cloud_pair_card_linked_subtitle">Linked to Pro Cloud Vault • Tap to manage or re-pair</string>
+    <string name="tv_cloud_pair_dialog_title">Link Pro Cloud Vault</string>
+    <string name="tv_cloud_pair_dialog_desc">On your phone, open Settings → Zero-Knowledge Cloud Backup &amp; Sync → Generate 8-Char Pairing Code, then enter it below.</string>
+    <string name="tv_cloud_pair_placeholder">ABCD1234</string>
+    <string name="tv_cloud_pair_claim_btn">Link TV Now</string>
+    <string name="tv_cloud_pair_claiming">Linking device…</string>
+    <string name="tv_cloud_pair_unlink_btn">Unlink Device</string>
+    <string name="tv_cloud_pair_linked_badge">Pro Cloud Vault Active</string>
+    <string name="tv_cloud_pair_success">Android TV linked to Pro Cloud Vault!</string>
+    <string name="tv_cloud_pair_unlinked">Pro Cloud Vault unlinked on this TV</string>
+</resources>

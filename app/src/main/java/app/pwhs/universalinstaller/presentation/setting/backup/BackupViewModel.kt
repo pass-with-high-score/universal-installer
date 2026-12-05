@@ -42,6 +42,7 @@ data class BackupUiState(
     // Sheet visibility
     val showExportSheet: Boolean = false,
     val showRestoreSheet: Boolean = false,
+    val showCloudSyncSheet: Boolean = false,
 
     // Feedback
     val successMessage: String? = null,
@@ -86,6 +87,10 @@ class BackupViewModel(
                 errorMessage = null,
             )
         }
+    }
+
+    fun showCloudSyncSheet(show: Boolean) {
+        _uiState.update { it.copy(showCloudSyncSheet = show, errorMessage = null) }
     }
 
     fun setIncludeSettings(value: Boolean) = _uiState.update { it.copy(includeSettings = value) }

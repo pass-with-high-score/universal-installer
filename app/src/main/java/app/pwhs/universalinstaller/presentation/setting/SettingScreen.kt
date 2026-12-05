@@ -385,6 +385,7 @@ private fun SettingUi(
                     onOpenSyncOptions = { showSyncOptionsSheet = true },
                     onExportClick = { backupViewModel.showExportSheet(true) },
                     onRestoreClick = { openRestorePicker?.invoke() },
+                    onCloudSyncClick = { backupViewModel.showCloudSyncSheet(true) },
                     onReplayTutorial = onReplayTutorial,
                 )
 

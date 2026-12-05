@@ -1,0 +1,13 @@
+<resources>
+    <!-- Wear OS Quick Drop (6-Digit PIN) -->
+    <string name="wear_quick_drop_btn">Quick Drop PIN</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">Enter 6-digit PIN</string>
+    <string name="wear_quick_drop_go">Fetch</string>
+    <string name="wear_quick_drop_checking">Checking…</string>
+    <string name="wear_quick_drop_downloading">Downloading %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">Download APK</string>
+    <string name="wear_quick_drop_clear">Clear</string>
+    <string name="wear_quick_drop_done">Saved to queue</string>
+    <string name="wear_quick_drop_error">Invalid or expired PIN</string>
+</resources>

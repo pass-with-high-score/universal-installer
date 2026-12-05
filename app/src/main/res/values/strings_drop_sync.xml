@@ -1,0 +1,87 @@
+<resources>
+    <!-- Phone Quick Drop (6-Digit Cloud Relay) -->
+    <string name="quick_drop_tab_title">Quick Drop</string>
+    <string name="quick_drop_hero_title">Quick Drop Anywhere</string>
+    <string name="quick_drop_hero_subtitle">Send APKs &amp; bundles across Phone, Android TV &amp; Wear OS via 6-digit PIN — no shared Wi-Fi needed.</string>
+    <string name="quick_drop_mode_send">Send Package</string>
+    <string name="quick_drop_mode_receive">Receive via PIN</string>
+
+    <!-- Send Card -->
+    <string name="quick_drop_send_title">Send via 6-Digit PIN</string>
+    <string name="quick_drop_send_subtitle">Upload an APK, APKS, XAPK, or APKM package to get a temporary 15-minute PIN.</string>
+    <string name="quick_drop_tier_limit_free">Free limit: up to 50 MB per drop</string>
+    <string name="quick_drop_tier_limit_trial">Trial limit: up to 200 MB per drop</string>
+    <string name="quick_drop_tier_limit_pro">Pro limit: up to 2 GB per drop</string>
+    <string name="quick_drop_pick_package_btn">Select APK / Bundle</string>
+    <string name="quick_drop_uploading_status">Uploading package… %1$d%%</string>
+    <string name="quick_drop_preparing_status">Hashing &amp; preparing package…</string>
+    <string name="quick_drop_pin_ready_label">Share this 6-digit PIN on the receiving device</string>
+    <string name="quick_drop_expires_in">Expires in %1$s</string>
+    <string name="quick_drop_expired_label">PIN expired</string>
+    <string name="quick_drop_copy_pin">Copy PIN</string>
+    <string name="quick_drop_pin_copied">PIN copied to clipboard</string>
+    <string name="quick_drop_cancel_delete">Cancel / Delete Drop</string>
+    <string name="quick_drop_new_drop">Send Another</string>
+    <string name="quick_drop_upgrade_pro_btn">Upgrade to Pro (Up to 2 GB)</string>
+    <string name="quick_drop_err_size_exceeded_free">File size (%1$s) exceeds the 50 MB Free limit. Upgrade to Pro to send packages up to 2 GB.</string>
+    <string name="quick_drop_err_size_exceeded_trial">File size (%1$s) exceeds the 200 MB Trial limit. Purchase Pro to send packages up to 2 GB.</string>
+    <string name="quick_drop_err_size_exceeded_pro">File size (%1$s) exceeds the maximum 2 GB Quick Drop limit.</string>
+    <string name="quick_drop_err_max_active_drops">You already have 2 active drops. Cancel an active drop or wait for it to expire before sending another.</string>
+    <string name="quick_drop_err_quota_exceeded">Daily Quick Drop transfer quota reached. Upgrade to Pro for higher cloud relay limits.</string>
+    <string name="quick_drop_deleted_toast">Active drop deleted and slot freed</string>
+
+    <!-- Receive Card -->
+    <string name="quick_drop_receive_title">Receive with 6-Digit PIN</string>
+    <string name="quick_drop_receive_subtitle">Enter the 6-digit PIN shown on the sender device to inspect and install.</string>
+    <string name="quick_drop_pin_label">6-Digit PIN</string>
+    <string name="quick_drop_pin_placeholder">482 915</string>
+    <string name="quick_drop_resolve_btn">Find Package</string>
+    <string name="quick_drop_resolving">Checking PIN…</string>
+    <string name="quick_drop_downloading_status">Downloading package… %1$d%%</string>
+    <string name="quick_drop_download_install_btn">Download &amp; Install</string>
+    <string name="quick_drop_clear_btn">Clear</string>
+    <string name="quick_drop_badge_verified_official">Verified Official Signature</string>
+    <string name="quick_drop_badge_modified_unofficial">Unofficial / Modified Signature</string>
+    <string name="quick_drop_badge_critical_impersonation">Critical: Impersonation Risk!</string>
+    <string name="quick_drop_badge_verdict_safe">AppShield: Clean</string>
+    <string name="quick_drop_badge_verdict_suspicious">AppShield: Potential Risk</string>
+    <string name="quick_drop_badge_verdict_malicious">AppShield: Malware Detected</string>
+
+    <!-- Zero-Knowledge E2EE Cloud Backup & Sync -->
+    <string name="cloud_vault_setting_title">Zero-Knowledge Cloud Backup &amp; Sync</string>
+    <string name="cloud_vault_setting_subtitle">End-to-end encrypted vault for settings, profiles, blacklist &amp; TV pairing</string>
+    <string name="cloud_vault_sheet_title">Zero-Knowledge Cloud Vault</string>
+    <string name="cloud_vault_sheet_subtitle">Encrypted locally with AES-256-GCM before leaving your device. Our servers never see your passphrase or data.</string>
+    <string name="cloud_vault_pro_gate_title">Permanent Cloud Vault Requires Purchased Pro</string>
+    <string name="cloud_vault_pro_gate_desc">Because encrypted vaults and paired Android TV / secondary devices persist long-term in cloud storage, Cloud Backup &amp; Sync is exclusive to Purchased Pro (or devices linked via an active Sync Token).</string>
+    <string name="cloud_vault_pro_gate_btn">Unlock Purchased Pro</string>
+    <string name="cloud_vault_status_empty">No cloud backup stored yet</string>
+    <string name="cloud_vault_status_revision">Revision #%1$s • Updated %2$s</string>
+    <string name="cloud_vault_status_device">Last synced by %1$s (%2$d tracked apps, %3$d profiles)</string>
+    <string name="cloud_vault_passphrase_label">Vault Encryption Passphrase</string>
+    <string name="cloud_vault_passphrase_confirm_label">Confirm Passphrase</string>
+    <string name="cloud_vault_passphrase_hint">Never transmitted — required to decrypt on other devices</string>
+    <string name="cloud_vault_backup_now_btn">Encrypt &amp; Upload to Vault</string>
+    <string name="cloud_vault_restore_now_btn">Download &amp; Decrypt Vault</string>
+    <string name="cloud_vault_uploading">Encrypting &amp; uploading…</string>
+    <string name="cloud_vault_downloading">Downloading &amp; decrypting…</string>
+    <string name="cloud_vault_err_empty_passphrase">Please enter your encryption passphrase</string>
+    <string name="cloud_vault_err_passphrase_mismatch">Passphrases do not match</string>
+    <string name="cloud_vault_err_too_large">Encrypted backup (%1$d KB) exceeds the 512 KB cloud vault limit.</string>
+    <string name="cloud_vault_sync_success">Cloud Vault updated (Revision #%1$s)</string>
+    <string name="cloud_vault_restore_success">Restored from Cloud Vault (%1$s)</string>
+
+    <!-- TV / Secondary Device Pairing -->
+    <string name="cloud_vault_pair_section_title">Link Android TV / Secondary Device</string>
+    <string name="cloud_vault_pair_section_desc">Generate a one-time 8-character code to link your Android TV or FOSS device without Google Play Billing.</string>
+    <string name="cloud_vault_generate_code_btn">Generate 8-Char Pairing Code</string>
+    <string name="cloud_vault_pairing_code_expires">Valid for %1$s</string>
+    <string name="cloud_vault_claim_section_title">Have a Pairing Code?</string>
+    <string name="cloud_vault_claim_code_label">8-Character Pairing Code</string>
+    <string name="cloud_vault_claim_btn">Link This Device</string>
+    <string name="cloud_vault_claim_success">Device linked to Pro Cloud Vault!</string>
+    <string name="cloud_vault_linked_devices_title">Linked Devices (%1$d)</string>
+    <string name="cloud_vault_linked_devices_empty">No secondary devices linked yet.</string>
+    <string name="cloud_vault_revoke_btn">Revoke</string>
+    <string name="cloud_vault_device_revoked">Device access revoked</string>
+</resources>
