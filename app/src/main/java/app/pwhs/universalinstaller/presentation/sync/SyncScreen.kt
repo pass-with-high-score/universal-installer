@@ -1,10 +1,8 @@
 package app.pwhs.universalinstaller.presentation.sync
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
-import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,19 +20,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.pwhs.core.billing.BillingManager
 import app.pwhs.core.presentation.adaptive.LocalAdaptiveLayoutInfo
 import app.pwhs.core.presentation.adaptive.MaxWidthContainer
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.install.components.PackageDropZone
-import app.pwhs.universalinstaller.presentation.composable.QrCode
+import app.pwhs.universalinstaller.presentation.pro.UpgradeProBottomSheet
 import app.pwhs.universalinstaller.presentation.setting.components.SyncOptionsBottomSheet
+import app.pwhs.universalinstaller.presentation.sync.quickdrop.QuickDropTab
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,6 +47,8 @@ fun SyncScreen(
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var showQrDialog by remember { mutableStateOf(false) }
     var showSettingsSheet by remember { mutableStateOf(false) }
+    var showUpgradeProSheet by rememberSaveable { mutableStateOf(false) }
+    val billingManager: BillingManager = koinInject()
 
     // Storage permission check
     var hasStoragePermission by remember { mutableStateOf(checkStoragePermission()) }
@@ -83,44 +82,10 @@ fun SyncScreen(
 
     // Storage permission dialog
     if (showStorageDialog) {
-        AlertDialog(
-            onDismissRequest = { showStorageDialog = false },
-            icon = {
-                Icon(
-                    Icons.Rounded.FolderOpen,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            },
-            title = { Text(stringResource(R.string.sync_storage_permission_title)) },
-            text = {
-                Text(
-                    stringResource(R.string.sync_storage_permission_message),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    showStorageDialog = false
-                    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
-                            data = "package:${context.packageName}".toUri()
-                        }
-                    } else {
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                            data = "package:${context.packageName}".toUri()
-                        }
-                    }
-                    settingsLauncher.launch(intent)
-                }) {
-                    Text(stringResource(R.string.sync_open_settings))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showStorageDialog = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
+        SyncStoragePermissionDialog(
+            context = context,
+            onDismiss = { showStorageDialog = false },
+            onLaunchSettings = { settingsLauncher.launch(it) },
         )
     }
 
@@ -138,53 +103,18 @@ fun SyncScreen(
     // QR Code Dialog
     val currentServerUrl = uiState.serverUrl
     if (showQrDialog && currentServerUrl != null) {
-        Dialog(onDismissRequest = { showQrDialog = false }) {
-            Surface(
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 6.dp,
-            ) {
-                Column(
-                    modifier = Modifier.padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = stringResource(R.string.sync_qr_code_title),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.sync_qr_code_message),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(Modifier.height(24.dp))
-                    Surface(
-                        shape = MaterialTheme.shapes.large,
-                        color = Color.White,
-                        modifier = Modifier.size(240.dp),
-                    ) {
-                        QrCode(
-                            data = currentServerUrl,
-                            modifier = Modifier.padding(16.dp).fillMaxSize(),
-                        )
-                    }
-                    Spacer(Modifier.height(16.dp))
-                    Text(
-                        text = currentServerUrl,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Spacer(Modifier.height(24.dp))
-                    TextButton(onClick = { showQrDialog = false }) {
-                        Text(stringResource(R.string.sync_close))
-                    }
-                }
-            }
-        }
+        SyncQrDialog(
+            serverUrl = currentServerUrl,
+            onDismiss = { showQrDialog = false },
+        )
+    }
+
+    if (showUpgradeProSheet) {
+        UpgradeProBottomSheet(
+            billingManager = billingManager,
+            onDismissRequest = { showUpgradeProSheet = false },
+            source = "quick_drop",
+        )
     }
 
     val onSyncFilesPicked: (List<Uri>) -> Unit = { uris ->
@@ -285,6 +215,14 @@ fun SyncScreen(
                                 Icon(Icons.Rounded.FileDownload, contentDescription = null)
                             },
                         )
+                        Tab(
+                            selected = selectedTab == 2,
+                            onClick = { selectedTab = 2 },
+                            text = { Text(stringResource(R.string.quick_drop_tab_title)) },
+                            icon = {
+                                Icon(Icons.Rounded.Bolt, contentDescription = null)
+                            },
+                        )
                     }
                 }
                 HorizontalDivider(
@@ -361,6 +299,11 @@ fun SyncScreen(
                                 onInstallApk = { file -> viewModel.installApk(context, file) },
                                 onDeleteFile = { viewModel.deleteReceivedFile(it) },
                             )
+
+                            2 -> QuickDropTab(
+                                onInstallApk = { file -> viewModel.installApk(context, file) },
+                                onUpgradePro = { showUpgradeProSheet = true },
+                            )
                         }
                     }
                 }
@@ -418,6 +361,15 @@ fun SyncScreen(
                                 }
                             },
                             label = { Text(stringResource(R.string.sync_tab_receive)) },
+                        )
+                        NavigationRailItem(
+                            selected = selectedTab == 2,
+                            onClick = { selectedTab = 2 },
+                            colors = railItemColors,
+                            icon = {
+                                Icon(Icons.Rounded.Bolt, contentDescription = stringResource(R.string.quick_drop_tab_title))
+                            },
+                            label = { Text(stringResource(R.string.quick_drop_tab_title)) },
                         )
                     }
                 }

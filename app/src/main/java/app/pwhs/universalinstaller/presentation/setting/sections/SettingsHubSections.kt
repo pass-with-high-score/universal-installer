@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
@@ -55,6 +56,7 @@ internal fun LazyListScope.SettingsHubSections(
     onOpenSyncOptions: () -> Unit,
     onExportClick: () -> Unit,
     onRestoreClick: () -> Unit,
+    onCloudSyncClick: () -> Unit = {},
     onReplayTutorial: () -> Unit,
 ) {
     // ── 1. Interface & Personalization ───────────────────────────
@@ -179,6 +181,8 @@ internal fun LazyListScope.SettingsHubSections(
         val syncServerSub = "${stringResource(R.string.sync_port)}: ${uiState.syncOptions.serverPort} • " +
             if (uiState.syncOptions.requirePin) stringResource(R.string.sync_require_pin)
             else stringResource(R.string.sync_require_pin_off)
+        val cloudSyncTitle = stringResource(R.string.cloud_vault_setting_title)
+        val cloudSyncSub = stringResource(R.string.cloud_vault_setting_subtitle)
         val exportTitle = stringResource(R.string.setting_backup_export_title)
         val exportSub = stringResource(R.string.setting_backup_export_subtitle)
         val restoreTitle = stringResource(R.string.setting_backup_restore_title)
@@ -222,6 +226,16 @@ internal fun LazyListScope.SettingsHubSections(
                         subtitle = syncServerSub,
                         icon = Icons.Rounded.Tune,
                         onClick = onOpenSyncOptions,
+                    )
+                }
+            }
+            if (matchesQuery(q, listOf(cloudSyncTitle, cloudSyncSub, "cloud vault backup sync e2ee tv pair"))) {
+                add {
+                    SettingsNavRow(
+                        title = cloudSyncTitle,
+                        subtitle = cloudSyncSub,
+                        icon = Icons.Rounded.CloudSync,
+                        onClick = onCloudSyncClick,
                     )
                 }
             }

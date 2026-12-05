@@ -26,12 +26,46 @@ internal fun LazyListScope.BackupSection(
     backupLabels: List<String>,
     onExportClick: () -> Unit,
     onRestoreClick: () -> Unit,
+    onCloudSyncClick: () -> Unit = {},
 ) {
     if (matchesQuery(q, backupLabels)) item {
         SettingsSection(
             title = stringResource(R.string.setting_section_backup),
             icon = Icons.Rounded.CloudSync,
         ) {
+            ListItem(
+                headlineContent = {
+                    Text(
+                        text = stringResource(R.string.cloud_vault_setting_title),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                },
+                supportingContent = {
+                    Text(
+                        text = stringResource(R.string.cloud_vault_setting_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                leadingContent = {
+                    Icon(
+                        imageVector = Icons.Rounded.CloudSync,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp),
+                    )
+                },
+                trailingContent = {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                modifier = Modifier.clickable(onClick = onCloudSyncClick),
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            )
+
             ListItem(
                 headlineContent = {
                     Text(

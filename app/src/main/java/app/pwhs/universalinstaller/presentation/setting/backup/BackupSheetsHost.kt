@@ -7,11 +7,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import app.pwhs.core.billing.BillingManager
+import app.pwhs.universalinstaller.presentation.pro.UpgradeProBottomSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -24,6 +30,8 @@ fun BackupSheetsHost(
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     val scope = rememberCoroutineScope()
+    val billingManager: BillingManager = koinInject()
+    var showCloudProSheet by remember { mutableStateOf(false) }
 
     val openDocumentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -130,6 +138,24 @@ fun BackupSheetsHost(
             onToggleRestoreTrackedApps = { viewModel.setRestoreTrackedApps(it) },
             onToggleRestoreUninstallLogs = { viewModel.setRestoreUninstallLogs(it) },
             onConfirmRestore = { viewModel.confirmRestore() },
+        )
+    }
+
+    if (uiState.showCloudSyncSheet) {
+        CloudSyncBottomSheet(
+            onDismiss = { viewModel.showCloudSyncSheet(false) },
+            onUpgradePro = {
+                viewModel.showCloudSyncSheet(false)
+                showCloudProSheet = true
+            },
+        )
+    }
+
+    if (showCloudProSheet) {
+        UpgradeProBottomSheet(
+            billingManager = billingManager,
+            onDismissRequest = { showCloudProSheet = false },
+            source = "cloud_vault",
         )
     }
 }

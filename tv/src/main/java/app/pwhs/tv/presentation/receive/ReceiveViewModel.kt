@@ -2,6 +2,7 @@ package app.pwhs.tv.presentation.receive
 
 import android.app.Application
 import android.net.Uri
+import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.pwhs.core.data.ApkMetadataReader
@@ -11,6 +12,7 @@ import app.pwhs.core.data.local.dataStore
 import app.pwhs.core.domain.ApkFile
 import app.pwhs.core.install.ApkInstaller
 import app.pwhs.core.install.RootInstaller
+import app.pwhs.tv.R
 import app.pwhs.tv.install.TvInstallBackend
 import app.pwhs.tv.install.TvShizuku
 import app.pwhs.tv.install.ShizukuInstaller
@@ -44,6 +46,13 @@ class ReceiveViewModel(application: Application) : AndroidViewModel(application)
     private val rootInstaller = RootInstaller(context)
     private val shizukuInstaller = ShizukuInstaller(context)
     private val networkDownloader = app.pwhs.core.network.NetworkApkDownloader(context)
+    private val cloudGateway = TvCloudGateway(context)
+
+    private val _quickDropState = MutableStateFlow(TvQuickDropState())
+    val quickDropState: StateFlow<TvQuickDropState> = _quickDropState.asStateFlow()
+
+    private val _cloudPairState = MutableStateFlow(TvCloudPairState())
+    val cloudPairState: StateFlow<TvCloudPairState> = _cloudPairState.asStateFlow()
 
     val status: StateFlow<ReceiverStatus> = TvReceiverState.status
     val connectedClient: StateFlow<ConnectedClient?> = TvReceiverState.connectedClient
@@ -93,6 +102,7 @@ class ReceiveViewModel(application: Application) : AndroidViewModel(application)
         }
         // Clear any stale progress from previous session
         TvReceiverState.emitReceivingProgress(null)
+        viewModelScope.launch { refreshCloudPairStatus() }
 
         viewModelScope.launch {
             while (isActive) {
@@ -313,6 +323,109 @@ class ReceiveViewModel(application: Application) : AndroidViewModel(application)
 
     fun clearDeleteOutcome() {
         _deleteOutcome.value = null
+    }
+
+    fun refreshCloudPairStatus() {
+        viewModelScope.launch {
+            val linked = cloudGateway.isVaultLinked()
+            _cloudPairState.value = _cloudPairState.value.copy(isLinked = linked)
+        }
+    }
+
+    fun resolveQuickDropPin(pinCode: String) {
+        val clean = pinCode.filter { it.isDigit() }
+        if (clean.length != 6 || _quickDropState.value.isResolving) return
+        viewModelScope.launch {
+            _quickDropState.value = TvQuickDropState(isResolving = true)
+            cloudGateway.resolveDrop(clean)
+                .onSuccess { resolved ->
+                    _quickDropState.value = TvQuickDropState(resolved = resolved)
+                }
+                .onFailure { err ->
+                    _quickDropState.value = TvQuickDropState(error = err.message ?: "PIN not found or expired")
+                }
+        }
+    }
+
+    fun resetQuickDropState() {
+        _quickDropState.value = TvQuickDropState()
+    }
+
+    fun downloadQuickDrop(onComplete: () -> Unit) {
+        val resolved = _quickDropState.value.resolved ?: return
+        if (_quickDropState.value.isDownloading) return
+        viewModelScope.launch {
+            _quickDropState.value = _quickDropState.value.copy(isDownloading = true, downloadProgressPct = 0, error = null)
+            _installResult.value = null
+            val result = withContext(Dispatchers.IO) {
+                networkDownloader.download(resolved.downloadUrl) { progress ->
+                    val pct = progress.progress?.let { (it * 100f).toInt() } ?: 0
+                    _quickDropState.value = _quickDropState.value.copy(downloadProgressPct = pct.coerceIn(0, 100))
+                }
+            }
+            when (result) {
+                is app.pwhs.core.network.DownloadResult.Success -> {
+                    runCatching { cloudGateway.ackDrop(resolved.dropId) }
+                    val meta = metadataReader.readMetadata(
+                        Uri.fromFile(result.file),
+                        result.fileName.isBundleName(),
+                    )
+                    _pendingApk.value = ReceivedApk(
+                        path = result.file.absolutePath,
+                        fileName = resolved.fileName.ifBlank { result.fileName },
+                        sizeBytes = result.totalBytes,
+                        metadata = meta,
+                    )
+                    _quickDropState.value = TvQuickDropState()
+                    onComplete()
+                }
+                is app.pwhs.core.network.DownloadResult.Error -> {
+                    _quickDropState.value = _quickDropState.value.copy(
+                        isDownloading = false,
+                        error = result.message,
+                    )
+                }
+                app.pwhs.core.network.DownloadResult.Cancelled -> {
+                    _quickDropState.value = _quickDropState.value.copy(isDownloading = false)
+                }
+            }
+        }
+    }
+
+    fun claimCloudPairingCode(code: String) {
+        val clean = code.filter { it.isLetterOrDigit() }.uppercase()
+        if (clean.length < 6 || _cloudPairState.value.isClaiming) return
+        viewModelScope.launch {
+            _cloudPairState.value = _cloudPairState.value.copy(isClaiming = true, error = null, statusMessage = null)
+            val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}".trim().take(64)
+            cloudGateway.claimPairing(clean, deviceName)
+                .onSuccess {
+                    _cloudPairState.value = TvCloudPairState(
+                        isLinked = true,
+                        statusMessage = context.getString(R.string.tv_cloud_pair_success),
+                    )
+                }
+                .onFailure { err ->
+                    _cloudPairState.value = _cloudPairState.value.copy(
+                        isClaiming = false,
+                        error = err.message ?: "Failed to claim pairing code",
+                    )
+                }
+        }
+    }
+
+    fun unlinkCloudVault() {
+        viewModelScope.launch {
+            cloudGateway.clearSyncToken()
+            _cloudPairState.value = TvCloudPairState(
+                isLinked = false,
+                statusMessage = context.getString(R.string.tv_cloud_pair_unlinked),
+            )
+        }
+    }
+
+    fun clearCloudPairFeedback() {
+        _cloudPairState.value = _cloudPairState.value.copy(statusMessage = null, error = null)
     }
 
     private fun String.isBundleName(): Boolean =

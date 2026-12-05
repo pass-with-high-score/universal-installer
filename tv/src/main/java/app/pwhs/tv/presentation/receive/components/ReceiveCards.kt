@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -71,6 +73,9 @@ fun ReceiveContent(
     onDismissPending: () -> Unit,
     onDisconnectClient: () -> Unit,
     onOpenUrlDownload: () -> Unit,
+    onOpenQuickDrop: () -> Unit = {},
+    onOpenCloudPair: () -> Unit = {},
+    isCloudVaultLinked: Boolean = false,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         if (pending != null) {
@@ -123,39 +128,31 @@ fun ReceiveContent(
                             NoNetworkState()
                         } else {
                             CenteredHeroCard(url = s.url, ip = s.ip, port = s.port)
-                            Spacer(Modifier.height(14.dp))
-                            Surface(
+                            Spacer(Modifier.height(12.dp))
+                            TvActionRowCard(
+                                icon = Icons.Rounded.Bolt,
+                                title = stringResource(R.string.tv_quick_drop_card_title),
+                                subtitle = stringResource(R.string.tv_quick_drop_card_subtitle),
+                                onClick = onOpenQuickDrop,
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            TvActionRowCard(
+                                icon = Icons.Rounded.Link,
+                                title = stringResource(R.string.tv_receive_card_url_download_title),
+                                subtitle = stringResource(R.string.tv_receive_card_url_download_subtitle),
                                 onClick = onOpenUrlDownload,
-                                scale = TvNoScale,
-                                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(16.dp)),
-                                colors = ClickableSurfaceDefaults.colors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-                                    focusedContainerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onSurface,
-                                    focusedContentColor = MaterialTheme.colorScheme.onPrimary
-                                ),
-                                modifier = Modifier.widthIn(max = 440.dp).fillMaxWidth()
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(Icons.Rounded.Link, contentDescription = null, modifier = Modifier.size(22.dp))
-                                    Spacer(Modifier.width(14.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            stringResource(R.string.tv_receive_card_url_download_title),
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        Text(
-                                            stringResource(R.string.tv_receive_card_url_download_subtitle),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = LocalContentColor.current.copy(alpha = 0.8f)
-                                        )
-                                    }
-                                }
-                            }
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            TvActionRowCard(
+                                icon = Icons.Rounded.CloudSync,
+                                title = stringResource(R.string.tv_cloud_pair_card_title),
+                                subtitle = if (isCloudVaultLinked) {
+                                    stringResource(R.string.tv_cloud_pair_card_linked_subtitle)
+                                } else {
+                                    stringResource(R.string.tv_cloud_pair_card_subtitle)
+                                },
+                                onClick = onOpenCloudPair,
+                            )
                         }
                     }
                     ReceiverStatus.Stopped -> {
@@ -174,6 +171,7 @@ fun ReceiveContent(
         }
     }
 }
+
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -353,5 +351,44 @@ fun HeroPendingCard(
         }
     }
 }
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun TvActionRowCard(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        scale = TvNoScale,
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(16.dp)),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+            focusedContainerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            focusedContentColor = MaterialTheme.colorScheme.onPrimary,
+        ),
+        modifier = Modifier.widthIn(max = 460.dp).fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LocalContentColor.current.copy(alpha = 0.8f),
+                )
+            }
+        }
+    }
+}
+
 
 
