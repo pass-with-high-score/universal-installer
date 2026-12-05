@@ -9,10 +9,12 @@ import app.pwhs.core.domain.scanner.ScanOptions
 import app.pwhs.core.domain.scanner.ScanStep
 import app.pwhs.core.domain.scanner.SecurityScannerOrchestrator
 import app.pwhs.core.domain.scanner.toVtResult
+import app.pwhs.universalinstaller.data.remote.TrustDoctorServiceProvider
 import app.pwhs.universalinstaller.data.remote.VirusTotalNotifier
 import app.pwhs.universalinstaller.domain.model.InstalledApp
 import app.pwhs.universalinstaller.domain.stats.UserStatsTracker
 import app.pwhs.universalinstaller.presentation.install.util.InstallVirusTotalHelper
+import app.pwhs.universalinstaller.util.SignatureCheck
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -60,12 +62,29 @@ object ManageScanHelper {
             val sha256 = digest.digest().joinToString("") { "%02x".format(it) }
             onUpdateSha256(sha256)
 
+            val pkgInfo = runCatching {
+                context.packageManager.getPackageInfo(app.packageName, SignatureCheck.archiveFlag)
+            }.getOrNull()
+            val certSha256 = SignatureCheck.extractCertSha256(pkgInfo)
+            val versionCode = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                pkgInfo?.longVersionCode ?: 0L
+            } else {
+                @Suppress("DEPRECATION")
+                pkgInfo?.versionCode?.toLong() ?: 0L
+            }
+            val installerPkg = TrustDoctorServiceProvider.resolveInstallerPackage(context, app.packageName)
+
             val metadata = ScanApkMetadata(
                 sha256 = sha256,
                 packageName = app.packageName,
                 appName = app.appName,
                 versionName = app.versionName,
+                versionCode = versionCode,
+                minSdk = appInfo.minSdkVersion,
+                targetSdk = appInfo.targetSdkVersion,
+                certSha256 = certSha256,
                 fileSizeBytes = baseApkFile.length(),
+                installerPackage = installerPkg,
             )
 
             val preferredLanguage = try {

@@ -297,6 +297,12 @@ fun DialogFailedContent(
             target = target,
             errorMessage = errorMessage,
             onDismiss = { showSupportSheet = false },
+            onRetryInstall = onRetry?.let { retry ->
+                {
+                    showSupportSheet = false
+                    retry()
+                }
+            },
         )
     }
 }

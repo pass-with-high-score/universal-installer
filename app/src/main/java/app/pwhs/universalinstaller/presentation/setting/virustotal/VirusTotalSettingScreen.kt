@@ -35,6 +35,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -45,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import app.pwhs.core.billing.BillingManager
 import app.pwhs.universalinstaller.R
+import app.pwhs.universalinstaller.data.remote.TrustDoctorServiceProvider
+import app.pwhs.universalinstaller.presentation.pro.UpgradeProBottomSheet
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
@@ -62,6 +67,14 @@ fun VirusTotalSettingScreen(
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val navBarPadding = WindowInsets.navigationBars.asPaddingValues()
+    val proFlow = remember(context) { TrustDoctorServiceProvider.observeHasProOrTrialAccess(context) }
+    val hasLocalPro by proFlow.collectAsState(initial = false)
+    val billingPro by billingManager.isProUser.collectAsState()
+    val isProOrTrial = uiState.quotaStatus.isProUser || hasLocalPro || billingPro
+
+    var showCloudHistorySheet by remember { mutableStateOf(false) }
+    var showCloudHistoryPreview by remember { mutableStateOf(false) }
+    var showUpgradeProSheet by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -359,7 +372,43 @@ fun VirusTotalSettingScreen(
                         }
                     }
                 }
+
+                // ── 6. Pro Cloud Scan History ────────────────────────────────
+                item {
+                    CloudScanHistorySettingCard(
+                        onClick = {
+                            if (isProOrTrial) {
+                                showCloudHistorySheet = true
+                            } else {
+                                showCloudHistoryPreview = true
+                            }
+                        },
+                    )
+                }
             }
         }
+    }
+
+    if (showCloudHistorySheet) {
+        CloudScanHistorySheet(onDismiss = { showCloudHistorySheet = false })
+    }
+
+    if (showCloudHistoryPreview) {
+        CloudScanHistoryPreviewSheet(
+            isBillingAvailable = billingManager.isAvailable,
+            onUnlockPro = {
+                showCloudHistoryPreview = false
+                showUpgradeProSheet = true
+            },
+            onDismiss = { showCloudHistoryPreview = false },
+        )
+    }
+
+    if (showUpgradeProSheet) {
+        UpgradeProBottomSheet(
+            billingManager = billingManager,
+            onDismissRequest = { showUpgradeProSheet = false },
+            source = "security_settings_cloud_history",
+        )
     }
 }

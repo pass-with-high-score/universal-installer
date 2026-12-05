@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import app.pwhs.core.domain.model.SignatureStatus
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.ApkInfo
 import app.pwhs.universalinstaller.domain.model.InstallerProfile
@@ -65,26 +66,19 @@ import app.pwhs.universalinstaller.presentation.install.components.AbisCard
 import app.pwhs.universalinstaller.presentation.install.components.ApkInfoHeader
 import app.pwhs.universalinstaller.presentation.install.components.ApkInfoChipsRow
 import app.pwhs.universalinstaller.presentation.install.components.ApkInfoFooter
+import app.pwhs.universalinstaller.presentation.install.components.ApkInfoModals
 import app.pwhs.universalinstaller.presentation.install.components.DetailsCard
-import app.pwhs.universalinstaller.presentation.install.components.InfoChip
 import app.pwhs.universalinstaller.presentation.install.components.InstallBlockedBanner
 import app.pwhs.universalinstaller.presentation.install.components.InstallTargetCard
-import app.pwhs.universalinstaller.presentation.install.dialog.AbiIncompatibleDialog
-import app.pwhs.universalinstaller.presentation.install.dialog.TrackersDetailDialog
 import app.pwhs.universalinstaller.presentation.install.components.ObbAttachCard
 import app.pwhs.universalinstaller.presentation.install.components.PermissionsCard
 import app.pwhs.universalinstaller.presentation.install.components.ProfilePickerCard
+import app.pwhs.universalinstaller.presentation.install.components.SignatureIntelBadge
 import app.pwhs.universalinstaller.presentation.install.components.SplitsCard
 import app.pwhs.universalinstaller.presentation.install.components.UpdateDiffCard
-import app.pwhs.universalinstaller.presentation.install.components.SecurityQuotaUnlockSheet
 import app.pwhs.universalinstaller.presentation.install.components.VirusTotalCard
-import app.pwhs.universalinstaller.presentation.install.components.VirusTotalQuickKeyDialog
-import app.pwhs.universalinstaller.presentation.install.components.VtStatusChip
 import app.pwhs.universalinstaller.presentation.install.dialog.DialogKeepApkOption
-import app.pwhs.universalinstaller.presentation.install.dialog.InstallSupportBottomSheet
 import app.pwhs.universalinstaller.presentation.install.dialog.TrackerScanCard
-import app.pwhs.universalinstaller.presentation.install.dialog.VirusScanProgressBottomSheet
-import app.pwhs.universalinstaller.presentation.install.dialog.VirusTotalDetailSheet
 import app.pwhs.universalinstaller.presentation.install.dialog.VirusTotalInstallPrompt
 import app.pwhs.universalinstaller.presentation.install.dialog.isScanInProgress
 import app.pwhs.universalinstaller.presentation.setting.SettingActivity
@@ -200,6 +194,13 @@ internal fun ApkInfoContent(
                         showScanProgressSheet = true
                     },
                 )
+                val sigIntel = apkInfo.vtResult?.signatureIntel ?: apkInfo.vtResult?.report?.signatureIntel
+                if (sigIntel != null && sigIntel.status != SignatureStatus.UNKNOWN &&
+                    (!isExpanded || sigIntel.status == SignatureStatus.CRITICAL_IMPERSONATION)
+                ) {
+                    Spacer(Modifier.height(8.dp))
+                    SignatureIntelBadge(signatureIntel = sigIntel)
+                }
             }
 
             TrackerScanCard(
@@ -259,6 +260,8 @@ internal fun ApkInfoContent(
                     vt = apkInfo.vtResult,
                     fileSizeBytes = apkInfo.fileSizeBytes,
                     sha256 = apkInfo.sha256,
+                    packageName = apkInfo.packageName,
+                    appName = apkInfo.appName,
                     onCheck = onCheckVirusTotal,
                     onOpenSettings = { showVtKeyDialog = true },
                     onGetKey = { uriHandler.openUri("https://www.virustotal.com/gui/my-apikey") },
@@ -376,86 +379,33 @@ internal fun ApkInfoContent(
             },
         )
 
-        if (showTrackersDialog && apkInfo.trackers.isNotEmpty()) {
-            TrackersDetailDialog(
-                trackers = apkInfo.trackers,
-                onDismiss = { showTrackersDialog = false },
-            )
-        }
-
-        if (showAbiWarningDialog) {
-            AbiIncompatibleDialog(
-                apkAbis = apkInfo.supportedAbis,
-                onDismiss = { showAbiWarningDialog = false },
-                onInstallAnyway = {
-                    showAbiWarningDialog = false
-                    onInstall()
-                },
-            )
-        }
-
-        if (showSupportSheet && !installError.isNullOrBlank()) {
-            val target = remember(apkInfo) {
-                DialogTarget(
-                    sessionId = java.util.UUID.randomUUID(),
-                    packageName = apkInfo.packageName,
-                    appName = apkInfo.appName,
-                    iconPath = null,
-                    apkUri = null,
-                )
-            }
-            InstallSupportBottomSheet(
-                target = target,
-                errorMessage = installError,
-                onDismiss = { showSupportSheet = false },
-            )
-        }
-
-        if (showScanProgressSheet && !vtDisabled) {
-            VirusScanProgressBottomSheet(
-                apkInfo = apkInfo,
-                pendingInstall = scanSheetPendingInstall,
-                onDismiss = {
-                    showScanProgressSheet = false
-                    scanSheetPendingInstall = false
-                },
-                onProceedInstall = {
-                    showScanProgressSheet = false
-                    scanSheetPendingInstall = false
-                    onInstall()
-                },
-                onViewDetails = { showVtDetailSheet = true },
-                onRetryScan = onCheckVirusTotal,
-            )
-        }
-
-        if (showVtDetailSheet && !vtDisabled && apkInfo.vtResult != null) {
-            VirusTotalDetailSheet(
-                vt = apkInfo.vtResult,
-                apkInfo = apkInfo,
-                onDismiss = { showVtDetailSheet = false },
-            )
-        }
-
-        if (showQuotaUnlockDialog) {
-            SecurityQuotaUnlockSheet(
-                onDismiss = { showQuotaUnlockDialog = false },
-                onKeySaved = {
-                    showQuotaUnlockDialog = false
-                    onCheckVirusTotal()
-                },
-                onUpgradeProClick = onUpgradeProClick,
-            )
-        }
-
-        if (showVtKeyDialog) {
-            VirusTotalQuickKeyDialog(
-                onDismiss = { showVtKeyDialog = false },
-                onSaved = {
-                    showVtKeyDialog = false
-                    onCheckVirusTotal()
-                },
-            )
-        }
+        ApkInfoModals(
+            apkInfo = apkInfo,
+            vtDisabled = vtDisabled,
+            installError = installError,
+            showTrackersDialog = showTrackersDialog,
+            onDismissTrackers = { showTrackersDialog = false },
+            showAbiWarningDialog = showAbiWarningDialog,
+            onDismissAbiWarning = { showAbiWarningDialog = false },
+            showSupportSheet = showSupportSheet,
+            onDismissSupportSheet = { showSupportSheet = false },
+            showScanProgressSheet = showScanProgressSheet,
+            scanSheetPendingInstall = scanSheetPendingInstall,
+            onDismissScanProgressSheet = {
+                showScanProgressSheet = false
+                scanSheetPendingInstall = false
+            },
+            showVtDetailSheet = showVtDetailSheet,
+            onShowVtDetailSheet = { showVtDetailSheet = true },
+            onDismissVtDetailSheet = { showVtDetailSheet = false },
+            showQuotaUnlockDialog = showQuotaUnlockDialog,
+            onDismissQuotaUnlockDialog = { showQuotaUnlockDialog = false },
+            showVtKeyDialog = showVtKeyDialog,
+            onDismissVtKeyDialog = { showVtKeyDialog = false },
+            onInstall = onInstall,
+            onCheckVirusTotal = onCheckVirusTotal,
+            onToggleSplit = onToggleSplit,
+            onUpgradeProClick = onUpgradeProClick,
+        )
     }
 }
