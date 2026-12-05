@@ -2,9 +2,7 @@ package app.pwhs.universalinstaller.presentation.install.dialog
 
 import android.content.ClipboardManager
 import android.widget.Toast
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -41,7 +38,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -107,7 +103,7 @@ fun VirusTotalDetailSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         dragHandle = { BottomSheetDefaults.DragHandle() },
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -146,9 +142,11 @@ fun VirusTotalDetailSheet(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.security_detail_sheet_title),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = apkInfo.appName.ifBlank { apkInfo.packageName },
@@ -400,11 +398,10 @@ fun VirusTotalDetailSheet(
                 Spacer(Modifier.height(8.dp))
             }
 
-            // ── Pinned Bottom Action Bar ──
+            // ── Pinned Bottom Action Bar (single compact row) ──
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                tonalElevation = 2.dp,
+                color = MaterialTheme.colorScheme.surface,
             ) {
                 Column(
                     modifier = Modifier
@@ -412,20 +409,21 @@ fun VirusTotalDetailSheet(
                         .navigationBarsPadding(),
                 ) {
                     HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
                     )
-                    Column(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 24.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                            .padding(horizontal = 20.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        // ── False Verdict Report Button (available for both flagged & clean verdicts) ──
                         if (apkInfo.sha256.isNotBlank()) {
-                            OutlinedButton(
+                            androidx.compose.material3.FilledTonalButton(
                                 onClick = { showFpDialog = true },
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.weight(1.3f),
                                 shape = RoundedCornerShape(14.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Flag,
@@ -444,13 +442,16 @@ fun VirusTotalDetailSheet(
                             }
                         }
 
-                        // ── Footer Action Button ──
                         Button(
                             onClick = onDismiss,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(14.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                         ) {
-                            Text(stringResource(R.string.virustotal_detail_close))
+                            Text(
+                                text = stringResource(R.string.virustotal_detail_close),
+                                maxLines = 1,
+                            )
                         }
                     }
                 }

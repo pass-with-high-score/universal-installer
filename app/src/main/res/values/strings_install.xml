@@ -445,6 +445,8 @@
     <string name="fp_reason_char_count">%1$d characters</string>
     <string name="fp_email_label">Contact email (Optional)</string>
     <string name="fp_email_placeholder">name@example.com (to receive review verdict)</string>
+    <string name="fp_source_url_label">Source URL (Optional)</string>
+    <string name="fp_source_url_placeholder">https://github.com/… or Play Store link</string>
     <string name="fp_btn_cancel">Cancel</string>
     <string name="fp_btn_submit">Submit Dispute</string>
     <string name="fp_success_toast">Dispute report submitted to administrator!</string>

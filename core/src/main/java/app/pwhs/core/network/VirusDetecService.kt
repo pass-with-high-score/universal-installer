@@ -290,6 +290,9 @@ open class VirusDetecService(
                 if (request.appName.isNotBlank()) put("app_name", request.appName)
                 put("reason", request.reason)
                 if (request.contactEmail.isNotBlank()) put("contact_email", request.contactEmail)
+                if (request.category.isNotBlank()) put("category", request.category)
+                if (request.sourceUrl.isNotBlank()) put("source_url", request.sourceUrl)
+                if (request.installSource.isNotBlank()) put("install_source", request.installSource)
             }
 
             val response = executeWithFallback { url ->

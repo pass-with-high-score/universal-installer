@@ -445,6 +445,8 @@
     <string name="fp_reason_char_count">%1$d ký tự</string>
     <string name="fp_email_label">Email liên hệ (Tùy chọn)</string>
     <string name="fp_email_placeholder">name@example.com (để nhận kết quả duyệt)</string>
+    <string name="fp_source_url_label">Liên kết nguồn tải (Tùy chọn)</string>
+    <string name="fp_source_url_placeholder">https://github.com/… hoặc link Google Play</string>
     <string name="fp_btn_cancel">Hủy</string>
     <string name="fp_btn_submit">Gửi khiếu nại</string>
     <string name="fp_success_toast">Đã gửi báo cáo khiếu nại tới Quản trị viên!</string>

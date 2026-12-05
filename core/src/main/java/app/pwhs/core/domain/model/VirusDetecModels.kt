@@ -157,6 +157,9 @@ data class FalsePositiveRequest(
     @SerialName("app_name") val appName: String = "",
     val reason: String,
     @SerialName("contact_email") val contactEmail: String = "",
+    val category: String = "",
+    @SerialName("source_url") val sourceUrl: String = "",
+    @SerialName("install_source") val installSource: String = "",
 )
 
 @Serializable

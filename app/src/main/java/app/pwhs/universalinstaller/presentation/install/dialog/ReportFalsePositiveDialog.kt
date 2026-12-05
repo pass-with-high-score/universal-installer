@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
@@ -70,10 +71,6 @@ import app.pwhs.universalinstaller.R
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
-private val QUICK_REASON_RES_MALICIOUS = listOf(R.string.fp_preset_open_source, R.string.fp_preset_official_site, R.string.fp_preset_safe_mod, R.string.fp_preset_utility_tool)
-private val QUICK_REASON_RES_SUSPICIOUS = listOf(R.string.fp_preset_normal_permissions, R.string.fp_preset_open_source, R.string.fp_preset_official_site, R.string.fp_preset_safe_mod)
-private val QUICK_REASON_RES_SAFE = listOf(R.string.fn_preset_malware, R.string.fn_preset_adware, R.string.fn_preset_impersonation, R.string.fn_preset_permissions)
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportFalsePositiveDialog(
@@ -84,13 +81,19 @@ fun ReportFalsePositiveDialog(
     isCleanVerdict: Boolean = false,
     verdictLabel: String? = null,
     riskScore: Int? = null,
+    installSource: String? = null,
     virusDetecService: VirusDetecService = koinInject(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val resolvedInstallSource = remember(packageName, installSource) {
+        installSource?.takeIf { it.isNotBlank() } ?: resolveInstallSource(context, packageName)
+    }
 
     var reason by remember { mutableStateOf("") }
+    var selectedCategory by remember { mutableStateOf("") }
+    var sourceUrl by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var isSubmitting by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -279,6 +282,7 @@ fun ReportFalsePositiveDialog(
                             FilterChip(
                                 selected = reason.contains(preset),
                                 onClick = {
+                                    selectedCategory = presetResToCategory(resId)
                                     reason = if (reason.isBlank()) {
                                         preset
                                     } else if (!reason.contains(preset)) {
@@ -344,20 +348,28 @@ fun ReportFalsePositiveDialog(
 
                 Spacer(Modifier.height(8.dp))
 
+                // Source URL Input Field (Optional)
+                OutlinedTextField(
+                    value = sourceUrl,
+                    onValueChange = { sourceUrl = it },
+                    label = { Text(stringResource(R.string.fp_source_url_label)) },
+                    placeholder = { Text(stringResource(R.string.fp_source_url_placeholder)) },
+                    leadingIcon = { Icon(Icons.Rounded.Link, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !isSubmitting,
+                )
+
+                Spacer(Modifier.height(8.dp))
+
                 // Email Input Field
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
                     label = { Text(stringResource(R.string.fp_email_label)) },
                     placeholder = { Text(stringResource(R.string.fp_email_placeholder)) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Rounded.Person,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    },
+                    leadingIcon = { Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth(),
@@ -439,6 +451,9 @@ fun ReportFalsePositiveDialog(
                                         appName = appName,
                                         reason = reason.trim(),
                                         contactEmail = email.trim(),
+                                        category = selectedCategory,
+                                        sourceUrl = sourceUrl.trim(),
+                                        installSource = resolvedInstallSource,
                                     )
                                     virusDetecService.submitFalsePositive(req)
                                         .onSuccess { res ->
