@@ -18,6 +18,7 @@ data class ScanApkMetadata(
     val services: List<String> = emptyList(),
     val receivers: List<String> = emptyList(),
     val dexHashes: List<String> = emptyList(),
+    val installerPackage: String = "",
 )
 
 /**

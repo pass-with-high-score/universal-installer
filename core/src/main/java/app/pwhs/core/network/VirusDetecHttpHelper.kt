@@ -1,0 +1,113 @@
+package app.pwhs.core.network
+
+import android.content.Context
+import io.ktor.client.HttpClient
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.header
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.Headers
+import io.ktor.http.contentType
+import kotlinx.coroutines.CancellationException
+import org.json.JSONObject
+import timber.log.Timber
+import java.util.Locale
+
+/**
+ * Shared HTTP helper for all VirusDetec / AppShield backend services.
+ * Attaches common headers (`X-API-Key`, `Accept-Language`, `X-Device-ID`, `X-Pro-Token`,
+ * and `X-Sync-Token` when `X-Pro-Token` is absent), handles primary -> fallback failover,
+ * and normalizes error responses into [VirusDetecApiException].
+ */
+class VirusDetecHttpHelper(
+    val client: HttpClient = VirusDetecService.defaultClient,
+    val baseUrl: String = VirusDetecService.PRIMARY_BASE_URL,
+    val fallbackBaseUrl: String = VirusDetecService.FALLBACK_BASE_URL,
+    val apiKey: String = VirusDetecService.DEFAULT_CLIENT_API_KEY,
+    var deviceIdProvider: (suspend () -> String?)? = null,
+    var proTokenProvider: (suspend () -> String?)? = null,
+    var syncTokenProvider: (suspend () -> String?)? = null,
+) {
+    companion object {
+        fun defaultLanguage(): String = Locale.getDefault().language.ifBlank { "vi" }
+
+        fun fromContext(
+            context: Context,
+            client: HttpClient = VirusDetecService.defaultClient,
+            baseUrl: String = VirusDetecService.PRIMARY_BASE_URL,
+            apiKey: String = VirusDetecService.DEFAULT_CLIENT_API_KEY,
+        ): VirusDetecHttpHelper {
+            val appContext = context.applicationContext ?: context
+            return VirusDetecHttpHelper(
+                client = client,
+                baseUrl = baseUrl,
+                apiKey = apiKey,
+                deviceIdProvider = { DeviceIdProvider.getDeviceId(appContext) },
+                proTokenProvider = { ProTokenStore.getValidToken(appContext) },
+                syncTokenProvider = { SyncTokenStore.getValidToken(appContext) },
+            )
+        }
+    }
+
+    suspend fun attachCommonHeaders(
+        builder: HttpRequestBuilder,
+        language: String = defaultLanguage(),
+        includeJsonContentType: Boolean = true,
+    ) {
+        if (includeJsonContentType) {
+            builder.contentType(ContentType.Application.Json)
+        }
+        builder.header("X-API-Key", apiKey)
+        builder.header("Accept-Language", language.ifBlank { "vi" })
+        val devId = runCatching { deviceIdProvider?.invoke() }.getOrNull()
+        if (!devId.isNullOrBlank()) {
+            builder.header("X-Device-ID", devId)
+        }
+        val proToken = runCatching { proTokenProvider?.invoke() }.getOrNull()
+        if (!proToken.isNullOrBlank()) {
+            builder.header("X-Pro-Token", proToken)
+        } else {
+            val syncToken = runCatching { syncTokenProvider?.invoke() }.getOrNull()
+            if (!syncToken.isNullOrBlank()) {
+                builder.header("X-Sync-Token", syncToken)
+            }
+        }
+    }
+
+    suspend fun executeWithFallback(block: suspend (String) -> HttpResponse): HttpResponse {
+        return try {
+            block(baseUrl)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (baseUrl == fallbackBaseUrl) throw e
+            Timber.w(e, "Request to primary base URL ($baseUrl) failed, attempting fallback ($fallbackBaseUrl)")
+            block(fallbackBaseUrl)
+        }
+    }
+
+    suspend fun handleApiError(response: HttpResponse): Nothing {
+        val rateLimit = parseRateLimitHeaders(response.headers)
+        val body = runCatching { response.bodyAsText() }.getOrDefault("")
+        val json = runCatching { JSONObject(body) }.getOrNull()
+        val errorCode = json?.optNullableString("error_code")
+        val message = json?.optNullableString("message")
+            ?: json?.optNullableString("error")
+            ?: "Request failed with HTTP ${response.status.value}"
+        throw VirusDetecApiException(
+            httpCode = response.status.value,
+            errorCode = errorCode,
+            message = message,
+            rateLimit = rateLimit,
+        )
+    }
+
+    fun parseRateLimitHeaders(headers: Headers): RateLimitInfo {
+        return RateLimitInfo(
+            limit = headers["X-RateLimit-Limit"]?.toIntOrNull(),
+            remaining = headers["X-RateLimit-Remaining"]?.toIntOrNull(),
+            reset = headers["X-RateLimit-Reset"]?.toLongOrNull(),
+        )
+    }
+}

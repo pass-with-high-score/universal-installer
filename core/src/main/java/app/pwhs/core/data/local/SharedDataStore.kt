@@ -83,6 +83,13 @@ object SharedPrefsKeys {
     /** Expiration timestamp (epoch ms) of [PRO_TOKEN]. */
     val PRO_TOKEN_EXPIRES_AT = longPreferencesKey("pro_token_expires_at")
 
+    /** Signed Sync JWT issued after pairing a secondary device (TV / FOSS) with a Pro Cloud Vault. */
+    val SYNC_TOKEN = stringPreferencesKey("sync_token")
+    /** Expiration timestamp (epoch ms) of [SYNC_TOKEN]. */
+    val SYNC_TOKEN_EXPIRES_AT = longPreferencesKey("sync_token_expires_at")
+    /** Epoch ms timestamp of the last privacy-preserving Play Store certificate contribution batch. */
+    val LAST_CERT_CONTRIBUTE_AT = longPreferencesKey("last_cert_contribute_at")
+
     /** Whether the 3-day new user Pro trial has already been claimed on this device. */
     val NEW_USER_TRIAL_CLAIMED = booleanPreferencesKey("new_user_trial_claimed")
 
