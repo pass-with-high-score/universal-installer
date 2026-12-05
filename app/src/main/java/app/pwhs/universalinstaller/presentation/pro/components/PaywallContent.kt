@@ -21,11 +21,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.SupportAgent
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -42,7 +42,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -162,28 +161,28 @@ fun PaywallContent(
             ) {
                 PaywallBenefitRow(
                     icon = Icons.Rounded.Shield,
-                    title = stringResource(R.string.pro_benefit_vt_title),
-                    desc = stringResource(R.string.pro_benefit_vt_desc),
+                    title = stringResource(R.string.pro_big_benefit_shield_title),
+                    desc = stringResource(R.string.pro_big_benefit_shield_desc),
                 )
                 PaywallBenefitRow(
                     icon = Icons.Rounded.Bolt,
-                    title = stringResource(R.string.pro_benefit_recent_apks_title),
-                    desc = stringResource(R.string.pro_benefit_recent_apks_desc),
+                    title = stringResource(R.string.pro_big_benefit_quick_drop_title),
+                    desc = stringResource(R.string.pro_big_benefit_quick_drop_desc),
                 )
                 PaywallBenefitRow(
-                    icon = Icons.Rounded.Security,
-                    title = stringResource(R.string.pro_benefit_priority_title),
-                    desc = stringResource(R.string.pro_benefit_priority_desc),
+                    icon = Icons.Rounded.CloudSync,
+                    title = stringResource(R.string.pro_big_benefit_cloud_sync_title),
+                    desc = stringResource(R.string.pro_big_benefit_cloud_sync_desc),
+                )
+                PaywallBenefitRow(
+                    icon = Icons.Rounded.Radar,
+                    title = stringResource(R.string.pro_big_benefit_doctor_radar_title),
+                    desc = stringResource(R.string.pro_big_benefit_doctor_radar_desc),
                 )
                 PaywallBenefitRow(
                     icon = Icons.Rounded.Favorite,
-                    title = stringResource(R.string.pro_benefit_support_title),
-                    desc = stringResource(R.string.pro_benefit_support_desc),
-                )
-                PaywallBenefitRow(
-                    icon = Icons.Rounded.SupportAgent,
-                    title = stringResource(R.string.pro_benefit_private_support_title),
-                    desc = stringResource(R.string.pro_benefit_private_support_desc),
+                    title = stringResource(R.string.pro_big_benefit_debloater_support_title),
+                    desc = stringResource(R.string.pro_big_benefit_debloater_support_desc),
                 )
             }
         }

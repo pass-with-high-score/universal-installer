@@ -1,56 +1,46 @@
 package app.pwhs.updater.presentation
 
-import android.content.ClipData
 import android.content.Context
-import android.content.Intent
-import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.os.Build
-import androidx.core.content.FileProvider
+import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.pwhs.core.data.ApkMetadataReader
-import app.pwhs.updater.data.remote.AppDownloader
-import app.pwhs.updater.data.repo.AppUpdateRepository
-import app.pwhs.updater.domain.matcher.InstalledAppMatcher
-import app.pwhs.updater.domain.matcher.SmartAbiMatcher
-import app.pwhs.updater.domain.model.TrackedApp
-import app.pwhs.updater.domain.model.UpdateSourceType
-import app.pwhs.updater.domain.provider.GitHubReleaseProvider
-import app.pwhs.updater.domain.provider.UpdateSourceProvider
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import timber.log.Timber
-import java.io.File
-import java.util.concurrent.ConcurrentHashMap
-import androidx.datastore.preferences.core.edit
 import app.pwhs.core.R
 import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
+import app.pwhs.updater.data.local.UpdaterDatabase
+import app.pwhs.updater.data.remote.AppDownloader
+import app.pwhs.updater.data.repo.AppUpdateRepository
+import app.pwhs.updater.domain.backup.TrackedAppsBackupHelper
+import app.pwhs.updater.domain.model.TrackedApp
+import app.pwhs.updater.domain.provider.GitHubReleaseProvider
+import app.pwhs.updater.domain.provider.UpdateSourceProvider
+import app.pwhs.updater.domain.radar.CommunityUpdateRadarUseCase
 import app.pwhs.updater.domain.seed.DefaultAppSeeder
-import app.pwhs.updater.presentation.util.InstallerUtils
+import app.pwhs.updater.domain.usecase.AddTrackedAppUseCase
+import app.pwhs.updater.presentation.util.InstalledAppsLoader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import timber.log.Timber
 
 class UpdatesViewModel(
     private val repository: AppUpdateRepository,
     private val downloader: AppDownloader,
     private val context: Context,
     private val providers: List<UpdateSourceProvider> = listOf(GitHubReleaseProvider()),
+    private val radarUseCase: CommunityUpdateRadarUseCase = CommunityUpdateRadarUseCase(
+        context = context,
+        trackedAppDao = UpdaterDatabase.getInstance(context).trackedAppDao(),
+    ),
 ) : ViewModel() {
-
-    private val downloadJobs = ConcurrentHashMap<String, Job>()
-    private var updateAllJob: Job? = null
 
     private val _uiState = MutableStateFlow(UpdatesUiState())
     val uiState: StateFlow<UpdatesUiState> = _uiState.asStateFlow()
@@ -58,10 +48,23 @@ class UpdatesViewModel(
     private val _events = Channel<UpdatesUiEvent>(Channel.BUFFERED)
     val events: Flow<UpdatesUiEvent> = _events.receiveAsFlow()
 
+    private val addTrackedAppUseCase = AddTrackedAppUseCase(providers)
+    private val downloadDelegate = UpdatesDownloadDelegate(
+        scope = viewModelScope,
+        repository = repository,
+        downloader = downloader,
+        uiState = _uiState,
+        tokenResolver = ::getTokenForUrl,
+    )
+
+    private var radarScanJob: Job? = null
+    private var hasTriggeredInitialProRadarScan = false
+
     init {
         loadTrackedApps()
-        loadSourceTokens()
+        observePreferencesAndEntitlement()
         seedDefaultApps()
+        refreshRadarLocalState()
     }
 
     private fun loadTrackedApps() {
@@ -74,6 +77,7 @@ class UpdatesViewModel(
                     }
                     state.copy(trackedApps = apps, selectedAppForDetail = updatedDetail, isLoading = false)
                 }
+                refreshRadarLocalState()
             }
         }
     }
@@ -81,6 +85,50 @@ class UpdatesViewModel(
     fun refreshInstalledVersions() {
         viewModelScope.launch {
             repository.syncInstalledVersions()
+            refreshRadarLocalState()
+        }
+    }
+
+    private fun refreshRadarLocalState() {
+        viewModelScope.launch {
+            runCatching { radarUseCase.inspectLocalState() }
+                .onSuccess { summary ->
+                    _uiState.update { state ->
+                        state.copy(
+                            totalSideloadedCount = summary.totalSideloadedCount,
+                            hasRadarProAccess = summary.hasProOrTrialAccess,
+                            radarTierMaxApps = summary.maxAllowedForTier,
+                        )
+                    }
+                    if (summary.hasProOrTrialAccess && !hasTriggeredInitialProRadarScan && summary.totalSideloadedCount > 0) {
+                        hasTriggeredInitialProRadarScan = true
+                        scanCommunityRadar()
+                    }
+                }
+        }
+    }
+
+    fun scanCommunityRadar() {
+        if (radarScanJob?.isActive == true) return
+        radarScanJob = viewModelScope.launch {
+            _uiState.update { it.copy(isScanningRadar = true) }
+            try {
+                val summary = radarUseCase.scanSideloadedApps()
+                _uiState.update { state ->
+                    state.copy(
+                        radarUpdates = summary.updates,
+                        checkedSideloadedCount = summary.checkedCount,
+                        totalSideloadedCount = summary.totalSideloadedCount,
+                        hasRadarProAccess = summary.hasProOrTrialAccess,
+                        radarTierMaxApps = summary.maxAllowedForTier,
+                        hasScannedRadar = true,
+                        isScanningRadar = false,
+                    )
+                }
+            } catch (e: Exception) {
+                Timber.d(e, "Community radar scan failed silently")
+                _uiState.update { it.copy(isScanningRadar = false, hasScannedRadar = true) }
+            }
         }
     }
 
@@ -96,8 +144,6 @@ class UpdatesViewModel(
                 DefaultAppSeeder.markSeeded(context)
                 return@launch
             }
-            // Seed locally first so first launch always shows Universal Installer even if
-            // offline or GitHub API is rate-limited, then sync version & check release silently.
             val seedApp = DefaultAppSeeder.defaultSeedApp()
             repository.saveTrackedApp(seedApp)
             repository.syncInstalledVersions()
@@ -110,18 +156,26 @@ class UpdatesViewModel(
         }
     }
 
-    private fun loadSourceTokens() {
+    private fun observePreferencesAndEntitlement() {
         viewModelScope.launch {
             context.dataStore.data.collect { prefs ->
                 val gh = prefs[SharedPrefsKeys.GITHUB_PAT_TOKEN].orEmpty()
                 val gl = prefs[SharedPrefsKeys.GITLAB_PAT_TOKEN].orEmpty()
                 val cb = prefs[SharedPrefsKeys.CODEBERG_PAT_TOKEN].orEmpty()
+                val hasPro = CommunityUpdateRadarUseCase.hasProOrTrialAccess(prefs)
+                val tierMax = CommunityUpdateRadarUseCase.resolveTierMaxApps(hasPro)
                 _uiState.update {
                     it.copy(
                         githubToken = gh,
                         gitlabToken = gl,
                         codebergToken = cb,
+                        hasRadarProAccess = hasPro,
+                        radarTierMaxApps = tierMax,
                     )
+                }
+                if (hasPro && !hasTriggeredInitialProRadarScan && _uiState.value.totalSideloadedCount > 0) {
+                    hasTriggeredInitialProRadarScan = true
+                    scanCommunityRadar()
                 }
             }
         }
@@ -205,13 +259,16 @@ class UpdatesViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             _uiState.update { it.copy(isLoadingInstalledApps = true) }
             val trackedPkgSet = _uiState.value.trackedApps.map { it.packageName }.toSet()
-            val appList = app.pwhs.updater.presentation.util.InstalledAppsLoader.load(context, trackedPkgSet)
+            val appList = InstalledAppsLoader.load(context, trackedPkgSet)
             _uiState.update { it.copy(installedApps = appList, isLoadingInstalledApps = false) }
         }
     }
 
     fun checkAllUpdates() {
         if (_uiState.value.isChecking) return
+        if (_uiState.value.hasRadarProAccess) {
+            scanCommunityRadar()
+        }
         viewModelScope.launch {
             val apps = _uiState.value.trackedApps
             if (apps.isEmpty()) return@launch
@@ -283,8 +340,6 @@ class UpdatesViewModel(
         }
     }
 
-    private val addTrackedAppUseCase = app.pwhs.updater.domain.usecase.AddTrackedAppUseCase(providers)
-
     fun addTrackedAppFromUrl(
         context: Context,
         url: String,
@@ -319,15 +374,13 @@ class UpdatesViewModel(
         }
     }
 
-    fun exportTrackedAppsJson(): String {
-        return app.pwhs.updater.domain.backup.TrackedAppsBackupHelper.exportToJson(_uiState.value.trackedApps)
-    }
+    fun exportTrackedAppsJson(): String = TrackedAppsBackupHelper.exportToJson(_uiState.value.trackedApps)
 
     fun importTrackedAppsFromJson(jsonContent: String, onComplete: (Int) -> Unit) {
         viewModelScope.launch {
             _uiState.update { it.copy(isAdding = true) }
             try {
-                val imported = app.pwhs.updater.domain.backup.TrackedAppsBackupHelper.importFromJson(jsonContent)
+                val imported = TrackedAppsBackupHelper.importFromJson(jsonContent)
                 for (app in imported) {
                     repository.saveTrackedApp(app)
                 }
@@ -347,150 +400,14 @@ class UpdatesViewModel(
         }
     }
 
-    fun cancelDownload(packageName: String) {
-        downloadJobs.remove(packageName)?.cancel()
-        _uiState.update { it.copy(downloadProgressMap = it.downloadProgressMap - packageName) }
-    }
+    fun cancelDownload(packageName: String) = downloadDelegate.cancelDownload(packageName)
 
     fun downloadAndInstall(
         context: Context,
         app: TrackedApp,
         apiToken: String? = null,
         onComplete: (() -> Unit)? = null,
-    ) {
-        val downloadUrl = app.latestDownloadUrl ?: return
-        if (downloadJobs[app.packageName]?.isActive == true) return
-        val token = apiToken?.takeIf { it.isNotBlank() } ?: getTokenForUrl(app.sourceUrl)
+    ) = downloadDelegate.downloadAndInstall(context, app, apiToken, onComplete)
 
-        val job = viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    downloadProgressMap = it.downloadProgressMap + (app.packageName to AppDownloadProgress(packageName = app.packageName))
-                )
-            }
-            try {
-                val downloadResult = downloader.downloadApk(
-                    downloadUrl = downloadUrl,
-                    packageName = app.packageName,
-                    versionName = app.latestVersionName ?: "latest",
-                    apiToken = token,
-                    onProgress = { written, total, speed, eta ->
-                        val fraction = if (total > 0) (written.toFloat() / total).coerceIn(0f, 1f) else 0f
-                        val progress = AppDownloadProgress(
-                            packageName = app.packageName,
-                            progress = fraction,
-                            bytesDownloaded = written,
-                            totalBytes = total,
-                            speedBytesPerSec = speed,
-                            etaSeconds = eta,
-                        )
-                        _uiState.update {
-                            it.copy(downloadProgressMap = it.downloadProgressMap + (app.packageName to progress))
-                        }
-                    },
-                )
-
-                val apkFile = downloadResult.getOrNull()
-                if (apkFile != null && apkFile.exists()) {
-                    handleDownloadedApk(context, app, apkFile, onComplete)
-                } else {
-                    _uiState.update { it.copy(error = "Download failed") }
-                }
-            } catch (e: CancellationException) {
-                // User cancelled or replaced job; clean up state silently
-            } catch (e: Exception) {
-                Timber.e(e, "Download and install failed for ${app.packageName}")
-                _uiState.update { it.copy(error = e.message ?: "Download failed") }
-            } finally {
-                downloadJobs.remove(app.packageName)
-                _uiState.update { it.copy(downloadProgressMap = it.downloadProgressMap - app.packageName) }
-            }
-        }
-        downloadJobs[app.packageName] = job
-    }
-
-    fun updateAll(context: Context, apiToken: String? = null) {
-        val appsToUpdate = _uiState.value.trackedApps.filter { it.hasUpdate && !it.latestDownloadUrl.isNullOrBlank() }
-        if (appsToUpdate.isEmpty() || _uiState.value.isUpdatingAll) return
-
-        updateAllJob?.cancel()
-        updateAllJob = viewModelScope.launch {
-            _uiState.update { it.copy(isUpdatingAll = true) }
-            try {
-                for (app in appsToUpdate) {
-                    val downloadUrl = app.latestDownloadUrl ?: continue
-                    val token = apiToken?.takeIf { it.isNotBlank() } ?: getTokenForUrl(app.sourceUrl)
-                    _uiState.update {
-                        it.copy(
-                            downloadProgressMap = it.downloadProgressMap + (app.packageName to AppDownloadProgress(packageName = app.packageName))
-                        )
-                    }
-
-                    try {
-                        val result = downloader.downloadApk(
-                            downloadUrl = downloadUrl,
-                            packageName = app.packageName,
-                            versionName = app.latestVersionName ?: "latest",
-                            apiToken = token,
-                            onProgress = { written, total, speed, eta ->
-                                val fraction = if (total > 0) (written.toFloat() / total).coerceIn(0f, 1f) else 0f
-                                val progress = AppDownloadProgress(
-                                    packageName = app.packageName,
-                                    progress = fraction,
-                                    bytesDownloaded = written,
-                                    totalBytes = total,
-                                    speedBytesPerSec = speed,
-                                    etaSeconds = eta,
-                                )
-                                _uiState.update {
-                                    it.copy(downloadProgressMap = it.downloadProgressMap + (app.packageName to progress))
-                                }
-                            },
-                        )
-
-                        val apkFile = result.getOrNull()
-                        if (apkFile != null && apkFile.exists()) {
-                            handleDownloadedApk(context, app, apkFile)
-                        }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Timber.e(e, "Batch update failed for ${app.packageName}")
-                    } finally {
-                        _uiState.update { it.copy(downloadProgressMap = it.downloadProgressMap - app.packageName) }
-                    }
-                }
-            } catch (e: CancellationException) {
-                // Batch update cancelled
-            } finally {
-                _uiState.update { it.copy(isUpdatingAll = false) }
-            }
-        }
-    }
-
-    private suspend fun handleDownloadedApk(
-        context: Context,
-        app: TrackedApp,
-        apkFile: File,
-        onComplete: (() -> Unit)? = null,
-    ) {
-        val metadataReader = ApkMetadataReader(context)
-        val metadata = metadataReader.readMetadata(Uri.fromFile(apkFile), isBundle = false)
-        if (metadata != null && metadata.packageName.isNotBlank()) {
-            val realPkg = metadata.packageName
-            val realName = metadata.appName.ifBlank { app.appName }
-            if (app.packageName != realPkg) {
-                repository.removeTrackedApp(app.packageName)
-                val updatedApp = app.copy(packageName = realPkg, appName = realName)
-                repository.saveTrackedApp(updatedApp)
-            } else if (app.appName != realName) {
-                val updatedApp = app.copy(appName = realName)
-                repository.saveTrackedApp(updatedApp)
-            }
-        }
-        withContext(Dispatchers.Main) {
-            InstallerUtils.launchInstallerForFile(context, apkFile)
-            onComplete?.invoke()
-        }
-    }
+    fun updateAll(context: Context, apiToken: String? = null) = downloadDelegate.updateAll(context, apiToken)
 }
