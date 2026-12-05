@@ -60,8 +60,9 @@ class VirusDetecScanner(
             if (trialExp > VirusTotalQuotaStore.currentTrueTimeMillis()) return true
             val hashes = VirusTotalQuotaStore.parseAppShieldHashesToday(prefs)
             val normalized = sha256.trim().lowercase(Locale.US)
+            val limit = VirusTotalKeyManager.getAppShieldDailyLimit()
             if (normalized.isNotBlank() && normalized in hashes) true
-            else hashes.size < VirusTotalKeyManager.DEFAULT_APPSHIELD_DAILY_LIMIT
+            else hashes.size < limit
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -72,6 +73,15 @@ class VirusDetecScanner(
     private suspend fun recordBuiltInQuotaUsed(context: Context, sha256: String) {
         if (!VirusTotalKeyManager.isProUser(context)) {
             VirusTotalQuotaStore.recordAppShieldHashUsed(context, sha256)
+        }
+    }
+
+    private suspend fun syncQuotaExhaustedIfRateLimited(context: Context, error: ScanError) {
+        if (error is ScanError.RateLimited && !VirusTotalKeyManager.isProUser(context)) {
+            VirusTotalQuotaStore.markAppShieldQuotaExhausted(
+                context = context,
+                dailyLimit = VirusTotalKeyManager.getAppShieldDailyLimit(),
+            )
         }
     }
 
@@ -120,8 +130,11 @@ class VirusDetecScanner(
             report?.toSecurityScanResult(providerId = ScannerProviderId.VIRUSDETEC)
                 ?.copy(isPrecheckOnly = isPrecheck)
         }.recoverCatching { t ->
-            if (t is ScanErrorException) throw t
-            throw mapExceptionToScanException(t)
+            val mapped = if (t is ScanErrorException) t else mapExceptionToScanException(t)
+            if (mapped is ScanErrorException) {
+                syncQuotaExhaustedIfRateLimited(context, mapped.error)
+            }
+            throw mapped
         }
     }
 
@@ -203,7 +216,9 @@ class VirusDetecScanner(
             send(ScanStep.Uploading(progressPercent = 0, bytesUploaded = 0L, totalBytes = tempFile.length()))
             val ticketRes = service.createUploadTicket(sha256, tempFile.length(), options.preferredLanguage)
             if (ticketRes.isFailure) {
-                send(ScanStep.Failed(mapExceptionToScanError(ticketRes.exceptionOrNull())))
+                val err = mapExceptionToScanError(ticketRes.exceptionOrNull())
+                syncQuotaExhaustedIfRateLimited(context, err)
+                send(ScanStep.Failed(err))
                 return@channelFlow
             }
             val ticket = ticketRes.getOrThrow()
@@ -213,7 +228,9 @@ class VirusDetecScanner(
                 trySend(ScanStep.Uploading(progressPercent = pct, bytesUploaded = sent, totalBytes = tempFile.length()))
             }
             if (uploadRes.isFailure) {
-                send(ScanStep.Failed(mapExceptionToScanError(uploadRes.exceptionOrNull())))
+                val err = mapExceptionToScanError(uploadRes.exceptionOrNull())
+                syncQuotaExhaustedIfRateLimited(context, err)
+                send(ScanStep.Failed(err))
                 return@channelFlow
             }
 
@@ -224,14 +241,19 @@ class VirusDetecScanner(
                 appName = metadata.appName,
             )
             if (startRes.isFailure) {
-                send(ScanStep.Failed(mapExceptionToScanError(startRes.exceptionOrNull())))
+                val err = mapExceptionToScanError(startRes.exceptionOrNull())
+                syncQuotaExhaustedIfRateLimited(context, err)
+                send(ScanStep.Failed(err))
                 return@channelFlow
             }
+
+            // Record quota immediately once the server accepts startScan (not waiting for SSE COMPLETED)
+            // so cancellations or stream drops cannot cause local/server quota drift.
+            recordBuiltInQuotaUsed(context, sha256)
 
             service.watchScanStream(ticket.jobId, options.preferredLanguage).collect { update ->
                 when (update.status) {
                     "COMPLETED" -> {
-                        recordBuiltInQuotaUsed(context, sha256)
                         val finalResult = update.report?.toSecurityScanResult(providerId) ?: SecurityScanResult(
                             providerId = ScannerProviderId.VIRUSDETEC,
                             sha256 = sha256,
@@ -240,7 +262,9 @@ class VirusDetecScanner(
                         send(ScanStep.Completed(finalResult))
                     }
                     "FAILED" -> {
-                        send(ScanStep.Failed(mapErrorCodeToScanError(update.errorCode, update.message)))
+                        val err = mapErrorCodeToScanError(update.errorCode, update.message)
+                        syncQuotaExhaustedIfRateLimited(context, err)
+                        send(ScanStep.Failed(err))
                     }
                     else -> {
                         send(ScanStep.Analyzing(progressPercent = update.progressPercent, stageDescription = update.message))

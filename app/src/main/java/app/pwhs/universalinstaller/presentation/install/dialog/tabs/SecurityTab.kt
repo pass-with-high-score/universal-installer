@@ -46,6 +46,8 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.securityTab(
     hasCustomKey: Boolean = false,
     onCheckVirusTotal: () -> Unit,
     onOpenDetail: (() -> Unit)? = null,
+    onOpenScanProgress: (() -> Unit)? = null,
+    onOpenQuotaSheet: (() -> Unit)? = null,
 ) {
     // 0. Update Inspector (Signature & Permission Diff)
     if (apkInfo.isUpdateInstalled) {
@@ -134,12 +136,23 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.securityTab(
                         VtStatus.UPLOADING,
                         VtStatus.QUEUED,
                         VtStatus.ANALYZING,
-                    ) -> Unit
-                    isPrecheckClean && !isTooLarge -> onCheckVirusTotal()
+                    ) -> onOpenScanProgress?.invoke()
+                    vtResult?.status in listOf(
+                        VtStatus.RATE_LIMITED,
+                        VtStatus.NO_API_KEY,
+                        VtStatus.INVALID_API_KEY,
+                    ) -> onOpenQuotaSheet?.invoke()
+                    isPrecheckClean && !isTooLarge -> {
+                        onCheckVirusTotal()
+                        onOpenScanProgress?.invoke()
+                    }
                     vtResult?.status in listOf(VtStatus.CLEAN, VtStatus.MALICIOUS, VtStatus.SUSPICIOUS) -> {
                         onOpenDetail?.invoke()
                     }
-                    else -> onCheckVirusTotal()
+                    else -> {
+                        onCheckVirusTotal()
+                        onOpenScanProgress?.invoke()
+                    }
                 }
             },
         )

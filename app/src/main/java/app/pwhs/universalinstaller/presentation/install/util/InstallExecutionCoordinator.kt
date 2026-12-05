@@ -121,6 +121,7 @@ object InstallExecutionCoordinator {
             val callback: suspend () -> Unit = {
                 if (hasZipObbs || hasAttachedObbs) {
                     app.pwhs.universalinstaller.domain.stats.UserStatsTracker.recordObbInstall(application)
+                    app.pwhs.universalinstaller.review.ReviewGate.markComplexInstall(application)
                     onCopyObbs(originalUri, obbEntries, attachedObbs, pkg.orEmpty(), appName)
                 }
                 if (dex2oatEnabled && isPrivilegedBackend && !pkg.isNullOrBlank()) {

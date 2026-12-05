@@ -53,6 +53,9 @@ internal fun AppListLayout(
             ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            item(key = "trial_expired_banner") {
+                app.pwhs.universalinstaller.presentation.pro.components.TrialExpiredBanner()
+            }
             if (groupBy == GroupBy.Installer) {
                 // Group-by-installer view. We compute the bucket label per app
                 // (known store → display name; everything else → sideload), then

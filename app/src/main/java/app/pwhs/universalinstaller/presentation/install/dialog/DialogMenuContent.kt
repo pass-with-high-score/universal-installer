@@ -145,6 +145,8 @@ fun DialogMenuContent(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showVtDetailSheet by remember { mutableStateOf(false) }
+    var showScanProgressSheet by remember { mutableStateOf(false) }
+    var showQuotaSheet by remember { mutableStateOf(false) }
     
     val prefs by context.dataStore.data.collectAsState(initial = null)
     val vtDisabled = prefs?.get(PreferencesKeys.DISABLE_VIRUSTOTAL) ?: false
@@ -358,6 +360,8 @@ fun DialogMenuContent(
                         hasCustomKey = hasCustomKey,
                         onCheckVirusTotal = onCheckVirusTotal,
                         onOpenDetail = { showVtDetailSheet = true },
+                        onOpenScanProgress = { showScanProgressSheet = true },
+                        onOpenQuotaSheet = { showQuotaSheet = true },
                     )
                     2 -> advancedTab(
                         apkInfo = apkInfo,
@@ -451,13 +455,20 @@ fun DialogMenuContent(
         
         Spacer(modifier = Modifier.height(16.dp)) // Padding from card bottom
 
-        if (showVtDetailSheet && !vtDisabled && apkInfo.vtResult != null) {
-            VirusTotalDetailSheet(
-                vt = apkInfo.vtResult,
-                apkInfo = apkInfo,
-                onDismiss = { showVtDetailSheet = false },
-            )
-        }
+        DialogMenuSecuritySheets(
+            apkInfo = apkInfo,
+            vtDisabled = vtDisabled,
+            showDetailSheet = showVtDetailSheet,
+            showScanProgressSheet = showScanProgressSheet,
+            showQuotaSheet = showQuotaSheet,
+            onDismissDetail = { showVtDetailSheet = false },
+            onOpenDetail = { showVtDetailSheet = true },
+            onDismissScanProgress = { showScanProgressSheet = false },
+            onOpenScanProgress = { showScanProgressSheet = true },
+            onDismissQuota = { showQuotaSheet = false },
+            onInstall = onInstall,
+            onCheckVirusTotal = onCheckVirusTotal,
+        )
     }
 }
 

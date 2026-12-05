@@ -324,8 +324,12 @@ fun DialogInstallContent(
                             detectTapGestures(onTap = { /* consume clicks */ })
                         },
                     shape = if (isSheet) FLOATING_SHEET_SHAPE else AlertDialogDefaults.shape,
-                    color = if (darkTheme && amoledMode) Color.Black else AlertDialogDefaults.containerColor,
-                    tonalElevation = if (darkTheme && amoledMode) 0.dp else if (isSheet) BottomSheetDefaults.Elevation else AlertDialogDefaults.TonalElevation,
+                    color = when {
+                        darkTheme && amoledMode -> Color.Black
+                        darkTheme -> androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLow
+                        else -> androidx.compose.material3.MaterialTheme.colorScheme.surface
+                    },
+                    tonalElevation = 0.dp,
                     shadowElevation = if (isSheet) 8.dp else 12.dp,
                     border = if (darkTheme && amoledMode) BorderStroke(1.dp, Color(0xFF262626)) else null,
                 ) {
@@ -394,6 +398,7 @@ fun DialogInstallContent(
                             onMergeSplits = onMergeSplits,
                             uiStyle = uiStyle,
                             onChangeEngine = { showEnginePicker = true },
+                            onOpenSecurity = { viewModel.dialogShowMenu(initialTab = 1) },
                             onOpenAdvanced = { viewModel.dialogShowMenu(initialTab = 2) },
                             onOpenDetails = { viewModel.dialogShowMenu(initialTab = 0) },
                         )

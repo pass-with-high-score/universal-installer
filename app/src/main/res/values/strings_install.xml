@@ -533,4 +533,26 @@
     <string name="source_download_preparing">Connecting…</string>
     <string name="source_download_paused">Paused</string>
     <string name="source_download_threads">%1$dx</string>
+
+    <!-- Soft Review Card -->
+    <string name="review_card_title">Installed smoothly?</string>
+    <string name="review_card_subtitle">Support Universal Installer with a quick rating on Google Play.</string>
+    <string name="review_card_rate_btn">Rate 5★</string>
+    <string name="review_card_report_btn">Report issue</string>
+    <string name="review_card_later_btn">Not now</string>
+
+    <!-- Growth & UX v2.1.x: Contextual Paywall, Milestone Celebration & Default Installer -->
+    <string name="dialog_quick_check_auto_scan_pro">Auto-scan with Pro</string>
+    <string name="pro_trial_expired_banner_title">Your free Pro trial has ended</string>
+    <string name="pro_trial_expired_banner_desc">Keep unlimited Auto-scan &amp; Pro features — unlock Pro anytime.</string>
+    <string name="pro_trial_expired_banner_cta">Upgrade Pro</string>
+    <string name="milestone_celebration_title">Milestone %1$d Unlocked!</string>
+    <string name="milestone_celebration_subtitle">You unlocked %1$d milestones and earned +%2$dh of Free Pro.</string>
+    <string name="milestone_celebration_reward_badge">+%1$dh Free Pro Reward</string>
+    <string name="milestone_celebration_claim_cta">Claim Free Pro Reward</string>
+    <string name="milestone_celebration_view_all">View Milestones</string>
+    <string name="milestone_celebration_claimed_toast">Claimed +%1$dh of Free Pro!</string>
+    <string name="default_installer_prompt_title">Set as default APK installer</string>
+    <string name="default_installer_prompt_desc">Open .apk &amp; .xapk files directly with Universal Installer in one tap.</string>
+    <string name="default_installer_prompt_cta">Set as Default</string>
 </resources>

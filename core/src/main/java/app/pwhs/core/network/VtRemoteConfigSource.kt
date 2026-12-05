@@ -19,6 +19,13 @@ interface VtRemoteConfigSource {
     fun getNewUserProTrialDays(): Int = 3
     fun isMilestoneProTrialEnabled(): Boolean = true
     fun getMilestoneProTrialHours(): Int = 24
+    fun getReviewMinAgeDays(): Int = 0
+    fun getReviewMinInstallsApk(): Int = 2
+    fun getReviewMinInstallsComplex(): Int = 1
+    fun getReviewMinGapDays(): Int = 30
+    fun getReviewMaxPrompts(): Int = 5
+    fun isReviewCustomUiEnabled(): Boolean = true
+    fun isReviewDialogTriggerEnabled(): Boolean = true
 }
 
 object NoOpVtRemoteConfigSource : VtRemoteConfigSource {
@@ -28,4 +35,11 @@ object NoOpVtRemoteConfigSource : VtRemoteConfigSource {
     override fun getNewUserProTrialDays(): Int = 0
     override fun isMilestoneProTrialEnabled(): Boolean = false
     override fun getMilestoneProTrialHours(): Int = 0
+    override fun getReviewMinAgeDays(): Int = 0
+    override fun getReviewMinInstallsApk(): Int = 2
+    override fun getReviewMinInstallsComplex(): Int = 1
+    override fun getReviewMinGapDays(): Int = 30
+    override fun getReviewMaxPrompts(): Int = 5
+    override fun isReviewCustomUiEnabled(): Boolean = false
+    override fun isReviewDialogTriggerEnabled(): Boolean = false
 }

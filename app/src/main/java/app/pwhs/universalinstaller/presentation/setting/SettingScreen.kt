@@ -331,6 +331,7 @@ private fun SettingUi(
                 "privacy", "analytics", "crash", "data", "telemetry",
             )
             val aboutLabels = listOf(stringResource(R.string.help_title), "help", "tutorial",
+                stringResource(R.string.setting_rate_title), "rate", "review", "star", "play store",
                 "about", "diagnostics",
                 stringResource(R.string.setting_section_about),
             )

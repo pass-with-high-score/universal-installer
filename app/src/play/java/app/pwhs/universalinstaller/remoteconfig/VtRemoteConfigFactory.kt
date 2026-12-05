@@ -37,12 +37,27 @@ private class FirebaseVtRemoteConfigSource(isDebug: Boolean) : VtRemoteConfigSou
                     VirusTotalKeyManager.RC_KEY_NEW_USER_PRO_TRIAL_DAYS to 3L,
                     VirusTotalKeyManager.RC_KEY_MILESTONE_PRO_TRIAL_ENABLED to false,
                     VirusTotalKeyManager.RC_KEY_MILESTONE_PRO_TRIAL_HOURS to 24L,
+                    VirusTotalKeyManager.RC_KEY_REVIEW_MIN_AGE_DAYS to 0L,
+                    VirusTotalKeyManager.RC_KEY_REVIEW_MIN_INSTALLS_APK to 2L,
+                    VirusTotalKeyManager.RC_KEY_REVIEW_MIN_INSTALLS_COMPLEX to 1L,
+                    VirusTotalKeyManager.RC_KEY_REVIEW_MIN_GAP_DAYS to 30L,
+                    VirusTotalKeyManager.RC_KEY_REVIEW_MAX_PROMPTS to 5L,
+                    VirusTotalKeyManager.RC_KEY_REVIEW_CUSTOM_UI_ENABLED to true,
+                    VirusTotalKeyManager.RC_KEY_REVIEW_DIALOG_TRIGGER_ENABLED to true,
                 )
             )
             rc.fetchAndActivate().addOnCompleteListener { task ->
                 fetchAttempted = task.isSuccessful
+                syncAbTrialUserProperties()
             }
         }
+    }
+
+    private fun syncAbTrialUserProperties() {
+        app.pwhs.core.telemetry.AnalyticsHelper.updateAbTrialProperties(
+            trialEnabled = isNewUserProTrialEnabled(),
+            trialDays = getNewUserProTrialDays(),
+        )
     }
 
     override suspend fun ensureFetched() {
@@ -54,6 +69,7 @@ private class FirebaseVtRemoteConfigSource(isDebug: Boolean) : VtRemoteConfigSou
             suspendCancellableCoroutine { cont ->
                 rc.fetchAndActivate().addOnCompleteListener { task ->
                     fetchAttempted = task.isSuccessful
+                    syncAbTrialUserProperties()
                     if (cont.isActive) cont.resume(Unit)
                 }
             }
@@ -89,5 +105,47 @@ private class FirebaseVtRemoteConfigSource(isDebug: Boolean) : VtRemoteConfigSou
         return runCatching {
             remoteConfig?.getLong(VirusTotalKeyManager.RC_KEY_MILESTONE_PRO_TRIAL_HOURS)?.toInt()?.takeIf { it > 0 } ?: 24
         }.getOrDefault(24)
+    }
+
+    override fun getReviewMinAgeDays(): Int {
+        return runCatching {
+            remoteConfig?.getLong(VirusTotalKeyManager.RC_KEY_REVIEW_MIN_AGE_DAYS)?.toInt()?.coerceAtLeast(0) ?: 0
+        }.getOrDefault(0)
+    }
+
+    override fun getReviewMinInstallsApk(): Int {
+        return runCatching {
+            remoteConfig?.getLong(VirusTotalKeyManager.RC_KEY_REVIEW_MIN_INSTALLS_APK)?.toInt()?.coerceAtLeast(1) ?: 2
+        }.getOrDefault(2)
+    }
+
+    override fun getReviewMinInstallsComplex(): Int {
+        return runCatching {
+            remoteConfig?.getLong(VirusTotalKeyManager.RC_KEY_REVIEW_MIN_INSTALLS_COMPLEX)?.toInt()?.coerceAtLeast(1) ?: 1
+        }.getOrDefault(1)
+    }
+
+    override fun getReviewMinGapDays(): Int {
+        return runCatching {
+            remoteConfig?.getLong(VirusTotalKeyManager.RC_KEY_REVIEW_MIN_GAP_DAYS)?.toInt()?.coerceAtLeast(1) ?: 30
+        }.getOrDefault(30)
+    }
+
+    override fun getReviewMaxPrompts(): Int {
+        return runCatching {
+            remoteConfig?.getLong(VirusTotalKeyManager.RC_KEY_REVIEW_MAX_PROMPTS)?.toInt()?.coerceAtLeast(1) ?: 5
+        }.getOrDefault(5)
+    }
+
+    override fun isReviewCustomUiEnabled(): Boolean {
+        return runCatching {
+            remoteConfig?.getBoolean(VirusTotalKeyManager.RC_KEY_REVIEW_CUSTOM_UI_ENABLED) ?: true
+        }.getOrDefault(true)
+    }
+
+    override fun isReviewDialogTriggerEnabled(): Boolean {
+        return runCatching {
+            remoteConfig?.getBoolean(VirusTotalKeyManager.RC_KEY_REVIEW_DIALOG_TRIGGER_ENABLED) ?: true
+        }.getOrDefault(true)
     }
 }

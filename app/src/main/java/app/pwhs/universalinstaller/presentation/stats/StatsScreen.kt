@@ -61,6 +61,7 @@ import app.pwhs.universalinstaller.presentation.stats.components.StorageFormatsC
 import app.pwhs.universalinstaller.presentation.stats.components.TopInstalledAppsCard
 import app.pwhs.universalinstaller.presentation.stats.components.UserRankBannerCard
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun StatsScreen(
@@ -75,10 +76,27 @@ fun StatsScreen(
     val milestoneRewardEnabled by viewModel.milestoneRewardEnabled.collectAsState()
     val claimingTierId by viewModel.claimingTierId.collectAsState()
     val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val isStoreUser = remember(context) {
         InstallationSourceHelper.isInstalledFromStore(context, isStoreFlavor = BuildConfig.FLAVOR == "play")
     }
     var activeTab by rememberSaveable { mutableIntStateOf(if (isStoreUser) initialTab else 0) }
+    var showSoftReviewCard by remember { androidx.compose.runtime.mutableStateOf(false) }
+
+    LaunchedEffect(isStoreUser, summary.unlockedCount) {
+        if (isStoreUser && summary.unlockedCount >= 1) {
+            val eligible = app.pwhs.universalinstaller.review.ReviewGate.isSoftCardEligible(
+                context = context,
+                requireInstallThreshold = false,
+            )
+            if (eligible) {
+                app.pwhs.universalinstaller.review.AppReview.prepare()
+            }
+            showSoftReviewCard = eligible
+        } else {
+            showSoftReviewCard = false
+        }
+    }
 
     LaunchedEffect(isStoreUser) {
         if (isStoreUser && initialTab == 1) {
@@ -292,6 +310,44 @@ fun StatsScreen(
                             baseRewardHours = viewModel.baseRewardHours,
                             claimingTierId = claimingTierId,
                             onClaimTier = viewModel::claimRewardTier,
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp)
+                                .animateItem(),
+                        )
+                    }
+                }
+
+                if (isStoreUser && showSoftReviewCard && summary.unlockedCount >= 1) {
+                    item(key = "milestone_soft_review_card") {
+                        app.pwhs.universalinstaller.review.SoftReviewCard(
+                            compact = false,
+                            onRateClick = {
+                                showSoftReviewCard = false
+                                val activity = context as? android.app.Activity
+                                if (activity != null) {
+                                    scope.launch {
+                                        app.pwhs.universalinstaller.review.ReviewLauncher.handleSoftRateClick(
+                                            activity = activity,
+                                            source = "soft_card_milestone",
+                                        )
+                                    }
+                                } else {
+                                    app.pwhs.universalinstaller.review.ReviewLauncher.openPlayStoreForReview(context)
+                                }
+                            },
+                            onReportIssueClick = {
+                                showSoftReviewCard = false
+                                scope.launch {
+                                    app.pwhs.universalinstaller.review.ReviewGate.recordSoftPromptDismissed(context)
+                                }
+                                app.pwhs.universalinstaller.review.ReviewLauncher.openFeedbackChannel(context)
+                            },
+                            onDismissClick = {
+                                showSoftReviewCard = false
+                                scope.launch {
+                                    app.pwhs.universalinstaller.review.ReviewGate.recordSoftPromptDismissed(context)
+                                }
+                            },
                             modifier = Modifier
                                 .padding(horizontal = 16.dp)
                                 .animateItem(),

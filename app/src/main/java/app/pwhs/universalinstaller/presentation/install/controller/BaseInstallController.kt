@@ -433,7 +433,9 @@ abstract class BaseInstallController(
             // activity restoring the session. The unique session ID makes the history write the
             // one atomic completion claim they share, so its downstream count stays one too.
             if (rowId != -1L) {
-                if (success) ReviewGate.recordSuccessfulInstall(context)
+                val isSplitBundle = sessionData.uris.size > 1 ||
+                    app.pwhs.universalinstaller.domain.stats.UserStatsTracker.isSplitFileName(sessionData.name)
+                if (success) ReviewGate.recordSuccessfulInstall(context, isComplexInstall = isSplitBundle)
                 app.pwhs.universalinstaller.domain.stats.UserStatsTracker.recordInstallResult(
                     context = context,
                     fileName = sessionData.name,
@@ -441,8 +443,7 @@ abstract class BaseInstallController(
                     success = success,
                     operationType = sessionData.operationType,
                     installerMode = sessionData.installerMode,
-                    isSplitBundle = sessionData.uris.size > 1 ||
-                        app.pwhs.universalinstaller.domain.stats.UserStatsTracker.isSplitFileName(sessionData.name),
+                    isSplitBundle = isSplitBundle,
                 )
             }
         } catch (e: Exception) {

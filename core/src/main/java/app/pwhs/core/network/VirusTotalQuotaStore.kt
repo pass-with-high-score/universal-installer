@@ -200,4 +200,34 @@ object VirusTotalQuotaStore {
             Timber.w(e, "Failed to persist AppShield hash usage")
         }
     }
+
+    /**
+     * Syncs local AppShield daily quota to exhausted when the backend returns HTTP 429 / RATE_LIMITED,
+     * preventing UI mismatch where the quota sheet reports remaining scans despite server rejection.
+     */
+    suspend fun markAppShieldQuotaExhausted(context: Context, dailyLimit: Int) {
+        val target = dailyLimit.coerceAtLeast(1)
+        try {
+            val today = todayString()
+            val now = currentTrueTimeMillis()
+            context.dataStore.edit { prefs ->
+                val current = parseAppShieldHashesToday(prefs, today).toMutableSet()
+                var idx = 1
+                while (current.size < target) {
+                    current.add("server_limit_$idx")
+                    idx++
+                }
+                prefs[SharedPrefsKeys.APPSHIELD_USAGE_DAY] = today
+                prefs[SharedPrefsKeys.APPSHIELD_SCANNED_HASHES] = current.joinToString(",")
+                val lastMax = prefs[SharedPrefsKeys.QUOTA_LAST_MAX_RECORDED_TIMESTAMP] ?: 0L
+                if (now > lastMax) {
+                    prefs[SharedPrefsKeys.QUOTA_LAST_MAX_RECORDED_TIMESTAMP] = now
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to mark AppShield quota exhausted")
+        }
+    }
 }

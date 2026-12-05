@@ -9,10 +9,13 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Android
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,8 +34,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.res.stringResource
 import app.pwhs.universalinstaller.R
+import app.pwhs.universalinstaller.presentation.install.dialog.components.DialogPill
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Security
+import kotlinx.coroutines.launch
 import app.pwhs.universalinstaller.presentation.install.AttachedObb
 import app.pwhs.universalinstaller.presentation.install.DialogStage
 import app.pwhs.universalinstaller.presentation.install.DialogTarget
@@ -68,6 +73,7 @@ fun generateDialogParams(
     onMergeSplits: (() -> Unit)? = null,
     uiStyle: app.pwhs.universalinstaller.domain.model.InstallUiStyle = app.pwhs.universalinstaller.domain.model.InstallUiStyle.Dialog,
     onChangeEngine: (() -> Unit)? = null,
+    onOpenSecurity: (() -> Unit)? = null,
     onOpenAdvanced: (() -> Unit)? = null,
     onOpenDetails: (() -> Unit)? = null,
 ): DialogParams {
@@ -110,32 +116,58 @@ fun generateDialogParams(
             } else {
                 DialogParams(
                     icon = DialogInnerParams("icon_${info.packageName}") {
-                        AnimatedContent(
-                            targetState = info.icon,
-                            transitionSpec = {
-                                fadeIn(tween(300)) togetherWith fadeOut(tween(150))
-                            },
-                            label = "IconAnimation",
-                        ) { drawable ->
-                            Box(
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            app.pwhs.universalinstaller.presentation.composable.InstallerModeBadge(
+                                compact = true,
+                                modifier = Modifier.align(Alignment.TopStart),
+                            )
+                            androidx.compose.material3.Surface(
+                                onClick = onMenu,
+                                shape = androidx.compose.foundation.shape.CircleShape,
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 modifier = Modifier
-                                    .size(64.dp)
-                                    .clip(RoundedCornerShape(16.dp)),
-                                contentAlignment = Alignment.Center
+                                    .align(Alignment.TopEnd)
+                                    .size(32.dp),
                             ) {
-                                if (drawable != null) {
-                                    Image(
-                                        bitmap = drawable.toBitmap(128, 128).asImageBitmap(),
-                                        contentDescription = info.appName,
-                                        modifier = Modifier.fillMaxSize(),
-                                    )
-                                } else {
+                                Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Android,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(64.dp),
-                                        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                                        imageVector = Icons.Rounded.Info,
+                                        contentDescription = stringResource(R.string.dialog_menu_details),
+                                        modifier = Modifier.size(18.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
+                                }
+                            }
+                            AnimatedContent(
+                                targetState = info.icon,
+                                transitionSpec = {
+                                    fadeIn(tween(300)) togetherWith fadeOut(tween(150))
+                                },
+                                label = "IconAnimation",
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .padding(top = 12.dp),
+                            ) { drawable ->
+                                Box(
+                                    modifier = Modifier
+                                        .size(64.dp)
+                                        .clip(RoundedCornerShape(16.dp)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    if (drawable != null) {
+                                        Image(
+                                            bitmap = drawable.toBitmap(128, 128).asImageBitmap(),
+                                            contentDescription = info.appName,
+                                            modifier = Modifier.fillMaxSize(),
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Android,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(64.dp),
+                                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -161,6 +193,7 @@ fun generateDialogParams(
                             installedVersionCode = info.installedVersionCode,
                             onInstall = onInstall,
                             onMenu = onMenu,
+                            onOpenSecurity = onOpenSecurity ?: onMenu,
                             onCancel = onCancel,
                             onUnblock = onUnblock,
                             onCheckVirusTotal = onCheckVirusTotal,
@@ -246,11 +279,43 @@ fun generateDialogParams(
                 DialogParams(
                     content = DialogInnerParams("success_${dialogTarget.sessionId}") {
                         val context = LocalContext.current
+                        val scope = androidx.compose.runtime.rememberCoroutineScope()
+                        var showSoftReviewCard by remember(dialogTarget.sessionId) { mutableStateOf(false) }
+                        var nativeReviewLaunched by remember(dialogTarget.sessionId) { mutableStateOf(false) }
                         var canOpen by remember(dialogTarget.packageName) {
                             mutableStateOf(
                                 dialogTarget.packageName.isNotBlank() &&
                                         context.packageManager.getLaunchIntentForPackage(dialogTarget.packageName) != null
                             )
+                        }
+                        LaunchedEffect(dialogTarget.sessionId) {
+                            if (!app.pwhs.universalinstaller.review.ReviewGate.isDialogTriggerEnabled()) {
+                                return@LaunchedEffect
+                            }
+                            if (app.pwhs.universalinstaller.review.ReviewGate.isSoftCardEligible(context)) {
+                                app.pwhs.universalinstaller.review.AppReview.prepare()
+                                showSoftReviewCard = true
+                            } else if (
+                                !app.pwhs.universalinstaller.review.ReviewGate.isCustomUiEnabled() &&
+                                app.pwhs.universalinstaller.review.ReviewGate.isEligible(context)
+                            ) {
+                                val activity = context as? android.app.Activity ?: return@LaunchedEffect
+                                nativeReviewLaunched = true
+                                app.pwhs.universalinstaller.review.AppReview.prepare()
+                                kotlinx.coroutines.delay(350)
+                                if (app.pwhs.universalinstaller.review.ReviewGate.consumePendingPrompt(context)) {
+                                    app.pwhs.universalinstaller.review.AppReview.launch(activity)
+                                    val installs = app.pwhs.universalinstaller.review.ReviewGate.getSuccessfulInstallCount(context)
+                                    app.pwhs.universalinstaller.review.ReviewGate.recordPrompted(context)
+                                    app.pwhs.universalinstaller.telemetry.Telemetry.feature(
+                                        app.pwhs.universalinstaller.telemetry.TelemetryEvents.FEATURE_REVIEW_PROMPT
+                                    )
+                                    app.pwhs.core.telemetry.AnalyticsHelper.logReviewPromptTriggered(
+                                        triggerReason = "dialog_install_success",
+                                        totalSuccessfulInstalls = installs,
+                                    )
+                                }
+                            }
                         }
                         LaunchedEffect(dialogTarget.packageName) {
                             if (!canOpen && dialogTarget.packageName.isNotBlank()) {
@@ -267,10 +332,44 @@ fun generateDialogParams(
                         DialogSuccessContent(
                             target = dialogTarget,
                             canOpen = canOpen,
-                            autoOpenCountdownStartSeconds = if (autoOpenAfterInstall) 3 else null,
+                            autoOpenCountdownStartSeconds = if (autoOpenAfterInstall && !showSoftReviewCard && !nativeReviewLaunched) 3 else null,
                             showKeepApkOption = dialogTarget.deleteAfterInstall,
                             onOpen = { keepApk -> onOpenInstalledApp(dialogTarget.packageName, keepApk) },
                             onDone = onCloseAfterResult,
+                            reviewCard = if (showSoftReviewCard) {
+                                {
+                                    app.pwhs.universalinstaller.review.SoftReviewCard(
+                                        compact = true,
+                                        onRateClick = {
+                                            showSoftReviewCard = false
+                                            val activity = context as? android.app.Activity
+                                            if (activity != null) {
+                                                scope.launch {
+                                                    app.pwhs.universalinstaller.review.ReviewLauncher.handleSoftRateClick(
+                                                        activity = activity,
+                                                        source = "soft_card_dialog_success",
+                                                    )
+                                                }
+                                            } else {
+                                                app.pwhs.universalinstaller.review.ReviewLauncher.openPlayStoreForReview(context)
+                                            }
+                                        },
+                                        onReportIssueClick = {
+                                            showSoftReviewCard = false
+                                            scope.launch {
+                                                app.pwhs.universalinstaller.review.ReviewGate.recordSoftPromptDismissed(context)
+                                            }
+                                            app.pwhs.universalinstaller.review.ReviewLauncher.openFeedbackChannel(context)
+                                        },
+                                        onDismissClick = {
+                                            showSoftReviewCard = false
+                                            scope.launch {
+                                                app.pwhs.universalinstaller.review.ReviewGate.recordSoftPromptDismissed(context)
+                                            }
+                                        },
+                                    )
+                                }
+                            } else null,
                         )
                     }
                 )

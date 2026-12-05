@@ -71,3 +71,63 @@ fun DialogPrepareModals(
         )
     }
 }
+
+@Composable
+internal fun DialogMenuSecuritySheets(
+    apkInfo: ApkInfo,
+    vtDisabled: Boolean,
+    showDetailSheet: Boolean,
+    showScanProgressSheet: Boolean,
+    showQuotaSheet: Boolean,
+    onDismissDetail: () -> Unit,
+    onOpenDetail: () -> Unit,
+    onDismissScanProgress: () -> Unit,
+    onOpenScanProgress: () -> Unit,
+    onDismissQuota: () -> Unit,
+    onInstall: () -> Unit,
+    onCheckVirusTotal: () -> Unit,
+    billingManager: BillingManager = koinInject(),
+) {
+    var showUpgradeProSheet by remember { mutableStateOf(false) }
+
+    if (showDetailSheet && !vtDisabled && apkInfo.vtResult != null) {
+        VirusTotalDetailSheet(
+            vt = apkInfo.vtResult,
+            apkInfo = apkInfo,
+            onDismiss = onDismissDetail,
+        )
+    }
+    if (showScanProgressSheet && !vtDisabled) {
+        VirusScanProgressBottomSheet(
+            apkInfo = apkInfo,
+            pendingInstall = false,
+            onDismiss = onDismissScanProgress,
+            onProceedInstall = {
+                onDismissScanProgress()
+                onInstall()
+            },
+            onViewDetails = onOpenDetail,
+            onRetryScan = onCheckVirusTotal,
+        )
+    }
+    if (showQuotaSheet) {
+        app.pwhs.universalinstaller.presentation.install.components.SecurityQuotaUnlockSheet(
+            onDismiss = onDismissQuota,
+            onKeySaved = {
+                onDismissQuota()
+                onCheckVirusTotal()
+                onOpenScanProgress()
+            },
+            onUpgradeProClick = if (billingManager.isAvailable) {
+                { showUpgradeProSheet = true }
+            } else null,
+        )
+    }
+    if (showUpgradeProSheet) {
+        UpgradeProBottomSheet(
+            billingManager = billingManager,
+            onDismissRequest = { showUpgradeProSheet = false },
+            source = app.pwhs.core.telemetry.TelemetryEvents.SOURCE_INSTALL_DIALOG,
+        )
+    }
+}

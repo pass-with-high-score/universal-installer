@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.GppGood
 import androidx.compose.material.icons.rounded.Refresh
@@ -32,6 +33,8 @@ import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,6 +80,23 @@ fun VirusTotalInstallPrompt(
     var showDetailSheet by remember { mutableStateOf(false) }
     var showQuotaSheet by remember { mutableStateOf(false) }
     var showUpgradeProSheet by remember { mutableStateOf(false) }
+    var paywallSource by remember { mutableStateOf(app.pwhs.core.telemetry.TelemetryEvents.SOURCE_INSTALL_DIALOG) }
+    val isProUser by billingManager.isProUser.collectAsState()
+    var wasProBeforePaywall by remember { mutableStateOf(isProUser) }
+
+    LaunchedEffect(isProUser) {
+        if (isProUser && !wasProBeforePaywall && showUpgradeProSheet) {
+            showUpgradeProSheet = false
+            onScan()
+        }
+        wasProBeforePaywall = isProUser
+    }
+
+    val openQuickCheckPaywall = {
+        wasProBeforePaywall = isProUser
+        paywallSource = app.pwhs.core.telemetry.TelemetryEvents.SOURCE_INSTALL_DIALOG_QUICK_CHECK
+        showUpgradeProSheet = true
+    }
 
     val inProgress = vt.isScanInProgress()
 
@@ -102,11 +122,7 @@ fun VirusTotalInstallPrompt(
                 Surface(
                     onClick = onOpenScanProgress,
                     shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    border = BorderStroke(
-                        1.dp,
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.28f),
-                    ),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
@@ -191,30 +207,35 @@ fun VirusTotalInstallPrompt(
                 val bg = if (isTooLarge) {
                     extendedColors.warning.copy(alpha = 0.10f)
                 } else {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
+                    MaterialTheme.colorScheme.surfaceContainerHighest
                 }
-                SecurityStatusCard(
-                    icon = Icons.Rounded.Security,
-                    title = stringResource(
-                        if (isTooLarge) R.string.apk_info_vt_chip_precheck_too_large
-                        else R.string.apk_info_vt_chip_precheck,
-                    ),
-                    subtitle = stringResource(
-                        if (isTooLarge) R.string.apk_info_vt_precheck_too_large
-                        else R.string.apk_info_vt_precheck_clean,
-                    ),
-                    accentColor = accent,
-                    containerColor = bg,
-                    borderColor = accent.copy(alpha = 0.30f),
-                    onClick = {
-                        if (isTooLarge) {
-                            showDetailSheet = true
-                        } else {
-                            onScan()
-                            onOpenScanProgress()
-                        }
-                    },
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SecurityStatusCard(
+                        icon = Icons.Rounded.Security,
+                        title = stringResource(
+                            if (isTooLarge) R.string.apk_info_vt_chip_precheck_too_large
+                            else R.string.apk_info_vt_chip_precheck,
+                        ),
+                        subtitle = stringResource(
+                            if (isTooLarge) R.string.apk_info_vt_precheck_too_large
+                            else R.string.apk_info_vt_precheck_clean,
+                        ),
+                        accentColor = accent,
+                        containerColor = bg,
+                        borderColor = accent.copy(alpha = 0.30f),
+                        onClick = {
+                            if (isTooLarge) {
+                                showDetailSheet = true
+                            } else {
+                                onScan()
+                                onOpenScanProgress()
+                            }
+                        },
+                    )
+                    if (billingManager.isAvailable && !isProUser && !isTooLarge) {
+                        AutoScanWithProChip(onClick = openQuickCheckPaywall)
+                    }
+                }
             }
 
             currentStatus == VtStatus.CLEAN && vt != null -> {
@@ -262,7 +283,7 @@ fun VirusTotalInstallPrompt(
                     title = stringResource(R.string.apk_info_vt_btn_upload_and_scan),
                     subtitle = stringResource(R.string.apk_info_vt_desc_not_found),
                     accentColor = MaterialTheme.colorScheme.primary,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     borderColor = MaterialTheme.colorScheme.outlineVariant,
                     onClick = {
                         onScan()
@@ -292,8 +313,8 @@ fun VirusTotalInstallPrompt(
                     title = title,
                     subtitle = subtitle,
                     accentColor = extendedColors.warning,
-                    containerColor = extendedColors.warningContainer,
-                    borderColor = extendedColors.warning.copy(alpha = 0.45f),
+                    containerColor = extendedColors.warningContainer.copy(alpha = 0.65f),
+                    borderColor = extendedColors.warning.copy(alpha = 0.25f),
                     onClick = { showQuotaSheet = true },
                 )
             }
@@ -314,18 +335,23 @@ fun VirusTotalInstallPrompt(
             }
 
             else -> {
-                SecurityStatusCard(
-                    icon = Icons.Rounded.Security,
-                    title = stringResource(R.string.scan_virustotal_btn),
-                    subtitle = stringResource(R.string.apk_info_vt_scan_title),
-                    accentColor = MaterialTheme.colorScheme.primary,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    borderColor = MaterialTheme.colorScheme.outlineVariant,
-                    onClick = {
-                        onScan()
-                        onOpenScanProgress()
-                    },
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SecurityStatusCard(
+                        icon = Icons.Rounded.Security,
+                        title = stringResource(R.string.scan_virustotal_btn),
+                        subtitle = stringResource(R.string.apk_info_vt_scan_title),
+                        accentColor = MaterialTheme.colorScheme.primary,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        borderColor = MaterialTheme.colorScheme.outlineVariant,
+                        onClick = {
+                            onScan()
+                            onOpenScanProgress()
+                        },
+                    )
+                    if (billingManager.isAvailable && !isProUser) {
+                        AutoScanWithProChip(onClick = openQuickCheckPaywall)
+                    }
+                }
             }
         }
     }
@@ -347,7 +373,11 @@ fun VirusTotalInstallPrompt(
                 onOpenScanProgress()
             },
             onUpgradeProClick = if (billingManager.isAvailable) {
-                { showUpgradeProSheet = true }
+                {
+                    wasProBeforePaywall = isProUser
+                    paywallSource = app.pwhs.core.telemetry.TelemetryEvents.SOURCE_INSTALL_DIALOG
+                    showUpgradeProSheet = true
+                }
             } else {
                 null
             },
@@ -358,8 +388,48 @@ fun VirusTotalInstallPrompt(
         UpgradeProBottomSheet(
             billingManager = billingManager,
             onDismissRequest = { showUpgradeProSheet = false },
-            source = app.pwhs.core.telemetry.TelemetryEvents.SOURCE_INSTALL_DIALOG,
+            source = paywallSource,
         )
+    }
+}
+
+@Composable
+private fun AutoScanWithProChip(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.AutoAwesome,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(15.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.dialog_quick_check_auto_scan_pro),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp),
+            )
+        }
     }
 }
 
@@ -377,7 +447,6 @@ private fun SecurityStatusCard(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         color = containerColor,
-        border = BorderStroke(1.dp, borderColor),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(

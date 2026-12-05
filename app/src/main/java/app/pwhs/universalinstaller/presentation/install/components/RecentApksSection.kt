@@ -65,6 +65,15 @@ private data class RecentApkUiItem(
     val icon: ImageBitmap?,
 )
 
+/**
+ * In-memory cache so scrolling [RecentApksSection] out of a LazyColumn viewport and back in
+ * restores items on the very first frame (no hide/re-appear flicker or scroll jump).
+ */
+private object RecentApksCache {
+    @Volatile
+    var items: List<RecentApkUiItem> = emptyList()
+}
+
 @Composable
 fun RecentApksSection(
     isUnlocked: Boolean,
@@ -76,7 +85,7 @@ fun RecentApksSection(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var refreshTick by remember { mutableIntStateOf(0) }
-    var recentItems by remember { mutableStateOf<List<RecentApkUiItem>>(emptyList()) }
+    var recentItems by remember { mutableStateOf(RecentApksCache.items) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -89,15 +98,22 @@ fun RecentApksSection(
     }
 
     LaunchedEffect(refreshTick) {
-        recentItems = if (ApkScanner.hasAllFilesAccess(context)) {
+        val loaded = if (ApkScanner.hasAllFilesAccess(context)) {
             withContext(Dispatchers.IO) {
                 val files = runCatching { ApkScanner.scanRecent(context, limit = 8) }.getOrDefault(emptyList())
-                val pm = context.packageManager
-                files.map { file -> loadApkVisual(pm, file) }
+                val cached = RecentApksCache.items
+                if (cached.size == files.size && cached.map { it.file } == files) {
+                    cached
+                } else {
+                    val pm = context.packageManager
+                    files.map { file -> loadApkVisual(pm, file) }
+                }
             }
         } else {
             emptyList()
         }
+        RecentApksCache.items = loaded
+        recentItems = loaded
     }
 
     if (recentItems.isEmpty()) return

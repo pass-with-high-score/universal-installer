@@ -279,6 +279,7 @@ fun DialogSuccessContent(
     showKeepApkOption: Boolean,
     onOpen: (keepApk: Boolean) -> Unit,
     onDone: (keepApk: Boolean) -> Unit,
+    reviewCard: (@Composable () -> Unit)? = null,
 ) {
     val scale by animateFloatAsState(
         targetValue = 1f,
@@ -349,7 +350,12 @@ fun DialogSuccessContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        if (reviewCard != null) {
+            Spacer(modifier = Modifier.height(16.dp))
+            reviewCard()
+        }
+
+        Spacer(modifier = Modifier.height(if (reviewCard != null) 16.dp else 24.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),

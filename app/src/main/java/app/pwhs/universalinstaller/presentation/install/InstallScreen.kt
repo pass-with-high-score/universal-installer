@@ -869,6 +869,9 @@ private fun InstallUi(
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                item(key = "trial_expired_banner") {
+                    app.pwhs.universalinstaller.presentation.pro.components.TrialExpiredBanner()
+                }
                 item(key = "storage") { StorageCard() }
 
             if (uiState.obbCopyState !is ObbCopyState.Idle) {

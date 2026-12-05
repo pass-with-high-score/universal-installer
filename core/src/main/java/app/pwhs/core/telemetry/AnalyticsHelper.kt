@@ -464,30 +464,21 @@ object AnalyticsHelper {
     }
 
     // ── Giai đoạn 9: Khóa bảo mật (Security Lock) ────────────────────────
-    fun updateSecurityLockEnabled(enabled: Boolean) {
-        Telemetry.setUserProperty(
-            TelemetryEvents.PROPERTY_SECURITY_LOCK_ENABLED,
-            enabled.toString(),
-        )
-    }
+    fun updateSecurityLockEnabled(enabled: Boolean) =
+        Telemetry.setUserProperty(TelemetryEvents.PROPERTY_SECURITY_LOCK_ENABLED, enabled.toString())
 
     fun logSecurityLockToggled(enabled: Boolean, method: String) {
-        Telemetry.event(
-            TelemetryEvents.EVENT_SECURITY_LOCK_TOGGLED,
-            TelemetryEvents.PARAM_ENABLED to enabled,
-            TelemetryEvents.PARAM_METHOD to method,
-        )
-        if (enabled) {
-            Telemetry.feature(TelemetryEvents.FEATURE_SECURITY_LOCK)
-        }
+        Telemetry.event(TelemetryEvents.EVENT_SECURITY_LOCK_TOGGLED, TelemetryEvents.PARAM_ENABLED to enabled, TelemetryEvents.PARAM_METHOD to method)
+        if (enabled) Telemetry.feature(TelemetryEvents.FEATURE_SECURITY_LOCK)
     }
 
-    fun logSecurityLockUnlocked(method: String, success: Boolean) {
-        Telemetry.event(
-            TelemetryEvents.EVENT_SECURITY_LOCK_UNLOCKED,
-            TelemetryEvents.PARAM_METHOD to method,
-            TelemetryEvents.PARAM_SUCCESS to success,
-        )
+    fun logSecurityLockUnlocked(method: String, success: Boolean) =
+        Telemetry.event(TelemetryEvents.EVENT_SECURITY_LOCK_UNLOCKED, TelemetryEvents.PARAM_METHOD to method, TelemetryEvents.PARAM_SUCCESS to success)
+
+    fun updateAbTrialProperties(trialEnabled: Boolean, trialDays: Int) {
+        val group = when { !trialEnabled -> "no_trial"; trialDays == 1 -> "short_1d"; trialDays == 3 -> "control_3d"; else -> "custom_${trialDays}d" }
+        Telemetry.setUserProperty(TelemetryEvents.PROPERTY_AB_TRIAL_GROUP, group)
+        Telemetry.setUserProperty(TelemetryEvents.PROPERTY_AB_TRIAL_DAYS, if (trialEnabled) trialDays.toString() else "0")
     }
 
     private fun String.normalizeFileType(): String =

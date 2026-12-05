@@ -533,4 +533,26 @@
     <string name="source_download_preparing">Đang kết nối…</string>
     <string name="source_download_paused">Đã tạm dừng</string>
     <string name="source_download_threads">%1$d luồng</string>
+
+    <!-- Soft Review Card -->
+    <string name="review_card_title">Cài đặt mượt mà chứ?</string>
+    <string name="review_card_subtitle">Ủng hộ Universal Installer bằng một đánh giá nhanh trên Google Play nhé!</string>
+    <string name="review_card_rate_btn">Đánh giá 5★</string>
+    <string name="review_card_report_btn">Báo lỗi</string>
+    <string name="review_card_later_btn">Để sau</string>
+
+    <!-- Growth & UX v2.1.x: Contextual Paywall, Milestone Celebration & Default Installer -->
+    <string name="dialog_quick_check_auto_scan_pro">Tự động quét với Pro</string>
+    <string name="pro_trial_expired_banner_title">Bản dùng thử Pro miễn phí đã kết thúc</string>
+    <string name="pro_trial_expired_banner_desc">Tiếp tục tự động quét không giới hạn &amp; các tính năng Pro bất cứ lúc nào.</string>
+    <string name="pro_trial_expired_banner_cta">Nâng cấp Pro</string>
+    <string name="milestone_celebration_title">Mở khóa mốc %1$d thành tựu!</string>
+    <string name="milestone_celebration_subtitle">Bạn đã đạt %1$d thành tựu và nhận được +%2$d giờ dùng thử Pro miễn phí.</string>
+    <string name="milestone_celebration_reward_badge">Thưởng +%1$d giờ Pro miễn phí</string>
+    <string name="milestone_celebration_claim_cta">Nhận thưởng Pro miễn phí</string>
+    <string name="milestone_celebration_view_all">Xem thành tựu</string>
+    <string name="milestone_celebration_claimed_toast">Đã nhận +%1$d giờ Pro miễn phí!</string>
+    <string name="default_installer_prompt_title">Đặt làm trình cài đặt APK mặc định</string>
+    <string name="default_installer_prompt_desc">Mở trực tiếp tệp .apk &amp; .xapk bằng Universal Installer chỉ với 1 chạm.</string>
+    <string name="default_installer_prompt_cta">Đặt làm mặc định</string>
 </resources>

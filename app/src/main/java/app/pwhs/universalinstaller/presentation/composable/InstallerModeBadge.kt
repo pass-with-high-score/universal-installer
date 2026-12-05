@@ -45,7 +45,10 @@ import org.koin.androidx.compose.koinViewModel
  * / root-request ladder as the Settings screen.
  */
 @Composable
-fun InstallerModeBadge(modifier: Modifier = Modifier) {
+fun InstallerModeBadge(
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+) {
     val context = LocalContext.current
     val settingViewModel: SettingViewModel = koinViewModel()
     val settingState by settingViewModel.uiState.collectAsState()
@@ -192,10 +195,11 @@ fun InstallerModeBadge(modifier: Modifier = Modifier) {
             tint = content,
         )
         Text(
-            text = stringResource(R.string.installer_mode_using, label),
+            text = if (compact) label else stringResource(R.string.installer_mode_using, label),
             style = MaterialTheme.typography.labelSmall,
             color = content,
             modifier = Modifier.padding(start = 6.dp),
+            maxLines = 1,
         )
     }
 

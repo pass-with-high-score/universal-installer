@@ -72,6 +72,7 @@ fun DialogPrepareContent(
     installedVersionCode: Long? = null,
     onInstall: () -> Unit,
     onMenu: () -> Unit,
+    onOpenSecurity: () -> Unit = onMenu,
     onCancel: () -> Unit,
     onUnblock: (String) -> Unit = {},
     onCheckVirusTotal: () -> Unit = {},
@@ -95,7 +96,8 @@ fun DialogPrepareContent(
             .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // ── Version Info ──
+        // ── Version & Size (single compact metadata row) ──
+        val sizeText = if (apkInfo.fileSizeBytes > 0) Formatter.formatFileSize(context, apkInfo.fileSizeBytes) else null
         AnimatedContent(
             targetState = Triple(isUpdate, isDowngrade, apkInfo.versionName),
             transitionSpec = {
@@ -103,24 +105,24 @@ fun DialogPrepareContent(
             },
             label = "VersionAnimation",
         ) { (update, downgrade, newVersion) ->
-            when {
-                downgrade -> {
-                    Text(
-                        text = stringResource(
-                            R.string.dialog_version_downgrade,
-                            installedVersionName ?: "?",
-                            newVersion,
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-                update -> {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                when {
+                    downgrade -> {
+                        Text(
+                            text = stringResource(
+                                R.string.dialog_version_downgrade,
+                                installedVersionName ?: "?",
+                                newVersion,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                    update -> {
                         Text(
                             text = installedVersionName ?: "?",
                             style = MaterialTheme.typography.bodyMedium,
@@ -132,36 +134,32 @@ fun DialogPrepareContent(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .padding(horizontal = 4.dp)
-                                .size(16.dp),
+                                .size(15.dp),
                         )
                         Text(
                             text = newVersion,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                    else -> {
+                        Text(
+                            text = "$newVersion (${apkInfo.versionCode})",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }
-                else -> {
+                if (sizeText != null) {
                     Text(
-                        text = "${newVersion} (${apkInfo.versionCode})",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = " • $sizeText",
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
                     )
                 }
             }
-        }
-
-        // ── Size ──
-        val sizeText = Formatter.formatFileSize(context, apkInfo.fileSizeBytes)
-        if (apkInfo.fileSizeBytes > 0) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = sizeText,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
 
         // ── Warning Chips ──
@@ -251,47 +249,35 @@ fun DialogPrepareContent(
             }
         }
 
-        // ── Install engine (tap to switch) & VirusTotal status / scan prompt & Trackers ──
-        Spacer(modifier = Modifier.height(12.dp))
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            InstallerModeBadge()
-            UpdateDiffDialogPill(
-                apkInfo = apkInfo,
-                onClick = onMenu,
-            )
-            DialogPill(
-                label = stringResource(R.string.dialog_menu_details),
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Rounded.Info,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                },
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                onClick = onMenu,
-            )
-            if (apkInfo.isAbiIncompatible) {
-                DialogPill(
-                    label = stringResource(R.string.dialog_chip_abi_incompatible),
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Rounded.Warning,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.onErrorContainer,
-                        )
-                    },
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    onClick = { showAbiWarningDialog = true },
+        // ── Update diff / ABI warning pills (Engine & Details now live in the top header bar) ──
+        val hasStatusPills = apkInfo.isUpdateInstalled || apkInfo.isAbiIncompatible
+        if (hasStatusPills) {
+            Spacer(modifier = Modifier.height(10.dp))
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                UpdateDiffDialogPill(
+                    apkInfo = apkInfo,
+                    onClick = onOpenSecurity,
                 )
+                if (apkInfo.isAbiIncompatible) {
+                    DialogPill(
+                        label = stringResource(R.string.dialog_chip_abi_incompatible),
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Rounded.Warning,
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        },
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        onClick = { showAbiWarningDialog = true },
+                    )
+                }
             }
         }
 
@@ -366,25 +352,24 @@ fun DialogPrepareContent(
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            // Menu button
-            OutlinedButton(
-                onClick = onMenu,
+            // Neutral tonal Cancel button — keeps visual focus on primary Install/Update CTA
+            androidx.compose.material3.FilledTonalButton(
+                onClick = onCancel,
                 modifier = Modifier.weight(1f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Menu,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = stringResource(R.string.dialog_menu_btn),
+                    text = stringResource(R.string.dialog_cancel_btn),
                     maxLines = 1,
-                    modifier = Modifier.basicMarquee()
+                    modifier = Modifier.basicMarquee(),
                 )
             }
 
@@ -418,19 +403,9 @@ fun DialogPrepareContent(
                         else -> stringResource(R.string.dialog_install_btn)
                     },
                     maxLines = 1,
-                    modifier = Modifier.basicMarquee()
+                    modifier = Modifier.basicMarquee(),
                 )
             }
-        }
-
-        // Cancel
-        Spacer(modifier = Modifier.height(4.dp))
-        OutlinedButton(
-            onClick = onCancel,
-            modifier = Modifier.fillMaxWidth(),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-        ) {
-            Text(stringResource(R.string.dialog_cancel_btn))
         }
 
         DialogPrepareModals(

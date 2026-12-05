@@ -39,8 +39,9 @@ fun PositionDialog(
         centerIcon?.let { icon ->
             Box(
                 modifier = Modifier
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .align(Alignment.CenterHorizontally)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                contentAlignment = Alignment.Center,
             ) {
                 icon()
             }

@@ -20,6 +20,13 @@ object VirusTotalKeyManager {
     const val RC_KEY_NEW_USER_PRO_TRIAL_DAYS = "new_user_pro_trial_days"
     const val RC_KEY_MILESTONE_PRO_TRIAL_ENABLED = "milestone_pro_trial_enabled"
     const val RC_KEY_MILESTONE_PRO_TRIAL_HOURS = "milestone_pro_trial_hours"
+    const val RC_KEY_REVIEW_MIN_AGE_DAYS = "review_min_age_days"
+    const val RC_KEY_REVIEW_MIN_INSTALLS_APK = "review_min_installs_apk"
+    const val RC_KEY_REVIEW_MIN_INSTALLS_COMPLEX = "review_min_installs_complex"
+    const val RC_KEY_REVIEW_MIN_GAP_DAYS = "review_min_gap_days"
+    const val RC_KEY_REVIEW_MAX_PROMPTS = "review_max_prompts"
+    const val RC_KEY_REVIEW_CUSTOM_UI_ENABLED = "review_custom_ui_enabled"
+    const val RC_KEY_REVIEW_DIALOG_TRIGGER_ENABLED = "review_dialog_trigger_enabled"
     const val DEFAULT_APPSHIELD_DAILY_LIMIT = 3
     const val DEFAULT_TRIAL_DAILY_LIMIT = DEFAULT_APPSHIELD_DAILY_LIMIT
 
@@ -27,6 +34,14 @@ object VirusTotalKeyManager {
     fun getNewUserProTrialDays(): Int = remoteSource.getNewUserProTrialDays()
     fun isMilestoneProTrialEnabled(): Boolean = remoteSource.isMilestoneProTrialEnabled()
     fun getMilestoneProTrialHours(): Int = remoteSource.getMilestoneProTrialHours()
+    fun getAppShieldDailyLimit(): Int = remoteSource.getDailyLimit().takeIf { it > 0 } ?: DEFAULT_APPSHIELD_DAILY_LIMIT
+    fun getReviewMinAgeDays(): Int = remoteSource.getReviewMinAgeDays()
+    fun getReviewMinInstallsApk(): Int = remoteSource.getReviewMinInstallsApk()
+    fun getReviewMinInstallsComplex(): Int = remoteSource.getReviewMinInstallsComplex()
+    fun getReviewMinGapDays(): Int = remoteSource.getReviewMinGapDays()
+    fun getReviewMaxPrompts(): Int = remoteSource.getReviewMaxPrompts()
+    fun isReviewCustomUiEnabled(): Boolean = remoteSource.isReviewCustomUiEnabled()
+    fun isReviewDialogTriggerEnabled(): Boolean = remoteSource.isReviewDialogTriggerEnabled()
     suspend fun ensureRemoteConfigFetched() = remoteSource.ensureFetched()
 
     private val VT_KEY_REGEX = Regex("""\b[0-9a-fA-F]{64}\b""")

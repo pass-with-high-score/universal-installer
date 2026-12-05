@@ -139,6 +139,8 @@ object TelemetryEvents {
 
     const val SOURCE_HOME_TOP_BAR = "home_top_bar"
     const val SOURCE_INSTALL_DIALOG = "install_dialog"
+    const val SOURCE_INSTALL_DIALOG_QUICK_CHECK = "install_dialog_quick_check"
+    const val SOURCE_TRIAL_EXPIRED_BANNER = "trial_expired_banner"
     const val SOURCE_SETTINGS_BANNER = "settings_banner"
     const val SOURCE_VIRUSTOTAL_SETTINGS = "virustotal_settings"
 
@@ -160,6 +162,8 @@ object TelemetryEvents {
     const val PROPERTY_TOTAL_INSTALLS_TIER = "total_installs_tier"
     const val PROPERTY_PREFERRED_FILE_TYPE = "preferred_file_type"
     const val PROPERTY_SECURITY_LOCK_ENABLED = "security_lock_enabled"
+    const val PROPERTY_AB_TRIAL_GROUP = "ab_trial_group"
+    const val PROPERTY_AB_TRIAL_DAYS = "ab_trial_days"
 
     const val TIER_0 = "0"
     const val TIER_1_5 = "1_5"

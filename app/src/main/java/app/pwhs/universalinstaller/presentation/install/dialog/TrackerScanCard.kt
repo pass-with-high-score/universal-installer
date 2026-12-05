@@ -67,11 +67,7 @@ fun TrackerScanCard(
             if (isScanning) {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
-                    border = BorderStroke(
-                        1.dp,
-                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.28f),
-                    ),
+                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.50f),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
@@ -118,11 +114,7 @@ fun TrackerScanCard(
                 Surface(
                     onClick = onShowTrackers,
                     shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f),
-                    border = BorderStroke(
-                        1.dp,
-                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f),
-                    ),
+                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.50f),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(
@@ -143,7 +135,7 @@ fun TrackerScanCard(
                                 text = stringResource(R.string.dialog_chip_trackers, apkInfo.trackers.size),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )

@@ -93,6 +93,15 @@ object SharedPrefsKeys {
     /** Set of milestone IDs that have already granted their Pro trial hours. */
     val PRO_TRIAL_CLAIMED_MILESTONES = stringSetPreferencesKey("pro_trial_claimed_milestones")
 
+    /** Whether the one-time soft reminder banner after free Pro trial expiration was dismissed. */
+    val PRO_TRIAL_EXPIRED_BANNER_DISMISSED = booleanPreferencesKey("pro_trial_expired_banner_dismissed")
+
+    /** Whether the one-tap Default APK Installer prompt card was dismissed. */
+    val DEFAULT_INSTALLER_PROMPT_DISMISSED = booleanPreferencesKey("default_installer_prompt_dismissed")
+
+    /** Set of milestone reward tier IDs (e.g. TIER_2, TIER_5) whose celebration sheet was dismissed. */
+    val MILESTONE_CELEBRATION_DISMISSED_TIERS = stringSetPreferencesKey("milestone_celebration_dismissed_tiers")
+
     /** Set of BottomBarItem names hidden by the user in Settings (e.g. "Stats", "Manage", "Updates"). */
     val HIDDEN_BOTTOM_TABS = stringSetPreferencesKey("hidden_bottom_tabs")
 

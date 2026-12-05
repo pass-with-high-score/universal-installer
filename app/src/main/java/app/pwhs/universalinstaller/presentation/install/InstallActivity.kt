@@ -31,19 +31,33 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.datastore.preferences.core.edit
+import app.pwhs.core.billing.BillingManager
+import app.pwhs.core.data.local.SharedPrefsKeys
+import app.pwhs.core.data.local.dataStore
+import app.pwhs.core.network.VirusTotalKeyManager
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.bridge.AntiSplitBridge
+import app.pwhs.universalinstaller.domain.pro.MilestoneRewardTier
+import app.pwhs.universalinstaller.domain.pro.ProTrialManager
 import app.pwhs.universalinstaller.domain.stats.MilestoneId
 import app.pwhs.universalinstaller.domain.stats.UserStatsTracker
 import app.pwhs.universalinstaller.presentation.composable.AntiSplitPromptDialog
+import app.pwhs.universalinstaller.presentation.install.components.DefaultInstallerPromptCard
+import app.pwhs.universalinstaller.presentation.install.controller.RootState
+import app.pwhs.universalinstaller.presentation.setting.SettingViewModel
+import app.pwhs.universalinstaller.presentation.setting.ShizukuState
 import app.pwhs.universalinstaller.presentation.stats.StatsActivity
+import app.pwhs.universalinstaller.presentation.stats.components.MilestoneCelebrationSheet
 import app.pwhs.universalinstaller.presentation.stats.components.MilestoneUnlockBanner
 import app.pwhs.universalinstaller.util.extension.disableSceneTransition
 import kotlinx.coroutines.delay
+import org.koin.android.ext.android.inject
 import ru.solrudev.ackpine.splits.SplitPackage.Companion.toSplitPackage
 
 class InstallActivity : BaseActivity() {
@@ -105,6 +119,15 @@ class InstallActivity : BaseActivity() {
     }
 
     private val viewModel: InstallViewModel by viewModel()
+    private val settingViewModel: SettingViewModel by viewModel()
+    private val billingManager: BillingManager by inject()
+
+    // Prompt Priority Arbiter state: max 1 prompt per install session (#1 Milestone > #2 Review > #3 Default Installer)
+    private var promptClaimedInSession by mutableStateOf(false)
+    private var celebrationTier by mutableStateOf<MilestoneRewardTier?>(null)
+    private var celebrationUnlockedCount by mutableIntStateOf(0)
+    private var isClaimingMilestoneReward by mutableStateOf(false)
+    private var showDefaultInstallerPrompt by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -122,10 +145,20 @@ class InstallActivity : BaseActivity() {
             LaunchedEffect(isStoreUser) {
                 if (!isStoreUser) return@LaunchedEffect
                 UserStatsTracker.milestoneEvents.collect { milestone ->
-                    unlockedMilestone = milestone
-                    delay(6_000L)
-                    if (unlockedMilestone == milestone) {
-                        unlockedMilestone = null
+                    val tierMatch = findEligibleCelebrationTier()
+                    if (tierMatch != null && !promptClaimedInSession) {
+                        promptClaimedInSession = true
+                        showDefaultInstallerPrompt = false
+                        celebrationTier = tierMatch.first
+                        celebrationUnlockedCount = tierMatch.second
+                        return@collect
+                    }
+                    if (celebrationTier == null) {
+                        unlockedMilestone = milestone
+                        delay(6_000L)
+                        if (unlockedMilestone == milestone) {
+                            unlockedMilestone = null
+                        }
                     }
                 }
             }
@@ -145,12 +178,7 @@ class InstallActivity : BaseActivity() {
                                 app.pwhs.core.telemetry.TelemetryEvents.ACTION_VIEW,
                                 id,
                             )
-                            val intent = Intent(this@InstallActivity, StatsActivity::class.java).apply {
-                                putExtra(StatsActivity.EXTRA_OPEN_MILESTONES, true)
-                                flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NO_ANIMATION
-                            }
-                            startActivity(intent)
-                            disableSceneTransition()
+                            openMilestonesTab()
                         },
                         onDismiss = {
                             val id = unlockedMilestone?.name
@@ -162,7 +190,68 @@ class InstallActivity : BaseActivity() {
                         },
                         modifier = Modifier.align(Alignment.BottomCenter),
                     )
+                    DefaultInstallerPromptCard(
+                        visible = showDefaultInstallerPrompt && celebrationTier == null && unlockedMilestone == null,
+                        onSetDefaultClick = {
+                            showDefaultInstallerPrompt = false
+                            lifecycleScope.launch {
+                                runCatching {
+                                    dataStore.edit { it[SharedPrefsKeys.DEFAULT_INSTALLER_PROMPT_DISMISSED] = true }
+                                }
+                            }
+                            settingViewModel.toggleDefaultInstaller(true)
+                        },
+                        onDismissClick = {
+                            showDefaultInstallerPrompt = false
+                            app.pwhs.core.telemetry.AnalyticsHelper.logDefaultInstallerAction(
+                                app.pwhs.core.telemetry.TelemetryEvents.DEFAULT_INSTALLER_CANCELLED,
+                            )
+                            lifecycleScope.launch {
+                                runCatching {
+                                    dataStore.edit { it[SharedPrefsKeys.DEFAULT_INSTALLER_PROMPT_DISMISSED] = true }
+                                }
+                            }
+                        },
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
                 }
+            }
+            celebrationTier?.let { tier ->
+                val baseHours = VirusTotalKeyManager.getMilestoneProTrialHours().coerceIn(1, 72)
+                MilestoneCelebrationSheet(
+                    tier = tier,
+                    unlockedCount = celebrationUnlockedCount,
+                    rewardHours = tier.durationHours(baseHours),
+                    isClaiming = isClaimingMilestoneReward,
+                    onClaimClick = {
+                        if (isClaimingMilestoneReward) return@MilestoneCelebrationSheet
+                        isClaimingMilestoneReward = true
+                        app.pwhs.core.telemetry.AnalyticsHelper.logMilestoneBannerAction("claim", tier.tierId)
+                        lifecycleScope.launch {
+                            val claimed = ProTrialManager.claimRewardTier(
+                                context = this@InstallActivity,
+                                tier = tier,
+                                unlockedCount = celebrationUnlockedCount,
+                            )
+                            isClaimingMilestoneReward = false
+                            celebrationTier = null
+                            if (claimed) {
+                                Toast.makeText(
+                                    this@InstallActivity,
+                                    getString(R.string.milestone_celebration_claimed_toast, tier.durationHours(baseHours)),
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                            }
+                        }
+                    },
+                    onViewMilestonesClick = {
+                        dismissCelebrationTier(tier.tierId, action = app.pwhs.core.telemetry.TelemetryEvents.ACTION_VIEW)
+                        openMilestonesTab()
+                    },
+                    onDismiss = {
+                        dismissCelebrationTier(tier.tierId, action = app.pwhs.core.telemetry.TelemetryEvents.ACTION_DISMISS)
+                    },
+                )
             }
             if (showAntiSplitPrompt) {
                 AntiSplitPromptDialog(
@@ -173,51 +262,137 @@ class InstallActivity : BaseActivity() {
         }
     }
 
-    /**
-     * Asks for a review after an install has worked, once the screen has gone quiet.
-     *
-     * This screen, and not [DialogInstallActivity], is the only place the ask belongs. That one
-     * shows the word "Success" and then finishes: the user is mid-flow in whatever app handed us
-     * the APK, and the sheet would be torn down with the activity — a wasted ask, and Play only
-     * grants a few.
-     *
-     * [Lifecycle.State.RESUMED] is what keeps an ask from landing on a screen that is merely in
-     * the back stack, and cancels the wait outright if the user walks away.
-     */
-    private fun observeReviewOpportunities() {
-        if (!AppReview.isAvailable) return
+    private fun openMilestonesTab() {
+        val intent = Intent(this, StatsActivity::class.java).apply {
+            putExtra(StatsActivity.EXTRA_OPEN_MILESTONES, true)
+            flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NO_ANIMATION
+        }
+        startActivity(intent)
+        disableSceneTransition()
+    }
+
+    private fun dismissCelebrationTier(tierId: String, action: String) {
+        celebrationTier = null
+        app.pwhs.core.telemetry.AnalyticsHelper.logMilestoneBannerAction(action, tierId)
         lifecycleScope.launch {
-            // Pre-warm only when an ask is already allowed. requestReviewFlow is network-backed,
-            // and the quiet moment below is not long enough to fetch it in.
-            if (ReviewGate.isEligible(this@InstallActivity)) AppReview.prepare()
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                ReviewGate.opportunities.collect {
-                    // The success arrives while its session card is still on screen, and a batch
-                    // may have more installs queued behind it. Wait for all of that to settle
-                    // rather than talking over it; give up on this ask if it never does.
-                    val settled = withTimeoutOrNull(QUIET_TIMEOUT_MS) {
-                        viewModel.uiState.first {
-                            it.sessions.isEmpty() &&
-                                it.pendingApkInfo == null &&
-                                it.dialogStage == DialogStage.None
-                        }
-                    }
-                    if (settled == null) return@collect
-                    AppReview.launch(this@InstallActivity)
-                    val installs = ReviewGate.getSuccessfulInstallCount(this@InstallActivity)
-                    ReviewGate.recordPrompted(this@InstallActivity)
-                    Telemetry.feature(TelemetryEvents.FEATURE_REVIEW_PROMPT)
-                    app.pwhs.core.telemetry.AnalyticsHelper.logReviewPromptTriggered(
-                        triggerReason = app.pwhs.core.telemetry.TelemetryEvents.TRIGGER_INSTALL_SUCCESS_MILESTONE,
-                        totalSuccessfulInstalls = installs
-                    )
+            runCatching {
+                dataStore.edit { prefs ->
+                    val current = prefs[SharedPrefsKeys.MILESTONE_CELEBRATION_DISMISSED_TIERS].orEmpty()
+                    prefs[SharedPrefsKeys.MILESTONE_CELEBRATION_DISMISSED_TIERS] = current + tierId
                 }
             }
         }
     }
 
+    private suspend fun findEligibleCelebrationTier(): Pair<MilestoneRewardTier, Int>? {
+        if (!billingManager.isAvailable) return null
+        if (!VirusTotalKeyManager.isMilestoneProTrialEnabled()) return null
+        val prefs = runCatching { dataStore.data.first() }.getOrNull() ?: return null
+        if (prefs[SharedPrefsKeys.IS_PRO_USER] == true) return null
+        val unlockedCount = prefs[UserStatsTracker.KEY_ANNOUNCED_MILESTONES]?.size ?: 0
+        val claimed = prefs[SharedPrefsKeys.PRO_TRIAL_CLAIMED_MILESTONES].orEmpty()
+        val dismissed = prefs[SharedPrefsKeys.MILESTONE_CELEBRATION_DISMISSED_TIERS].orEmpty()
+        val tier = ProTrialManager.REWARD_TIERS
+            .filter { it.tierId == "TIER_2" || it.tierId == "TIER_5" }
+            .lastOrNull { unlockedCount >= it.requiredUnlocked && it.tierId !in claimed && it.tierId !in dismissed }
+            ?: return null
+        return tier to unlockedCount
+    }
+
+    private suspend fun maybeShowDefaultInstallerPrompt() {
+        if (promptClaimedInSession || celebrationTier != null) return
+        val prefs = runCatching { dataStore.data.first() }.getOrNull() ?: return
+        if (prefs[SharedPrefsKeys.DEFAULT_INSTALLER_PROMPT_DISMISSED] == true) return
+        val successInstalls = maxOf(
+            prefs[UserStatsTracker.KEY_SUCCESS_INSTALLS] ?: 0,
+            ReviewGate.getSuccessfulInstallCount(this),
+        )
+        if (successInstalls < 1) return
+        settingViewModel.updateShizukuState()
+        settingViewModel.refreshRootState()
+        settingViewModel.updateDefaultInstallerStatus()
+        delay(400L)
+        val settings = settingViewModel.uiState.value
+        val privilegedReady = settings.shizukuState == ShizukuState.READY || settings.rootState == RootState.READY
+        if (!privilegedReady || settings.isDefaultInstaller) return
+        if (promptClaimedInSession || celebrationTier != null) return
+        promptClaimedInSession = true
+        showDefaultInstallerPrompt = true
+        app.pwhs.core.telemetry.AnalyticsHelper.logDefaultInstallerAction(
+            app.pwhs.core.telemetry.TelemetryEvents.DEFAULT_INSTALLER_PROMPT_SHOWN,
+        )
+    }
+
+    private fun observeReviewOpportunities() {
+        lifecycleScope.launch {
+            if (AppReview.isAvailable && ReviewGate.isEligible(this@InstallActivity)) {
+                AppReview.prepare()
+            }
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                // Priority Arbiter on RESUMED: #1 Milestone Celebration > #2 Pending Review > #3 Default Installer
+                launch {
+                    val tierMatch = findEligibleCelebrationTier()
+                    if (tierMatch != null && !promptClaimedInSession) {
+                        promptClaimedInSession = true
+                        celebrationTier = tierMatch.first
+                        celebrationUnlockedCount = tierMatch.second
+                        return@launch
+                    }
+                    if (!promptClaimedInSession && AppReview.isAvailable && ReviewGate.hasPendingPrompt(this@InstallActivity)) {
+                        AppReview.prepare()
+                        delay(PENDING_RESUME_DELAY_MS)
+                        if (!promptClaimedInSession && celebrationTier == null && ReviewGate.consumePendingPrompt(this@InstallActivity)) {
+                            promptClaimedInSession = true
+                            launchNativeReview(triggerReason = "pending_queue_resume")
+                            return@launch
+                        }
+                    }
+                    delay(1_000L)
+                    maybeShowDefaultInstallerPrompt()
+                }
+                // Live install completion observer while InstallActivity is in the foreground.
+                if (AppReview.isAvailable) {
+                    ReviewGate.opportunities.collect {
+                        val settled = withTimeoutOrNull(QUIET_TIMEOUT_MS) {
+                            viewModel.uiState.first {
+                                it.sessions.isEmpty() && it.pendingApkInfo == null
+                            }
+                        }
+                        if (settled == null) return@collect
+                        val tierMatch = findEligibleCelebrationTier()
+                        if (tierMatch != null && !promptClaimedInSession) {
+                            promptClaimedInSession = true
+                            celebrationTier = tierMatch.first
+                            celebrationUnlockedCount = tierMatch.second
+                            return@collect
+                        }
+                        if (!promptClaimedInSession && celebrationTier == null && ReviewGate.consumePendingPrompt(this@InstallActivity)) {
+                            promptClaimedInSession = true
+                            launchNativeReview(
+                                triggerReason = app.pwhs.core.telemetry.TelemetryEvents.TRIGGER_INSTALL_SUCCESS_MILESTONE,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun launchNativeReview(triggerReason: String) {
+        AppReview.launch(this@InstallActivity)
+        val installs = ReviewGate.getSuccessfulInstallCount(this@InstallActivity)
+        ReviewGate.recordPrompted(this@InstallActivity)
+        Telemetry.feature(TelemetryEvents.FEATURE_REVIEW_PROMPT)
+        app.pwhs.core.telemetry.AnalyticsHelper.logReviewPromptTriggered(
+            triggerReason = triggerReason,
+            totalSuccessfulInstalls = installs,
+        )
+    }
+
     private companion object {
         /** Long enough for a batch to finish, short enough that the ask stays connected to it. */
         const val QUIET_TIMEOUT_MS = 30_000L
+        /** Brief pause on resume before surfacing a queued review so UI has settled. */
+        const val PENDING_RESUME_DELAY_MS = 1_500L
     }
 }
