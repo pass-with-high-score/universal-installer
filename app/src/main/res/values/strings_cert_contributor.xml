@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Official Play Store Cert Contributor -->
+    <string name="cert_contributor_privacy_summary">Anonymously contributes SHA-256 signing certificate hashes of official Play Store apps once a week when AppShield is enabled, helping protect the community against repackaged malware.</string>
+</resources>

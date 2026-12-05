@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Community Update Radar -->
+    <string name="radar_section_title">Community Update Radar</string>
+    <string name="radar_section_subtitle_free">Check sideloaded apps against crowd-verified community releases (up to %1$d apps on Free).</string>
+    <string name="radar_section_subtitle_pro">Monitoring up to %1$d sideloaded apps for verified community updates.</string>
+    <string name="radar_btn_scan_manual">Scan Sideloaded Apps for Updates</string>
+    <string name="radar_btn_rescan">Refresh Radar</string>
+    <string name="radar_scanning_label">Checking sideloaded apps with Community Radar…</string>
+    <string name="radar_upsell_banner">Unlock Pro to monitor up to 200 sideloaded apps automatically in background</string>
+    <string name="radar_upsell_cta">Unlock Pro</string>
+    <string name="radar_badge_pro_auto">PRO AUTO</string>
+    <string name="radar_badge_verified_official">Verified Official Cert</string>
+    <string name="radar_badge_cert_matches">Matching Signature</string>
+    <string name="radar_warning_unofficial_mod">Unofficial newer mod circulating — verify source before updating</string>
+    <string name="radar_seen_devices_count">Seen on %1$d devices</string>
+    <string name="radar_version_transition">%1$s → %2$s</string>
+    <string name="radar_current_version_only">Installed: %1$s</string>
+    <string name="radar_all_up_to_date">Checked %1$d sideloaded apps — no newer verified versions reported yet.</string>
+    <string name="radar_checked_summary">%1$d of %2$d sideloaded apps checked</string>
+    <string name="radar_notif_channel_name">Community Update Radar</string>
+    <string name="radar_notif_channel_desc">Notifications for verified sideloaded app updates discovered by Community Radar</string>
+    <string name="radar_notif_title_single">Verified update spotted for %1$s</string>
+    <string name="radar_notif_title_multi">%1$d verified sideloaded updates spotted</string>
+    <string name="radar_notif_body_single">New official signature build (%1$s) seen in the community.</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Big Update Pro Paywall Benefits -->
+    <string name="pro_big_benefit_shield_title">Zero-Click AppShield &amp; Verified Signature Guard</string>
+    <string name="pro_big_benefit_shield_desc">Unlimited auto-scans, deep community trust breakdown, cloud scan history &amp; impersonation alerts</string>
+
+    <string name="pro_big_benefit_quick_drop_title">Quick Drop Anywhere (Up to 2 GB)</string>
+    <string name="pro_big_benefit_quick_drop_desc">Send APKs &amp; large XAPK bundles via 6-digit PIN across Phone, Android TV &amp; Wear OS — no shared Wi-Fi needed</string>
+
+    <string name="pro_big_benefit_cloud_sync_title">Zero-Knowledge E2EE Cloud Backup &amp; Sync</string>
+    <string name="pro_big_benefit_cloud_sync_desc">Sync profiles, blacklist, settings &amp; tracked apps across devices and Android TV</string>
+
+    <string name="pro_big_benefit_doctor_radar_title">Smart OEM Error Doctor &amp; Community Update Radar</string>
+    <string name="pro_big_benefit_doctor_radar_desc">1-Tap fixes for HyperOS/OneUI/Pixel install errors + background update radar for up to 200 sideloaded apps</string>
+
+    <string name="pro_big_benefit_debloater_support_title">Update Diff, Split Debloater &amp; Priority Support</string>
+    <string name="pro_big_benefit_debloater_support_desc">Inspect new permissions, strip unused ABIs/languages, and support open-source development</string>
+</resources>

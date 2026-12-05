@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import app.pwhs.universalinstaller.MainActivity
 import app.pwhs.universalinstaller.base.BaseActivity
+import app.pwhs.universalinstaller.domain.certs.OfficialCertContributor
 import app.pwhs.universalinstaller.util.extension.disableSceneTransition
 
 /**
@@ -23,6 +24,8 @@ class SplashActivity : BaseActivity() {
         // default grey before the first Compose frame on slower devices.
         installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        OfficialCertContributor.contributeIfEligible(applicationContext)
 
         val uri = intent?.data
         val isWebOrFile = uri != null && (uri.scheme in listOf("http", "https", "content", "file"))

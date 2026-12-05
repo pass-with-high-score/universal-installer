@@ -14,7 +14,10 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import app.pwhs.updater.R
 import app.pwhs.updater.data.repo.AppUpdateRepository
+import app.pwhs.updater.domain.radar.CommunityRadarAppUpdate
+import app.pwhs.updater.domain.radar.CommunityUpdateRadarUseCase
 import app.pwhs.updater.presentation.UpdatesActivity
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -22,7 +25,8 @@ import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
 /**
- * Background worker that periodically checks for new releases across all tracked apps.
+ * Background worker that periodically checks for new releases across all tracked apps,
+ * and for Pro/Trial users also checks sideloaded apps via Community Update Radar.
  */
 class PeriodicUpdateCheckWorker(
     private val context: Context,
@@ -30,6 +34,7 @@ class PeriodicUpdateCheckWorker(
 ) : CoroutineWorker(context, params), KoinComponent {
 
     private val repository: AppUpdateRepository by inject()
+    private val radarUseCase: CommunityUpdateRadarUseCase by inject()
 
     override suspend fun doWork(): Result {
         return try {
@@ -38,6 +43,18 @@ class PeriodicUpdateCheckWorker(
 
             if (appsWithUpdates.isNotEmpty()) {
                 sendUpdateNotification(appsWithUpdates.map { it.appName })
+            }
+
+            if (radarUseCase.isBackgroundRadarEligible()) {
+                runCatching {
+                    val summary = radarUseCase.scanSideloadedApps()
+                    val verifiedUpdates = summary.updates.filter { it.isVerifiedCommunityUpdate }
+                    if (verifiedUpdates.isNotEmpty()) {
+                        sendRadarNotification(verifiedUpdates)
+                    }
+                }.onFailure { err ->
+                    Timber.d(err, "Background Community Radar check skipped silently")
+                }
             }
 
             Result.success()
@@ -63,16 +80,7 @@ class PeriodicUpdateCheckWorker(
             notificationManager.createNotificationChannel(channel)
         }
 
-        val intent = Intent(context, UpdatesActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
-
-        val pendingIntent = PendingIntent.getActivity(
-            context,
-            1001,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+        val pendingIntent = createUpdatesPendingIntent(requestCode = 1001)
 
         val title = if (appNames.size == 1) {
             "Update available for ${appNames.first()}"
@@ -96,6 +104,63 @@ class PeriodicUpdateCheckWorker(
             .build()
 
         notificationManager.notify(1001, notification)
+    }
+
+    private fun sendRadarNotification(verifiedUpdates: List<CommunityRadarAppUpdate>) {
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            ?: return
+
+        val channelId = "community_radar_updates_channel"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                channelId,
+                context.getString(R.string.radar_notif_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                description = context.getString(R.string.radar_notif_channel_desc)
+            }
+            notificationManager.createNotificationChannel(channel)
+        }
+
+        val pendingIntent = createUpdatesPendingIntent(requestCode = 1002)
+
+        val title = if (verifiedUpdates.size == 1) {
+            context.getString(R.string.radar_notif_title_single, verifiedUpdates.first().appName)
+        } else {
+            context.getString(R.string.radar_notif_title_multi, verifiedUpdates.size)
+        }
+
+        val content = if (verifiedUpdates.size == 1) {
+            val first = verifiedUpdates.first()
+            val verLabel = first.latestVersionName.ifBlank { "v${first.latestVersionCode}" }
+            context.getString(R.string.radar_notif_body_single, verLabel)
+        } else {
+            verifiedUpdates.take(3).joinToString(", ") { it.appName } +
+                if (verifiedUpdates.size > 3) "…" else ""
+        }
+
+        val notification = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle(title)
+            .setContentText(content)
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .build()
+
+        notificationManager.notify(1002, notification)
+    }
+
+    private fun createUpdatesPendingIntent(requestCode: Int): PendingIntent {
+        val intent = Intent(context, UpdatesActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        return PendingIntent.getActivity(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     companion object {
