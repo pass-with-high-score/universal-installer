@@ -43,7 +43,7 @@ if (hasFirebaseConfig) {
 }
 
 android {
-    namespace = "app.pwhs.universalinstaller"
+    namespace = "app.universalinstaller"
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {
             minorApiLevel = 0
@@ -51,7 +51,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.pwhs.universalinstaller"
+        applicationId = "app.universalinstaller"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 51
