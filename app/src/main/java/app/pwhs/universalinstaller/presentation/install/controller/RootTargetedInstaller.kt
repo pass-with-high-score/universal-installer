@@ -3,9 +3,10 @@ package app.pwhs.universalinstaller.presentation.install.controller
 import android.content.Context
 import android.net.Uri
 import android.os.Build
+import android.provider.OpenableColumns
 import app.pwhs.core.data.local.dataStore
-import app.pwhs.universalinstaller.presentation.install.isKnoxOrSecureFolder
 import app.pwhs.universalinstaller.presentation.install.dialog.InstallerOverrides
+import app.pwhs.universalinstaller.presentation.install.isKnoxOrSecureFolder
 import app.pwhs.universalinstaller.presentation.setting.DEFAULT_INSTALLER_PACKAGE_NAME
 import app.pwhs.universalinstaller.presentation.setting.PreferencesKeys
 import com.topjohnwu.superuser.Shell
@@ -14,21 +15,33 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
-import java.util.UUID
+import java.io.InputStream
+import java.util.concurrent.TimeUnit
 
 /**
  * Root-based targeted installer. Shells out to `pm install-create --user <id>` →
  * `pm install-write` (one per APK split) → `pm install-commit`, so users on
  * Root-only setups (no Shizuku) can install into a work profile / secondary user.
  *
- * Counterpart of [ManualTargetedInstaller] which uses the Shizuku binder; together
- * they cover the two privileged paths the app supports.
+ * APK bytes go straight into `pm install-write` — a root-readable path, or the
+ * command's stdin. Nothing is copied into this app's data/cache, and nothing is
+ * staged under `/data/local/tmp`. If the length is unknown the stream is counted
+ * once, then streamed. If stdin streaming fails, the install fails.
  *
  * For Samsung Knox / Secure Folder profiles, direct session streaming is blocked
  * with INSTALL_FAILED_USER_RESTRICTED (PersonaServiceHelper blocks INSTALL_FROM_ADB).
- * We handle this by staging to user 0 and cloning via `pm install-existing --user <id>`.
+ * We handle this by installing for user 0 and cloning via `pm install-existing --user <id>`.
  */
 object RootTargetedInstaller {
+
+    private const val WRITE_TIMEOUT_SEC = 600L
+
+    private class SplitPayload(
+        val sessionName: String,
+        val size: Long,
+        val directPath: String?,
+        val open: () -> InputStream,
+    )
 
     /**
      * @param userId target user id, or a negative value to omit `--user` (install for the
@@ -47,66 +60,80 @@ object RootTargetedInstaller {
         runCatching {
             val isKnox = isKnoxOrSecureFolder(userId)
             val createArgs = buildCreateArgs(context, packageName, allowDowngrade, abiOverride)
-            // Stage each input URI into the app's cache dir under a chmod-readable file so
-            // the root shell can read it without SELinux drama on content:// URIs.
-            val stagingDir = File(context.cacheDir, "root_install_${UUID.randomUUID()}").apply {
-                mkdirs()
-            }
-            val stagedFiles = try {
-                uris.mapIndexed { idx, uri ->
-                    val out = File(stagingDir, "split_$idx.apk")
-                    context.contentResolver.openInputStream(uri).use { input ->
-                        requireNotNull(input) { "Failed to open URI $uri" }
-                        out.outputStream().use { input.copyTo(it) }
-                    }
-                    // Make world-readable so root-shell (which may drop to other contexts) can read.
-                    out.setReadable(true, false)
-                    out
-                }.also {
-                    stagingDir.setReadable(true, false)
-                    stagingDir.setExecutable(true, false)
-                }
-            } catch (e: Exception) {
-                stagingDir.deleteRecursively()
-                throw e
+            val payloads = uris.mapIndexed { idx, uri -> payloadFromUri(context, uri, "split_$idx") }
+            require(payloads.isNotEmpty()) { "No APK found to install" }
+
+            val targetPkg = packageName.ifBlank {
+                payloads.firstNotNullOfOrNull { payload ->
+                    payload.directPath?.let { extractPackageName(context, File(it)) }
+                }.orEmpty()
             }
 
-            try {
-                val targetPkg = packageName.ifBlank {
-                    stagedFiles.firstNotNullOfOrNull { file ->
-                        extractPackageName(context, file)
-                    }.orEmpty()
-                }
-
-                if (isKnox && userId > 0 && targetPkg.isNotBlank()) {
-                    installForKnoxOrRestrictedUser(userId, targetPkg, createArgs, stagedFiles, onProgress)
-                } else {
-                    try {
-                        val sessionId = createSession(userId, createArgs)
-                        onProgress(0.1f)
-
-                        stagedFiles.forEachIndexed { idx, file ->
-                            writeSplit(sessionId, idx, file)
-                            onProgress(0.1f + 0.8f * ((idx + 1).toFloat() / stagedFiles.size))
-                        }
-
-                        commitSession(sessionId)
-                        onProgress(1f)
-                    } catch (e: Exception) {
-                        if (userId > 0 && targetPkg.isNotBlank() &&
-                            e.message?.contains("INSTALL_FAILED_USER_RESTRICTED", ignoreCase = true) == true
-                        ) {
-                            Timber.w("Direct session install into user $userId failed with user restriction; falling back to Knox / clone install flow")
-                            installForKnoxOrRestrictedUser(userId, targetPkg, createArgs, stagedFiles, onProgress)
+            val knownTotal = payloads.sumOf { it.size.coerceAtLeast(0L) }
+            val writeAll: (String, (Float) -> Unit) -> Unit = { sessionId, report ->
+                var written = 0L
+                payloads.forEachIndexed { idx, payload ->
+                    writeSplit(sessionId, payload) { n ->
+                        written += n
+                        val fraction = if (knownTotal > 0L) {
+                            (written.toFloat() / knownTotal).coerceIn(0f, 1f)
                         } else {
-                            throw e
+                            (idx + 1f) / payloads.size
                         }
+                        report(fraction)
                     }
                 }
-            } finally {
-                stagingDir.deleteRecursively()
+            }
+
+            if (isKnox && userId > 0 && targetPkg.isNotBlank()) {
+                installForKnoxOrRestrictedUser(userId, targetPkg, createArgs, writeAll, onProgress)
+            } else {
+                try {
+                    val sessionId = createSession(userId, createArgs)
+                    onProgress(0.05f)
+                    writeAll(sessionId) { fraction -> onProgress(0.05f + 0.9f * fraction) }
+                    commitSession(sessionId)
+                    onProgress(1f)
+                } catch (e: Exception) {
+                    if (userId > 0 && targetPkg.isNotBlank() &&
+                        e.message?.contains("INSTALL_FAILED_USER_RESTRICTED", ignoreCase = true) == true
+                    ) {
+                        Timber.w("Direct session install into user $userId failed with user restriction; falling back to Knox / clone install flow")
+                        installForKnoxOrRestrictedUser(userId, targetPkg, createArgs, writeAll, onProgress)
+                    } else {
+                        throw e
+                    }
+                }
             }
         }
+    }
+
+    private fun payloadFromUri(context: Context, uri: Uri, sessionName: String): SplitPayload {
+        val path = if (uri.scheme == "file") uri.path else null
+        return SplitPayload(
+            sessionName = sessionName,
+            size = querySize(context, uri),
+            directPath = path,
+            open = {
+                context.contentResolver.openInputStream(uri)
+                    ?: throw IllegalStateException("Failed to open URI $uri")
+            },
+        )
+    }
+
+    private fun querySize(context: Context, uri: Uri): Long {
+        if (uri.scheme == "file") {
+            val len = uri.path?.let { File(it).length() } ?: -1L
+            return if (len > 0L) len else -1L
+        }
+        return runCatching {
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)
+                ?.use { c ->
+                    if (!c.moveToFirst()) return@use -1L
+                    val i = c.getColumnIndex(OpenableColumns.SIZE)
+                    if (i >= 0 && !c.isNull(i)) c.getLong(i) else -1L
+                } ?: -1L
+        }.getOrDefault(-1L)
     }
 
     private fun extractPackageName(context: Context, file: File): String? {
@@ -134,18 +161,15 @@ object RootTargetedInstaller {
         targetUserId: Int,
         packageName: String,
         createArgs: List<String>,
-        stagedFiles: List<File>,
+        writeAll: (String, (Float) -> Unit) -> Unit,
         onProgress: (Float) -> Unit,
     ) {
-        Timber.i("RootTargetedInstaller: Installing $packageName for restricted/Knox user $targetUserId via user 0 staging")
+        Timber.i("RootTargetedInstaller: Installing $packageName for restricted/Knox user $targetUserId via user 0")
         val isAlreadyOnUser0 = isPackageInstalledForUser(0, packageName)
 
         val session0 = createSession(userId = 0, createArgs)
-        onProgress(0.1f)
-        stagedFiles.forEachIndexed { idx, file ->
-            writeSplit(session0, idx, file)
-            onProgress(0.1f + 0.7f * ((idx + 1).toFloat() / stagedFiles.size))
-        }
+        onProgress(0.05f)
+        writeAll(session0) { fraction -> onProgress(0.05f + 0.75f * fraction) }
         commitSession(session0)
         onProgress(0.85f)
 
@@ -182,12 +206,9 @@ object RootTargetedInstaller {
         val prefs = runCatching { context.dataStore.data.first() }.getOrNull()
         val args = mutableListOf<String>()
         if (prefs?.get(PreferencesKeys.ROOT_REPLACE_EXISTING) != false) args += "-r" // default ON
-        // `allowDowngrade` is this install's consent from the risk dialog; the pref is the
-        // standing setting. Either one is enough.
         if (allowDowngrade || prefs?.get(PreferencesKeys.ROOT_REQUEST_DOWNGRADE) == true) args += "-d"
         if (prefs?.get(PreferencesKeys.ROOT_ALLOW_TEST) == true) args += "-t"
         if (prefs?.get(PreferencesKeys.ROOT_GRANT_ALL_PERMISSIONS) == true) args += "-g"
-        // --bypass-low-target-sdk-block only exists on Android 14+; older pm rejects it.
         if (prefs?.get(PreferencesKeys.ROOT_BYPASS_LOW_TARGET_SDK) == true &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
         ) args += "--bypass-low-target-sdk-block"
@@ -216,7 +237,6 @@ object RootTargetedInstaller {
     }
 
     private fun createSession(userId: Int, createArgs: List<String>): String {
-        // `pm install-create [--user <id>] <flags>` → "Success: created install session [<id>]"
         val userArg = if (userId >= 0) "--user $userId " else ""
         val flags = createArgs.joinToString(" ")
         val result = Shell.cmd("pm install-create $userArg$flags".trim()).exec()
@@ -230,41 +250,132 @@ object RootTargetedInstaller {
         return sessionId
     }
 
-    private fun writeSplit(sessionId: String, index: Int, file: File) {
-        val size = file.length()
-        val splitName = "split_$index"
-        // Older pm versions don't accept a file path as last arg, but Android 9+ does. We
-        // bracket with `-S <size>` to be explicit. If a ROM rejects this signature, fall
-        // back to a pipe form below.
-        val pathArg = file.absolutePath.replace(" ", "\\ ")
-        val cmd = "pm install-write -S $size $sessionId $splitName $pathArg"
-        var result = Shell.cmd(cmd).exec()
-        if (!result.isSuccess) {
-            // Fallback: pipe via cat. Works on older pm where path-arg variant fails.
-            val pipeCmd = "cat ${file.absolutePath.replace(" ", "\\ ")} | pm install-write -S $size $sessionId $splitName -"
-            result = Shell.cmd(pipeCmd).exec()
-            if (!result.isSuccess) {
-                throw RuntimeException("pm install-write failed for split_$index: ${joinErr(result)}")
+    private fun writeSplit(
+        sessionId: String,
+        split: SplitPayload,
+        onBytes: (Int) -> Unit,
+    ) {
+        val path = split.directPath
+        if (path != null && rootCanRead(path)) {
+            val size = if (split.size > 0L) split.size else File(path).length()
+            if (size <= 0L) throw RuntimeException("Cannot determine size of $path")
+            writeByPath(sessionId, split.sessionName, size, path)
+            onBytes(size.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+            return
+        }
+
+        val size = if (split.size > 0L) split.size else measure(split.open)
+        streamToSession(sessionId, split.sessionName, size, split.open, onBytes)
+    }
+
+    /** Second pass over a source that did not report its length. No file is created. */
+    private fun measure(open: () -> InputStream): Long {
+        var total = 0L
+        open().use { input ->
+            val buf = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                total += n
             }
         }
+        if (total <= 0L) throw RuntimeException("APK is empty or its length is unknown")
+        return total
+    }
+
+    private fun writeByPath(sessionId: String, name: String, size: Long, path: String) {
+        val q = shQuote(path)
+        var result = Shell.cmd("pm install-write -S $size $sessionId $name $q").exec()
+        if (!pmOk(result)) {
+            result = Shell.cmd("cat $q | pm install-write -S $size $sessionId $name -").exec()
+        }
+        if (!pmOk(result)) {
+            throw RuntimeException("pm install-write failed for $name: ${joinErr(result)}")
+        }
+    }
+
+    private fun streamToSession(
+        sessionId: String,
+        name: String,
+        size: Long,
+        open: () -> InputStream,
+        onBytes: (Int) -> Unit,
+    ) {
+        val cmd = "pm install-write -S $size $sessionId $name -"
+        val process = ProcessBuilder("su", "-c", cmd)
+            .redirectErrorStream(true)
+            .start()
+        try {
+            open().use { input ->
+                process.outputStream.use { out -> copyCounting(input, out, onBytes) }
+            }
+        } catch (t: Throwable) {
+            destroy(process)
+            throw t
+        }
+        val output = finish(process, cmd)
+        if (process.exitValue() != 0 || output.contains("Failure", ignoreCase = true)) {
+            throw RuntimeException("pm install-write failed for $name: ${output.trim()}")
+        }
+    }
+
+    private fun copyCounting(input: InputStream, out: java.io.OutputStream, onBytes: (Int) -> Unit) {
+        val buf = ByteArray(64 * 1024)
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            out.write(buf, 0, n)
+            onBytes(n)
+        }
+    }
+
+    private fun finish(process: Process, cmd: String): String {
+        val finished = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            process.waitFor(WRITE_TIMEOUT_SEC, TimeUnit.SECONDS)
+        } else {
+            process.waitFor()
+            true
+        }
+        if (!finished) {
+            destroy(process)
+            throw RuntimeException("Command timed out: $cmd")
+        }
+        return process.inputStream.bufferedReader().use { it.readText() }
+    }
+
+    private fun destroy(process: Process) {
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) process.destroyForcibly()
+            else process.destroy()
+        }
+    }
+
+    private fun rootCanRead(path: String): Boolean {
+        val res = Shell.cmd("[ -r ${shQuote(path)} ] && echo yes").exec()
+        return res.isSuccess && res.out.joinToString("\n").contains("yes")
+    }
+
+    private fun pmOk(result: Shell.Result): Boolean {
+        if (!result.isSuccess) return false
+        val text = result.out.joinToString("\n") + result.err.joinToString("\n")
+        return !text.contains("Failure", ignoreCase = true)
     }
 
     private fun commitSession(sessionId: String) {
         val result = Shell.cmd("pm install-commit $sessionId").exec()
         val stdout = result.out.joinToString("\n")
         if (!result.isSuccess || !stdout.contains("Success", ignoreCase = true)) {
-            // pm install-commit on failure prints e.g. "Failure [INSTALL_FAILED_VERSION_DOWNGRADE]"
             throw RuntimeException(stdout.ifBlank { joinErr(result) }.ifBlank { "install-commit failed" })
         }
     }
 
     private fun extractSessionId(text: String): String? {
-        // Sample output: "Success: created install session [1234567]"
-        // Anchor on "session" so a stray bracketed number in a warning line above doesn't match.
         val regex = Regex("""session\s*\[(\d+)]""", RegexOption.IGNORE_CASE)
         return regex.find(text)?.groupValues?.getOrNull(1)
     }
 
     private fun joinErr(result: Shell.Result): String =
         result.err.joinToString("\n").ifBlank { result.out.joinToString("\n") }
+
+    private fun shQuote(value: String): String = "'" + value.replace("'", "'\\''") + "'"
 }
