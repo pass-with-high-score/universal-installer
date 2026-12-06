@@ -17,17 +17,24 @@
     <string name="tv_quick_drop_badge_safe">AppShield: Safe</string>
     <string name="tv_quick_drop_badge_risk">AppShield: Risk Detected</string>
 
-    <!-- Android TV Link Pro Cloud Vault (8-Char Code) -->
-    <string name="tv_cloud_pair_card_title">Link Pro Cloud Vault (8-Char Code)</string>
+    <!-- Android TV Link Cloud Sync (8-Char Code) -->
+    <string name="tv_cloud_pair_card_title">Link Cloud Sync (8-Char Code)</string>
     <string name="tv_cloud_pair_card_subtitle">Pair with your Pro phone to unlock Cloud Sync &amp; Pro perks on TV</string>
-    <string name="tv_cloud_pair_card_linked_subtitle">Linked to Pro Cloud Vault • Tap to manage or re-pair</string>
-    <string name="tv_cloud_pair_dialog_title">Link Pro Cloud Vault</string>
-    <string name="tv_cloud_pair_dialog_desc">On your phone, open Settings → Zero-Knowledge Cloud Backup &amp; Sync → Generate 8-Char Pairing Code, then enter it below.</string>
+    <string name="tv_cloud_pair_card_linked_subtitle">Linked to Cloud Sync • Tap to manage or re-pair</string>
+    <string name="tv_cloud_pair_dialog_title">Link Cloud Sync</string>
+    <string name="tv_cloud_pair_dialog_desc">On your phone, open Settings → Cloud Sync → Generate 8-Char Pairing Code, then enter it below.</string>
     <string name="tv_cloud_pair_placeholder">ABCD1234</string>
     <string name="tv_cloud_pair_claim_btn">Link TV Now</string>
     <string name="tv_cloud_pair_claiming">Linking device…</string>
     <string name="tv_cloud_pair_unlink_btn">Unlink Device</string>
-    <string name="tv_cloud_pair_linked_badge">Pro Cloud Vault Active</string>
-    <string name="tv_cloud_pair_success">Android TV linked to Pro Cloud Vault!</string>
-    <string name="tv_cloud_pair_unlinked">Pro Cloud Vault unlinked on this TV</string>
+    <string name="tv_cloud_pair_linked_badge">Cloud Sync Active</string>
+    <string name="tv_cloud_pair_success">Android TV linked to Cloud Sync!</string>
+    <string name="tv_cloud_pair_unlinked">Cloud Sync unlinked on this TV</string>
+    <string name="tv_cloud_mode_email">Email + OTP</string>
+    <string name="tv_cloud_mode_code">8-Char Code</string>
+    <string name="tv_cloud_email_placeholder">you@example.com</string>
+    <string name="tv_cloud_otp_placeholder">6-digit code</string>
+    <string name="tv_cloud_send_otp_btn">Send Code</string>
+    <string name="tv_cloud_verify_otp_btn">Verify &amp; Sign In</string>
+    <string name="tv_cloud_email_otp_sent">6-digit code sent to %1$s</string>
 </resources>

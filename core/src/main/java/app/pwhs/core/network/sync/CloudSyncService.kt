@@ -18,7 +18,8 @@ import org.json.JSONObject
 import java.net.URLEncoder
 
 /**
- * Client for Phase 2 Zero-Knowledge E2EE Cloud Vault Sync & Secondary Device Pairing.
+ * Client for Account-First Email Cloud Sync (OTP auth, 1-tap encrypted vault, Pro device slots,
+ * and secondary device pairing).
  */
 open class CloudSyncService(
     private val httpHelper: VirusDetecHttpHelper = VirusDetecHttpHelper(),
@@ -47,6 +48,64 @@ open class CloudSyncService(
         )
     )
 
+    open suspend fun requestEmailOtp(
+        email: String? = null,
+        restoreTicket: String? = null,
+    ): Result<EmailOtpRequestResponse> = withContext(Dispatchers.IO) {
+        runCatching {
+            val payload = JSONObject().apply {
+                if (!restoreTicket.isNullOrBlank()) {
+                    put("restore_ticket", restoreTicket.trim())
+                } else if (!email.isNullOrBlank()) {
+                    put("email", email.trim())
+                }
+            }
+            val response = httpHelper.executeWithFallback { url ->
+                httpHelper.client.post("$url/api/v1/sync/email/request-otp") {
+                    httpHelper.attachCommonHeaders(this)
+                    setBody(payload.toString())
+                }
+            }
+            if (!response.status.isSuccess()) {
+                httpHelper.handleApiError(response)
+            }
+            CloudSyncJsonParser.parseEmailOtpRequest(JSONObject(response.bodyAsText()))
+        }
+    }
+
+    open suspend fun verifyEmailOtp(
+        email: String? = null,
+        restoreTicket: String? = null,
+        otp: String,
+        challengeId: String,
+        deviceName: String,
+        formFactor: String,
+    ): Result<EmailOtpVerifyResponse> = withContext(Dispatchers.IO) {
+        runCatching {
+            val payload = JSONObject().apply {
+                if (!restoreTicket.isNullOrBlank()) {
+                    put("restore_ticket", restoreTicket.trim())
+                } else if (!email.isNullOrBlank()) {
+                    put("email", email.trim())
+                }
+                put("otp", otp.trim())
+                put("challenge_id", challengeId.trim())
+                put("device_name", deviceName.trim())
+                put("form_factor", formFactor.trim().uppercase())
+            }
+            val response = httpHelper.executeWithFallback { url ->
+                httpHelper.client.post("$url/api/v1/sync/email/verify-otp") {
+                    httpHelper.attachCommonHeaders(this)
+                    setBody(payload.toString())
+                }
+            }
+            if (!response.status.isSuccess()) {
+                httpHelper.handleApiError(response)
+            }
+            CloudSyncJsonParser.parseEmailOtpVerify(JSONObject(response.bodyAsText()))
+        }
+    }
+
     open suspend fun getVaultMeta(): Result<VaultMetaResponse> = withContext(Dispatchers.IO) {
         runCatching {
             val response = httpHelper.executeWithFallback { url ->
@@ -68,18 +127,18 @@ open class CloudSyncService(
         appVersion: String = "",
         trackedAppsCount: Int = 0,
         profilesCount: Int = 0,
+        usesCustomPassphrase: Boolean = false,
         ifMatchRevision: String? = null,
     ): Result<VaultSaveResponse> = withContext(Dispatchers.IO) {
         runCatching {
-            val envelopeValue: Any = runCatching { JSONObject(encryptedEnvelopeJson) }
-                .getOrElse { encryptedEnvelopeJson }
             val payload = JSONObject().apply {
-                put("encrypted_envelope", envelopeValue)
+                put("encrypted_envelope", encryptedEnvelopeJson)
                 put("payload_sha256", payloadSha256.trim())
                 if (deviceName.isNotBlank()) put("device_name", deviceName.trim())
                 if (appVersion.isNotBlank()) put("app_version", appVersion.trim())
                 put("tracked_apps_count", trackedAppsCount.coerceAtLeast(0))
                 put("profiles_count", profilesCount.coerceAtLeast(0))
+                put("uses_custom_passphrase", usesCustomPassphrase)
             }
             val formattedIfMatch = ifMatchRevision?.trim()?.takeIf { it.isNotBlank() }?.let { rev ->
                 if (rev.startsWith("\"") && rev.endsWith("\"")) rev else "\"$rev\""
@@ -153,7 +212,7 @@ open class CloudSyncService(
         }
     }
 
-    open suspend fun listDevices(): Result<List<LinkedVaultDevice>> = withContext(Dispatchers.IO) {
+    open suspend fun listDevicesWithQuota(): Result<LinkedDevicesResponse> = withContext(Dispatchers.IO) {
         runCatching {
             val response = httpHelper.executeWithFallback { url ->
                 httpHelper.client.get("$url/api/v1/sync/devices") {
@@ -163,7 +222,30 @@ open class CloudSyncService(
             if (!response.status.isSuccess()) {
                 httpHelper.handleApiError(response)
             }
-            CloudSyncJsonParser.parseLinkedDevicesBody(response.bodyAsText())
+            CloudSyncJsonParser.parseLinkedDevicesResponse(response.bodyAsText())
+        }
+    }
+
+    open suspend fun listDevices(): Result<List<LinkedVaultDevice>> =
+        listDevicesWithQuota().map { it.devices }
+
+    open suspend fun setDeviceProSlot(
+        linkId: String,
+        enabled: Boolean,
+    ): Result<DeviceProSlotResponse> = withContext(Dispatchers.IO) {
+        runCatching {
+            val encodedId = URLEncoder.encode(linkId.trim(), "UTF-8")
+            val payload = JSONObject().apply { put("enabled", enabled) }
+            val response = httpHelper.executeWithFallback { url ->
+                httpHelper.client.post("$url/api/v1/sync/devices/$encodedId/pro-slot") {
+                    httpHelper.attachCommonHeaders(this)
+                    setBody(payload.toString())
+                }
+            }
+            if (!response.status.isSuccess()) {
+                httpHelper.handleApiError(response)
+            }
+            CloudSyncJsonParser.parseDeviceProSlot(JSONObject(response.bodyAsText()))
         }
     }
 

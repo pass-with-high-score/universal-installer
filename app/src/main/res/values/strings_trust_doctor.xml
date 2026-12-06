@@ -45,7 +45,7 @@
     <string name="cloud_scan_history_preview_bullet_2">Instant verdict, risk score &amp; signature verification badges</string>
     <string name="cloud_scan_history_preview_bullet_3">Share verified security reports or delete entries anytime</string>
     <string name="cloud_scan_history_unlock_pro_btn">Unlock with Pro</string>
-    <string name="cloud_scan_history_foss_hint">Available with Universal Installer Pro or via Cloud Vault device pairing.</string>
+    <string name="cloud_scan_history_foss_hint">Available with Universal Installer Pro or via Cloud Sync device pairing.</string>
     <string name="cloud_scan_history_empty_title">No Cloud Scans Yet</string>
     <string name="cloud_scan_history_empty_desc">APKs scanned with AppShield while Pro is active will automatically appear here.</string>
     <string name="cloud_scan_history_offline_title">Could Not Load Scan History</string>

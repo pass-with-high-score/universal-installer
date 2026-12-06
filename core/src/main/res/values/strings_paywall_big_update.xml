@@ -7,12 +7,15 @@
     <string name="pro_big_benefit_quick_drop_title">Quick Drop Anywhere (Up to 2 GB)</string>
     <string name="pro_big_benefit_quick_drop_desc">Send APKs &amp; large XAPK bundles via 6-digit PIN across Phone, Android TV &amp; Wear OS — no shared Wi-Fi needed</string>
 
-    <string name="pro_big_benefit_cloud_sync_title">Zero-Knowledge E2EE Cloud Backup &amp; Sync</string>
-    <string name="pro_big_benefit_cloud_sync_desc">Sync profiles, blacklist, settings &amp; tracked apps across devices and Android TV</string>
+    <string name="pro_big_benefit_cloud_sync_title">Multi-Device Pro Access (Up to 5 Devices)</string>
+    <string name="pro_big_benefit_cloud_sync_desc">Share Pro across Phone, Android TV, FOSS &amp; Wear OS via your email account (3 on Yearly, 5 on Lifetime — expandable anytime)</string>
 
-    <string name="pro_big_benefit_doctor_radar_title">Smart OEM Error Doctor &amp; Community Update Radar</string>
-    <string name="pro_big_benefit_doctor_radar_desc">1-Tap fixes for HyperOS/OneUI/Pixel install errors + background update radar for up to 200 sideloaded apps</string>
+    <string name="pro_big_benefit_doctor_radar_title">Smart OEM Error Doctor &amp; Update Radar</string>
+    <string name="pro_big_benefit_doctor_radar_desc">1-Tap fixes for HyperOS, OneUI &amp; Pixel install errors + background update radar for up to 200 sideloaded apps</string>
 
-    <string name="pro_big_benefit_debloater_support_title">Update Diff, Split Debloater &amp; Priority Support</string>
-    <string name="pro_big_benefit_debloater_support_desc">Inspect new permissions, strip unused ABIs/languages, and support open-source development</string>
+    <string name="pro_big_benefit_debloater_support_title">Update Diff, Split Debloater &amp; Recent APKs</string>
+    <string name="pro_big_benefit_debloater_support_desc">Inspect newly added permissions, strip unused ABIs/languages, 1-tap Recent APKs shortcut &amp; priority support</string>
+
+    <string name="pro_plan_lifetime_desc_v2">Pay once, unlock forever • Up to 5 Pro devices</string>
+    <string name="pro_plan_yearly_desc_v2">Billed annually, cancel anytime • Up to 3 Pro devices</string>
 </resources>

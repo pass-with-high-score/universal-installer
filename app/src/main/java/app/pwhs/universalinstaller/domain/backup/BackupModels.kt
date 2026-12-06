@@ -11,6 +11,7 @@ data class UniversalInstallerBackup(
     val sourceTokens: SourceTokensBackupDto? = null,
     val trackedApps: List<TrackedAppBackupDto>? = null,
     val uninstallLogs: List<UninstallLogBackupDto>? = null,
+    val userStats: UserStatsBackupDto? = null,
 )
 
 @Serializable
@@ -155,6 +156,31 @@ data class UninstallLogBackupDto(
     val success: Boolean,
     val errorMessage: String? = null,
     val uninstalledAt: Long,
+)
+
+@Serializable
+data class UserStatsBackupDto(
+    val successInstalls: Int = 0,
+    val failedInstalls: Int = 0,
+    val newInstalls: Int = 0,
+    val updates: Int = 0,
+    val downgrades: Int = 0,
+    val uninstalls: Int = 0,
+    val bytesInstalled: Long = 0L,
+    val bytesCleaned: Long = 0L,
+    val filesCleaned: Int = 0,
+    val singleApkCount: Int = 0,
+    val splitBundleCount: Int = 0,
+    val obbInstallCount: Int = 0,
+    val modeDefault: Int = 0,
+    val modeShizuku: Int = 0,
+    val modeRoot: Int = 0,
+    val modeDhizuku: Int = 0,
+    val vtScans: Int = 0,
+    val trackerScans: Int = 0,
+    val trackersDetected: Int = 0,
+    val announcedMilestones: Set<String> = emptySet(),
+    val unseenMilestones: Set<String> = emptySet(),
 )
 
 data class BackupSummaryInfo(

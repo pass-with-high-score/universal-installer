@@ -46,30 +46,36 @@
     <string name="quick_drop_badge_verdict_safe">AppShield: Clean</string>
     <string name="quick_drop_badge_verdict_suspicious">AppShield: Potential Risk</string>
     <string name="quick_drop_badge_verdict_malicious">AppShield: Malware Detected</string>
+    <string name="quick_drop_security_dialog_title">AppShield Security Details</string>
+    <string name="quick_drop_security_verdict_label">Scan Verdict</string>
+    <string name="quick_drop_security_signature_label">Signature</string>
+    <string name="quick_drop_security_sha256_label">SHA-256</string>
+    <string name="quick_drop_security_open_report">View Full Report</string>
+    <string name="quick_drop_security_close">Close</string>
 
-    <!-- Zero-Knowledge E2EE Cloud Backup & Sync -->
-    <string name="cloud_vault_setting_title">Zero-Knowledge Cloud Backup &amp; Sync</string>
-    <string name="cloud_vault_setting_subtitle">End-to-end encrypted vault for settings, profiles, blacklist &amp; TV pairing</string>
-    <string name="cloud_vault_sheet_title">Zero-Knowledge Cloud Vault</string>
-    <string name="cloud_vault_sheet_subtitle">Encrypted locally with AES-256-GCM before leaving your device. Our servers never see your passphrase or data.</string>
-    <string name="cloud_vault_pro_gate_title">Permanent Cloud Vault Requires Purchased Pro</string>
-    <string name="cloud_vault_pro_gate_desc">Because encrypted vaults and paired Android TV / secondary devices persist long-term in cloud storage, Cloud Backup &amp; Sync is exclusive to Purchased Pro (or devices linked via an active Sync Token).</string>
+    <!-- Cloud Sync (Encrypted) -->
+    <string name="cloud_vault_setting_title">Cloud Sync</string>
+    <string name="cloud_vault_setting_subtitle">Encrypted backup &amp; sync for settings, profiles, blacklist &amp; TV pairing</string>
+    <string name="cloud_vault_sheet_title">Cloud Sync</string>
+    <string name="cloud_vault_sheet_subtitle">Encrypted locally with AES-256-GCM before uploading. Only your passphrase can decrypt your data.</string>
+    <string name="cloud_vault_pro_gate_title">Cloud Sync Requires Purchased Pro</string>
+    <string name="cloud_vault_pro_gate_desc">Cloud Sync stores your encrypted backup and paired Android TV / secondary devices in persistent cloud storage, available exclusively with Purchased Pro (or linked devices).</string>
     <string name="cloud_vault_pro_gate_btn">Unlock Purchased Pro</string>
     <string name="cloud_vault_status_empty">No cloud backup stored yet</string>
-    <string name="cloud_vault_status_revision">Revision #%1$s • Updated %2$s</string>
-    <string name="cloud_vault_status_device">Last synced by %1$s (%2$d tracked apps, %3$d profiles)</string>
-    <string name="cloud_vault_passphrase_label">Vault Encryption Passphrase</string>
+    <string name="cloud_vault_status_revision">Last backup • %1$s</string>
+    <string name="cloud_vault_status_device">%1$s • %2$d apps • %3$d profiles</string>
+    <string name="cloud_vault_passphrase_label">Encryption Passphrase</string>
     <string name="cloud_vault_passphrase_confirm_label">Confirm Passphrase</string>
-    <string name="cloud_vault_passphrase_hint">Never transmitted — required to decrypt on other devices</string>
-    <string name="cloud_vault_backup_now_btn">Encrypt &amp; Upload to Vault</string>
-    <string name="cloud_vault_restore_now_btn">Download &amp; Decrypt Vault</string>
+    <string name="cloud_vault_passphrase_hint">Never sent to server — required to restore on other devices</string>
+    <string name="cloud_vault_backup_now_btn">Back Up</string>
+    <string name="cloud_vault_restore_now_btn">Restore</string>
     <string name="cloud_vault_uploading">Encrypting &amp; uploading…</string>
     <string name="cloud_vault_downloading">Downloading &amp; decrypting…</string>
     <string name="cloud_vault_err_empty_passphrase">Please enter your encryption passphrase</string>
     <string name="cloud_vault_err_passphrase_mismatch">Passphrases do not match</string>
-    <string name="cloud_vault_err_too_large">Encrypted backup (%1$d KB) exceeds the 512 KB cloud vault limit.</string>
-    <string name="cloud_vault_sync_success">Cloud Vault updated (Revision #%1$s)</string>
-    <string name="cloud_vault_restore_success">Restored from Cloud Vault (%1$s)</string>
+    <string name="cloud_vault_err_too_large">Encrypted backup (%1$d KB) exceeds the 512 KB Cloud Sync limit.</string>
+    <string name="cloud_vault_sync_success">Cloud Sync updated (Revision #%1$s)</string>
+    <string name="cloud_vault_restore_success">Restored from Cloud Sync (%1$s)</string>
 
     <!-- TV / Secondary Device Pairing -->
     <string name="cloud_vault_pair_section_title">Link Android TV / Secondary Device</string>
@@ -79,9 +85,51 @@
     <string name="cloud_vault_claim_section_title">Have a Pairing Code?</string>
     <string name="cloud_vault_claim_code_label">8-Character Pairing Code</string>
     <string name="cloud_vault_claim_btn">Link This Device</string>
-    <string name="cloud_vault_claim_success">Device linked to Pro Cloud Vault!</string>
+    <string name="cloud_vault_claim_success">Device linked to Cloud Sync!</string>
     <string name="cloud_vault_linked_devices_title">Linked Devices (%1$d)</string>
     <string name="cloud_vault_linked_devices_empty">No secondary devices linked yet.</string>
     <string name="cloud_vault_revoke_btn">Revoke</string>
     <string name="cloud_vault_device_revoked">Device access revoked</string>
+
+    <!-- Account-First Email Cloud Sync -->
+    <string name="cloud_sync_email_title">Sign in with Email</string>
+    <string name="cloud_sync_email_desc">Free for everyone. Enter your email to receive a 6-digit code — back up and restore your settings in 1 tap across Phone, FOSS &amp; Android TV.</string>
+    <string name="cloud_sync_email_label">Email address</string>
+    <string name="cloud_sync_email_placeholder">you@example.com</string>
+    <string name="cloud_sync_send_code_btn">Send 6-Digit Code</string>
+    <string name="cloud_sync_sending_code">Sending code…</string>
+    <string name="cloud_sync_otp_sent_toast">6-digit code sent to %1$s</string>
+    <string name="cloud_sync_otp_sent_hint">Enter the 6-digit code sent to %1$s</string>
+    <string name="cloud_sync_otp_label">6-Digit Code</string>
+    <string name="cloud_sync_verify_btn">Verify &amp; Sign In</string>
+    <string name="cloud_sync_verifying">Verifying…</string>
+    <string name="cloud_sync_resend_in">Resend in %1$ds</string>
+    <string name="cloud_sync_resend_btn">Resend Code</string>
+    <string name="cloud_sync_change_email">Change Email</string>
+    <string name="cloud_sync_signed_in_toast">Signed in as %1$s</string>
+    <string name="cloud_sync_signed_out_toast">Signed out of Cloud Sync</string>
+    <string name="cloud_sync_sign_out_btn">Sign Out</string>
+    <string name="cloud_sync_account_pro_slots">Pro active on %1$d/%2$d devices</string>
+    <string name="cloud_sync_account_free_badge">Free Cloud Sync</string>
+    <string name="cloud_sync_pro_limit_banner">Pro device limit reached (%1$d/%2$d). Cloud Sync still works here — toggle Pro off on another device below to enable Pro on this device.</string>
+    <string name="cloud_sync_advanced_passphrase_title">Advanced: Custom Passphrase (Optional)</string>
+    <string name="cloud_sync_advanced_passphrase_desc">Off by default for 1-tap backup &amp; restore. Enable only if you want your own extra password.</string>
+    <string name="cloud_sync_restore_passphrase_title">Passphrase Required</string>
+    <string name="cloud_sync_restore_passphrase_desc">This backup was encrypted with a custom passphrase. Enter it to restore.</string>
+    <string name="cloud_sync_this_device_badge">This device</string>
+    <string name="cloud_sync_pro_slot_label">Pro</string>
+    <string name="cloud_sync_err_invalid_email">Please enter a valid email address.</string>
+    <string name="cloud_sync_err_otp_invalid">Invalid or expired 6-digit code. Try again or request a new code.</string>
+    <string name="cloud_sync_err_otp_rate_limited">Too many code requests. Please wait a moment and try again.</string>
+    <string name="cloud_sync_err_pro_slot_limit">All Pro device slots are in use. Disable Pro on another device or add more slots.</string>
+    <string name="cloud_sync_err_session_expired">Session expired or revoked. Please sign in with your email again.</string>
+    <string name="cloud_sync_more_options">More options</string>
+    <string name="cloud_sync_add_slots_btn">Add Slots</string>
+    <string name="cloud_sync_add_slots_title">Add Pro Device Slots</string>
+    <string name="cloud_sync_add_slots_desc">Expand how many devices can use Pro at the same time on your account. Packs stack permanently.</string>
+    <string name="cloud_sync_slot_pack_1">+1 Pro Device</string>
+    <string name="cloud_sync_slot_pack_3">+3 Pro Devices</string>
+    <string name="cloud_sync_slot_pack_10">+10 Pro Devices</string>
+    <string name="cloud_sync_slot_popular_badge">Best Value</string>
+    <string name="cloud_sync_slot_added_toast">Extra Pro device slots added!</string>
 </resources>

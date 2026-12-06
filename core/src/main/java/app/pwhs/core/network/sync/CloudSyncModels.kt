@@ -16,6 +16,13 @@ data class VaultMetaResponse(
     val appVersion: String = "",
     val trackedAppsCount: Int = 0,
     val profilesCount: Int = 0,
+    val usesCustomPassphrase: Boolean = false,
+    val boundEmail: String = "",
+    val isPro: Boolean = false,
+    val accountHasPro: Boolean = false,
+    val maxProDevices: Int = 0,
+    val activeProDevices: Int = 0,
+    val extraDeviceSlots: Int = 0,
 )
 
 data class VaultSaveResponse(
@@ -29,6 +36,7 @@ data class VaultDownloadResponse(
     val payloadSha256: String = "",
     val updatedAt: String = "",
     val updatedByDeviceName: String = "",
+    val usesCustomPassphrase: Boolean = false,
 )
 
 data class PairingCreateResponse(
@@ -42,12 +50,56 @@ data class PairingClaimResponse(
     val vaultId: String = "",
 )
 
+data class EmailOtpRequestResponse(
+    val challengeId: String = "",
+    val maskedEmail: String = "",
+    val expiresInSeconds: Int = 600,
+    val cooldownSeconds: Int = 60,
+)
+
+data class EmailOtpVerifyResponse(
+    val syncToken: String = "",
+    val linkId: String = "",
+    val expiresAt: Long = 0L,
+    val email: String = "",
+    val accountId: String = "",
+    val vaultId: String = "",
+    val syncKey: String = "",
+    val isPro: Boolean = false,
+    val accountHasPro: Boolean = false,
+    val proTier: String = "",
+    val proDeviceLimitReached: Boolean = false,
+    val maxProDevices: Int = 0,
+    val activeProDevices: Int = 0,
+    val extraDeviceSlots: Int = 0,
+    val hasBackup: Boolean = false,
+)
+
 data class LinkedVaultDevice(
     val linkId: String = "",
+    val deviceId: String = "",
     val deviceName: String = "",
     val formFactor: String = "",
+    val proEnabled: Boolean = false,
+    val revoked: Boolean = false,
     val lastSyncAt: String = "",
     val createdAt: String = "",
+)
+
+data class LinkedDevicesResponse(
+    val devices: List<LinkedVaultDevice> = emptyList(),
+    val maxDevices: Int = 0,
+    val maxProDevices: Int = 0,
+    val activeProDevices: Int = 0,
+    val extraDeviceSlots: Int = 0,
+)
+
+data class DeviceProSlotResponse(
+    val linkId: String = "",
+    val proEnabled: Boolean = false,
+    val activeProDevices: Int = 0,
+    val maxProDevices: Int = 0,
+    val extraDeviceSlots: Int = 0,
 )
 
 object CloudSyncJsonParser {
@@ -62,6 +114,13 @@ object CloudSyncJsonParser {
             appVersion = json.optSafeString("app_version"),
             trackedAppsCount = json.optInt("tracked_apps_count", 0),
             profilesCount = json.optInt("profiles_count", 0),
+            usesCustomPassphrase = json.optBoolean("uses_custom_passphrase", false),
+            boundEmail = json.optSafeString("bound_email"),
+            isPro = json.optBoolean("is_pro", false),
+            accountHasPro = json.optBoolean("account_has_pro", false),
+            maxProDevices = json.optInt("max_pro_devices", 0),
+            activeProDevices = json.optInt("active_pro_devices", 0),
+            extraDeviceSlots = json.optInt("extra_device_slots", 0),
         )
     }
 
@@ -81,6 +140,7 @@ object CloudSyncJsonParser {
             payloadSha256 = json.optSafeString("payload_sha256"),
             updatedAt = json.optSafeString("updated_at"),
             updatedByDeviceName = json.optSafeString("updated_by_device_name"),
+            usesCustomPassphrase = json.optBoolean("uses_custom_passphrase", false),
         )
     }
 
@@ -99,30 +159,84 @@ object CloudSyncJsonParser {
         )
     }
 
+    fun parseEmailOtpRequest(json: JSONObject): EmailOtpRequestResponse {
+        return EmailOtpRequestResponse(
+            challengeId = json.optSafeString("challenge_id"),
+            maskedEmail = json.optSafeString("masked_email"),
+            expiresInSeconds = json.optInt("expires_in_seconds", 600),
+            cooldownSeconds = json.optInt("cooldown_seconds", 60),
+        )
+    }
+
+    fun parseEmailOtpVerify(json: JSONObject): EmailOtpVerifyResponse {
+        return EmailOtpVerifyResponse(
+            syncToken = json.optSafeString("sync_token"),
+            linkId = json.optSafeString("link_id"),
+            expiresAt = parseEpochMillis(json, "expires_at"),
+            email = json.optSafeString("email"),
+            accountId = json.optSafeString("account_id"),
+            vaultId = json.optSafeString("vault_id"),
+            syncKey = json.optSafeString("sync_key"),
+            isPro = json.optBoolean("is_pro", false),
+            accountHasPro = json.optBoolean("account_has_pro", false),
+            proTier = json.optSafeString("pro_tier"),
+            proDeviceLimitReached = json.optBoolean("pro_device_limit_reached", false),
+            maxProDevices = json.optInt("max_pro_devices", 0),
+            activeProDevices = json.optInt("active_pro_devices", 0),
+            extraDeviceSlots = json.optInt("extra_device_slots", 0),
+            hasBackup = json.optBoolean("has_backup", false),
+        )
+    }
+
+    fun parseDeviceProSlot(json: JSONObject): DeviceProSlotResponse {
+        return DeviceProSlotResponse(
+            linkId = json.optSafeString("link_id"),
+            proEnabled = json.optBoolean("pro_enabled", false),
+            activeProDevices = json.optInt("active_pro_devices", 0),
+            maxProDevices = json.optInt("max_pro_devices", 0),
+            extraDeviceSlots = json.optInt("extra_device_slots", 0),
+        )
+    }
+
     fun parseLinkedDevice(json: JSONObject): LinkedVaultDevice {
+        val lastUsed = json.optSafeString("last_used_at").ifBlank { json.optSafeString("last_sync_at") }
         return LinkedVaultDevice(
             linkId = json.optSafeString("link_id"),
+            deviceId = json.optSafeString("device_id"),
             deviceName = json.optSafeString("device_name"),
             formFactor = json.optSafeString("form_factor"),
-            lastSyncAt = json.optSafeString("last_sync_at"),
+            proEnabled = json.optBoolean("pro_enabled", false),
+            revoked = json.optBoolean("revoked", false),
+            lastSyncAt = lastUsed,
             createdAt = json.optSafeString("created_at"),
         )
     }
 
-    fun parseLinkedDevicesBody(rawBody: String): List<LinkedVaultDevice> {
+    fun parseLinkedDevicesResponse(rawBody: String): LinkedDevicesResponse {
         val trimmed = rawBody.trim()
-        if (trimmed.isEmpty()) return emptyList()
-        val array = if (trimmed.startsWith("[")) {
-            JSONArray(trimmed)
-        } else {
-            val obj = JSONObject(trimmed)
-            obj.optJSONArray("devices") ?: obj.optJSONArray("items") ?: JSONArray()
+        if (trimmed.isEmpty()) return LinkedDevicesResponse()
+        if (trimmed.startsWith("[")) {
+            val array = JSONArray(trimmed)
+            return LinkedDevicesResponse(devices = parseDeviceArray(array))
         }
-        return buildList {
-            for (i in 0 until array.length()) {
-                val item = array.optJSONObject(i) ?: continue
-                add(parseLinkedDevice(item))
-            }
+        val obj = JSONObject(trimmed)
+        val array = obj.optJSONArray("devices") ?: obj.optJSONArray("items") ?: JSONArray()
+        return LinkedDevicesResponse(
+            devices = parseDeviceArray(array),
+            maxDevices = obj.optInt("max_devices", 0),
+            maxProDevices = obj.optInt("max_pro_devices", 0),
+            activeProDevices = obj.optInt("active_pro_devices", 0),
+            extraDeviceSlots = obj.optInt("extra_device_slots", 0),
+        )
+    }
+
+    fun parseLinkedDevicesBody(rawBody: String): List<LinkedVaultDevice> =
+        parseLinkedDevicesResponse(rawBody).devices
+
+    private fun parseDeviceArray(array: JSONArray): List<LinkedVaultDevice> = buildList {
+        for (i in 0 until array.length()) {
+            val item = array.optJSONObject(i) ?: continue
+            add(parseLinkedDevice(item))
         }
     }
 

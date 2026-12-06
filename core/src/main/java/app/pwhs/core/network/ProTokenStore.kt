@@ -12,6 +12,14 @@ data class ProVerifyResponse(
     val expiresAt: Long,
     val orderId: String = "",
     val productId: String = "",
+    val status: String = "",
+    val maskedEmail: String = "",
+    val restoreTicket: String = "",
+    val type: String = "",
+    val slotsAdded: Int = 0,
+    val extraDeviceSlots: Int = 0,
+    val maxProDevices: Int = 0,
+    val shouldConsume: Boolean = false,
 )
 
 /**

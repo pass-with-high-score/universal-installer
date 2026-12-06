@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,25 +61,29 @@ import app.pwhs.tv.presentation.receive.TvCloudPairState
 @Composable
 fun TvCloudSyncPairDialog(
     state: TvCloudPairState,
+    onRequestEmailOtp: (String) -> Unit,
+    onVerifyEmailOtp: (String, String) -> Unit,
     onClaimCode: (String) -> Unit,
     onUnlink: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
+    var useEmailMode by remember { mutableStateOf(true) }
+    var email by remember { mutableStateOf("") }
+    var otp by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
-    var isFocused by remember { mutableStateOf(false) }
-    val claimBtnFocus = remember { FocusRequester() }
+    val actionBtnFocus = remember { FocusRequester() }
 
     Dialog(onDismissRequest = { if (!state.isClaiming) onDismiss() }) {
         Box(
             modifier = Modifier
-                .width(560.dp)
+                .width(580.dp)
                 .clip(RoundedCornerShape(24.dp))
                 .background(MaterialTheme.colorScheme.surface)
                 .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f), RoundedCornerShape(24.dp))
                 .padding(28.dp),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Rounded.CloudSync,
@@ -112,7 +117,11 @@ fun TvCloudSyncPairDialog(
                             modifier = Modifier.size(20.dp),
                         )
                         Text(
-                            text = stringResource(R.string.tv_cloud_pair_linked_badge),
+                            text = if (state.boundEmail.isNotBlank()) {
+                                "${stringResource(R.string.tv_cloud_pair_linked_badge)} • ${state.boundEmail}"
+                            } else {
+                                stringResource(R.string.tv_cloud_pair_linked_badge)
+                            },
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFF4CAF50),
@@ -120,79 +129,88 @@ fun TvCloudSyncPairDialog(
                     }
                 }
 
-                Text(
-                    text = stringResource(R.string.tv_cloud_pair_dialog_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                Surface(
-                    onClick = { keyboardController?.show() },
-                    scale = TvNoScale,
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
-                    colors = ClickableSurfaceDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .onFocusChanged { isFocused = it.isFocused }
-                        .border(
-                            width = if (isFocused) 2.dp else 1.dp,
-                            color = if (isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f),
-                            shape = RoundedCornerShape(14.dp),
+                // Mode selector: Email + OTP vs 8-Char Pairing Code
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    Button(
+                        onClick = { useEmailMode = true },
+                        scale = TvButtonNoScale,
+                        modifier = Modifier.weight(1f),
+                        shape = ButtonDefaults.shape(RoundedCornerShape(10.dp)),
+                        colors = ButtonDefaults.colors(
+                            containerColor = if (useEmailMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = if (useEmailMode) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                         ),
-                ) {
-                    Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
-                        if (code.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.tv_cloud_pair_placeholder),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontFamily = FontFamily.Monospace,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
-                            )
-                        }
-                        BasicTextField(
-                            value = code,
-                            onValueChange = { raw ->
-                                code = raw.filter { it.isLetterOrDigit() }.uppercase().take(8)
-                            },
-                            singleLine = true,
-                            textStyle = MaterialTheme.typography.titleLarge.copy(
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 3.sp,
-                            ),
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            keyboardOptions = KeyboardOptions(
-                                capitalization = KeyboardCapitalization.Characters,
-                                imeAction = ImeAction.Done,
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onDone = {
-                                    keyboardController?.hide()
-                                    runCatching { claimBtnFocus.requestFocus() }
-                                },
-                            ),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                    ) {
+                        Text(stringResource(R.string.tv_cloud_mode_email), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                    }
+                    Button(
+                        onClick = { useEmailMode = false },
+                        scale = TvButtonNoScale,
+                        modifier = Modifier.weight(1f),
+                        shape = ButtonDefaults.shape(RoundedCornerShape(10.dp)),
+                        colors = ButtonDefaults.colors(
+                            containerColor = if (!useEmailMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = if (!useEmailMode) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                        ),
+                    ) {
+                        Text(stringResource(R.string.tv_cloud_mode_code), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                     }
                 }
 
-                if (state.statusMessage != null) {
+                if (useEmailMode) {
+                    TvDialogTextField(
+                        value = email,
+                        placeholder = stringResource(R.string.tv_cloud_email_placeholder),
+                        onValueChange = { email = it },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),
+                        onDone = {
+                            keyboardController?.hide()
+                            runCatching { actionBtnFocus.requestFocus() }
+                        },
+                        onClickSurface = { keyboardController?.show() },
+                    )
+                    if (state.challengeId != null) {
+                        TvDialogTextField(
+                            value = otp,
+                            placeholder = stringResource(R.string.tv_cloud_otp_placeholder),
+                            onValueChange = { raw -> otp = raw.filter { it.isDigit() }.take(6) },
+                            isMonospace = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                            onDone = {
+                                keyboardController?.hide()
+                                runCatching { actionBtnFocus.requestFocus() }
+                            },
+                            onClickSurface = { keyboardController?.show() },
+                        )
+                    }
+                } else {
                     Text(
-                        text = state.statusMessage,
+                        text = stringResource(R.string.tv_cloud_pair_dialog_desc),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFF4CAF50),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TvDialogTextField(
+                        value = code,
+                        placeholder = stringResource(R.string.tv_cloud_pair_placeholder),
+                        onValueChange = { raw -> code = raw.filter { it.isLetterOrDigit() }.uppercase().take(8) },
+                        isMonospace = true,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Characters,
+                            imeAction = ImeAction.Done,
+                        ),
+                        onDone = {
+                            keyboardController?.hide()
+                            runCatching { actionBtnFocus.requestFocus() }
+                        },
+                        onClickSurface = { keyboardController?.show() },
                     )
                 }
+
+                if (state.statusMessage != null) {
+                    Text(state.statusMessage, style = MaterialTheme.typography.bodySmall, color = Color(0xFF4CAF50))
+                }
                 if (state.error != null) {
-                    Text(
-                        text = state.error,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                    Text(state.error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
 
                 Row(
@@ -210,11 +228,7 @@ fun TvCloudSyncPairDialog(
                             contentColor = MaterialTheme.colorScheme.onSurface,
                         ),
                     ) {
-                        Text(
-                            text = stringResource(R.string.tv_dialog_btn_cancel),
-                            modifier = Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.Center,
-                        )
+                        Text(stringResource(R.string.tv_dialog_btn_cancel), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                     }
                     if (state.isLinked) {
                         Button(
@@ -233,27 +247,97 @@ fun TvCloudSyncPairDialog(
                             Text(stringResource(R.string.tv_cloud_pair_unlink_btn))
                         }
                     }
+                    val primaryEnabled = if (useEmailMode) {
+                        if (state.challengeId == null) email.contains("@") && !state.isClaiming
+                        else otp.length == 6 && !state.isClaiming
+                    } else {
+                        code.length >= 6 && !state.isClaiming
+                    }
+                    val primaryLabel = when {
+                        state.isClaiming -> stringResource(R.string.tv_cloud_pair_claiming)
+                        useEmailMode && state.challengeId == null -> stringResource(R.string.tv_cloud_send_otp_btn)
+                        useEmailMode -> stringResource(R.string.tv_cloud_verify_otp_btn)
+                        else -> stringResource(R.string.tv_cloud_pair_claim_btn)
+                    }
                     Button(
-                        onClick = { onClaimCode(code) },
-                        enabled = code.length >= 6 && !state.isClaiming,
+                        onClick = {
+                            if (useEmailMode) {
+                                if (state.challengeId == null) onRequestEmailOtp(email)
+                                else onVerifyEmailOtp(email, otp)
+                            } else {
+                                onClaimCode(code)
+                            }
+                        },
+                        enabled = primaryEnabled,
                         scale = TvButtonNoScale,
                         modifier = Modifier
                             .weight(1.3f)
-                            .focusRequester(claimBtnFocus),
+                            .focusRequester(actionBtnFocus),
                         shape = ButtonDefaults.shape(RoundedCornerShape(12.dp)),
                     ) {
                         Icon(Icons.Rounded.Link, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = if (state.isClaiming) {
-                                stringResource(R.string.tv_cloud_pair_claiming)
-                            } else {
-                                stringResource(R.string.tv_cloud_pair_claim_btn)
-                            },
-                        )
+                        Text(primaryLabel)
                     }
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun TvDialogTextField(
+    value: String,
+    placeholder: String,
+    onValueChange: (String) -> Unit,
+    keyboardOptions: KeyboardOptions,
+    onDone: () -> Unit,
+    onClickSurface: () -> Unit,
+    isMonospace: Boolean = false,
+) {
+    var isFocused by remember { mutableStateOf(false) }
+    Surface(
+        onClick = onClickSurface,
+        scale = TvNoScale,
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .onFocusChanged { isFocused = it.isFocused }
+            .border(
+                width = if (isFocused) 2.dp else 1.dp,
+                color = if (isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f),
+                shape = RoundedCornerShape(14.dp),
+            ),
+    ) {
+        Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
+            if (value.isEmpty()) {
+                Text(
+                    text = placeholder,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontFamily = if (isMonospace) FontFamily.Monospace else FontFamily.Default,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                )
+            }
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.titleMedium.copy(
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontFamily = if (isMonospace) FontFamily.Monospace else FontFamily.Default,
+                    fontWeight = if (isMonospace) FontWeight.Bold else FontWeight.Medium,
+                    letterSpacing = if (isMonospace) 3.sp else 0.sp,
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                keyboardOptions = keyboardOptions,
+                keyboardActions = KeyboardActions(onDone = { onDone() }),
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

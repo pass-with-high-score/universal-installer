@@ -20,15 +20,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.Dangerous
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.GppGood
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.VerifiedUser
-import androidx.compose.material.icons.rounded.WarningAmber
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -42,10 +36,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -56,6 +52,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.pwhs.core.util.openUriSafely
 import app.pwhs.universalinstaller.R
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -239,6 +236,9 @@ private fun ResolvedDropDetailsCard(
     onDownloadAndInstall: () -> Unit,
     onClear: () -> Unit,
 ) {
+    val context = LocalContext.current
+    var showSecurityDialog by remember(resolved.dropId) { mutableStateOf(false) }
+
     Surface(
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -249,29 +249,41 @@ private fun ResolvedDropDetailsCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(
-                text = resolved.appName.ifBlank { resolved.fileName },
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            val metaLine = buildString {
-                if (resolved.packageName.isNotBlank()) append(resolved.packageName)
-                if (resolved.versionName.isNotBlank()) {
-                    if (isNotEmpty()) append(" • ")
-                    append("v${resolved.versionName}")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                ResolvedDropAppIcon(
+                    packageName = resolved.packageName,
+                    fileName = resolved.fileName,
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = resolved.appName.ifBlank { resolved.fileName },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    val metaLine = buildString {
+                        if (resolved.packageName.isNotBlank()) append(resolved.packageName)
+                        if (resolved.versionName.isNotBlank()) {
+                            if (isNotEmpty()) append(" • ")
+                            append("v${resolved.versionName}")
+                        }
+                        if (isNotEmpty()) append(" • ")
+                        append(formattedSize)
+                    }
+                    Text(
+                        text = metaLine,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                if (isNotEmpty()) append(" • ")
-                append(formattedSize)
             }
-            Text(
-                text = metaLine,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
 
             // Security verdict & signature intel badges
             if (resolved.verdict != DropVerdictUi.UNKNOWN || resolved.signatureStatus != DropSignatureUi.UNKNOWN) {
@@ -279,10 +291,14 @@ private fun ResolvedDropDetailsCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    VerdictBadgeChip(verdict = resolved.verdict)
+                    VerdictBadgeChip(
+                        verdict = resolved.verdict,
+                        onClick = { showSecurityDialog = true },
+                    )
                     SignatureBadgeChip(
                         status = resolved.signatureStatus,
                         developerLabel = resolved.developerLabel,
+                        onClick = { showSecurityDialog = true },
                     )
                 }
             }
@@ -328,85 +344,12 @@ private fun ResolvedDropDetailsCard(
             }
         }
     }
-}
 
-@Composable
-private fun VerdictBadgeChip(verdict: DropVerdictUi) {
-    val (label, icon, container, content) = when (verdict) {
-        DropVerdictUi.SAFE -> Quad(
-            stringResource(R.string.quick_drop_badge_verdict_safe),
-            Icons.Rounded.GppGood,
-            Color(0xFF1B5E20).copy(alpha = 0.16f),
-            Color(0xFF2E7D32),
+    if (showSecurityDialog) {
+        QuickDropSecurityDialog(
+            resolved = resolved,
+            onOpenWebReport = { url -> context.openUriSafely(url) },
+            onDismiss = { showSecurityDialog = false },
         )
-        DropVerdictUi.SUSPICIOUS -> Quad(
-            stringResource(R.string.quick_drop_badge_verdict_suspicious),
-            Icons.Rounded.WarningAmber,
-            Color(0xFFE65100).copy(alpha = 0.16f),
-            Color(0xFFEF6C00),
-        )
-        DropVerdictUi.MALICIOUS -> Quad(
-            stringResource(R.string.quick_drop_badge_verdict_malicious),
-            Icons.Rounded.Dangerous,
-            MaterialTheme.colorScheme.errorContainer,
-            MaterialTheme.colorScheme.onErrorContainer,
-        )
-        DropVerdictUi.UNKNOWN -> return
     }
-    AssistChip(
-        onClick = {},
-        label = { Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold) },
-        leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) },
-        colors = AssistChipDefaults.assistChipColors(
-            containerColor = container,
-            labelColor = content,
-            leadingIconContentColor = content,
-        ),
-        border = null,
-    )
 }
-
-@Composable
-private fun SignatureBadgeChip(
-    status: DropSignatureUi,
-    developerLabel: String,
-) {
-    val (label, icon, container, content) = when (status) {
-        DropSignatureUi.VERIFIED_OFFICIAL -> Quad(
-            if (developerLabel.isNotBlank()) {
-                "${stringResource(R.string.quick_drop_badge_verified_official)} • $developerLabel"
-            } else {
-                stringResource(R.string.quick_drop_badge_verified_official)
-            },
-            Icons.Rounded.VerifiedUser,
-            Color(0xFF1B5E20).copy(alpha = 0.16f),
-            Color(0xFF2E7D32),
-        )
-        DropSignatureUi.MODIFIED_UNOFFICIAL -> Quad(
-            stringResource(R.string.quick_drop_badge_modified_unofficial),
-            Icons.Rounded.WarningAmber,
-            Color(0xFFE65100).copy(alpha = 0.16f),
-            Color(0xFFEF6C00),
-        )
-        DropSignatureUi.CRITICAL_IMPERSONATION -> Quad(
-            stringResource(R.string.quick_drop_badge_critical_impersonation),
-            Icons.Rounded.Dangerous,
-            MaterialTheme.colorScheme.errorContainer,
-            MaterialTheme.colorScheme.onErrorContainer,
-        )
-        DropSignatureUi.UNKNOWN -> return
-    }
-    AssistChip(
-        onClick = {},
-        label = { Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold) },
-        leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) },
-        colors = AssistChipDefaults.assistChipColors(
-            containerColor = container,
-            labelColor = content,
-            leadingIconContentColor = content,
-        ),
-        border = null,
-    )
-}
-
-private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)

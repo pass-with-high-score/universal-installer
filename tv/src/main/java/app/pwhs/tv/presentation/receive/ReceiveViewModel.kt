@@ -392,6 +392,47 @@ class ReceiveViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun requestCloudEmailOtp(email: String) {
+        val trimmed = email.trim()
+        if (!trimmed.contains("@") || _cloudPairState.value.isClaiming) return
+        viewModelScope.launch {
+            _cloudPairState.value = _cloudPairState.value.copy(isClaiming = true, error = null, statusMessage = null)
+            cloudGateway.requestEmailOtp(trimmed)
+                .onSuccess { resp ->
+                    _cloudPairState.value = _cloudPairState.value.copy(
+                        isClaiming = false,
+                        challengeId = resp.challengeId,
+                        maskedEmail = resp.maskedEmail.ifBlank { trimmed },
+                        statusMessage = context.getString(R.string.tv_cloud_email_otp_sent, resp.maskedEmail.ifBlank { trimmed }),
+                    )
+                }
+                .onFailure { err ->
+                    _cloudPairState.value = _cloudPairState.value.copy(isClaiming = false, error = err.message ?: "Failed to send code")
+                }
+        }
+    }
+
+    fun verifyCloudEmailOtp(email: String, otp: String) {
+        val cid = _cloudPairState.value.challengeId ?: return
+        val digits = otp.filter { it.isDigit() }
+        if (digits.length != 6 || _cloudPairState.value.isClaiming) return
+        viewModelScope.launch {
+            _cloudPairState.value = _cloudPairState.value.copy(isClaiming = true, error = null, statusMessage = null)
+            val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}".trim().take(64)
+            cloudGateway.verifyEmailOtp(email.trim(), digits, cid, deviceName)
+                .onSuccess { boundEmail ->
+                    _cloudPairState.value = TvCloudPairState(
+                        isLinked = true,
+                        boundEmail = boundEmail,
+                        statusMessage = context.getString(R.string.tv_cloud_pair_success),
+                    )
+                }
+                .onFailure { err ->
+                    _cloudPairState.value = _cloudPairState.value.copy(isClaiming = false, error = err.message ?: "Invalid or expired code")
+                }
+        }
+    }
+
     fun claimCloudPairingCode(code: String) {
         val clean = code.filter { it.isLetterOrDigit() }.uppercase()
         if (clean.length < 6 || _cloudPairState.value.isClaiming) return

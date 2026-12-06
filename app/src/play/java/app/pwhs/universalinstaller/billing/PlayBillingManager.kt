@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.edit
 import app.pwhs.core.billing.BillingManager
 import app.pwhs.core.billing.BillingPurchaseResult
+import app.pwhs.core.billing.DeviceSlotProduct
 import app.pwhs.core.billing.ProEntitlement
 import app.pwhs.core.billing.ProProductType
 import app.pwhs.core.data.local.SharedPrefsKeys
@@ -71,6 +72,11 @@ private class PlayBillingManager(
                 .build()
         )
         .build()
+
+    private val slotHelper = PlayDeviceSlotBillingHelper(context, billingClient, scope)
+
+    override val deviceSlotPrices: StateFlow<Map<DeviceSlotProduct, String>>
+        get() = slotHelper.prices
 
     init {
         scope.launch {
@@ -173,6 +179,7 @@ private class PlayBillingManager(
                 Timber.w("PlayBillingManager: Failed to query in-app products: ${result.debugMessage}")
             }
         }
+        slotHelper.queryProductDetails()
     }
 
     override fun queryPurchases(onComplete: ((Boolean) -> Unit)?) {
@@ -210,8 +217,14 @@ private class PlayBillingManager(
                             purchase.products.contains(LIFETIME_PRODUCT_ID)
                 }
 
-                inAppPurchases.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED && !it.isAcknowledged }
-                    .forEach { acknowledge(it) }
+                inAppPurchases.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
+                    .forEach { purchase ->
+                        if (slotHelper.isDeviceSlotPurchase(purchase)) {
+                            slotHelper.verifyAndConsumePurchase(purchase)
+                        } else if (!purchase.isAcknowledged) {
+                            acknowledge(purchase)
+                        }
+                    }
 
                 val deliver = { res: Boolean ->
                     scope.launch(Dispatchers.Main) {
@@ -323,11 +336,33 @@ private class PlayBillingManager(
         }
     }
 
+    override fun launchDeviceSlotBillingFlow(
+        activity: Activity,
+        product: DeviceSlotProduct,
+        onResult: ((BillingPurchaseResult) -> Unit)?,
+    ) {
+        pendingPurchaseCallback = onResult
+        val launched = slotHelper.launchFlow(activity, product) { err ->
+            onResult?.invoke(err)
+            pendingPurchaseCallback = null
+        }
+        if (!launched) pendingPurchaseCallback = null
+    }
+
     override fun onPurchasesUpdated(billingResult: BillingResult, purchases: List<Purchase>?) {
         Timber.i("PlayBillingManager: onPurchasesUpdated response=${billingResult.responseCode}, msg=${billingResult.debugMessage}")
         when (billingResult.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
                 if (!purchases.isNullOrEmpty()) {
+                    val slotPurchase = purchases.firstOrNull {
+                        it.purchaseState == Purchase.PurchaseState.PURCHASED && slotHelper.isDeviceSlotPurchase(it)
+                    }
+                    if (slotPurchase != null) {
+                        val cb = pendingPurchaseCallback
+                        pendingPurchaseCallback = null
+                        slotHelper.verifyAndConsumePurchase(slotPurchase, cb)
+                        return
+                    }
                     val hasPending = purchases.any { it.purchaseState == Purchase.PurchaseState.PENDING }
                     handlePurchases(purchases)
                     if (hasPending && !_isProUser.value) {

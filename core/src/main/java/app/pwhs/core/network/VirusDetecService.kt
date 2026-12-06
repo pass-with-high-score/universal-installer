@@ -11,6 +11,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -321,6 +322,7 @@ open class VirusDetecService(
             val response = httpHelper.executeWithFallback { url ->
                 client.post("$url/api/v1/billing/google/verify") {
                     httpHelper.attachCommonHeaders(this, language)
+                    header("X-Client-Capabilities", "email-sync-v1")
                     setBody(payload.toString())
                 }
             }
@@ -333,6 +335,14 @@ open class VirusDetecService(
                 expiresAt = json.optLong("expires_at", 0L),
                 orderId = json.optSafeString("order_id"),
                 productId = json.optSafeString("product_id"),
+                status = json.optSafeString("status"),
+                maskedEmail = json.optSafeString("masked_email"),
+                restoreTicket = json.optSafeString("restore_ticket"),
+                type = json.optSafeString("type"),
+                slotsAdded = json.optInt("slots_added", 0),
+                extraDeviceSlots = json.optInt("extra_device_slots", 0),
+                maxProDevices = json.optInt("max_pro_devices", 0),
+                shouldConsume = json.optBoolean("should_consume", false),
             )
         }
     }

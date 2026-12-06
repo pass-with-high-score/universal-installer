@@ -33,7 +33,10 @@ data class TvQuickDropState(
 
 data class TvCloudPairState(
     val isLinked: Boolean = false,
+    val boundEmail: String = "",
     val isClaiming: Boolean = false,
+    val challengeId: String? = null,
+    val maskedEmail: String = "",
     val statusMessage: String? = null,
     val error: String? = null,
 )
@@ -45,8 +48,41 @@ internal class TvCloudGateway(private val context: Context) {
 
     suspend fun isVaultLinked(): Boolean = SyncTokenStore.hasValidToken(appContext)
 
+    suspend fun getBoundEmail(): String = SyncTokenStore.getBoundEmail(appContext).orEmpty()
+
     suspend fun clearSyncToken() {
+        val linkId = SyncTokenStore.getLinkId(appContext)
+        if (!linkId.isNullOrBlank()) {
+            runCatching { cloudSyncService.revokeDevice(linkId) }
+        }
         SyncTokenStore.clearToken(appContext)
+    }
+
+    suspend fun requestEmailOtp(email: String) = cloudSyncService.requestEmailOtp(email = email)
+
+    suspend fun verifyEmailOtp(
+        email: String,
+        otp: String,
+        challengeId: String,
+        deviceName: String,
+    ): Result<String> = runCatching {
+        val resp = cloudSyncService.verifyEmailOtp(
+            email = email,
+            otp = otp,
+            challengeId = challengeId,
+            deviceName = deviceName,
+            formFactor = "TV",
+        ).getOrThrow()
+        val resolvedEmail = resp.email.ifBlank { email.trim() }
+        SyncTokenStore.saveEmailSession(
+            context = appContext,
+            token = resp.syncToken,
+            expiresAt = resp.expiresAt,
+            linkId = resp.linkId,
+            email = resolvedEmail,
+            syncKey = resp.syncKey,
+        )
+        resolvedEmail
     }
 
     suspend fun resolveDrop(pinCode: String): Result<TvResolvedDrop> {

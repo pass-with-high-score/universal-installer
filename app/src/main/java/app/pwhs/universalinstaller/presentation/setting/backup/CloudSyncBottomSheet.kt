@@ -1,7 +1,8 @@
 package app.pwhs.universalinstaller.presentation.setting.backup
 
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,17 +17,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -37,7 +39,9 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,8 +60,14 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.pwhs.core.billing.BillingManager
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.backup.CloudVaultMetaUi
+import org.koin.compose.koinInject
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,11 +75,14 @@ fun CloudSyncBottomSheet(
     onDismiss: () -> Unit,
     onUpgradePro: () -> Unit,
     cloudViewModel: CloudSyncViewModel = viewModel(),
+    billingManager: BillingManager = koinInject(),
 ) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val state by cloudViewModel.uiState.collectAsState()
     var showPassphrase by remember { mutableStateOf(false) }
+    var showMoreOptions by remember { mutableStateOf(false) }
+    var showAddSlotsDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         cloudViewModel.refreshAccessAndVault()
@@ -102,23 +115,31 @@ fun CloudSyncBottomSheet(
                     imageVector = Icons.Rounded.CloudSync,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size(26.dp),
                 )
                 Text(
                     text = stringResource(R.string.cloud_vault_sheet_title),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
             }
-            Text(
-                text = stringResource(R.string.cloud_vault_sheet_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
 
-            if (!state.hasCloudAccess) {
-                CloudVaultProGateCard(onUpgradePro = onUpgradePro)
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+            if (!state.isSignedIn) {
+                CloudSyncEmailAuthSection(
+                    emailInput = state.emailInput,
+                    otpInput = state.otpInput,
+                    challengeId = state.challengeId,
+                    maskedEmail = state.maskedEmail,
+                    isRequestingOtp = state.isRequestingOtp,
+                    isVerifyingOtp = state.isVerifyingOtp,
+                    resendCooldownSeconds = state.resendCooldownSeconds,
+                    onEmailChanged = cloudViewModel::setEmailInput,
+                    onOtpChanged = cloudViewModel::setOtpInput,
+                    onRequestOtp = cloudViewModel::requestEmailOtp,
+                    onVerifyOtp = cloudViewModel::verifyEmailOtp,
+                    onResetChallenge = cloudViewModel::resetOtpChallenge,
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 CloudSyncClaimCodeSection(
                     claimCode = state.claimCodeInput,
                     isClaiming = state.isClaimingCode,
@@ -126,102 +147,162 @@ fun CloudSyncBottomSheet(
                     onClaimClick = cloudViewModel::claimPairingCode,
                 )
             } else {
-                CloudVaultMetaCard(
-                    isLoading = state.isLoadingMeta,
-                    meta = state.vaultMeta,
+                // 1. Clean Account Row (no heavy nested border)
+                CloudSyncAccountHeaderCard(
+                    boundEmail = state.boundEmail,
+                    accountHasPro = state.accountHasPro,
+                    activeProDevices = state.activeProDevices,
+                    maxProDevices = state.maxProDevices,
+                    isSigningOut = state.isSigningOut,
+                    onSignOut = cloudViewModel::signOut,
                 )
 
-                OutlinedTextField(
-                    value = state.passphrase,
-                    onValueChange = cloudViewModel::setPassphrase,
-                    label = { Text(stringResource(R.string.cloud_vault_passphrase_label)) },
-                    supportingText = {
-                        Text(state.passphraseError ?: stringResource(R.string.cloud_vault_passphrase_hint))
-                    },
-                    isError = state.passphraseError != null,
-                    singleLine = true,
-                    visualTransformation = if (showPassphrase) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
-                    trailingIcon = {
-                        IconButton(onClick = { showPassphrase = !showPassphrase }) {
-                            Icon(
-                                imageVector = if (showPassphrase) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                contentDescription = null,
-                            )
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                OutlinedTextField(
-                    value = state.confirmPassphrase,
-                    onValueChange = cloudViewModel::setConfirmPassphrase,
-                    label = { Text(stringResource(R.string.cloud_vault_passphrase_confirm_label)) },
-                    singleLine = true,
-                    visualTransformation = if (showPassphrase) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Button(
-                        onClick = cloudViewModel::uploadToCloudVault,
-                        enabled = !state.isUploading && !state.isRestoring,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        shape = RoundedCornerShape(12.dp),
+                if (state.accountHasPro && state.proDeviceLimitReached && state.maxProDevices > 0) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
-                        if (state.isUploading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onPrimary,
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.cloud_vault_uploading), maxLines = 1)
-                        } else {
-                            Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.cloud_vault_backup_now_btn), maxLines = 1)
-                        }
-                    }
-                    OutlinedButton(
-                        onClick = cloudViewModel::restoreFromCloudVault,
-                        enabled = !state.isUploading && !state.isRestoring && (state.vaultMeta?.exists != false),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        shape = RoundedCornerShape(12.dp),
-                    ) {
-                        if (state.isRestoring) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.cloud_vault_downloading), maxLines = 1)
-                        } else {
-                            Icon(Icons.Rounded.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.cloud_vault_restore_now_btn), maxLines = 1)
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.Top,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.WarningAmber,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = stringResource(
+                                        R.string.cloud_sync_pro_limit_banner,
+                                        state.activeProDevices,
+                                        state.maxProDevices,
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                )
+                            }
+                            if (billingManager.isAvailable) {
+                                TextButton(onClick = { showAddSlotsDialog = true }) {
+                                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(stringResource(R.string.cloud_sync_add_slots_title))
+                                }
+                            }
                         }
                     }
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                // 2. Unified Backup Status + 1-Tap Action Card
+                CloudSyncBackupActionCard(
+                    isLoadingMeta = state.isLoadingMeta,
+                    meta = state.vaultMeta,
+                    isUploading = state.isUploading,
+                    isRestoring = state.isRestoring,
+                    onBackup = cloudViewModel::uploadToCloudVault,
+                    onRestore = { cloudViewModel.restoreFromCloudVault() },
+                )
 
-                CloudSyncPairingSection(
-                    activePairingCode = state.activePairingCode,
-                    remainingSeconds = state.pairingRemainingSeconds,
-                    isCreatingCode = state.isCreatingPairingCode,
+                // 3. Clean Flat Devices Section + Add Pro Slots action
+                CloudSyncDevicesSection(
                     linkedDevices = state.linkedDevices,
+                    currentLinkId = state.currentLinkId,
+                    accountHasPro = state.accountHasPro,
+                    canBuySlots = billingManager.isAvailable && state.accountHasPro,
+                    togglingProLinkId = state.togglingProLinkId,
                     isLoadingDevices = state.isLoadingDevices,
                     revokingLinkId = state.revokingLinkId,
-                    onGenerateCode = cloudViewModel::generatePairingCode,
+                    onAddSlotsClick = { showAddSlotsDialog = true },
+                    onToggleProSlot = cloudViewModel::toggleDeviceProSlot,
                     onRevokeDevice = cloudViewModel::revokeDevice,
                 )
+
+                // 4. Collapsible "More options" (Custom Passphrase + 8-Char TV Code)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showMoreOptions = !showMoreOptions }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = stringResource(R.string.cloud_sync_more_options),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Icon(
+                        imageVector = if (showMoreOptions) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                AnimatedVisibility(visible = showMoreOptions || state.useCustomPassphrase) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.cloud_sync_advanced_passphrase_title),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                                Text(
+                                    text = stringResource(R.string.cloud_sync_advanced_passphrase_desc),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Switch(
+                                checked = state.useCustomPassphrase,
+                                onCheckedChange = cloudViewModel::setUseCustomPassphrase,
+                            )
+                        }
+                        if (state.useCustomPassphrase) {
+                            OutlinedTextField(
+                                value = state.passphrase,
+                                onValueChange = cloudViewModel::setPassphrase,
+                                label = { Text(stringResource(R.string.cloud_vault_passphrase_label)) },
+                                supportingText = {
+                                    Text(state.passphraseError ?: stringResource(R.string.cloud_vault_passphrase_hint))
+                                },
+                                isError = state.passphraseError != null,
+                                singleLine = true,
+                                visualTransformation = if (showPassphrase) VisualTransformation.None else PasswordVisualTransformation(),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                                leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
+                                trailingIcon = {
+                                    IconButton(onClick = { showPassphrase = !showPassphrase }) {
+                                        Icon(
+                                            imageVector = if (showPassphrase) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                            contentDescription = null,
+                                        )
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+
+                        CloudSyncTvPairingCodeSection(
+                            activePairingCode = state.activePairingCode,
+                            remainingSeconds = state.pairingRemainingSeconds,
+                            isCreatingCode = state.isCreatingPairingCode,
+                            onGenerateCode = cloudViewModel::generatePairingCode,
+                        )
+                    }
+                }
             }
 
             if (state.errorMessage != null) {
@@ -251,97 +332,148 @@ fun CloudSyncBottomSheet(
             }
         }
     }
+
+    if (state.showRestorePassphrasePrompt) {
+        RestorePassphraseDialog(
+            onConfirm = { pass -> cloudViewModel.restoreFromCloudVault(overridePassphrase = pass) },
+            onDismiss = cloudViewModel::dismissRestorePassphrasePrompt,
+        )
+    }
+
+    if (showAddSlotsDialog) {
+        AddDeviceSlotsDialog(
+            billingManager = billingManager,
+            activeProDevices = state.activeProDevices,
+            maxProDevices = state.maxProDevices,
+            onSlotsPurchased = {
+                Toast.makeText(context, context.getString(R.string.cloud_sync_slot_added_toast), Toast.LENGTH_SHORT).show()
+                cloudViewModel.refreshAccessAndVault()
+            },
+            onError = { msg ->
+                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            },
+            onDismiss = { showAddSlotsDialog = false },
+        )
+    }
 }
 
 @Composable
-private fun CloudVaultProGateCard(onUpgradePro: () -> Unit) {
-    Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+private fun CloudSyncBackupActionCard(
+    isLoadingMeta: Boolean,
+    meta: CloudVaultMetaUi?,
+    isUploading: Boolean,
+    isRestoring: Boolean,
+    onBackup: () -> Unit,
+    onRestore: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = stringResource(R.string.cloud_vault_pro_gate_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = stringResource(R.string.cloud_vault_pro_gate_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Button(
-                onClick = onUpgradePro,
+            when {
+                isLoadingMeta -> {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                        Text(
+                            text = stringResource(R.string.cloud_vault_downloading),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+                meta == null || !meta.exists -> {
+                    Text(
+                        text = stringResource(R.string.cloud_vault_status_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                else -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = stringResource(
+                                R.string.cloud_vault_status_revision,
+                                formatLocalBackupTime(meta.updatedAt),
+                            ),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        val displayDevice = meta.updatedByDeviceName
+                            .ifBlank { "Device" }
+                            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+                        Text(
+                            text = stringResource(
+                                R.string.cloud_vault_status_device,
+                                displayDevice,
+                                meta.trackedAppsCount,
+                                meta.profilesCount,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.cloud_vault_pro_gate_btn))
+                Button(
+                    onClick = onBackup,
+                    enabled = !isUploading && !isRestoring,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(46.dp),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    if (isUploading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    } else {
+                        Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.cloud_vault_backup_now_btn), maxLines = 1)
+                    }
+                }
+                OutlinedButton(
+                    onClick = onRestore,
+                    enabled = !isUploading && !isRestoring && (meta?.exists != false),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(46.dp),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    if (isRestoring) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    } else {
+                        Icon(Icons.Rounded.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.cloud_vault_restore_now_btn), maxLines = 1)
+                    }
+                }
             }
         }
     }
 }
 
-@Composable
-private fun CloudVaultMetaCard(
-    isLoading: Boolean,
-    meta: CloudVaultMetaUi?,
-) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            when {
-                isLoading -> {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                        Text("Checking vault status…", style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-                meta != null && meta.exists -> {
-                    Text(
-                        text = stringResource(
-                            R.string.cloud_vault_status_revision,
-                            meta.revision,
-                            meta.updatedAt.ifBlank { "recently" },
-                        ),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.cloud_vault_status_device,
-                            meta.updatedByDeviceName.ifBlank { "Device" },
-                            meta.trackedAppsCount,
-                            meta.profilesCount,
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                else -> {
-                    Text(
-                        text = stringResource(R.string.cloud_vault_status_empty),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
+private fun formatLocalBackupTime(isoTimestamp: String): String {
+    if (isoTimestamp.isBlank()) return "—"
+    return runCatching {
+        val instant = Instant.parse(isoTimestamp)
+        val local = instant.atZone(ZoneId.systemDefault())
+        DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.getDefault()).format(local)
+    }.getOrElse {
+        isoTimestamp.take(16).replace('T', ' ')
     }
 }

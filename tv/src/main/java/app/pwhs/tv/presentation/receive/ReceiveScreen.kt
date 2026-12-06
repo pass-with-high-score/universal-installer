@@ -162,6 +162,8 @@ fun ReceiveScreen(
     if (showCloudPairDialog) {
         TvCloudSyncPairDialog(
             state = cloudPairState,
+            onRequestEmailOtp = viewModel::requestCloudEmailOtp,
+            onVerifyEmailOtp = viewModel::verifyCloudEmailOtp,
             onClaimCode = viewModel::claimCloudPairingCode,
             onUnlink = viewModel::unlinkCloudVault,
             onDismiss = {

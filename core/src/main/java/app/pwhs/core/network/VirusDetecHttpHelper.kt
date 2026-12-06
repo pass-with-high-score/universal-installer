@@ -67,11 +67,10 @@ class VirusDetecHttpHelper(
         val proToken = runCatching { proTokenProvider?.invoke() }.getOrNull()
         if (!proToken.isNullOrBlank()) {
             builder.header("X-Pro-Token", proToken)
-        } else {
-            val syncToken = runCatching { syncTokenProvider?.invoke() }.getOrNull()
-            if (!syncToken.isNullOrBlank()) {
-                builder.header("X-Sync-Token", syncToken)
-            }
+        }
+        val syncToken = runCatching { syncTokenProvider?.invoke() }.getOrNull()
+        if (!syncToken.isNullOrBlank()) {
+            builder.header("X-Sync-Token", syncToken)
         }
     }
 

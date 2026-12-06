@@ -21,7 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.CloudSync
+import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.Restore
@@ -170,7 +170,7 @@ fun PaywallContent(
                     desc = stringResource(R.string.pro_big_benefit_quick_drop_desc),
                 )
                 PaywallBenefitRow(
-                    icon = Icons.Rounded.CloudSync,
+                    icon = Icons.Rounded.Devices,
                     title = stringResource(R.string.pro_big_benefit_cloud_sync_title),
                     desc = stringResource(R.string.pro_big_benefit_cloud_sync_desc),
                 )
@@ -212,7 +212,7 @@ fun PaywallContent(
                     title = stringResource(R.string.pro_plan_lifetime_title),
                     tag = stringResource(R.string.pro_plan_lifetime_tag),
                     price = lifetimePrice ?: stringResource(R.string.pro_plan_lifetime_default),
-                    subtitle = stringResource(R.string.pro_plan_lifetime_desc),
+                    subtitle = stringResource(R.string.pro_plan_lifetime_desc_v2),
                     isSelected = selectedPlan == ProProductType.LIFETIME,
                     onClick = { onPlanSelected(ProProductType.LIFETIME) },
                 )
@@ -221,7 +221,7 @@ fun PaywallContent(
                     title = stringResource(R.string.pro_plan_yearly_title),
                     tag = stringResource(R.string.pro_plan_yearly_tag),
                     price = yearlyPrice ?: stringResource(R.string.pro_plan_yearly_default),
-                    subtitle = stringResource(R.string.pro_plan_yearly_desc),
+                    subtitle = stringResource(R.string.pro_plan_yearly_desc_v2),
                     isSelected = selectedPlan == ProProductType.YEARLY,
                     onClick = { onPlanSelected(ProProductType.YEARLY) },
                 )

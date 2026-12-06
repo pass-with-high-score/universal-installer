@@ -4,6 +4,9 @@ import android.content.Context
 import android.os.Build
 import app.pwhs.core.network.SyncTokenStore
 import app.pwhs.core.network.sync.CloudSyncService
+import app.pwhs.core.network.sync.DeviceProSlotResponse
+import app.pwhs.core.network.sync.EmailOtpRequestResponse
+import app.pwhs.core.network.sync.EmailOtpVerifyResponse
 import app.pwhs.universalinstaller.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -21,6 +24,13 @@ data class CloudVaultMetaUi(
     val appVersion: String = "",
     val trackedAppsCount: Int = 0,
     val profilesCount: Int = 0,
+    val usesCustomPassphrase: Boolean = false,
+    val boundEmail: String = "",
+    val isPro: Boolean = false,
+    val accountHasPro: Boolean = false,
+    val maxProDevices: Int = 0,
+    val activeProDevices: Int = 0,
+    val extraDeviceSlots: Int = 0,
 )
 
 data class CloudVaultSaveUi(
@@ -35,14 +45,26 @@ data class CloudPairingCodeUi(
 
 data class CloudLinkedDeviceUi(
     val linkId: String,
+    val deviceId: String = "",
     val deviceName: String,
     val formFactor: String,
+    val proEnabled: Boolean = false,
     val lastSyncAt: String,
     val createdAt: String,
 )
 
+data class CloudDevicesQuotaUi(
+    val devices: List<CloudLinkedDeviceUi> = emptyList(),
+    val maxProDevices: Int = 0,
+    val activeProDevices: Int = 0,
+    val extraDeviceSlots: Int = 0,
+)
+
 class VaultPayloadTooLargeException(val sizeKb: Int) :
-    IllegalStateException("Encrypted backup ($sizeKb KB) exceeds the 512 KB cloud vault limit.")
+    IllegalStateException("Encrypted backup ($sizeKb KB) exceeds the 512 KB cloud sync limit.")
+
+class CustomPassphraseRequiredException :
+    IllegalStateException("This backup is protected with a custom passphrase.")
 
 class CloudBackupManager(
     private val context: Context,
@@ -61,6 +83,56 @@ class CloudBackupManager(
 
     suspend fun hasLinkedSyncToken(): Boolean = SyncTokenStore.hasValidToken(context)
 
+    suspend fun getBoundEmail(): String? = SyncTokenStore.getBoundEmail(context)
+
+    suspend fun getCurrentLinkId(): String? = SyncTokenStore.getLinkId(context)
+
+    suspend fun getSyncKey(): String? = SyncTokenStore.getSyncKey(context)
+
+    suspend fun requestEmailOtp(
+        email: String? = null,
+        restoreTicket: String? = null,
+    ): Result<EmailOtpRequestResponse> = service.requestEmailOtp(email = email, restoreTicket = restoreTicket)
+
+    suspend fun verifyEmailOtp(
+        email: String? = null,
+        restoreTicket: String? = null,
+        otp: String,
+        challengeId: String,
+        formFactor: String = "PHONE",
+    ): Result<EmailOtpVerifyResponse> = runCatching {
+        val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}".trim().take(64)
+        val resp = service.verifyEmailOtp(
+            email = email,
+            restoreTicket = restoreTicket,
+            otp = otp,
+            challengeId = challengeId,
+            deviceName = deviceName,
+            formFactor = formFactor,
+        ).getOrThrow()
+        SyncTokenStore.saveEmailSession(
+            context = context,
+            token = resp.syncToken,
+            expiresAt = resp.expiresAt,
+            linkId = resp.linkId,
+            email = resp.email.ifBlank { email.orEmpty() },
+            syncKey = resp.syncKey,
+        )
+        resp
+    }
+
+    suspend fun signOut(): Result<Unit> = runCatching {
+        val linkId = SyncTokenStore.getLinkId(context)
+        if (!linkId.isNullOrBlank()) {
+            runCatching { service.revokeDevice(linkId) }
+        }
+        SyncTokenStore.clearToken(context)
+    }
+
+    suspend fun clearLocalSession() {
+        SyncTokenStore.clearToken(context)
+    }
+
     suspend fun fetchVaultMeta(): Result<CloudVaultMetaUi> = service.getVaultMeta().map { resp ->
         CloudVaultMetaUi(
             exists = resp.exists,
@@ -72,15 +144,30 @@ class CloudBackupManager(
             appVersion = resp.appVersion,
             trackedAppsCount = resp.trackedAppsCount,
             profilesCount = resp.profilesCount,
+            usesCustomPassphrase = resp.usesCustomPassphrase,
+            boundEmail = resp.boundEmail,
+            isPro = resp.isPro,
+            accountHasPro = resp.accountHasPro,
+            maxProDevices = resp.maxProDevices,
+            activeProDevices = resp.activeProDevices,
+            extraDeviceSlots = resp.extraDeviceSlots,
         )
     }
 
     suspend fun encryptAndUploadVault(
-        passphrase: String,
+        customPassphrase: String? = null,
         expectedRevision: String?,
         options: BackupExportOptions = BackupExportOptions(),
     ): Result<CloudVaultSaveUi> = withContext(Dispatchers.IO) {
         runCatching {
+            val isCustom = !customPassphrase.isNullOrBlank()
+            val effectiveKey = if (isCustom) {
+                customPassphrase!!.trim()
+            } else {
+                SyncTokenStore.getSyncKey(context)
+                    ?: throw CustomPassphraseRequiredException()
+            }
+
             val plainJson = backupRestoreManager.createBackup(options, password = null)
             val parsed = runCatching {
                 json.decodeFromString(UniversalInstallerBackup.serializer(), plainJson)
@@ -88,7 +175,7 @@ class CloudBackupManager(
             val trackedAppsCount = parsed?.trackedApps?.size ?: 0
             val profilesCount = countProfiles(parsed?.settings?.installerProfiles)
 
-            val envelope = BackupCryptoHelper.encrypt(plainJson, passphrase)
+            val envelope = BackupCryptoHelper.encrypt(plainJson, effectiveKey)
             val envelopeJson = json.encodeToString(EncryptedBackupEnvelope.serializer(), envelope)
             val bytes = envelopeJson.toByteArray(Charsets.UTF_8)
             if (bytes.size > MAX_VAULT_PAYLOAD_BYTES) {
@@ -105,6 +192,7 @@ class CloudBackupManager(
                 appVersion = BuildConfig.VERSION_NAME,
                 trackedAppsCount = trackedAppsCount,
                 profilesCount = profilesCount,
+                usesCustomPassphrase = isCustom,
                 ifMatchRevision = expectedRevision?.takeIf { it.isNotBlank() },
             ).getOrThrow()
 
@@ -113,7 +201,7 @@ class CloudBackupManager(
     }
 
     suspend fun downloadAndRestoreVault(
-        passphrase: String,
+        customPassphrase: String? = null,
         options: BackupRestoreOptions = BackupRestoreOptions(),
     ): Result<BackupRestoreSummary> = withContext(Dispatchers.IO) {
         runCatching {
@@ -122,7 +210,19 @@ class CloudBackupManager(
                 EncryptedBackupEnvelope.serializer(),
                 downloaded.encryptedEnvelopeJson,
             )
-            val plainText = BackupCryptoHelper.decrypt(envelope, passphrase)
+            val plainText = if (!customPassphrase.isNullOrBlank()) {
+                BackupCryptoHelper.decrypt(envelope, customPassphrase.trim())
+            } else {
+                val defaultKey = SyncTokenStore.getSyncKey(context)
+                if (defaultKey.isNullOrBlank()) {
+                    throw CustomPassphraseRequiredException()
+                }
+                try {
+                    BackupCryptoHelper.decrypt(envelope, defaultKey)
+                } catch (_: InvalidPasswordException) {
+                    throw CustomPassphraseRequiredException()
+                }
+            }
             val inspected = backupRestoreManager.inspectBackupFile(plainText)
             val summaryInfo = when (inspected) {
                 is BackupInspectResult.Ready -> inspected.summary
@@ -147,17 +247,28 @@ class CloudBackupManager(
         SyncTokenStore.saveToken(context, resp.syncToken, resp.expiresAt)
     }
 
-    suspend fun listDevices(): Result<List<CloudLinkedDeviceUi>> = service.listDevices().map { list ->
-        list.map { item ->
-            CloudLinkedDeviceUi(
-                linkId = item.linkId,
-                deviceName = item.deviceName,
-                formFactor = item.formFactor,
-                lastSyncAt = item.lastSyncAt,
-                createdAt = item.createdAt,
+    suspend fun listDevicesWithQuota(): Result<CloudDevicesQuotaUi> =
+        service.listDevicesWithQuota().map { resp ->
+            CloudDevicesQuotaUi(
+                devices = resp.devices.filterNot { it.revoked }.map { item ->
+                    CloudLinkedDeviceUi(
+                        linkId = item.linkId,
+                        deviceId = item.deviceId,
+                        deviceName = item.deviceName,
+                        formFactor = item.formFactor,
+                        proEnabled = item.proEnabled,
+                        lastSyncAt = item.lastSyncAt,
+                        createdAt = item.createdAt,
+                    )
+                },
+                maxProDevices = resp.maxProDevices,
+                activeProDevices = resp.activeProDevices,
+                extraDeviceSlots = resp.extraDeviceSlots,
             )
         }
-    }
+
+    suspend fun setDeviceProSlot(linkId: String, enabled: Boolean): Result<DeviceProSlotResponse> =
+        service.setDeviceProSlot(linkId, enabled)
 
     suspend fun revokeDevice(linkId: String): Result<Unit> = service.revokeDevice(linkId)
 
