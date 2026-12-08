@@ -44,6 +44,7 @@ private class FirebaseVtRemoteConfigSource(isDebug: Boolean) : VtRemoteConfigSou
                     VirusTotalKeyManager.RC_KEY_REVIEW_MAX_PROMPTS to 5L,
                     VirusTotalKeyManager.RC_KEY_REVIEW_CUSTOM_UI_ENABLED to true,
                     VirusTotalKeyManager.RC_KEY_REVIEW_DIALOG_TRIGGER_ENABLED to true,
+                    VirusTotalKeyManager.RC_KEY_ONBOARDING_PAYWALL_ENABLED to true,
                 )
             )
             rc.fetchAndActivate().addOnCompleteListener { task ->
@@ -146,6 +147,12 @@ private class FirebaseVtRemoteConfigSource(isDebug: Boolean) : VtRemoteConfigSou
     override fun isReviewDialogTriggerEnabled(): Boolean {
         return runCatching {
             remoteConfig?.getBoolean(VirusTotalKeyManager.RC_KEY_REVIEW_DIALOG_TRIGGER_ENABLED) ?: true
+        }.getOrDefault(true)
+    }
+
+    override fun isOnboardingPaywallEnabled(): Boolean {
+        return runCatching {
+            remoteConfig?.getBoolean(VirusTotalKeyManager.RC_KEY_ONBOARDING_PAYWALL_ENABLED) ?: true
         }.getOrDefault(true)
     }
 }

@@ -150,6 +150,7 @@ class MainActivity : ComponentActivity() {
                         LaunchedEffect(Unit) {
                             if (BuildConfig.FLAVOR == "play") {
                                 billingManager.startConnection()
+                                app.pwhs.core.network.VirusTotalKeyManager.ensureRemoteConfigFetched()
                             }
                         }
 
@@ -158,6 +159,7 @@ class MainActivity : ComponentActivity() {
                                 val durationSec = (System.currentTimeMillis() - onboardingStartTime) / 1000L
                                 app.pwhs.core.telemetry.AnalyticsHelper.logOnboardingComplete(durationSec = durationSec)
                                 val showPaywall = BuildConfig.FLAVOR == "play" &&
+                                    app.pwhs.core.network.VirusTotalKeyManager.isOnboardingPaywallEnabled() &&
                                     isBillingAvailable &&
                                     proEntitlement !is ProEntitlement.Purchased
                                 currentRoute = if (showPaywall) AppRoute.OnboardingPaywall else AppRoute.Main

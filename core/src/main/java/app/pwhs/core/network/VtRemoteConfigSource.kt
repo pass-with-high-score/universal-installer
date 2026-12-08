@@ -26,6 +26,7 @@ interface VtRemoteConfigSource {
     fun getReviewMaxPrompts(): Int = 5
     fun isReviewCustomUiEnabled(): Boolean = true
     fun isReviewDialogTriggerEnabled(): Boolean = true
+    fun isOnboardingPaywallEnabled(): Boolean = false
 }
 
 object NoOpVtRemoteConfigSource : VtRemoteConfigSource {
@@ -42,4 +43,5 @@ object NoOpVtRemoteConfigSource : VtRemoteConfigSource {
     override fun getReviewMaxPrompts(): Int = 5
     override fun isReviewCustomUiEnabled(): Boolean = false
     override fun isReviewDialogTriggerEnabled(): Boolean = false
+    override fun isOnboardingPaywallEnabled(): Boolean = false
 }

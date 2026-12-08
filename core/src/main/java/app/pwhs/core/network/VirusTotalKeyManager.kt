@@ -27,6 +27,7 @@ object VirusTotalKeyManager {
     const val RC_KEY_REVIEW_MAX_PROMPTS = "review_max_prompts"
     const val RC_KEY_REVIEW_CUSTOM_UI_ENABLED = "review_custom_ui_enabled"
     const val RC_KEY_REVIEW_DIALOG_TRIGGER_ENABLED = "review_dialog_trigger_enabled"
+    const val RC_KEY_ONBOARDING_PAYWALL_ENABLED = "onboarding_paywall_enabled"
     const val DEFAULT_APPSHIELD_DAILY_LIMIT = 3
     const val DEFAULT_TRIAL_DAILY_LIMIT = DEFAULT_APPSHIELD_DAILY_LIMIT
 
@@ -42,6 +43,7 @@ object VirusTotalKeyManager {
     fun getReviewMaxPrompts(): Int = remoteSource.getReviewMaxPrompts()
     fun isReviewCustomUiEnabled(): Boolean = remoteSource.isReviewCustomUiEnabled()
     fun isReviewDialogTriggerEnabled(): Boolean = remoteSource.isReviewDialogTriggerEnabled()
+    fun isOnboardingPaywallEnabled(): Boolean = remoteSource.isOnboardingPaywallEnabled()
     suspend fun ensureRemoteConfigFetched() = remoteSource.ensureFetched()
 
     private val VT_KEY_REGEX = Regex("""\b[0-9a-fA-F]{64}\b""")
