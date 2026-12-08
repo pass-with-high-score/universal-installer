@@ -87,14 +87,15 @@ internal fun ProPaywallFlow(
             billingManager.launchBillingFlow(act, selectedPlan) { result ->
                 isProcessing = false
                 when (result) {
-                    is BillingPurchaseResult.Success,
+                    is BillingPurchaseResult.Success -> {
+                        justPurchased = true
+                        AnalyticsHelper.logProPurchaseCompleted(selectedPlan.name.lowercase(), source)
+                    }
                     is BillingPurchaseResult.AlreadyOwned -> {
                         justPurchased = true
-                        val value = if (selectedPlan == ProProductType.YEARLY) 1.99 else 4.99
-                        AnalyticsHelper.logInAppPurchase(selectedPlan.name.lowercase(), value)
                     }
                     is BillingPurchaseResult.UserCanceled -> {
-                        AnalyticsHelper.logPurchaseFailed(selectedPlan.name.lowercase(), -1, "USER_CANCELED")
+                        AnalyticsHelper.logCheckoutCanceled(selectedPlan.name.lowercase(), source)
                         activeIssueResult = result
                     }
                     is BillingPurchaseResult.Error -> {

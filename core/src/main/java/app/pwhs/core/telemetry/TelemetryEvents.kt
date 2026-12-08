@@ -128,7 +128,9 @@ object TelemetryEvents {
     const val EVENT_PAYWALL_VIEWED = "paywall_viewed"
     const val EVENT_PAYWALL_PLAN_SELECTED = "paywall_plan_selected"
     const val EVENT_CHECKOUT_STARTED = "checkout_started"
-    const val EVENT_IN_APP_PURCHASE = "in_app_purchase"
+    const val EVENT_CHECKOUT_CANCELED = "checkout_canceled"
+    /** Custom conversion event (no value/currency) so GA4 revenue relies solely on Play's auto `in_app_purchase`. */
+    const val EVENT_PRO_PURCHASE_COMPLETED = "pro_purchase_completed"
     const val EVENT_PURCHASE_FAILED = "purchase_failed"
     const val EVENT_PURCHASE_RESTORED = "purchase_restored"
 

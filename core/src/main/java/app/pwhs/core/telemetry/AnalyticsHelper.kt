@@ -296,12 +296,19 @@ object AnalyticsHelper {
         )
     }
 
-    fun logInAppPurchase(productId: String, value: Double, currency: String = "USD") {
+    fun logCheckoutCanceled(productId: String, source: String) {
         Telemetry.event(
-            TelemetryEvents.EVENT_IN_APP_PURCHASE,
+            TelemetryEvents.EVENT_CHECKOUT_CANCELED,
             TelemetryEvents.PARAM_PRODUCT_ID to productId,
-            TelemetryEvents.PARAM_VALUE to value,
-            TelemetryEvents.PARAM_CURRENCY to currency
+            TelemetryEvents.PARAM_SOURCE to source
+        )
+    }
+
+    fun logProPurchaseCompleted(productId: String, source: String) {
+        Telemetry.event(
+            TelemetryEvents.EVENT_PRO_PURCHASE_COMPLETED,
+            TelemetryEvents.PARAM_PRODUCT_ID to productId,
+            TelemetryEvents.PARAM_SOURCE to source
         )
     }
 

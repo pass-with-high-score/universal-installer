@@ -405,8 +405,6 @@ private class PlayBillingManager(
                 if (matchesProduct) {
                     hasValidPro = true
                     val productId = purchase.products.firstOrNull { it == SUBSCRIPTION_PRODUCT_ID || it == LIFETIME_PRODUCT_ID } ?: "unknown"
-                    val value = if (productId == SUBSCRIPTION_PRODUCT_ID) 1.99 else 4.99
-                    app.pwhs.core.telemetry.AnalyticsHelper.logInAppPurchase(productId, value)
                     if (!purchase.isAcknowledged) {
                         acknowledge(purchase)
                     }
