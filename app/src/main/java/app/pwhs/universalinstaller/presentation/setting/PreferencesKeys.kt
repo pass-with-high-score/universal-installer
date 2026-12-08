@@ -2,6 +2,7 @@ package app.pwhs.universalinstaller.presentation.setting
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 
@@ -25,6 +26,8 @@ object PreferencesKeys {
     val HIDDEN_BOTTOM_TABS = stringSetPreferencesKey("hidden_bottom_tabs")
     val TIP_SESSION_COUNT = intPreferencesKey("tip_session_count")
     val NEXT_TIP_SESSION = intPreferencesKey("next_tip_session")
+    val TIP_FIRST_SEEN_AT = longPreferencesKey("tip_first_seen_at")
+    val TIP_LAST_SHOWN_AT = longPreferencesKey("tip_last_shown_at")
 
     /** Open the app automatically after a successful install (with a 3-second cancellable countdown). */
     val AUTO_OPEN_AFTER_INSTALL = booleanPreferencesKey("auto_open_after_install")

@@ -310,9 +310,14 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun emitSizeLimitError(sizeBytes: Long, tier: QuickDropTier) {
         val formatted = Formatter.formatFileSize(appContext, sizeBytes)
+        val canBuyPro = billingManager?.isBillingAvailable?.value == true
         val (msg, upsell) = when (tier) {
-            QuickDropTier.FREE -> appContext.getString(R.string.quick_drop_err_size_exceeded_free, formatted) to true
-            QuickDropTier.TRIAL -> appContext.getString(R.string.quick_drop_err_size_exceeded_trial, formatted) to true
+            QuickDropTier.FREE -> if (canBuyPro) {
+                appContext.getString(R.string.quick_drop_err_size_exceeded_free, formatted) to true
+            } else {
+                appContext.getString(R.string.quick_drop_err_size_exceeded_opensource, formatted) to false
+            }
+            QuickDropTier.TRIAL -> appContext.getString(R.string.quick_drop_err_size_exceeded_trial, formatted) to canBuyPro
             QuickDropTier.PRO -> appContext.getString(R.string.quick_drop_err_size_exceeded_pro, formatted) to false
         }
         _uiState.update {
@@ -327,9 +332,14 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun handleSendApiError(err: Throwable, tier: QuickDropTier) {
         val apiErr = err as? VirusDetecApiException
+        val canBuyPro = billingManager?.isBillingAvailable?.value == true
         val (msg, upsell) = when (apiErr?.errorCode) {
             "MAX_ACTIVE_DROPS_REACHED" -> appContext.getString(R.string.quick_drop_err_max_active_drops) to false
-            "DROP_QUOTA_EXCEEDED" -> appContext.getString(R.string.quick_drop_err_quota_exceeded) to (tier != QuickDropTier.PRO)
+            "DROP_QUOTA_EXCEEDED" -> if (canBuyPro) {
+                appContext.getString(R.string.quick_drop_err_quota_exceeded) to (tier != QuickDropTier.PRO)
+            } else {
+                appContext.getString(R.string.quick_drop_err_quota_exceeded_opensource) to false
+            }
             else -> (err.message ?: "Quick Drop upload failed") to false
         }
         _uiState.update {

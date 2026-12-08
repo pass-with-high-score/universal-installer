@@ -355,15 +355,18 @@ fun StatsScreen(
                     }
                 }
 
+                val showPremiumMilestones = isStoreUser || isPurchasedPro
                 item(key = "milestone_category_filter") {
                     MilestoneCategoryFilterRow(
                         selectedCategory = selectedCategory,
                         onSelectCategory = viewModel::selectCategory,
+                        showPremiumCategory = showPremiumMilestones,
                         modifier = Modifier.animateItem(),
                     )
                 }
 
                 val filteredMilestones = summary.milestones
+                    .filter { showPremiumMilestones || it.id.category != app.pwhs.universalinstaller.domain.stats.MilestoneCategory.PREMIUM }
                     .filter { selectedCategory == null || it.id.category == selectedCategory }
                     .sortedWith(
                         compareByDescending<app.pwhs.universalinstaller.domain.stats.MilestoneProgress> { it.isNewlyUnlocked }

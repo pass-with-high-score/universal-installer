@@ -2,6 +2,7 @@ package app.pwhs.universalinstaller.domain.backup
 
 import android.content.Context
 import android.os.Build
+import app.pwhs.core.billing.ProStatusStore
 import app.pwhs.core.network.SyncTokenStore
 import app.pwhs.core.network.sync.CloudSyncService
 import app.pwhs.core.network.sync.DeviceProSlotResponse
@@ -117,6 +118,7 @@ class CloudBackupManager(
             linkId = resp.linkId,
             email = resp.email.ifBlank { email.orEmpty() },
             syncKey = resp.syncKey,
+            isPro = resp.isPro,
         )
         resp
     }
@@ -134,6 +136,7 @@ class CloudBackupManager(
     }
 
     suspend fun fetchVaultMeta(): Result<CloudVaultMetaUi> = service.getVaultMeta().map { resp ->
+        ProStatusStore.updateEmailPro(context, resp.isPro)
         CloudVaultMetaUi(
             exists = resp.exists,
             revision = resp.revision,
@@ -268,7 +271,12 @@ class CloudBackupManager(
         }
 
     suspend fun setDeviceProSlot(linkId: String, enabled: Boolean): Result<DeviceProSlotResponse> =
-        service.setDeviceProSlot(linkId, enabled)
+        service.setDeviceProSlot(linkId, enabled).onSuccess { resp ->
+            val currentLinkId = SyncTokenStore.getLinkId(context)
+            if (currentLinkId == linkId) {
+                ProStatusStore.updateEmailPro(context, resp.proEnabled)
+            }
+        }
 
     suspend fun revokeDevice(linkId: String): Result<Unit> = service.revokeDevice(linkId)
 

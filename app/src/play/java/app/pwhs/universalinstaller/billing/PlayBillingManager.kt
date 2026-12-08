@@ -2,12 +2,12 @@ package app.pwhs.universalinstaller.billing
 
 import android.app.Activity
 import android.content.Context
-import androidx.datastore.preferences.core.edit
 import app.pwhs.core.billing.BillingManager
 import app.pwhs.core.billing.BillingPurchaseResult
 import app.pwhs.core.billing.DeviceSlotProduct
 import app.pwhs.core.billing.ProEntitlement
 import app.pwhs.core.billing.ProProductType
+import app.pwhs.core.billing.ProStatusStore
 import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
 import app.pwhs.core.network.DeviceIdProvider
@@ -57,7 +57,12 @@ private class PlayBillingManager(
     private val _lifetimePrice = MutableStateFlow<String?>(null)
     override val lifetimePrice: StateFlow<String?> = _lifetimePrice.asStateFlow()
 
-    override val isAvailable: Boolean = true
+    private val _isBillingAvailable = MutableStateFlow(true)
+    override val isBillingAvailable: StateFlow<Boolean> = _isBillingAvailable.asStateFlow()
+    override val isAvailable: Boolean get() = _isBillingAvailable.value
+
+    @Volatile private var subsQueriedOk = false
+    @Volatile private var inAppQueriedOk = false
 
     private var subscriptionDetails: ProductDetails? = null
     private var lifetimeDetails: ProductDetails? = null
@@ -107,12 +112,25 @@ private class PlayBillingManager(
     }
 
     override fun onBillingSetupFinished(billingResult: BillingResult) {
-        if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-            Timber.i("PlayBillingManager: Connected successfully")
-            queryProductDetails()
-            queryPurchases()
-        } else {
-            Timber.w("PlayBillingManager: Connection failed with code ${billingResult.responseCode}: ${billingResult.debugMessage}")
+        when (billingResult.responseCode) {
+            BillingClient.BillingResponseCode.OK -> {
+                queryProductDetails()
+                queryPurchases()
+            }
+            BillingClient.BillingResponseCode.BILLING_UNAVAILABLE,
+            BillingClient.BillingResponseCode.FEATURE_NOT_SUPPORTED -> {
+                _isBillingAvailable.value = false
+                Timber.w("PlayBillingManager: Billing unavailable (${billingResult.responseCode})")
+            }
+            else -> {
+                Timber.w("PlayBillingManager: Connection failed (${billingResult.responseCode}): ${billingResult.debugMessage}")
+            }
+        }
+    }
+
+    private fun evaluateBillingAvailability() {
+        if (subsQueriedOk && inAppQueriedOk) {
+            _isBillingAvailable.value = subscriptionDetails != null || lifetimeDetails != null
         }
     }
 
@@ -120,63 +138,41 @@ private class PlayBillingManager(
         Timber.w("PlayBillingManager: Billing service disconnected")
     }
 
+    private fun buildProductParams(productId: String, productType: String) =
+        QueryProductDetailsParams.newBuilder().setProductList(
+            listOf(
+                QueryProductDetailsParams.Product.newBuilder()
+                    .setProductId(productId)
+                    .setProductType(productType)
+                    .build()
+            )
+        ).build()
+
     private fun queryProductDetails() {
         if (!billingClient.isReady) return
-
-        // 1. Query Subscription
-        val subsParams = QueryProductDetailsParams.newBuilder()
-            .setProductList(
-                listOf(
-                    QueryProductDetailsParams.Product.newBuilder()
-                        .setProductId(SUBSCRIPTION_PRODUCT_ID)
-                        .setProductType(BillingClient.ProductType.SUBS)
-                        .build()
-                )
-            )
-            .build()
-
-        billingClient.queryProductDetailsAsync(subsParams) { result, productDetailsResult ->
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                val details = productDetailsResult.productDetailsList.firstOrNull()
-                if (details != null) {
-                    subscriptionDetails = details
-                    val price = details.subscriptionOfferDetails
-                        ?.firstOrNull()
-                        ?.pricingPhases
-                        ?.pricingPhaseList
-                        ?.firstOrNull()
-                        ?.formattedPrice
-                    _yearlyPrice.value = price
-                    Timber.d("PlayBillingManager: Subscription price loaded: $price")
+        billingClient.queryProductDetailsAsync(buildProductParams(SUBSCRIPTION_PRODUCT_ID, BillingClient.ProductType.SUBS)) { result, res ->
+            when (result.responseCode) {
+                BillingClient.BillingResponseCode.OK -> {
+                    subsQueriedOk = true
+                    subscriptionDetails = res.productDetailsList.firstOrNull()
+                    _yearlyPrice.value = subscriptionDetails?.subscriptionOfferDetails
+                        ?.firstOrNull()?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice
+                    evaluateBillingAvailability()
                 }
-            } else {
-                Timber.w("PlayBillingManager: Failed to query subscriptions: ${result.debugMessage}")
+                BillingClient.BillingResponseCode.BILLING_UNAVAILABLE,
+                BillingClient.BillingResponseCode.FEATURE_NOT_SUPPORTED -> _isBillingAvailable.value = false
             }
         }
-
-        // 2. Query Lifetime (In-App)
-        val inAppParams = QueryProductDetailsParams.newBuilder()
-            .setProductList(
-                listOf(
-                    QueryProductDetailsParams.Product.newBuilder()
-                        .setProductId(LIFETIME_PRODUCT_ID)
-                        .setProductType(BillingClient.ProductType.INAPP)
-                        .build()
-                )
-            )
-            .build()
-
-        billingClient.queryProductDetailsAsync(inAppParams) { result, productDetailsResult ->
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                val details = productDetailsResult.productDetailsList.firstOrNull()
-                if (details != null) {
-                    lifetimeDetails = details
-                    val price = details.oneTimePurchaseOfferDetails?.formattedPrice
-                    _lifetimePrice.value = price
-                    Timber.d("PlayBillingManager: Lifetime price loaded: $price")
+        billingClient.queryProductDetailsAsync(buildProductParams(LIFETIME_PRODUCT_ID, BillingClient.ProductType.INAPP)) { result, res ->
+            when (result.responseCode) {
+                BillingClient.BillingResponseCode.OK -> {
+                    inAppQueriedOk = true
+                    lifetimeDetails = res.productDetailsList.firstOrNull()
+                    _lifetimePrice.value = lifetimeDetails?.oneTimePurchaseOfferDetails?.formattedPrice
+                    evaluateBillingAvailability()
                 }
-            } else {
-                Timber.w("PlayBillingManager: Failed to query in-app products: ${result.debugMessage}")
+                BillingClient.BillingResponseCode.BILLING_UNAVAILABLE,
+                BillingClient.BillingResponseCode.FEATURE_NOT_SUPPORTED -> _isBillingAvailable.value = false
             }
         }
         slotHelper.queryProductDetails()
@@ -436,18 +432,11 @@ private class PlayBillingManager(
 
     private fun updateProStatus(isPro: Boolean, planType: ProProductType? = null) {
         scope.launch {
-            context.dataStore.edit { prefs ->
-                prefs[SharedPrefsKeys.IS_PRO_USER] = isPro
-                if (isPro && planType != null) {
-                    prefs[SharedPrefsKeys.PRO_PLAN_TYPE] = planType.name
-                } else if (!isPro) {
-                    prefs.remove(SharedPrefsKeys.PRO_PLAN_TYPE)
-                }
-            }
-            app.pwhs.core.telemetry.AnalyticsHelper.updateIsProUser(isPro)
-            if (isPro) {
+            val effectivePro = ProStatusStore.updatePlayPro(context, isPro, planType)
+            if (effectivePro) {
                 UserStatsTracker.recordProStatusChanged(context)
-            } else {
+            }
+            if (!isPro) {
                 ProTokenStore.clearToken(context)
             }
         }

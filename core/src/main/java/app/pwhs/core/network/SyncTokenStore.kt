@@ -2,6 +2,7 @@ package app.pwhs.core.network
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
+import app.pwhs.core.billing.ProStatusStore
 import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
 import kotlinx.coroutines.CancellationException
@@ -81,6 +82,7 @@ object SyncTokenStore {
         linkId: String,
         email: String,
         syncKey: String,
+        isPro: Boolean? = null,
     ) {
         if (token.isBlank()) return
         context.dataStore.edit { prefs ->
@@ -89,6 +91,9 @@ object SyncTokenStore {
             if (linkId.isNotBlank()) prefs[SharedPrefsKeys.SYNC_LINK_ID] = linkId.trim()
             if (email.isNotBlank()) prefs[SharedPrefsKeys.SYNC_EMAIL] = email.trim()
             if (syncKey.isNotBlank()) prefs[SharedPrefsKeys.SYNC_KEY] = syncKey.trim()
+        }
+        if (isPro != null) {
+            ProStatusStore.updateEmailPro(context, isPro)
         }
     }
 
@@ -100,5 +105,6 @@ object SyncTokenStore {
             prefs.remove(SharedPrefsKeys.SYNC_EMAIL)
             prefs.remove(SharedPrefsKeys.SYNC_KEY)
         }
+        ProStatusStore.updateEmailPro(context, false)
     }
 }

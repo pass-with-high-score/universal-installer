@@ -149,16 +149,32 @@ fun InstallTipOverlay(
     LaunchedEffect(Unit) {
         if (!sessionRecorded) {
             sessionRecorded = true
-            val prefs = context.dataStore.data.first()
-            val sessionCount = prefs[PreferencesKeys.TIP_SESSION_COUNT] ?: 0
-            val nextTipSession = prefs[PreferencesKeys.NEXT_TIP_SESSION] ?: 0
+            val now = System.currentTimeMillis()
+            val sevenDaysMs = 7L * 24L * 60L * 60L * 1000L
+            val thirtyDaysMs = 30L * 24L * 60L * 60L * 1000L
 
-            val eligible = sessionCount >= nextTipSession
+            val prefs = context.dataStore.data.first()
+            val storedFirstSeen = prefs[PreferencesKeys.TIP_FIRST_SEEN_AT] ?: 0L
+            val lastShownAt = prefs[PreferencesKeys.TIP_LAST_SHOWN_AT] ?: 0L
+            val installTime = runCatching {
+                context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime
+            }.getOrDefault(0L)
+
+            val effectiveFirstSeen = listOf(storedFirstSeen, installTime)
+                .filter { it > 0L }
+                .minOrNull() ?: now
+
+            val withinFirstMonth = (now - effectiveFirstSeen) < thirtyDaysMs
+            val cooldownElapsed = lastShownAt == 0L || (now - lastShownAt) >= sevenDaysMs
+            val eligible = withinFirstMonth && cooldownElapsed
+
             context.dataStore.edit { p ->
-                if (eligible) {
-                    p[PreferencesKeys.NEXT_TIP_SESSION] = sessionCount + Random.nextInt(1, 4)
+                if (storedFirstSeen == 0L || effectiveFirstSeen < storedFirstSeen) {
+                    p[PreferencesKeys.TIP_FIRST_SEEN_AT] = effectiveFirstSeen
                 }
-                p[PreferencesKeys.TIP_SESSION_COUNT] = sessionCount + 1
+                if (eligible) {
+                    p[PreferencesKeys.TIP_LAST_SHOWN_AT] = now
+                }
             }
             isSessionEligible = eligible
         }

@@ -1,6 +1,7 @@
 package app.pwhs.universalinstaller.presentation.install.dialog
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -111,6 +112,7 @@ internal fun DialogMenuSecuritySheets(
         )
     }
     if (showQuotaSheet) {
+        val isBillingAvailable by billingManager.isBillingAvailable.collectAsState()
         app.pwhs.universalinstaller.presentation.install.components.SecurityQuotaUnlockSheet(
             onDismiss = onDismissQuota,
             onKeySaved = {
@@ -118,7 +120,7 @@ internal fun DialogMenuSecuritySheets(
                 onCheckVirusTotal()
                 onOpenScanProgress()
             },
-            onUpgradeProClick = if (billingManager.isAvailable) {
+            onUpgradeProClick = if (isBillingAvailable) {
                 { showUpgradeProSheet = true }
             } else null,
         )

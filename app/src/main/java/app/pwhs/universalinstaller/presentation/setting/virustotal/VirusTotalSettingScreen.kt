@@ -72,6 +72,7 @@ fun VirusTotalSettingScreen(
     val billingPro by billingManager.isProUser.collectAsState()
     val isProOrTrial = uiState.quotaStatus.isProUser || hasLocalPro || billingPro
 
+    val isBillingAvailable by billingManager.isBillingAvailable.collectAsState()
     var showCloudHistorySheet by remember { mutableStateOf(false) }
     var showCloudHistoryPreview by remember { mutableStateOf(false) }
     var showUpgradeProSheet by remember { mutableStateOf(false) }
@@ -189,7 +190,7 @@ fun VirusTotalSettingScreen(
                         Column(modifier = Modifier.fillMaxWidth()) {
                             ScannerOptionItem(
                                 title = stringResource(R.string.setting_scanner_appshield_title),
-                                subtitle = if (billingManager.isAvailable) {
+                                subtitle = if (isBillingAvailable) {
                                     stringResource(R.string.setting_scanner_appshield_desc)
                                 } else {
                                     stringResource(
@@ -374,16 +375,18 @@ fun VirusTotalSettingScreen(
                 }
 
                 // ── 6. Pro Cloud Scan History ────────────────────────────────
-                item {
-                    CloudScanHistorySettingCard(
-                        onClick = {
-                            if (isProOrTrial) {
-                                showCloudHistorySheet = true
-                            } else {
-                                showCloudHistoryPreview = true
-                            }
-                        },
-                    )
+                if (isBillingAvailable || isProOrTrial) {
+                    item {
+                        CloudScanHistorySettingCard(
+                            onClick = {
+                                if (isProOrTrial) {
+                                    showCloudHistorySheet = true
+                                } else {
+                                    showCloudHistoryPreview = true
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -395,7 +398,7 @@ fun VirusTotalSettingScreen(
 
     if (showCloudHistoryPreview) {
         CloudScanHistoryPreviewSheet(
-            isBillingAvailable = billingManager.isAvailable,
+            isBillingAvailable = isBillingAvailable,
             onUnlockPro = {
                 showCloudHistoryPreview = false
                 showUpgradeProSheet = true

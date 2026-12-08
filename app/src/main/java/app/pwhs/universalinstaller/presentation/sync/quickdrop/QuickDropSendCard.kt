@@ -34,6 +34,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -46,7 +48,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.pwhs.core.billing.BillingManager
 import app.pwhs.universalinstaller.R
+import org.koin.compose.koinInject
 
 @Composable
 fun QuickDropSendCard(
@@ -59,6 +63,8 @@ fun QuickDropSendCard(
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
+    val billingManager: BillingManager = koinInject()
+    val isBillingAvailable by billingManager.isBillingAvailable.collectAsState()
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -98,7 +104,10 @@ fun QuickDropSendCard(
                     )
                     Text(
                         text = when (uiState.tier) {
-                            QuickDropTier.FREE -> stringResource(R.string.quick_drop_tier_limit_free)
+                            QuickDropTier.FREE -> stringResource(
+                                if (isBillingAvailable) R.string.quick_drop_tier_limit_free
+                                else R.string.quick_drop_tier_limit_free_opensource,
+                            )
                             QuickDropTier.TRIAL -> stringResource(R.string.quick_drop_tier_limit_trial)
                             QuickDropTier.PRO -> stringResource(R.string.quick_drop_tier_limit_pro)
                         },
@@ -215,7 +224,7 @@ fun QuickDropSendCard(
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                             )
                         }
-                        if (uiState.showSendProUpsell) {
+                        if (uiState.showSendProUpsell && isBillingAvailable) {
                             FilledTonalButton(
                                 onClick = onUpgradePro,
                                 modifier = Modifier.fillMaxWidth(),

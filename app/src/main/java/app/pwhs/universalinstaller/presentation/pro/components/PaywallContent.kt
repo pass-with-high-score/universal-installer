@@ -20,10 +20,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.WorkspacePremium
@@ -38,6 +38,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,6 +77,17 @@ fun PaywallContent(
 ) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
+    val isBillingAvailable by billingManager.isBillingAvailable.collectAsState()
+
+    val hasLifetime = lifetimePrice != null
+    val hasYearly = yearlyPrice != null
+    LaunchedEffect(hasLifetime, hasYearly, selectedPlan) {
+        if (selectedPlan == ProProductType.YEARLY && !hasYearly && hasLifetime) {
+            onPlanSelected(ProProductType.LIFETIME)
+        } else if (selectedPlan == ProProductType.LIFETIME && !hasLifetime && hasYearly) {
+            onPlanSelected(ProProductType.YEARLY)
+        }
+    }
 
     Column(
         modifier = modifier
@@ -175,7 +188,7 @@ fun PaywallContent(
                     desc = stringResource(R.string.pro_big_benefit_cloud_sync_desc),
                 )
                 PaywallBenefitRow(
-                    icon = Icons.Rounded.Radar,
+                    icon = Icons.Rounded.AutoFixHigh,
                     title = stringResource(R.string.pro_big_benefit_doctor_radar_title),
                     desc = stringResource(R.string.pro_big_benefit_doctor_radar_desc),
                 )
@@ -189,7 +202,7 @@ fun PaywallContent(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        if (!billingManager.isAvailable) {
+        if (!isBillingAvailable) {
             Surface(
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(16.dp),
@@ -203,28 +216,32 @@ fun PaywallContent(
                 )
             }
         } else {
-            // Plan Options
+            // Plan Options (only show plans available in the user's region)
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                PaywallPlanCard(
-                    title = stringResource(R.string.pro_plan_lifetime_title),
-                    tag = stringResource(R.string.pro_plan_lifetime_tag),
-                    price = lifetimePrice ?: stringResource(R.string.pro_plan_lifetime_default),
-                    subtitle = stringResource(R.string.pro_plan_lifetime_desc_v2),
-                    isSelected = selectedPlan == ProProductType.LIFETIME,
-                    onClick = { onPlanSelected(ProProductType.LIFETIME) },
-                )
+                if (hasLifetime || !hasYearly) {
+                    PaywallPlanCard(
+                        title = stringResource(R.string.pro_plan_lifetime_title),
+                        tag = stringResource(R.string.pro_plan_lifetime_tag),
+                        price = lifetimePrice ?: stringResource(R.string.pro_plan_lifetime_default),
+                        subtitle = stringResource(R.string.pro_plan_lifetime_desc_v2),
+                        isSelected = selectedPlan == ProProductType.LIFETIME,
+                        onClick = { onPlanSelected(ProProductType.LIFETIME) },
+                    )
+                }
 
-                PaywallPlanCard(
-                    title = stringResource(R.string.pro_plan_yearly_title),
-                    tag = stringResource(R.string.pro_plan_yearly_tag),
-                    price = yearlyPrice ?: stringResource(R.string.pro_plan_yearly_default),
-                    subtitle = stringResource(R.string.pro_plan_yearly_desc_v2),
-                    isSelected = selectedPlan == ProProductType.YEARLY,
-                    onClick = { onPlanSelected(ProProductType.YEARLY) },
-                )
+                if (hasYearly || !hasLifetime) {
+                    PaywallPlanCard(
+                        title = stringResource(R.string.pro_plan_yearly_title),
+                        tag = stringResource(R.string.pro_plan_yearly_tag),
+                        price = yearlyPrice ?: stringResource(R.string.pro_plan_yearly_default),
+                        subtitle = stringResource(R.string.pro_plan_yearly_desc_v2),
+                        isSelected = selectedPlan == ProProductType.YEARLY,
+                        onClick = { onPlanSelected(ProProductType.YEARLY) },
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(20.dp))

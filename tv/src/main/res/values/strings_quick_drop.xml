@@ -19,7 +19,7 @@
 
     <!-- Android TV Link Cloud Sync (8-Char Code) -->
     <string name="tv_cloud_pair_card_title">Link Cloud Sync (8-Char Code)</string>
-    <string name="tv_cloud_pair_card_subtitle">Pair with your Pro phone to unlock Cloud Sync &amp; Pro perks on TV</string>
+    <string name="tv_cloud_pair_card_subtitle">Sign in with email or pair with your phone for Cloud Sync</string>
     <string name="tv_cloud_pair_card_linked_subtitle">Linked to Cloud Sync • Tap to manage or re-pair</string>
     <string name="tv_cloud_pair_dialog_title">Link Cloud Sync</string>
     <string name="tv_cloud_pair_dialog_desc">On your phone, open Settings → Cloud Sync → Generate 8-Char Pairing Code, then enter it below.</string>

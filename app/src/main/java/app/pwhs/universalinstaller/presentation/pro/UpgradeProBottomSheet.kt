@@ -43,6 +43,26 @@ fun UpgradeProBottomSheet(
     source: String = "unknown",
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = onDismissRequest,
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = MaterialTheme.colorScheme.surface,
+    ) {
+        ProPaywallFlow(
+            billingManager = billingManager,
+            onDismissRequest = onDismissRequest,
+            source = source,
+        )
+    }
+}
+
+@Composable
+internal fun ProPaywallFlow(
+    billingManager: BillingManager,
+    onDismissRequest: () -> Unit,
+    source: String = "unknown",
+) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val activity = context as? Activity
@@ -60,98 +80,89 @@ fun UpgradeProBottomSheet(
     val restoreSuccessMsg = stringResource(R.string.pro_restore_success)
     val restoreNotFoundMsg = stringResource(R.string.pro_restore_not_found)
 
+    val launchPurchase: () -> Unit = {
+        activity?.let { act ->
+            AnalyticsHelper.logCheckoutStarted(selectedPlan.name.lowercase(), source)
+            isProcessing = true
+            billingManager.launchBillingFlow(act, selectedPlan) { result ->
+                isProcessing = false
+                when (result) {
+                    is BillingPurchaseResult.Success,
+                    is BillingPurchaseResult.AlreadyOwned -> {
+                        justPurchased = true
+                        val value = if (selectedPlan == ProProductType.YEARLY) 1.99 else 4.99
+                        AnalyticsHelper.logInAppPurchase(selectedPlan.name.lowercase(), value)
+                    }
+                    is BillingPurchaseResult.UserCanceled -> {
+                        AnalyticsHelper.logPurchaseFailed(selectedPlan.name.lowercase(), -1, "USER_CANCELED")
+                        activeIssueResult = result
+                    }
+                    is BillingPurchaseResult.Error -> {
+                        AnalyticsHelper.logPurchaseFailed(selectedPlan.name.lowercase(), result.code, result.message)
+                        activeIssueResult = result
+                    }
+                    else -> {
+                        activeIssueResult = result
+                    }
+                }
+            }
+        }
+    }
+
     LaunchedEffect(Unit) {
         billingManager.startConnection()
         AnalyticsHelper.logPaywallViewed(source)
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismissRequest,
-        sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
-        Crossfade(
-            targetState = when {
-                justPurchased -> SheetContentState.CELEBRATION
-                proEntitlement is ProEntitlement.Purchased -> SheetContentState.ALREADY_PRO
-                else -> SheetContentState.PAYWALL
-            },
-            label = "PaywallStateTransition",
-        ) { state ->
-            when (state) {
-                SheetContentState.CELEBRATION -> {
-                    ProCelebrationContent(onDismiss = onDismissRequest)
-                }
+    Crossfade(
+        targetState = when {
+            justPurchased -> SheetContentState.CELEBRATION
+            proEntitlement is ProEntitlement.Purchased -> SheetContentState.ALREADY_PRO
+            else -> SheetContentState.PAYWALL
+        },
+        label = "PaywallStateTransition",
+    ) { state ->
+        when (state) {
+            SheetContentState.CELEBRATION -> {
+                ProCelebrationContent(onDismiss = onDismissRequest)
+            }
 
-                SheetContentState.ALREADY_PRO -> {
-                    ProSupporterView(
-                        planType = (proEntitlement as? ProEntitlement.Purchased)?.planType,
-                        onManageSubscriptions = { uriHandler.openUriSafely(context, GOOGLE_PLAY_SUBS_URL) },
-                        onDismiss = onDismissRequest,
-                    )
-                }
+            SheetContentState.ALREADY_PRO -> {
+                ProSupporterView(
+                    planType = (proEntitlement as? ProEntitlement.Purchased)?.planType,
+                    onManageSubscriptions = { uriHandler.openUriSafely(context, GOOGLE_PLAY_SUBS_URL) },
+                    onDismiss = onDismissRequest,
+                )
+            }
 
-                SheetContentState.PAYWALL -> {
-                    PaywallContent(
-                        billingManager = billingManager,
-                        trialExpiresAtMillis = (proEntitlement as? ProEntitlement.Trial)?.expiresAtMillis,
-                        yearlyPrice = yearlyPrice,
-                        lifetimePrice = lifetimePrice,
-                        selectedPlan = selectedPlan,
-                        isProcessing = isProcessing,
-                        isRestoring = isRestoring,
-                        onPlanSelected = {
-                            selectedPlan = it
-                            AnalyticsHelper.logPaywallPlanSelected(it.name.lowercase())
-                        },
-                        onPurchase = {
-                            activity?.let { act ->
-                                AnalyticsHelper.logCheckoutStarted(selectedPlan.name.lowercase(), source)
-                                isProcessing = true
-                                billingManager.launchBillingFlow(act, selectedPlan) { result ->
-                                    isProcessing = false
-                                    when (result) {
-                                        is BillingPurchaseResult.Success -> {
-                                            justPurchased = true
-                                            val value = if (selectedPlan == ProProductType.YEARLY) 1.99 else 4.99
-                                            AnalyticsHelper.logInAppPurchase(selectedPlan.name.lowercase(), value)
-                                        }
-                                        is BillingPurchaseResult.AlreadyOwned -> {
-                                            justPurchased = true
-                                            val value = if (selectedPlan == ProProductType.YEARLY) 1.99 else 4.99
-                                            AnalyticsHelper.logInAppPurchase(selectedPlan.name.lowercase(), value)
-                                        }
-                                        is BillingPurchaseResult.UserCanceled -> {
-                                            AnalyticsHelper.logPurchaseFailed(selectedPlan.name.lowercase(), -1, "USER_CANCELED")
-                                            activeIssueResult = result
-                                        }
-                                        is BillingPurchaseResult.Error -> {
-                                            AnalyticsHelper.logPurchaseFailed(selectedPlan.name.lowercase(), result.code, result.message)
-                                            activeIssueResult = result
-                                        }
-                                        else -> {
-                                            activeIssueResult = result
-                                        }
-                                    }
-                                }
+            SheetContentState.PAYWALL -> {
+                PaywallContent(
+                    billingManager = billingManager,
+                    trialExpiresAtMillis = (proEntitlement as? ProEntitlement.Trial)?.expiresAtMillis,
+                    yearlyPrice = yearlyPrice,
+                    lifetimePrice = lifetimePrice,
+                    selectedPlan = selectedPlan,
+                    isProcessing = isProcessing,
+                    isRestoring = isRestoring,
+                    onPlanSelected = {
+                        selectedPlan = it
+                        AnalyticsHelper.logPaywallPlanSelected(it.name.lowercase())
+                    },
+                    onPurchase = launchPurchase,
+                    onRestore = {
+                        isRestoring = true
+                        billingManager.queryPurchases { hasPro ->
+                            isRestoring = false
+                            AnalyticsHelper.logPurchaseRestored(hasPro)
+                            if (hasPro) {
+                                justPurchased = true
+                                Toast.makeText(context.applicationContext, restoreSuccessMsg, Toast.LENGTH_SHORT).show()
+                            } else {
+                                Toast.makeText(context.applicationContext, restoreNotFoundMsg, Toast.LENGTH_SHORT).show()
                             }
-                        },
-                        onRestore = {
-                            isRestoring = true
-                            billingManager.queryPurchases { hasPro ->
-                                isRestoring = false
-                                AnalyticsHelper.logPurchaseRestored(hasPro)
-                                if (hasPro) {
-                                    justPurchased = true
-                                    Toast.makeText(context.applicationContext, restoreSuccessMsg, Toast.LENGTH_SHORT).show()
-                                } else {
-                                    Toast.makeText(context.applicationContext, restoreNotFoundMsg, Toast.LENGTH_SHORT).show()
-                                }
-                            }
-                        },
-                    )
-                }
+                        }
+                    },
+                )
             }
         }
     }
@@ -162,36 +173,7 @@ fun UpgradeProBottomSheet(
             onDismissRequest = { activeIssueResult = null },
             onRetry = {
                 activeIssueResult = null
-                activity?.let { act ->
-                    AnalyticsHelper.logCheckoutStarted(selectedPlan.name.lowercase(), source)
-                    isProcessing = true
-                    billingManager.launchBillingFlow(act, selectedPlan) { result ->
-                        isProcessing = false
-                        when (result) {
-                            is BillingPurchaseResult.Success -> {
-                                justPurchased = true
-                                val value = if (selectedPlan == ProProductType.YEARLY) 1.99 else 4.99
-                                AnalyticsHelper.logInAppPurchase(selectedPlan.name.lowercase(), value)
-                            }
-                            is BillingPurchaseResult.AlreadyOwned -> {
-                                justPurchased = true
-                                val value = if (selectedPlan == ProProductType.YEARLY) 1.99 else 4.99
-                                AnalyticsHelper.logInAppPurchase(selectedPlan.name.lowercase(), value)
-                            }
-                            is BillingPurchaseResult.UserCanceled -> {
-                                AnalyticsHelper.logPurchaseFailed(selectedPlan.name.lowercase(), -1, "USER_CANCELED")
-                                activeIssueResult = result
-                            }
-                            is BillingPurchaseResult.Error -> {
-                                AnalyticsHelper.logPurchaseFailed(selectedPlan.name.lowercase(), result.code, result.message)
-                                activeIssueResult = result
-                            }
-                            else -> {
-                                activeIssueResult = result
-                            }
-                        }
-                    }
-                }
+                launchPurchase()
             },
             onContactSupport = {
                 activeIssueResult = null

@@ -545,6 +545,7 @@ private fun InstallUi(
 
     val billingManager: BillingManager = koinInject()
     val isProUser by billingManager.isProUser.collectAsState()
+    val isBillingAvailable by billingManager.isBillingAvailable.collectAsState()
     var showUpgradeProSheet by rememberSaveable { mutableStateOf(false) }
 
     var selectedTab by rememberSaveable { mutableStateOf(SourceTab.Local) }
@@ -719,7 +720,7 @@ private fun InstallUi(
                 strictSecurity = strictSecurity,
                 onMergeSplits = onMergeSplits,
                 installError = installError,
-                onUpgradeProClick = if (billingManager.isAvailable) {
+                onUpgradeProClick = if (isBillingAvailable) {
                     { showUpgradeProSheet = true }
                 } else {
                     null
@@ -829,7 +830,7 @@ private fun InstallUi(
                     InstallTopBarActions(
                         isProUser = isProUser,
                         isSyncRunning = isSyncRunning,
-                        showPro = billingManager.isAvailable,
+                        showPro = isBillingAvailable || isProUser,
                         showWatch = WearApkSender.isAvailable,
                         onOpenPro = { showUpgradeProSheet = true },
                         onOpenWatch = {

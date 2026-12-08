@@ -10,6 +10,7 @@
     <string name="quick_drop_send_title">Send via 6-Digit PIN</string>
     <string name="quick_drop_send_subtitle">Upload an APK, APKS, XAPK, or APKM package to get a temporary 15-minute PIN.</string>
     <string name="quick_drop_tier_limit_free">Free limit: up to 50 MB per drop</string>
+    <string name="quick_drop_tier_limit_free_opensource">Limit: up to 50 MB per drop</string>
     <string name="quick_drop_tier_limit_trial">Trial limit: up to 200 MB per drop</string>
     <string name="quick_drop_tier_limit_pro">Pro limit: up to 2 GB per drop</string>
     <string name="quick_drop_pick_package_btn">Select APK / Bundle</string>
@@ -24,10 +25,12 @@
     <string name="quick_drop_new_drop">Send Another</string>
     <string name="quick_drop_upgrade_pro_btn">Upgrade to Pro (Up to 2 GB)</string>
     <string name="quick_drop_err_size_exceeded_free">File size (%1$s) exceeds the 50 MB Free limit. Upgrade to Pro to send packages up to 2 GB.</string>
+    <string name="quick_drop_err_size_exceeded_opensource">File size (%1$s) exceeds the 50 MB Quick Drop limit.</string>
     <string name="quick_drop_err_size_exceeded_trial">File size (%1$s) exceeds the 200 MB Trial limit. Purchase Pro to send packages up to 2 GB.</string>
     <string name="quick_drop_err_size_exceeded_pro">File size (%1$s) exceeds the maximum 2 GB Quick Drop limit.</string>
     <string name="quick_drop_err_max_active_drops">You already have 2 active drops. Cancel an active drop or wait for it to expire before sending another.</string>
     <string name="quick_drop_err_quota_exceeded">Daily Quick Drop transfer quota reached. Upgrade to Pro for higher cloud relay limits.</string>
+    <string name="quick_drop_err_quota_exceeded_opensource">Daily Quick Drop transfer limit reached. Please try again tomorrow.</string>
     <string name="quick_drop_deleted_toast">Active drop deleted and slot freed</string>
 
     <!-- Receive Card -->

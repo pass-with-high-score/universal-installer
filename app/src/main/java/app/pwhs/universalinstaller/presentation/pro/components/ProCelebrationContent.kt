@@ -69,7 +69,7 @@ fun ProCelebrationContent(
                 .padding(bottom = 32.dp, top = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Glowing Gold Crown
+            // Primary Medal Crown
             Box(
                 modifier = Modifier
                     .size(76.dp)
@@ -78,22 +78,23 @@ fun ProCelebrationContent(
                         scaleY = crownScale
                     }
                     .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primary,
-                                MaterialTheme.colorScheme.tertiary,
-                            )
-                        )
-                    ),
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.WorkspacePremium,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(44.dp),
-                )
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.WorkspacePremium,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
             }
 
         Spacer(modifier = Modifier.height(18.dp))
@@ -129,11 +130,13 @@ fun ProCelebrationContent(
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                PerkItem(text = stringResource(R.string.pro_thank_you_perk1))
-                PerkItem(text = stringResource(R.string.pro_thank_you_perk2))
-                PerkItem(text = stringResource(R.string.pro_thank_you_perk3))
+                PerkItem(text = stringResource(R.string.pro_big_benefit_shield_title))
+                PerkItem(text = stringResource(R.string.pro_big_benefit_quick_drop_title))
+                PerkItem(text = stringResource(R.string.pro_big_benefit_cloud_sync_title))
+                PerkItem(text = stringResource(R.string.pro_big_benefit_doctor_radar_title))
+                PerkItem(text = stringResource(R.string.pro_big_benefit_debloater_support_title))
             }
         }
 

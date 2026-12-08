@@ -75,8 +75,12 @@ object SharedPrefsKeys {
     /** Monotonic timestamp tracking for anti-date-manipulation quota check. */
     val QUOTA_LAST_MAX_RECORDED_TIMESTAMP = longPreferencesKey("quota_last_max_recorded_timestamp")
 
-    /** Whether the user has unlocked Universal Installer Pro (unlimited built-in VirusTotal). */
+    /** Whether the user has unlocked Universal Installer Pro (Play Billing OR Email Cloud Sync). */
     val IS_PRO_USER = booleanPreferencesKey("is_pro_user")
+    /** Whether Google Play Billing currently reports an active Pro purchase on this device. */
+    val IS_PLAY_PRO = booleanPreferencesKey("is_play_pro")
+    /** Whether the signed-in Cloud Sync email account grants an active Pro slot on this device. */
+    val IS_EMAIL_PRO = booleanPreferencesKey("is_email_pro")
     val PRO_PLAN_TYPE = stringPreferencesKey("pro_plan_type")
     /** Signed Pro JWT issued by VirusDetec backend after verifying Google Play purchase. */
     val PRO_TOKEN = stringPreferencesKey("pro_token")

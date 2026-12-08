@@ -338,7 +338,8 @@ private fun SettingUi(
 
             // Whether any (currently-applicable) section survives the filter — drives the
             // "no results" state. Shizuku/Root only count when they'd be shown at all.
-            val anyVisible = ((billingManager.isAvailable || isProUser) && matchesQuery(q, proLabels)) ||
+            val isBillingAvailable by billingManager.isBillingAvailable.collectAsState()
+            val anyVisible = ((isBillingAvailable || isProUser) && matchesQuery(q, proLabels)) ||
                     matchesQuery(q, installLabels) ||
                     matchesQuery(q, profileLabels) ||
                     matchesQuery(q, interfaceLabels) ||
@@ -367,7 +368,7 @@ private fun SettingUi(
                     SettingProBanner(
                         isProUser = isProUser,
                         proEntitlement = proEntitlement,
-                        isBillingAvailable = billingManager.isAvailable,
+                        isBillingAvailable = isBillingAvailable,
                         onUpgradeClick = { showUpgradeProSheet = true },
                     )
                 }

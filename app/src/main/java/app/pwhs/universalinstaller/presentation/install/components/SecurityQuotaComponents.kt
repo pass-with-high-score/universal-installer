@@ -176,12 +176,14 @@ fun SecurityQuotaExhaustedSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(
-            text = stringResource(R.string.quota_unlock_unlimited_header),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        if (onUpgradeProClick != null) {
+            Text(
+                text = stringResource(R.string.quota_unlock_unlimited_header),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
 
         // Option 1: Personal VirusTotal API key (Free / Open-source)
         OutlinedCard(

@@ -25,11 +25,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import app.pwhs.core.billing.BillingManager
+import app.pwhs.core.billing.ProEntitlement
 import app.pwhs.core.domain.AppThemePreset
 import app.pwhs.core.domain.ThemeMode
 import app.pwhs.core.presentation.adaptive.ProvideAdaptiveLayoutInfo
 import app.pwhs.core.presentation.onboarding.OnboardingScreen
+import app.pwhs.universalinstaller.presentation.pro.OnboardingPaywallScreen
 import app.pwhs.universalinstaller.telemetry.Telemetry
+import org.koin.compose.koinInject
 import app.pwhs.core.util.DeviceCompat
 import app.pwhs.core.data.local.dataStore
 import app.pwhs.universalinstaller.presentation.splash.SplashActivity
@@ -49,7 +53,7 @@ import app.pwhs.universalinstaller.presentation.sync.SyncActivity
 import app.pwhs.universalinstaller.presentation.manage.ManageActivity
 import app.pwhs.universalinstaller.util.extension.disableSceneTransition
 
-private enum class AppRoute { Onboarding, Main }
+private enum class AppRoute { Onboarding, OnboardingPaywall, Main }
 
 private data class ThemeConfig(
     val themeMode: ThemeMode = ThemeMode.System,
@@ -138,13 +142,25 @@ class MainActivity : ComponentActivity() {
                 when (currentRoute) {
                     AppRoute.Onboarding -> {
                         val backupViewModel: app.pwhs.universalinstaller.presentation.setting.backup.BackupViewModel = org.koin.androidx.compose.koinViewModel()
+                        val billingManager: BillingManager = koinInject()
+                        val isBillingAvailable by billingManager.isBillingAvailable.collectAsState()
+                        val proEntitlement by billingManager.proEntitlement.collectAsState()
                         var openRestorePicker by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+                        LaunchedEffect(Unit) {
+                            if (BuildConfig.FLAVOR == "play") {
+                                billingManager.startConnection()
+                            }
+                        }
 
                         OnboardingScreen(
                             onFinish = {
                                 val durationSec = (System.currentTimeMillis() - onboardingStartTime) / 1000L
                                 app.pwhs.core.telemetry.AnalyticsHelper.logOnboardingComplete(durationSec = durationSec)
-                                currentRoute = AppRoute.Main
+                                val showPaywall = BuildConfig.FLAVOR == "play" &&
+                                    isBillingAvailable &&
+                                    proEntitlement !is ProEntitlement.Purchased
+                                currentRoute = if (showPaywall) AppRoute.OnboardingPaywall else AppRoute.Main
                             },
                             // Only the build that has reporting asks about it. On `opensource`
                             // there is no sink, so the page would be a question about nothing.
@@ -155,6 +171,13 @@ class MainActivity : ComponentActivity() {
                         app.pwhs.universalinstaller.presentation.setting.backup.BackupSheetsHost(
                             viewModel = backupViewModel,
                             onPickerReady = { openRestorePicker = it },
+                        )
+                    }
+                    AppRoute.OnboardingPaywall -> {
+                        val billingManager: BillingManager = koinInject()
+                        OnboardingPaywallScreen(
+                            billingManager = billingManager,
+                            onFinish = { currentRoute = AppRoute.Main },
                         )
                     }
                     AppRoute.Main -> {

@@ -80,6 +80,7 @@ fun CloudSyncBottomSheet(
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val state by cloudViewModel.uiState.collectAsState()
+    val isBillingAvailable by billingManager.isBillingAvailable.collectAsState()
     var showPassphrase by remember { mutableStateOf(false) }
     var showMoreOptions by remember { mutableStateOf(false) }
     var showAddSlotsDialog by remember { mutableStateOf(false) }
@@ -187,7 +188,7 @@ fun CloudSyncBottomSheet(
                                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                                 )
                             }
-                            if (billingManager.isAvailable) {
+                            if (isBillingAvailable) {
                                 TextButton(onClick = { showAddSlotsDialog = true }) {
                                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
@@ -213,7 +214,7 @@ fun CloudSyncBottomSheet(
                     linkedDevices = state.linkedDevices,
                     currentLinkId = state.currentLinkId,
                     accountHasPro = state.accountHasPro,
-                    canBuySlots = billingManager.isAvailable && state.accountHasPro,
+                    canBuySlots = isBillingAvailable && state.accountHasPro,
                     togglingProLinkId = state.togglingProLinkId,
                     isLoadingDevices = state.isLoadingDevices,
                     revokingLinkId = state.revokingLinkId,

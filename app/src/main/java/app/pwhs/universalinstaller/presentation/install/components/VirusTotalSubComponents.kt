@@ -23,7 +23,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import app.pwhs.core.billing.BillingManager
+import org.koin.compose.koinInject
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -208,10 +211,15 @@ fun VtStatusChip(
             onClick = onClick,
         )
         VtStatus.RATE_LIMITED, VtStatus.NO_API_KEY, VtStatus.INVALID_API_KEY -> {
+            val billingManager: BillingManager = koinInject()
+            val isBillingAvailable by billingManager.isBillingAvailable.collectAsState()
             val label = when (vt.status) {
                 VtStatus.RATE_LIMITED -> stringResource(R.string.apk_info_vt_chip_rate_limited)
                 VtStatus.INVALID_API_KEY -> stringResource(R.string.apk_info_vt_chip_invalid_key)
-                else -> stringResource(R.string.apk_info_vt_chip_need_key)
+                else -> stringResource(
+                    if (isBillingAvailable) R.string.apk_info_vt_chip_need_key
+                    else R.string.apk_info_vt_chip_need_key_opensource,
+                )
             }
             InfoChip(
                 label = label,

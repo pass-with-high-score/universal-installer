@@ -41,6 +41,8 @@ interface BillingManager {
     val deviceSlotPrices: StateFlow<Map<DeviceSlotProduct, String>>
         get() = MutableStateFlow(emptyMap())
     val isAvailable: Boolean
+    val isBillingAvailable: StateFlow<Boolean>
+        get() = MutableStateFlow(isAvailable)
 
     fun startConnection()
     fun launchBillingFlow(

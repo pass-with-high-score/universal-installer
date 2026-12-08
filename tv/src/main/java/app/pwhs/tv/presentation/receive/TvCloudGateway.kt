@@ -81,6 +81,7 @@ internal class TvCloudGateway(private val context: Context) {
             linkId = resp.linkId,
             email = resolvedEmail,
             syncKey = resp.syncKey,
+            isPro = resp.isPro,
         )
         resolvedEmail
     }

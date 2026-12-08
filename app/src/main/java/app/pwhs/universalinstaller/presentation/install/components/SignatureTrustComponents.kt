@@ -72,11 +72,12 @@ fun SignatureTrustPanel(
     val proFlow = remember(context) { TrustDoctorServiceProvider.observeHasProOrTrialAccess(context) }
     val hasLocalPro by proFlow.collectAsState(initial = false)
     val billingPro by billingManager.isProUser.collectAsState()
+    val isBillingAvailable by billingManager.isBillingAvailable.collectAsState()
     val isProOrTrial = hasLocalPro || billingPro
 
     var showFallbackPaywall by remember { mutableStateOf(false) }
-    val effectiveUpgradeClick: (() -> Unit)? = onUpgradeProClick ?: if (billingManager.isAvailable) {
-        { showFallbackPaywall = true }
+    val effectiveUpgradeClick: (() -> Unit)? = if (isBillingAvailable) {
+        onUpgradeProClick ?: { showFallbackPaywall = true }
     } else {
         null
     }

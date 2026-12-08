@@ -10,8 +10,8 @@
     <string name="pro_big_benefit_cloud_sync_title">Multi-Device Pro Access (Up to 5 Devices)</string>
     <string name="pro_big_benefit_cloud_sync_desc">Share Pro across Phone, Android TV, FOSS &amp; Wear OS via your email account (3 on Yearly, 5 on Lifetime — expandable anytime)</string>
 
-    <string name="pro_big_benefit_doctor_radar_title">Smart OEM Error Doctor &amp; Update Radar</string>
-    <string name="pro_big_benefit_doctor_radar_desc">1-Tap fixes for HyperOS, OneUI &amp; Pixel install errors + background update radar for up to 200 sideloaded apps</string>
+    <string name="pro_big_benefit_doctor_radar_title">Smart OEM Install Error Doctor</string>
+    <string name="pro_big_benefit_doctor_radar_desc">1-Tap tailored fixes for Samsung OneUI, Xiaomi HyperOS, OPPO ColorOS &amp; Pixel install errors</string>
 
     <string name="pro_big_benefit_debloater_support_title">Update Diff, Split Debloater &amp; Recent APKs</string>
     <string name="pro_big_benefit_debloater_support_desc">Inspect newly added permissions, strip unused ABIs/languages, 1-tap Recent APKs shortcut &amp; priority support</string>

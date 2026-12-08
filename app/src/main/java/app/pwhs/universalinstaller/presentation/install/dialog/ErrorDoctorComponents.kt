@@ -99,6 +99,7 @@ internal fun SmartErrorDoctorCard(
     val proFlow = remember(context) { TrustDoctorServiceProvider.observeHasProOrTrialAccess(context) }
     val hasLocalPro by proFlow.collectAsState(initial = false)
     val billingPro by billingManager.isProUser.collectAsState()
+    val isBillingAvailable by billingManager.isBillingAvailable.collectAsState()
     val isProOrTrial = hasLocalPro || billingPro
     var showPaywall by remember { mutableStateOf(false) }
 
@@ -192,7 +193,7 @@ internal fun SmartErrorDoctorCard(
                             Text(stringResource(fixLabel), fontWeight = FontWeight.SemiBold)
                         }
                     }
-                } else if (!isProOrTrial && billingManager.isAvailable) {
+                } else if (!isProOrTrial && isBillingAvailable) {
                     Spacer(Modifier.height(10.dp))
                     OutlinedButton(
                         onClick = { showPaywall = true },

@@ -82,6 +82,7 @@ fun VirusTotalInstallPrompt(
     var showUpgradeProSheet by remember { mutableStateOf(false) }
     var paywallSource by remember { mutableStateOf(app.pwhs.core.telemetry.TelemetryEvents.SOURCE_INSTALL_DIALOG) }
     val isProUser by billingManager.isProUser.collectAsState()
+    val isBillingAvailable by billingManager.isBillingAvailable.collectAsState()
     var wasProBeforePaywall by remember { mutableStateOf(isProUser) }
 
     LaunchedEffect(isProUser) {
@@ -301,7 +302,7 @@ fun VirusTotalInstallPrompt(
                     VtStatus.RATE_LIMITED -> stringResource(R.string.apk_info_vt_chip_rate_limited)
                     VtStatus.INVALID_API_KEY -> stringResource(R.string.apk_info_vt_chip_invalid_key)
                     else -> stringResource(
-                        if (billingManager.isAvailable) R.string.apk_info_vt_chip_need_key
+                        if (isBillingAvailable) R.string.apk_info_vt_chip_need_key
                         else R.string.apk_info_vt_chip_need_key_opensource,
                     )
                 }
@@ -351,7 +352,7 @@ fun VirusTotalInstallPrompt(
                             onOpenScanProgress()
                         },
                     )
-                    if (billingManager.isAvailable && !isProUser) {
+                    if (isBillingAvailable && !isProUser) {
                         AutoScanWithProChip(onClick = openQuickCheckPaywall)
                     }
                 }
@@ -375,7 +376,7 @@ fun VirusTotalInstallPrompt(
                 onScan()
                 onOpenScanProgress()
             },
-            onUpgradeProClick = if (billingManager.isAvailable) {
+            onUpgradeProClick = if (isBillingAvailable) {
                 {
                     wasProBeforePaywall = isProUser
                     paywallSource = app.pwhs.core.telemetry.TelemetryEvents.SOURCE_INSTALL_DIALOG

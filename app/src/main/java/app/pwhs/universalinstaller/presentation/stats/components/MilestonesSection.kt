@@ -79,6 +79,7 @@ fun MilestoneCategoryFilterRow(
     selectedCategory: MilestoneCategory?,
     onSelectCategory: (MilestoneCategory?) -> Unit,
     modifier: Modifier = Modifier,
+    showPremiumCategory: Boolean = true,
 ) {
     Row(
         modifier = modifier
@@ -92,13 +93,15 @@ fun MilestoneCategoryFilterRow(
             onClick = { onSelectCategory(null) },
             label = { Text(stringResource(R.string.stats_category_all)) },
         )
-        MilestoneCategory.entries.forEach { category ->
-            FilterChip(
-                selected = selectedCategory == category,
-                onClick = { onSelectCategory(category) },
-                label = { Text(stringResource(category.labelRes)) },
-            )
-        }
+        MilestoneCategory.entries
+            .filter { showPremiumCategory || it != MilestoneCategory.PREMIUM }
+            .forEach { category ->
+                FilterChip(
+                    selected = selectedCategory == category,
+                    onClick = { onSelectCategory(category) },
+                    label = { Text(stringResource(category.labelRes)) },
+                )
+            }
     }
 }
 
