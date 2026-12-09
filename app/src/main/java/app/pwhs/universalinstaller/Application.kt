@@ -11,6 +11,7 @@ import app.pwhs.universalinstaller.presentation.install.controller.BackendSelfHe
 import app.pwhs.universalinstaller.presentation.install.controller.InstallerBackendFactory
 import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
+import app.pwhs.core.network.VirusDetecHttpHelper
 import app.pwhs.core.network.VirusTotalKeyManager
 import app.pwhs.universalinstaller.remoteconfig.createVtRemoteConfigSource
 import app.pwhs.universalinstaller.review.AppReview
@@ -104,6 +105,7 @@ class App : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+        VirusDetecHttpHelper.defaultAppFlavor = BuildConfig.FLAVOR
         // Before CrashHandler.install: that one chains to whatever handler is already default,
         // which on `play` is Crashlytics'. Binding the sink first also means a crash during the
         // rest of onCreate is still reported.

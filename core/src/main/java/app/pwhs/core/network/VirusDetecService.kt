@@ -38,6 +38,7 @@ open class VirusDetecService(
     var deviceIdProvider: (suspend () -> String?)? = null,
     var proTokenProvider: (suspend () -> String?)? = null,
     var syncTokenProvider: (suspend () -> String?)? = null,
+    var appFlavorProvider: (() -> String?)? = { VirusDetecHttpHelper.defaultAppFlavor },
 ) {
     companion object {
         const val PRIMARY_BASE_URL = "https://virusdetect.pwhs.app"
@@ -64,6 +65,7 @@ open class VirusDetecService(
         deviceIdProvider = { deviceIdProvider?.invoke() },
         proTokenProvider = { proTokenProvider?.invoke() },
         syncTokenProvider = { syncTokenProvider?.invoke() },
+        appFlavorProvider = { appFlavorProvider?.invoke() },
     )
 
     suspend fun computeSha256(input: InputStream): String = withContext(Dispatchers.IO) {
