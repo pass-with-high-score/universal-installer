@@ -1,11 +1,21 @@
 package app.pwhs.universalinstaller.presentation.sync.quickdrop
 
+import app.pwhs.core.network.drop.DropQuota
 import java.io.File
 
 enum class QuickDropTier(val maxBytes: Long) {
     FREE(50L * 1024L * 1024L),
     TRIAL(200L * 1024L * 1024L),
-    PRO(2L * 1024L * 1024L * 1024L),
+    PRO(2L * 1024L * 1024L * 1024L);
+
+    companion object {
+        fun fromServerTier(raw: String?): QuickDropTier? = when (raw?.trim()?.uppercase()) {
+            "PURCHASED_PRO", "PRO" -> PRO
+            "TRIAL_PRO", "TRIAL" -> TRIAL
+            "FREE" -> FREE
+            else -> null
+        }
+    }
 }
 
 enum class DropVerdictUi {
@@ -50,6 +60,8 @@ data class ResolvedDropUi(
 
 data class QuickDropUiState(
     val tier: QuickDropTier = QuickDropTier.FREE,
+    val quota: DropQuota? = null,
+    val isLoadingQuota: Boolean = false,
     // Send state
     val isPreparingSend: Boolean = false,
     val isUploading: Boolean = false,
@@ -68,7 +80,10 @@ data class QuickDropUiState(
     val receiveError: String? = null,
     // Toast / transient feedback
     val toastMessage: String? = null,
-)
+) {
+    val effectiveMaxBytes: Long
+        get() = quota?.maxFileBytes?.takeIf { it > 0L } ?: tier.maxBytes
+}
 
 internal fun formatPinDisplay(rawPin: String): String {
     val digits = rawPin.filter { it.isDigit() }.take(6)

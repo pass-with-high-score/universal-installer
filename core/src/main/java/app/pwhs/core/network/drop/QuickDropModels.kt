@@ -39,6 +39,27 @@ data class DropInitRequest(
     val senderLabel: String = "",
 )
 
+data class DropQuota(
+    val tier: String = "FREE",
+    val scope: String = "device",
+    val maxDrops: Int = 0,
+    val usedDrops: Int = 0,
+    val remainingDrops: Int = 0,
+    val windowSeconds: Long = 0L,
+    val maxActiveDrops: Int = 1,
+    val activeDrops: Int = 0,
+    val maxFileBytes: Long = 0L,
+    val maxDailyBytes: Long = 0L,
+    val usedBytes: Long = 0L,
+    val remainingBytes: Long = 0L,
+) {
+    val isWeeklyWindow: Boolean
+        get() = windowSeconds >= 7L * 24L * 3600L
+
+    val hasDailyByteCap: Boolean
+        get() = maxDailyBytes > 0L
+}
+
 data class DropInitResponse(
     val dropId: String,
     val pinCode: String,
@@ -47,6 +68,7 @@ data class DropInitResponse(
     val uploadUrl: String = "",
     val multipart: DropMultipartInfo? = null,
     val expiresInSeconds: Int = 900,
+    val quota: DropQuota? = null,
 ) {
     val isMultipart: Boolean
         get() = uploadMode.equals(UPLOAD_MODE_MULTIPART, ignoreCase = true)
@@ -99,6 +121,31 @@ object QuickDropJsonParser {
             uploadUrl = json.optSafeString("upload_url"),
             multipart = multipart,
             expiresInSeconds = json.optInt("expires_in_seconds", 900),
+            quota = json.optJSONObject("quota")?.let(::parseQuota),
+        )
+    }
+
+    fun parseQuota(json: JSONObject): DropQuota {
+        val maxDrops = json.optInt("max_drops", 0).coerceAtLeast(0)
+        val usedDrops = json.optInt("used_drops", 0).coerceAtLeast(0)
+        val remainingDrops = if (json.has("remaining_drops")) {
+            json.optInt("remaining_drops", 0).coerceAtLeast(0)
+        } else {
+            (maxDrops - usedDrops).coerceAtLeast(0)
+        }
+        return DropQuota(
+            tier = json.optSafeString("tier", "FREE"),
+            scope = json.optSafeString("scope", "device"),
+            maxDrops = maxDrops,
+            usedDrops = usedDrops,
+            remainingDrops = remainingDrops,
+            windowSeconds = json.optLong("window_seconds", 0L).coerceAtLeast(0L),
+            maxActiveDrops = json.optInt("max_active_drops", 1).coerceAtLeast(1),
+            activeDrops = json.optInt("active_drops", 0).coerceAtLeast(0),
+            maxFileBytes = json.optLong("max_file_bytes", 0L).coerceAtLeast(0L),
+            maxDailyBytes = json.optLong("max_daily_bytes", 0L).coerceAtLeast(0L),
+            usedBytes = json.optLong("used_bytes", 0L).coerceAtLeast(0L),
+            remainingBytes = json.optLong("remaining_bytes", 0L).coerceAtLeast(0L),
         )
     }
 

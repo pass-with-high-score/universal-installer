@@ -5,6 +5,7 @@ import app.pwhs.core.domain.model.SignatureStatus
 import app.pwhs.core.domain.model.Verdict
 import app.pwhs.core.network.SyncTokenStore
 import app.pwhs.core.network.drop.DropInitRequest
+import app.pwhs.core.network.drop.DropQuota
 import app.pwhs.core.network.drop.QuickDropService
 import java.io.File
 
@@ -22,12 +23,15 @@ internal data class QuickDropCreatedResult(
     val dropId: String,
     val pinCode: String,
     val expiresInSeconds: Int,
+    val quota: DropQuota? = null,
 )
 
 internal class QuickDropGateway(private val context: Context) {
     private val service by lazy { QuickDropService(context.applicationContext) }
 
     suspend fun hasLinkedSyncToken(): Boolean = SyncTokenStore.hasValidToken(context)
+
+    suspend fun getQuota(): Result<DropQuota> = service.getQuota()
 
     suspend fun uploadPackage(
         payload: QuickDropUploadPayload,
@@ -60,6 +64,7 @@ internal class QuickDropGateway(private val context: Context) {
             dropId = init.dropId,
             pinCode = init.pinCode,
             expiresInSeconds = init.expiresInSeconds,
+            quota = init.quota,
         )
     }
 

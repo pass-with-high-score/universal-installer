@@ -105,6 +105,7 @@ class VirusDetecHttpHelper(
         val body = runCatching { response.bodyAsText() }.getOrDefault("")
         val json = runCatching { JSONObject(body) }.getOrNull()
         val errorCode = json?.optNullableString("error_code")
+        val detailsJson = json?.optJSONObject("details")?.toString()
         val message = json?.optNullableString("message")
             ?: json?.optNullableString("error")
             ?: "Request failed with HTTP ${response.status.value}"
@@ -113,6 +114,7 @@ class VirusDetecHttpHelper(
             errorCode = errorCode,
             message = message,
             rateLimit = rateLimit,
+            detailsJson = detailsJson,
         )
     }
 

@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pwhs.core.billing.BillingManager
+import app.pwhs.core.network.drop.DropQuota
 import app.pwhs.universalinstaller.R
 import org.koin.compose.koinInject
 
@@ -122,6 +123,15 @@ fun QuickDropSendCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            uiState.quota?.takeIf { it.maxDrops > 0 }?.let { quota ->
+                QuickDropQuotaChip(
+                    quota = quota,
+                    tier = uiState.tier,
+                    isBillingAvailable = isBillingAvailable,
+                    onUpgradePro = onUpgradePro,
+                )
+            }
 
             val activeDrop = uiState.activeDrop
             when {
@@ -236,6 +246,79 @@ fun QuickDropSendCard(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickDropQuotaChip(
+    quota: DropQuota,
+    tier: QuickDropTier,
+    isBillingAvailable: Boolean,
+    onUpgradePro: () -> Unit,
+) {
+    val context = LocalContext.current
+    val isExhausted = quota.remainingDrops <= 0
+    val maxFileLabel = Formatter.formatShortFileSize(
+        context,
+        quota.maxFileBytes.takeIf { it > 0L } ?: tier.maxBytes,
+    )
+    val label = if (quota.isWeeklyWindow) {
+        stringResource(
+            R.string.quick_drop_quota_chip_week,
+            quota.remainingDrops,
+            quota.maxDrops,
+            maxFileLabel,
+        )
+    } else {
+        stringResource(
+            R.string.quick_drop_quota_chip_day,
+            quota.remainingDrops,
+            quota.maxDrops,
+            maxFileLabel,
+        )
+    }
+    val containerColor = if (isExhausted) {
+        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f)
+    } else {
+        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+    }
+    val contentColor = if (isExhausted) {
+        MaterialTheme.colorScheme.onErrorContainer
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    }
+
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = containerColor,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Medium,
+                color = contentColor,
+            )
+            if (isExhausted && isBillingAvailable && tier != QuickDropTier.PRO) {
+                FilledTonalButton(
+                    onClick = onUpgradePro,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                ) {
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.quick_drop_upgrade_pro_btn),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
                 }
             }
         }

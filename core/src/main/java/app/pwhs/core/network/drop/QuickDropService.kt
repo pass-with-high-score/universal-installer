@@ -6,6 +6,7 @@ import app.pwhs.core.network.VirusDetecHttpHelper
 import app.pwhs.core.network.VirusDetecService
 import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
+import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
@@ -46,6 +47,20 @@ open class QuickDropService(
             syncTokenProvider = syncTokenProvider,
         )
     )
+
+    open suspend fun getQuota(): Result<DropQuota> = withContext(Dispatchers.IO) {
+        runCatching {
+            val response = httpHelper.executeWithFallback { url ->
+                httpHelper.client.get("$url/api/v1/drop/quota") {
+                    httpHelper.attachCommonHeaders(this, includeJsonContentType = false)
+                }
+            }
+            if (!response.status.isSuccess()) {
+                httpHelper.handleApiError(response)
+            }
+            QuickDropJsonParser.parseQuota(JSONObject(response.bodyAsText()))
+        }
+    }
 
     open suspend fun initDrop(request: DropInitRequest): Result<DropInitResponse> = withContext(Dispatchers.IO) {
         runCatching {

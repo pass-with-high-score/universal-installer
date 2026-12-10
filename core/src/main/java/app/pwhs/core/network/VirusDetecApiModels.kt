@@ -26,4 +26,5 @@ data class VirusDetecApiException(
     val errorCode: String?,
     override val message: String,
     val rateLimit: RateLimitInfo? = null,
+    val detailsJson: String? = null,
 ) : RuntimeException(message)

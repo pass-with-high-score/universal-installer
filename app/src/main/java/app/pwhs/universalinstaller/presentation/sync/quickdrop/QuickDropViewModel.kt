@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import org.koin.core.context.GlobalContext
 import timber.log.Timber
 import java.io.File
@@ -51,21 +52,45 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
     init {
         viewModelScope.launch {
             refreshTier()
+            refreshQuota()
             billingManager?.proEntitlement?.collect {
                 refreshTier()
+                refreshQuota()
             }
         }
     }
 
-    private suspend fun refreshTier() {
+    private fun refreshTier() {
         val entitlement = billingManager?.proEntitlement?.value ?: ProEntitlement.Free
-        val hasSyncToken = gateway.hasLinkedSyncToken()
-        val tier = when {
-            entitlement is ProEntitlement.Purchased || hasSyncToken -> QuickDropTier.PRO
-            entitlement is ProEntitlement.Trial -> QuickDropTier.TRIAL
+        val tier = when (entitlement) {
+            is ProEntitlement.Purchased -> QuickDropTier.PRO
+            is ProEntitlement.Trial -> QuickDropTier.TRIAL
             else -> QuickDropTier.FREE
         }
-        _uiState.update { it.copy(tier = tier) }
+        _uiState.update { state ->
+            val resolvedTier = QuickDropTier.fromServerTier(state.quota?.tier) ?: tier
+            state.copy(tier = resolvedTier)
+        }
+    }
+
+    fun refreshQuota() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingQuota = true) }
+            gateway.getQuota()
+                .onSuccess { quota ->
+                    _uiState.update { state ->
+                        state.copy(
+                            quota = quota,
+                            tier = QuickDropTier.fromServerTier(quota.tier) ?: state.tier,
+                            isLoadingQuota = false,
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    Timber.d(err, "QuickDrop quota fetch skipped/failed")
+                    _uiState.update { it.copy(isLoadingQuota = false) }
+                }
+        }
     }
 
     fun sendPackageUri(uri: Uri) {
@@ -74,6 +99,7 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
         uploadJob = viewModelScope.launch {
             refreshTier()
             val tier = _uiState.value.tier
+            val maxBytes = _uiState.value.effectiveMaxBytes
             _uiState.update {
                 it.copy(
                     isPreparingSend = true,
@@ -97,7 +123,7 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
                 }
                 return@launch
             }
-            if (reportedSize > 0L && reportedSize > tier.maxBytes) {
+            if (reportedSize > 0L && reportedSize > maxBytes) {
                 emitSizeLimitError(reportedSize, tier)
                 return@launch
             }
@@ -109,9 +135,9 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
                     if (ext == "zip" && !ZipPackageInspector.isZipPackage(appContext, uri)) {
                         throw IllegalArgumentException("Selected ZIP does not contain an installable APK package.")
                     }
-                    copyAndHashUri(uri, tempFile, tier.maxBytes)
+                    copyAndHashUri(uri, tempFile, maxBytes)
                 }
-                if (actualSize > tier.maxBytes) {
+                if (actualSize > maxBytes) {
                     emitSizeLimitError(actualSize, tier)
                     return@launch
                 }
@@ -149,11 +175,14 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
                         expiresAtEpochMs = System.currentTimeMillis() + expiresSec * 1000L,
                         remainingSeconds = expiresSec,
                     )
-                    _uiState.update {
-                        it.copy(
+                    _uiState.update { state ->
+                        val updatedQuota = created.quota ?: state.quota
+                        state.copy(
                             isUploading = false,
                             uploadProgressPct = 100,
                             activeDrop = active,
+                            quota = updatedQuota,
+                            tier = QuickDropTier.fromServerTier(updatedQuota?.tier) ?: state.tier,
                             sendError = null,
                             showSendProUpsell = false,
                         )
@@ -194,6 +223,7 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
                             toastMessage = appContext.getString(R.string.quick_drop_deleted_toast),
                         )
                     }
+                    refreshQuota()
                 }
                 .onFailure { err ->
                     _uiState.update {
@@ -332,13 +362,48 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun handleSendApiError(err: Throwable, tier: QuickDropTier) {
         val apiErr = err as? VirusDetecApiException
+        val details = apiErr?.detailsJson?.let { runCatching { JSONObject(it) }.getOrNull() }
+        val serverTier = QuickDropTier.fromServerTier(details?.optString("tier")) ?: tier
         val canBuyPro = billingManager?.isBillingAvailable?.value == true
         val (msg, upsell) = when (apiErr?.errorCode) {
-            "MAX_ACTIVE_DROPS_REACHED" -> appContext.getString(R.string.quick_drop_err_max_active_drops) to false
-            "DROP_QUOTA_EXCEEDED" -> if (canBuyPro) {
-                appContext.getString(R.string.quick_drop_err_quota_exceeded) to (tier != QuickDropTier.PRO)
-            } else {
-                appContext.getString(R.string.quick_drop_err_quota_exceeded_opensource) to false
+            "FILE_TOO_LARGE" -> {
+                val maxSizeBytes = details?.optLong("max_size_bytes", 0L)?.takeIf { it > 0L }
+                    ?: _uiState.value.effectiveMaxBytes
+                val maxFormatted = Formatter.formatFileSize(appContext, maxSizeBytes)
+                val showUpsell = canBuyPro && serverTier != QuickDropTier.PRO
+                val text = if (showUpsell) {
+                    appContext.getString(R.string.quick_drop_err_file_too_large_upsell, maxFormatted)
+                } else {
+                    appContext.getString(R.string.quick_drop_err_file_too_large, maxFormatted)
+                }
+                text to showUpsell
+            }
+            "MAX_ACTIVE_DROPS_REACHED" -> {
+                val maxActive = details?.optInt("max_active_drops", 0)?.takeIf { it > 0 }
+                    ?: _uiState.value.quota?.maxActiveDrops
+                    ?: if (serverTier == QuickDropTier.PRO) 2 else 1
+                appContext.getString(R.string.quick_drop_err_max_active_drops_count, maxActive) to false
+            }
+            "DROP_QUOTA_EXCEEDED" -> {
+                val windowSec = details?.optLong("window_seconds", 0L)?.takeIf { it > 0L }
+                    ?: _uiState.value.quota?.windowSeconds
+                    ?: 0L
+                val isWeekly = windowSec >= 7L * 24L * 3600L || (windowSec == 0L && serverTier == QuickDropTier.FREE)
+                val showUpsell = canBuyPro && serverTier != QuickDropTier.PRO
+                val text = when {
+                    isWeekly && showUpsell -> appContext.getString(R.string.quick_drop_err_quota_exceeded_week)
+                    isWeekly -> appContext.getString(R.string.quick_drop_err_quota_exceeded_week_opensource)
+                    showUpsell -> appContext.getString(R.string.quick_drop_err_quota_exceeded)
+                    else -> appContext.getString(R.string.quick_drop_err_quota_exceeded_opensource)
+                }
+                text to showUpsell
+            }
+            "DROP_DAILY_BYTES_EXCEEDED" -> {
+                val maxDailyBytes = details?.optLong("max_daily_bytes", 0L)?.takeIf { it > 0L }
+                    ?: _uiState.value.quota?.maxDailyBytes?.takeIf { it > 0L }
+                    ?: (15L * 1024L * 1024L * 1024L)
+                val formattedLimit = Formatter.formatFileSize(appContext, maxDailyBytes)
+                appContext.getString(R.string.quick_drop_err_daily_bytes_exceeded, formattedLimit) to false
             }
             else -> (err.message ?: "Quick Drop upload failed") to false
         }
@@ -349,6 +414,9 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
                 sendError = msg,
                 showSendProUpsell = upsell,
             )
+        }
+        if (apiErr?.httpCode == 429 || apiErr?.httpCode == 413) {
+            refreshQuota()
         }
     }
 
