@@ -71,6 +71,7 @@ fun generateDialogParams(
     onFallbackInstall: (() -> Unit)? = null,
     onGrantInstallPermission: () -> Unit = {},
     onMergeSplits: (() -> Unit)? = null,
+    onSubmitToApkMirror: (() -> Unit)? = null,
     uiStyle: app.pwhs.universalinstaller.domain.model.InstallUiStyle = app.pwhs.universalinstaller.domain.model.InstallUiStyle.Dialog,
     onChangeEngine: (() -> Unit)? = null,
     onOpenSecurity: (() -> Unit)? = null,
@@ -239,6 +240,7 @@ fun generateDialogParams(
                             onSelectUserId = onSelectUserId,
                             onSelectAbiOverride = onSelectAbiOverride,
                             onMergeSplits = onMergeSplits,
+                            onSubmitToApkMirror = onSubmitToApkMirror,
                             initialTab = stage.initialTab,
                         )
                     }

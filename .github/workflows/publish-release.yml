@@ -139,6 +139,9 @@ jobs:
       - name: Deploy to production track
         id: play_store_production
         continue-on-error: true
+        env:
+          APKMIRROR_API_USER: ${{ secrets.APKMIRROR_API_USER }}
+          APKMIRROR_API_PASS: ${{ secrets.APKMIRROR_API_PASS }}
         run: bundle exec fastlane production
 
       # Deleting google-services.json below removes the `play` variant from the build entirely,

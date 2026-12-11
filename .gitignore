@@ -53,3 +53,8 @@ firebase.json
 key.properties
 *.jks
 *.keystore
+
+# Local environment secrets
+.env
+.env.*
+!.env.example

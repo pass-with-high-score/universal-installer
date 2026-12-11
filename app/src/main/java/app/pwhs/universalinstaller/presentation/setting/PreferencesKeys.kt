@@ -181,4 +181,8 @@ object PreferencesKeys {
     // Installer Profiles
     val INSTALLER_PROFILES = stringPreferencesKey("installer_profiles")
     val APP_PROFILE_MAPPING = stringPreferencesKey("app_profile_mapping")
+
+    // APKMirror contributor info (stored locally for convenience)
+    val APKMIRROR_FULL_NAME = stringPreferencesKey("apkmirror_full_name")
+    val APKMIRROR_EMAIL = stringPreferencesKey("apkmirror_email")
 }

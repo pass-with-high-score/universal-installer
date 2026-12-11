@@ -35,6 +35,7 @@ import app.pwhs.core.util.copyToClipboard
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.bridge.AntiSplitBridge
 import app.pwhs.universalinstaller.domain.model.InstalledApp
+import app.pwhs.universalinstaller.presentation.apkmirror.ApkMirrorContributeCard
 import app.pwhs.universalinstaller.presentation.install.DeviceUserProfile
 import app.pwhs.universalinstaller.presentation.manage.inspector.AppInspectorActivity
 import app.pwhs.universalinstaller.presentation.manage.inspector.InspectorTab
@@ -53,6 +54,7 @@ internal fun AppUtilityActionsSection(
     onAddToServer: () -> Unit,
     onSendToTv: () -> Unit,
     onSendToQuickDrop: () -> Unit,
+    onSubmitToApkMirror: () -> Unit,
     onInstallToSecureFolder: ((userId: Int) -> Unit)?,
     onShowAntiSplitPrompt: () -> Unit,
     onDismiss: () -> Unit,
@@ -250,6 +252,12 @@ internal fun AppUtilityActionsSection(
     }
 
     AppActionCardGrid(items = utilityActions)
+
+    ApkMirrorContributeCard(
+        onClick = onSubmitToApkMirror,
+        enabled = !extractInProgress,
+        modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+    )
 }
 
 @Composable

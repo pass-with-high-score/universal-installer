@@ -151,4 +151,125 @@
     <string name="milestone_reward_track_ready">Reward unlocked! Claim +%1$s Pro now</string>
     <string name="milestone_reward_track_all_claimed">All Pro milestone rewards claimed</string>
     <string name="milestone_reward_claim_cta">Claim +%1$s Pro</string>
+
+    <!-- Redesigned Stats, Reddit Rarity Tiers & Wrapped Trading Card -->
+    <string name="stats_rarity_common">Common</string>
+    <string name="stats_rarity_rare">Rare</string>
+    <string name="stats_rarity_epic">Epic</string>
+    <string name="stats_rarity_legendary">Legendary</string>
+
+    <string name="stats_clean_streak_badge">%1$d clean streak</string>
+    <string name="stats_clean_streak_best">Best: %1$d</string>
+    <string name="stats_hero_installed_suffix">packages installed</string>
+    <string name="stats_hero_clean_label">clean</string>
+    <string name="stats_hero_empty_title">Your Sideloading Journey Starts Here</string>
+    <string name="stats_hero_empty_sub">Install your first APK, XAPK, or APKS to unlock live charts, rarity trophies, and your Sideload Trading Card.</string>
+
+    <string name="stats_unit_tap_hint">Tap to swap</string>
+    <string name="stats_unit_floppies">%1$s Floppies</string>
+    <string name="stats_unit_floppies_sub">1.44 MB floppy disks stacked!</string>
+    <string name="stats_unit_cds">%1$s CD-ROMs</string>
+    <string name="stats_unit_cds_sub">Classic 700 MB discs burned</string>
+    <string name="stats_privileged_ratio">%1$d%% privileged</string>
+    <string name="stats_no_mode_data">No installs recorded yet</string>
+    <string name="stats_downloads_label">%1$d downloads</string>
+
+    <string name="stats_heatmap_title">Activity Rhythm (36d)</string>
+    <string name="stats_heatmap_tap_hint">Tap a square to inspect</string>
+    <string name="stats_heatmap_day_detail">%1$s: %2$d success • %3$d failed</string>
+    <string name="stats_bar_day_detail">%1$s (%2$s): %3$d ok • %4$d failed</string>
+    <string name="stats_personal_best_heaviest">Heaviest: %1$s (%2$s)</string>
+
+    <string name="stats_milestone_unlocked_on">Unlocked %1$s</string>
+    <string name="stats_milestone_locked_status">Locked • Keep going!</string>
+    <string name="stats_milestone_share_cta">Share Trophy Card</string>
+    <string name="stats_share_card_chooser">Share Sideload Card</string>
+    <string name="stats_share_card_failed">Could not export image card</string>
+
+    <string name="stats_wrapped_banner_title">Sideload Recap %1$d</string>
+    <string name="stats_wrapped_banner_sub">Inspect your holographic Trading Card &amp; persona</string>
+    <string name="stats_wrapped_banner_cta">Open</string>
+    <string name="stats_wrapped_tilt_hint">Drag card to tilt holographic foil</string>
+    <string name="stats_wrapped_privacy_toggle">Hide app names</string>
+    <string name="stats_wrapped_share_cta">Share Trading Card</string>
+    <string name="stats_wrapped_on_device_footer">100% On-Device Recap</string>
+    <string name="stats_wrapped_top_app_label">Top App</string>
+    <string name="stats_wrapped_streak_label">Best Streak</string>
+    <string name="stats_wrapped_weakness_label">Weakness</string>
+    <string name="stats_wrapped_hidden_app">Hidden App</string>
+    <string name="stats_wrapped_ability_tag">PASSIVE</string>
+
+    <string name="stats_persona_alchemist_title">Privileged Alchemist</string>
+    <string name="stats_persona_alchemist_sub">Masters Shizuku &amp; Root to install silently without system dialog friction.</string>
+    <string name="stats_persona_alchemist_ability_title">Shizuku Ghosting</string>
+    <string name="stats_persona_alchemist_ability_desc">Bypasses standard Android package dialogs in the background (+100 Speed).</string>
+
+    <string name="stats_persona_surgeon_title">Bundle Surgeon</string>
+    <string name="stats_persona_surgeon_sub">Effortlessly slices through XAPK, APKS, split bundles, and OBB game packs.</string>
+    <string name="stats_persona_surgeon_ability_title">Split Dissection</string>
+    <string name="stats_persona_surgeon_ability_desc">Installs multi-APK bundles and game data without breaking a sweat.</string>
+
+    <string name="stats_persona_guardian_title">Zero-Trust Guardian</string>
+    <string name="stats_persona_guardian_sub">Scans every package with AppShield &amp; Tracker Inspector before granting trust.</string>
+    <string name="stats_persona_guardian_ability_title">Threat Firewall</string>
+    <string name="stats_persona_guardian_ability_desc">Spots hidden trackers and suspicious hashes before installation begins.</string>
+
+    <string name="stats_persona_traveler_title">Time Traveler</string>
+    <string name="stats_persona_traveler_sub">Fearlessly downgrades apps back to smoother classic versions whenever needed.</string>
+    <string name="stats_persona_traveler_ability_title">Version Rewind</string>
+    <string name="stats_persona_traveler_ability_desc">Rolls back unwanted updates while keeping user data intact.</string>
+
+    <string name="stats_persona_minimalist_title">Minimalist Tinkerer</string>
+    <string name="stats_persona_minimalist_sub">Keeps storage spotless by debloating unused apps and auto-cleaning APK installers.</string>
+    <string name="stats_persona_minimalist_ability_title">Storage Sweep</string>
+    <string name="stats_persona_minimalist_ability_desc">Reclaims gigabytes of clutter automatically after every session.</string>
+
+    <string name="stats_persona_explorer_title">Package Explorer</string>
+    <string name="stats_persona_explorer_sub">Curiously testing and sideloading fresh apps across the Android ecosystem.</string>
+    <string name="stats_persona_explorer_ability_title">Fresh Discovery</string>
+    <string name="stats_persona_explorer_ability_desc">Always ready to try the next great indie or open-source release.</string>
+
+    <string name="stats_persona_weakness_signature">Signature Mismatch</string>
+    <string name="stats_persona_weakness_abi">Incompatible ABI</string>
+    <string name="stats_persona_weakness_trackers">Hidden Trackers</string>
+    <string name="stats_persona_weakness_storage">Low Storage</string>
+
+    <!-- APKMirror Submit -->
+    <string name="apkmirror_submit_title">Submit to APKMirror</string>
+    <string name="apkmirror_submit_subtitle">Contribute this APK to APKMirror</string>
+    <string name="apkmirror_preparing_apks">Preparing APK files &amp; computing MD5…</string>
+    <string name="apkmirror_checking_status">Checking %1$d APK file(s) with APKMirror…</string>
+    <string name="apkmirror_not_configured">APKMirror submission is not configured in this build.</string>
+    <string name="apkmirror_files_summary">APK files (%1$d)</string>
+    <string name="apkmirror_status_uploadable">Uploadable</string>
+    <string name="apkmirror_status_dupe">Duplicate</string>
+    <string name="apkmirror_status_similar">Already exists</string>
+    <string name="apkmirror_status_blacklisted">Blacklisted</string>
+    <string name="apkmirror_already_exists_desc">This APK already exists on APKMirror. No upload is needed.</string>
+    <string name="apkmirror_open_on_apkmirror">Open on APKMirror</string>
+    <string name="apkmirror_blacklisted_default_reason">This package cannot be uploaded to APKMirror.</string>
+    <string name="apkmirror_manual_approval_notice">All uploads are approved manually by APKMirror moderators and will not go live immediately.</string>
+    <string name="apkmirror_field_fullname">Full Name *</string>
+    <string name="apkmirror_field_email">Email *</string>
+    <string name="apkmirror_invalid_email">Please enter a valid email address</string>
+    <string name="apkmirror_field_changes">Changes / Notes (optional)</string>
+    <string name="apkmirror_field_changes_hint">Notes for APKMirror moderators (may be shown publicly)</string>
+    <string name="apkmirror_confirm_upload">Confirm &amp; Upload</string>
+    <string name="apkmirror_uploading_title">Uploading to APKMirror…</string>
+    <string name="apkmirror_processing_title">Processing on APKMirror…</string>
+    <string name="apkmirror_processing_desc">Upload complete. Waiting for APKMirror to verify your APK…</string>
+    <string name="apkmirror_upload_success_title">Uploaded to APKMirror</string>
+    <string name="apkmirror_upload_success_desc">Thank you for contributing! Your APK has been received by APKMirror and is now queued for manual moderator review.</string>
+    <string name="apkmirror_upload_success_toast">Thank you for contributing %1$s to APKMirror!</string>
+    <string name="apkmirror_upload_error_title">Submission failed</string>
+    <string name="apkmirror_close">Close</string>
+    <string name="apkmirror_retry">Retry</string>
+    <string name="apkmirror_run_in_background">Run in background</string>
+    <string name="apkmirror_notif_channel_name">APKMirror uploads</string>
+    <string name="apkmirror_notif_result_channel_name">APKMirror upload results</string>
+    <string name="apkmirror_notif_channel_desc">Progress and results for APKMirror submissions</string>
+    <string name="apkmirror_notif_uploading_title">Uploading %1$s to APKMirror</string>
+    <string name="apkmirror_notif_processing_title">APKMirror is processing %1$s</string>
+    <string name="apkmirror_notif_success_title">Uploaded %1$s to APKMirror</string>
+    <string name="apkmirror_notif_error_title">Failed to upload %1$s</string>
 </resources>
