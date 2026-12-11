@@ -41,6 +41,8 @@ fun QuickDropTab(
     onInstallApk: (File) -> Unit,
     onUpgradePro: () -> Unit,
     modifier: Modifier = Modifier,
+    initialPackageUri: Uri? = null,
+    onConsumeInitialUri: () -> Unit = {},
     viewModel: QuickDropViewModel = viewModel(),
 ) {
     val context = LocalContext.current
@@ -70,6 +72,12 @@ fun QuickDropTab(
                 ).show()
             }
         }
+    }
+
+    LaunchedEffect(initialPackageUri) {
+        val uri = initialPackageUri ?: return@LaunchedEffect
+        onConsumeInitialUri()
+        viewModel.sendPackageUri(uri)
     }
 
     LaunchedEffect(uiState.downloadedFile) {

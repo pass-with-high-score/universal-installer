@@ -165,6 +165,8 @@ object PreferencesKeys {
     val MANAGE_SORT_DIRECTION = stringPreferencesKey("manage_sort_direction")
     val MANAGE_GROUP_BY = stringPreferencesKey("manage_group_by")
     val MANAGE_APP_FILTER = stringSetPreferencesKey("manage_app_filter")
+    val MANAGE_UNUSED_FILTER = stringPreferencesKey("manage_unused_filter")
+    val MANAGE_TECH_FILTERS = stringSetPreferencesKey("manage_tech_filters")
 
     // APK Extractor options
     val APK_EXTRACTOR_OUTPUT_PATH = stringPreferencesKey("apk_extractor_output_path")
@@ -173,6 +175,8 @@ object PreferencesKeys {
     val APK_EXTRACTOR_SPLIT_FORMAT = stringPreferencesKey("apk_extractor_split_format")
     /** Whether to include expansion files in /Android/obb/<package> when extracting/backing up apps. */
     val APK_EXTRACTOR_INCLUDE_OBB = booleanPreferencesKey("apk_extractor_include_obb")
+    /** Max backup files kept per package (0 = keep all). */
+    val BACKUP_MAX_VERSIONS_PER_PKG = intPreferencesKey("backup_max_versions_per_pkg")
 
     // Installer Profiles
     val INSTALLER_PROFILES = stringPreferencesKey("installer_profiles")

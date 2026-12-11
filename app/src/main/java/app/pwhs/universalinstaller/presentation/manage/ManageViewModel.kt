@@ -21,6 +21,8 @@ import app.pwhs.universalinstaller.presentation.install.controller.InstallerBack
 import app.pwhs.universalinstaller.presentation.install.controller.ShizukuShellExecutor
 import app.pwhs.universalinstaller.presentation.install.controller.SystemAppMethod
 import app.pwhs.universalinstaller.data.remote.VirusTotalNotifier
+import app.pwhs.universalinstaller.presentation.manage.export.DebloatApplyAction
+import app.pwhs.universalinstaller.presentation.manage.export.DebloatPresetManager
 import app.pwhs.universalinstaller.presentation.manage.util.InstalledAppsLoader
 import app.pwhs.universalinstaller.presentation.manage.util.ManageExtractHelper
 import app.pwhs.universalinstaller.presentation.manage.util.ManageFilterHelper
@@ -62,6 +64,8 @@ class ManageViewModel(
     private val _isLoading = MutableStateFlow(true)
     private val _isRefreshing = MutableStateFlow(false)
     private val _appFilter = MutableStateFlow(setOf(AppFilter.User))
+    private val _unusedFilter = MutableStateFlow(UnusedFilter.Off)
+    private val _techFilters = MutableStateFlow<Set<TechFilter>>(emptySet())
     private val _selectedPackages = MutableStateFlow<Set<String>>(emptySet())
     private val _sortBy = MutableStateFlow(UninstallSortBy.Name)
     private val _sortDirection = MutableStateFlow(SortDirection.Asc)
@@ -92,7 +96,7 @@ class ManageViewModel(
             _apps, _searchQuery, _isLoading, _appFilter, _selectedPackages,
             _sortBy, _sortDirection, _usageAccess, _systemAppPrompt, _extractState,
             _privilegedReady, _privilegedActionResult, _groupBy, _batchExtractState, _isRefreshing,
-            blacklist
+            blacklist, _unusedFilter, _techFilters,
         )
     ) { flows ->
         ManageFilterHelper.buildManageUiState(flows)
@@ -106,6 +110,8 @@ class ManageViewModel(
             _sortDirection.value = savedPrefs.sortDirection
             _groupBy.value = savedPrefs.groupBy
             _appFilter.value = savedPrefs.appFilter
+            _unusedFilter.value = savedPrefs.unusedFilter
+            _techFilters.value = savedPrefs.techFilters
         }
         loadInstalledApps()
         refreshPrivilegedReady()
@@ -116,15 +122,25 @@ class ManageViewModel(
     fun extractApp(packageName: String, appName: String) =
         runExtraction(packageName, appName, ExtractMode.Backup, outputDir = null)
 
-    fun shareApp(packageName: String, appName: String) {
-        val shareDir = File(application.cacheDir, "share").apply { mkdirs(); listFiles()?.forEach { runCatching { it.delete() } } }
-        runExtraction(packageName, appName, ExtractMode.Share, outputDir = shareDir)
+    fun shareApp(packageName: String, appName: String) =
+        runExtraction(packageName, appName, ExtractMode.Share, outputDir = cleanCacheSubdir("share"))
+
+    fun reinstallApp(packageName: String, appName: String) =
+        runExtraction(packageName, appName, ExtractMode.Reinstall, outputDir = cleanCacheSubdir("reinstall"))
+
+    fun addToServer(packageName: String, appName: String) {
+        val serverDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "UniversalInstaller").apply { mkdirs() }
+        runExtraction(packageName, appName, ExtractMode.Server, outputDir = serverDir)
     }
 
-    fun reinstallApp(packageName: String, appName: String) {
-        val reinstallDir = File(application.cacheDir, "reinstall").apply { mkdirs(); listFiles()?.forEach { runCatching { it.delete() } } }
-        runExtraction(packageName, appName, ExtractMode.Reinstall, outputDir = reinstallDir)
-    }
+    fun sendToTv(packageName: String, appName: String) =
+        runExtraction(packageName, appName, ExtractMode.SendToTv, outputDir = cleanCacheSubdir("transfer"))
+
+    fun sendToQuickDrop(packageName: String, appName: String) =
+        runExtraction(packageName, appName, ExtractMode.QuickDrop, outputDir = cleanCacheSubdir("transfer"))
+
+    private fun cleanCacheSubdir(name: String): File =
+        File(application.cacheDir, name).apply { mkdirs(); listFiles()?.forEach { runCatching { it.delete() } } }
 
     fun scanVirusTotal(context: Context, app: InstalledApp) {
         AnalyticsHelper.logAppManagementAction("scan_security")
@@ -150,11 +166,6 @@ class ManageViewModel(
         _securityScanTarget.value = null
         _securityScanResult.value = null
         _securityScanSha256.value = ""
-    }
-
-    fun addToServer(packageName: String, appName: String) {
-        val serverDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "UniversalInstaller").apply { mkdirs() }
-        runExtraction(packageName, appName, ExtractMode.Server, outputDir = serverDir)
     }
 
     private fun runExtraction(
@@ -187,75 +198,66 @@ class ManageViewModel(
         }
     }
 
-    fun dismissExtractResult() {
-        _extractState.value = ExtractState.Idle
-    }
+    fun dismissExtractResult() { _extractState.value = ExtractState.Idle }
+    fun dismissBatchExtractResult() { _batchExtractState.value = BatchExtractState.Idle }
+    fun dismissSystemAppPrompt() { _systemAppPrompt.value = null }
+    fun refreshApps() = loadInstalledApps(isRefresh = true)
+    fun refreshPrivilegedReady() { viewModelScope.launch { _privilegedReady.value = privilegedProvider.isPrivilegedAvailable() } }
 
     fun extractSelected() {
         val packages = _selectedPackages.value.toList()
-        if (packages.isEmpty()) return
-        if (_extractState.value is ExtractState.Running) return
-        if (_batchExtractState.value is BatchExtractState.Running) return
+        if (packages.isEmpty() || _extractState.value is ExtractState.Running || _batchExtractState.value is BatchExtractState.Running) return
         _selectedPackages.value = emptySet()
-
         extractJob = viewModelScope.launch {
-            _batchExtractState.value = ManageExtractHelper.extractBatch(
-                context = application,
-                packages = packages,
-                apps = _apps.value,
-            ) { progress ->
-                _batchExtractState.value = progress
+            _batchExtractState.value = ManageExtractHelper.extractBatch(application, packages, _apps.value) {
+                _batchExtractState.value = it
             }
         }
     }
 
-    fun dismissBatchExtractResult() { _batchExtractState.value = BatchExtractState.Idle }
-
-    // ── Privileged Actions ──────────────────────────────────────────────────
-
-    fun refreshPrivilegedReady() {
-        viewModelScope.launch {
-            _privilegedReady.value = privilegedProvider.isPrivilegedAvailable()
-        }
+    fun openAppPrivileged(packageName: String, appName: String) = launchPriv {
+        ManagePrivilegedActionHelper.openAppPrivileged(application, packageName, appName, privilegedProvider, backendFactory)
     }
 
-    fun openAppPrivileged(packageName: String, appName: String) {
-        viewModelScope.launch {
-            _privilegedActionResult.value = ManagePrivilegedActionHelper.openAppPrivileged(
-                application, packageName, appName, privilegedProvider, backendFactory
-            )
-        }
+    fun forceStop(packageName: String, appName: String) = launchPriv {
+        ManagePrivilegedActionHelper.forceStop(application, packageName, appName, privilegedProvider, backendFactory)
     }
 
-    fun forceStop(packageName: String, appName: String) {
-        viewModelScope.launch {
-            _privilegedActionResult.value = ManagePrivilegedActionHelper.forceStop(
-                application, packageName, appName, privilegedProvider, backendFactory
-            )
-        }
+    fun setEnabled(packageName: String, appName: String, enabled: Boolean) = launchPriv(reloadOnSuccess = true) {
+        ManagePrivilegedActionHelper.setEnabled(application, packageName, appName, enabled, privilegedProvider, backendFactory)
     }
 
-    fun setEnabled(packageName: String, appName: String, enabled: Boolean) {
+    fun installToSecureFolder(packageName: String, appName: String, userId: Int) = launchPriv {
+        ManagePrivilegedActionHelper.installToSecureFolder(application, packageName, appName, userId, backendFactory)
+    }
+
+    fun clearAllData(packageName: String, appName: String) = launchPriv {
+        ManagePrivilegedActionHelper.clearAllData(application, packageName, appName, privilegedProvider, backendFactory)
+    }
+
+    fun applyDebloatPreset(packages: List<String>, action: DebloatApplyAction) = launchPriv(reloadAlways = true) {
+        DebloatPresetManager.applyPreset(application, packages, action, privilegedProvider, backendFactory)
+    }
+
+    private fun launchPriv(
+        reloadOnSuccess: Boolean = false,
+        reloadAlways: Boolean = false,
+        block: suspend () -> PrivilegedActionResult,
+    ) {
         viewModelScope.launch {
-            val result = ManagePrivilegedActionHelper.setEnabled(
-                application, packageName, appName, enabled, privilegedProvider, backendFactory
-            )
+            val result = block()
             _privilegedActionResult.value = result
-            if (result is PrivilegedActionResult.Success) {
+            if (reloadAlways || (reloadOnSuccess && result is PrivilegedActionResult.Success)) {
                 loadInstalledApps()
             }
         }
     }
 
-    fun installToSecureFolder(packageName: String, appName: String, userId: Int) {
-        viewModelScope.launch {
-            _privilegedActionResult.value = ManagePrivilegedActionHelper.installToSecureFolder(
-                application, packageName, appName, userId, backendFactory
-            )
-        }
-    }
-
     fun dismissPrivilegedActionResult() { _privilegedActionResult.value = null }
+
+    fun enableSelected() = runPrivilegedBatch(R.string.manage_batch_action_enable, reloadAfter = true) { e, p ->
+        if (e == PrivilegedExecutor.Root) backendFactory.setEnabledViaRoot(p, true) else ShizukuShellExecutor.setEnabled(p, true)
+    }
 
     fun disableSelected() = runPrivilegedBatch(R.string.manage_batch_action_disable, reloadAfter = true) { e, p ->
         if (e == PrivilegedExecutor.Root) backendFactory.setEnabledViaRoot(p, false) else ShizukuShellExecutor.setEnabled(p, false)
@@ -277,11 +279,8 @@ class ManageViewModel(
         val packages = _selectedPackages.value.toList()
         if (packages.isEmpty()) return
         _selectedPackages.value = emptySet()
-        viewModelScope.launch {
-            _privilegedActionResult.value = ManagePrivilegedActionHelper.runPrivilegedBatch(
-                application, packages, actionLabelRes, privilegedProvider, op
-            )
-            if (reloadAfter) loadInstalledApps()
+        launchPriv(reloadAlways = reloadAfter) {
+            ManagePrivilegedActionHelper.runPrivilegedBatch(application, packages, actionLabelRes, privilegedProvider, op)
         }
     }
 
@@ -290,14 +289,6 @@ class ManageViewModel(
 
     suspend fun queryStorageStats(packageName: String): StorageBreakdown? =
         ManageUsageStatsHelper.queryStorageStats(application, packageName)
-
-    fun clearAllData(packageName: String, appName: String) {
-        viewModelScope.launch {
-            _privilegedActionResult.value = ManagePrivilegedActionHelper.clearAllData(
-                application, packageName, appName, privilegedProvider, backendFactory
-            )
-        }
-    }
 
     // ── Filter & Search ─────────────────────────────────────────────────────
 
@@ -320,9 +311,31 @@ class ManageViewModel(
     private fun persistFilterSheetState() {
         viewModelScope.launch {
             ManageFilterHelper.saveFilterPreferences(
-                application, _sortBy.value, _sortDirection.value, _groupBy.value, _appFilter.value
+                application,
+                _sortBy.value,
+                _sortDirection.value,
+                _groupBy.value,
+                _appFilter.value,
+                _unusedFilter.value,
+                _techFilters.value,
             )
         }
+    }
+
+    fun setUnusedFilter(filter: UnusedFilter) {
+        _unusedFilter.value = filter
+        persistFilterSheetState()
+    }
+
+    fun toggleTechFilter(filter: TechFilter) {
+        val current = _techFilters.value
+        _techFilters.value = if (filter in current) current - filter else current + filter
+        persistFilterSheetState()
+    }
+
+    fun selectAllFiltered() {
+        val allPackages = uiState.value.filteredApps.map { it.packageName }.toSet()
+        if (allPackages.isNotEmpty()) _selectedPackages.value = allPackages
     }
 
     fun onSearchQueryChanged(query: String) {
@@ -350,6 +363,8 @@ class ManageViewModel(
         _sortDirection.value = SortDirection.Asc
         _groupBy.value = GroupBy.None
         _appFilter.value = setOf(AppFilter.User)
+        _unusedFilter.value = UnusedFilter.Off
+        _techFilters.value = emptySet()
         AnalyticsHelper.logManageFiltersReset()
         persistFilterSheetState()
     }
@@ -430,15 +445,14 @@ class ManageViewModel(
         }
 
         viewModelScope.launch {
-            val appName = app?.appName ?: packageName
             ManageUninstallHelper.uninstallSingle(
                 context = application,
                 packageName = packageName,
-                appName = appName,
+                appName = app?.appName ?: packageName,
                 packageUninstaller = packageUninstaller,
                 uninstallLogDao = uninstallLogDao,
                 notifier = notifier,
-                onSuccess = { _apps.value = _apps.value.filter { it.packageName != packageName } }
+                onSuccess = { _apps.value = _apps.value.filter { it.packageName != packageName } },
             )
         }
     }
@@ -447,7 +461,6 @@ class ManageViewModel(
         val prompt = _systemAppPrompt.value ?: return
         _systemAppPrompt.value = null
         _selectedPackages.value = emptySet()
-
         viewModelScope.launch {
             ManageUninstallHelper.handleSystemAppPromptConfirmation(
                 context = application,
@@ -459,15 +472,10 @@ class ManageViewModel(
                 backendFactory = backendFactory,
                 notifier = notifier,
                 apps = _apps.value,
-                onAppRemoved = { removedPkg ->
-                    _apps.value = _apps.value.filter { it.packageName != removedPkg }
-                }
+                onAppRemoved = { removedPkg -> _apps.value = _apps.value.filter { it.packageName != removedPkg } },
             )
         }
     }
-
-    fun dismissSystemAppPrompt() { _systemAppPrompt.value = null }
-    fun refreshApps() = loadInstalledApps(isRefresh = true)
 
     private suspend fun runBatchUninstall(packages: List<String>) {
         ManageUninstallHelper.runBatchUninstall(
@@ -477,9 +485,7 @@ class ManageViewModel(
             packageUninstaller = packageUninstaller,
             uninstallLogDao = uninstallLogDao,
             notifier = notifier,
-            onAppRemoved = { removedPkg ->
-                _apps.value = _apps.value.filter { it.packageName != removedPkg }
-            }
+            onAppRemoved = { removedPkg -> _apps.value = _apps.value.filter { it.packageName != removedPkg } },
         )
     }
 

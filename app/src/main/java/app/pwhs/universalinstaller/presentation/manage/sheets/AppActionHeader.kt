@@ -1,8 +1,10 @@
 package app.pwhs.universalinstaller.presentation.manage
 
 import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Android
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,9 +21,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.pwhs.core.util.copyToClipboard
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.InstalledApp
 import app.pwhs.universalinstaller.util.AppIconData
@@ -64,6 +70,7 @@ fun AppActionHeader(
                 },
                 success = { SubcomposeAsyncImageContent() },
             )
+            val haptic = LocalHapticFeedback.current
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = app.appName,
@@ -72,15 +79,47 @@ fun AppActionHeader(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    text = app.packageName,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    modifier = Modifier.basicMarquee(),
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.extraSmall)
+                        .clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            context.copyToClipboard(app.packageName)
+                            Toast.makeText(
+                                context,
+                                context.getString(R.string.manage_copied_toast, app.packageName),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                        .padding(vertical = 1.dp),
+                ) {
+                    Text(
+                        text = app.packageName,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .basicMarquee(),
+                    )
+                    Icon(
+                        imageVector = Icons.Rounded.ContentCopy,
+                        contentDescription = stringResource(R.string.manage_copy_package_cd),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                        modifier = Modifier.size(12.dp),
+                    )
+                }
+                val versionCopyValue = buildString {
+                    if (app.versionName.isNotBlank()) append("v${app.versionName}")
+                    if (app.versionCode > 0L) {
+                        if (isNotEmpty()) append(" ")
+                        append("(${app.versionCode})")
+                    }
+                }
                 val versionSizeLine = buildList {
-                    if (app.versionName.isNotBlank()) add("v${app.versionName}")
+                    if (versionCopyValue.isNotBlank()) add(versionCopyValue)
                     if (app.sizeBytes > 0) {
                         add(android.text.format.Formatter.formatShortFileSize(context, app.sizeBytes))
                     }
@@ -92,6 +131,17 @@ fun AppActionHeader(
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .clip(MaterialTheme.shapes.extraSmall)
+                            .clickable(enabled = versionCopyValue.isNotBlank()) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                context.copyToClipboard(versionCopyValue)
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.manage_copied_toast, versionCopyValue),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            },
                     )
                 }
             }

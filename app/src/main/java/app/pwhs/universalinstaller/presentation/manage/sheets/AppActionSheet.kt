@@ -1,9 +1,6 @@
 package app.pwhs.universalinstaller.presentation.manage
 
-import android.content.Intent
-import android.widget.Toast
-import app.pwhs.core.R as CoreR
-import app.pwhs.core.util.copyToClipboard
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -17,30 +14,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.CallMerge
 import androidx.compose.material.icons.automirrored.rounded.Launch
-import androidx.compose.material.icons.rounded.Android
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.WifiTethering
-import androidx.compose.material.icons.rounded.DeleteForever
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Inventory2
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.PowerSettingsNew
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Store
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -53,20 +35,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
-import app.pwhs.universalinstaller.domain.model.InstalledApp
-import app.pwhs.universalinstaller.presentation.install.rememberDeviceUserProfiles
-import app.pwhs.universalinstaller.presentation.install.isKnoxOrSecureFolder
-import app.pwhs.universalinstaller.presentation.manage.StorageBreakdown
-import app.pwhs.universalinstaller.presentation.manage.UsageBucket
-import app.pwhs.universalinstaller.presentation.manage.UsageChart
-import app.pwhs.universalinstaller.presentation.manage.StorageChip
-import app.pwhs.universalinstaller.presentation.manage.permissions.AppPermissionsActivity
-import app.pwhs.universalinstaller.presentation.manage.resolveInstallerInfo
-import app.pwhs.universalinstaller.util.AndroidAutoCompat
 import app.pwhs.universalinstaller.bridge.AntiSplitBridge
+import app.pwhs.universalinstaller.domain.model.InstalledApp
 import app.pwhs.universalinstaller.presentation.composable.AntiSplitPromptDialog
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import app.pwhs.universalinstaller.presentation.install.DeviceUserProfile
+import app.pwhs.universalinstaller.presentation.install.isKnoxOrSecureFolder
+import app.pwhs.universalinstaller.presentation.install.rememberDeviceUserProfiles
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,6 +55,8 @@ internal fun AppActionSheet(
     onCheckVirusTotal: () -> Unit,
     vtDisabled: Boolean = false,
     onAddToServer: () -> Unit,
+    onSendToTv: () -> Unit,
+    onSendToQuickDrop: () -> Unit,
     onExtract: () -> Unit,
     onForceStop: () -> Unit,
     onSetEnabled: (Boolean) -> Unit,
@@ -130,6 +106,8 @@ internal fun AppActionSheet(
             onCheckVirusTotal = onCheckVirusTotal,
             vtDisabled = vtDisabled,
             onAddToServer = onAddToServer,
+            onSendToTv = onSendToTv,
+            onSendToQuickDrop = onSendToQuickDrop,
             onExtract = onExtract,
             onForceStop = onForceStop,
             onSetEnabled = onSetEnabled,
@@ -148,10 +126,7 @@ internal fun AppActionSheet(
     if (asInlinePane) {
         sheetBody(Modifier.fillMaxSize().padding(top = 12.dp))
     } else {
-        ModalBottomSheet(
-            onDismissRequest = onDismiss,
-            sheetState = sheetState,
-        ) {
+        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
             sheetBody(Modifier)
         }
     }
@@ -167,9 +142,9 @@ internal fun AppActionSheet(
 @Composable
 private fun AppActionSheetBody(
     app: InstalledApp,
-    context: android.content.Context,
+    context: Context,
     launchable: Boolean,
-    secureFolderProfile: app.pwhs.universalinstaller.presentation.install.DeviceUserProfile?,
+    secureFolderProfile: DeviceUserProfile?,
     storage: StorageBreakdown?,
     usage: List<UsageBucket>,
     extractInProgress: Boolean,
@@ -181,6 +156,8 @@ private fun AppActionSheetBody(
     onCheckVirusTotal: () -> Unit,
     vtDisabled: Boolean,
     onAddToServer: () -> Unit,
+    onSendToTv: () -> Unit,
+    onSendToQuickDrop: () -> Unit,
     onExtract: () -> Unit,
     onForceStop: () -> Unit,
     onSetEnabled: (Boolean) -> Unit,
@@ -196,14 +173,8 @@ private fun AppActionSheetBody(
 ) {
     val viewingArea: @Composable () -> Unit = {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Header
-            AppActionHeader(
-                app = app,
-                context = context,
-                isBlocked = isBlocked,
-            )
+            AppActionHeader(app = app, context = context, isBlocked = isBlocked)
 
-            // Usage chart
             val totalUsageMs = remember(usage) { usage.sumOf { it.foregroundMillis } }
             if (totalUsageMs > 0L) {
                 UsageChart(
@@ -213,7 +184,6 @@ private fun AppActionSheetBody(
                 )
             }
 
-            // Storage breakdown (from UsageStatsManager/StorageStatsManager)
             storage?.let { s ->
                 Row(
                     modifier = Modifier
@@ -245,7 +215,6 @@ private fun AppActionSheetBody(
         Column(modifier = Modifier.fillMaxWidth()) {
             Spacer(Modifier.height(4.dp))
 
-            // Quick Actions Hero Row
             val quickActions = buildList {
                 if (launchable) {
                     add(
@@ -286,205 +255,33 @@ private fun AppActionSheetBody(
             }
 
             AppQuickActionsRow(items = quickActions)
-
             Spacer(Modifier.height(4.dp))
 
-            // Utilities & Tools Grid
-            val storeInfo = remember(app.installerPackage, app.packageName) {
-                resolveInstallerInfo(app.installerPackage, app.packageName)
-            }
-            val isAaApp = app.isAndroidAutoSupported
-            val isAaInstalled = remember { AndroidAutoCompat.isAndroidAutoInstalled(context) }
+            AppUtilityActionsSection(
+                app = app,
+                context = context,
+                secureFolderProfile = secureFolderProfile,
+                extractInProgress = extractInProgress,
+                vtDisabled = vtDisabled,
+                onReinstall = onReinstall,
+                onCheckVirusTotal = onCheckVirusTotal,
+                onAddToServer = onAddToServer,
+                onSendToTv = onSendToTv,
+                onSendToQuickDrop = onSendToQuickDrop,
+                onInstallToSecureFolder = onInstallToSecureFolder,
+                onShowAntiSplitPrompt = onShowAntiSplitPrompt,
+                onDismiss = onDismiss,
+            )
 
-            val utilityActions = buildList {
-                storeInfo?.let { info ->
-                    if (info.intent != null) {
-                        add(
-                            AppActionItem(
-                                icon = Icons.Rounded.Store,
-                                iconTint = MaterialTheme.colorScheme.primary,
-                                label = stringResource(R.string.manage_action_open_in_store, info.displayName),
-                                onClick = {
-                                    runCatching {
-                                        context.startActivity(
-                                            info.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                        )
-                                    }.onFailure {
-                                        info.intent.dataString?.let { url ->
-                                            context.copyToClipboard(url)
-                                            Toast.makeText(
-                                                context,
-                                                context.getString(CoreR.string.error_cannot_open_link_copied),
-                                                Toast.LENGTH_SHORT,
-                                            ).show()
-                                        }
-                                    }
-                                    onDismiss()
-                                },
-                            )
-                        )
-                    } else {
-                        add(
-                            AppActionItem(
-                                icon = Icons.Rounded.Android,
-                                iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                label = stringResource(R.string.manage_action_installer_source, info.displayName),
-                                onClick = {},
-                            )
-                        )
-                    }
-                }
-                add(
-                    AppActionItem(
-                        icon = Icons.Rounded.Refresh,
-                        iconTint = MaterialTheme.colorScheme.primary,
-                        label = stringResource(R.string.manage_action_reinstall),
-                        enabled = !extractInProgress,
-                        onClick = onReinstall,
-                    )
-                )
-                secureFolderProfile?.let { sf ->
-                    add(
-                        AppActionItem(
-                            icon = Icons.Rounded.Lock,
-                            iconTint = MaterialTheme.colorScheme.primary,
-                            label = stringResource(R.string.manage_action_install_secure_folder),
-                            subtitle = sf.displayName,
-                            onClick = {
-                                onInstallToSecureFolder?.invoke(sf.id)
-                                onDismiss()
-                            },
-                        )
-                    )
-                }
-                add(
-                    AppActionItem(
-                        icon = Icons.Rounded.Security,
-                        iconTint = MaterialTheme.colorScheme.primary,
-                        label = stringResource(R.string.manage_action_permissions),
-                        onClick = {
-                            val intent = Intent(context, AppPermissionsActivity::class.java)
-                                .putExtra(AppPermissionsActivity.EXTRA_PACKAGE_NAME, app.packageName)
-                            runCatching { context.startActivity(intent) }
-                            onDismiss()
-                        },
-                    )
-                )
-                if (!vtDisabled) add(
-                    AppActionItem(
-                        icon = Icons.Rounded.Search,
-                        iconTint = MaterialTheme.colorScheme.primary,
-                        label = stringResource(R.string.manage_action_check_vt),
-                        onClick = {
-                            onCheckVirusTotal()
-                            onDismiss()
-                        },
-                    )
-                )
-                add(
-                    AppActionItem(
-                        icon = Icons.Rounded.WifiTethering,
-                        iconTint = MaterialTheme.colorScheme.primary,
-                        label = stringResource(R.string.manage_action_add_to_server),
-                        subtitle = stringResource(R.string.manage_action_add_to_server_sub),
-                        enabled = !extractInProgress,
-                        onClick = onAddToServer,
-                    )
-                )
-                if (app.hasSplits) {
-                    add(
-                        AppActionItem(
-                            icon = Icons.AutoMirrored.Rounded.CallMerge,
-                            iconTint = MaterialTheme.colorScheme.primary,
-                            label = stringResource(R.string.manage_action_merge_antisplit),
-                            subtitle = stringResource(R.string.manage_action_merge_antisplit_desc),
-                            onClick = {
-                                val intent = AntiSplitBridge.createMergeInstalledAppIntent(
-                                    app.packageName,
-                                    autoStart = false,
-                                    newTask = true,
-                                )
-                                if (!AntiSplitBridge.canResolveIntent(context, intent)) {
-                                    onShowAntiSplitPrompt()
-                                } else {
-                                    runCatching {
-                                        context.startActivity(intent)
-                                        onDismiss()
-                                    }.onFailure {
-                                        onShowAntiSplitPrompt()
-                                    }
-                                }
-                            },
-                        )
-                    )
-                }
-                if (isAaApp && app.installerPackage != "com.android.vending" && isAaInstalled) {
-                    add(
-                        AppActionItem(
-                            icon = Icons.Rounded.DirectionsCar,
-                            iconTint = MaterialTheme.colorScheme.primary,
-                            label = stringResource(R.string.aa_open_settings),
-                            onClick = {
-                                val aaIntent = AndroidAutoCompat.getSettingsIntent(context)
-                                if (aaIntent != null) {
-                                    runCatching { context.startActivity(aaIntent) }
-                                }
-                                onDismiss()
-                            },
-                        )
-                    )
-                }
-            }
-
-            AppActionCardGrid(items = utilityActions)
-
-            // Advanced Actions (Privileged)
             if (privilegedReady) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                AppAdvancedActionsSection(
+                    app = app,
+                    onForceStop = onForceStop,
+                    onSetEnabled = onSetEnabled,
+                    onClearData = onClearData,
                 )
-                Text(
-                    text = stringResource(R.string.manage_section_advanced),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-                )
-
-                val advancedActions = listOf(
-                    AppActionItem(
-                        icon = Icons.Rounded.Block,
-                        iconTint = MaterialTheme.colorScheme.tertiary,
-                        label = stringResource(R.string.manage_action_force_stop),
-                        onClick = onForceStop,
-                    ),
-                    if (app.enabled) {
-                        AppActionItem(
-                            icon = Icons.Rounded.PowerSettingsNew,
-                            iconTint = MaterialTheme.colorScheme.tertiary,
-                            label = stringResource(R.string.manage_action_disable),
-                            onClick = { onSetEnabled(false) },
-                        )
-                    } else {
-                        AppActionItem(
-                            icon = Icons.Rounded.PlayCircle,
-                            iconTint = MaterialTheme.colorScheme.primary,
-                            label = stringResource(R.string.manage_action_enable),
-                            onClick = { onSetEnabled(true) },
-                        )
-                    },
-                    AppActionItem(
-                        icon = Icons.Rounded.DeleteForever,
-                        iconTint = MaterialTheme.colorScheme.error,
-                        label = stringResource(R.string.manage_action_clear_data),
-                        onClick = onClearData,
-                    ),
-                )
-
-                AppActionCardGrid(items = advancedActions)
             }
 
-            // Danger Section (Uninstall, Block)
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),

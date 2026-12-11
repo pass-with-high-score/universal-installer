@@ -173,6 +173,8 @@ fun ManageScreen(
         onInstallToSecureFolder = viewModel::installToSecureFolder,
         onCheckVirusTotal = { app -> viewModel.scanVirusTotal(context, app) },
         onAddToServer = viewModel::addToServer,
+        onSendToTv = viewModel::sendToTv,
+        onSendToQuickDrop = viewModel::sendToQuickDrop,
         onForceStop = viewModel::forceStop,
         onSetEnabled = viewModel::setEnabled,
         onClearData = viewModel::clearAllData,
@@ -186,6 +188,7 @@ fun ManageScreen(
         onToggleSelectAll = viewModel::toggleSelectAll,
         onUninstallSelected = viewModel::uninstallSelected,
         onForceStopSelected = viewModel::forceStopSelected,
+        onEnableSelected = viewModel::enableSelected,
         onDisableSelected = viewModel::disableSelected,
         onClearDataSelected = viewModel::clearDataSelected,
         onExtractSelected = viewModel::extractSelected,
@@ -196,9 +199,13 @@ fun ManageScreen(
         onOpenBackups = {
             context.startActivity(Intent(context, BackupsActivity::class.java))
         },
+        onApplyDebloatPreset = viewModel::applyDebloatPreset,
         onRefresh = viewModel::refreshApps,
         onSortChange = viewModel::setSort,
         onGroupByChange = viewModel::setGroupBy,
+        onUnusedFilterChange = viewModel::setUnusedFilter,
+        onToggleTechFilter = viewModel::toggleTechFilter,
+        onSelectAllFiltered = viewModel::selectAllFiltered,
         onResetFilters = viewModel::resetFilters,
         onRequestUsageAccess = {
             // Send user to the system Usage Access settings — we re-check on resume via

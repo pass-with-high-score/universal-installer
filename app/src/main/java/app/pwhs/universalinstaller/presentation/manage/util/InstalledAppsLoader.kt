@@ -61,9 +61,21 @@ object InstalledAppsLoader {
             } catch (_: Exception) { null }
 
             val sourceDir = appInfo.sourceDir
-            val sizeBytes = if (!sourceDir.isNullOrBlank()) {
+            val baseSize = if (!sourceDir.isNullOrBlank()) {
                 runCatching { File(sourceDir).length() }.getOrDefault(0L)
             } else 0L
+            val splitsSize = appInfo.splitSourceDirs?.sumOf { path ->
+                runCatching { File(path).length() }.getOrDefault(0L)
+            } ?: 0L
+            val sizeBytes = baseSize + splitsSize
+
+            val versionCode = if (pkgInfo != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) pkgInfo.longVersionCode
+                else @Suppress("DEPRECATION") pkgInfo.versionCode.toLong()
+            } else 0L
+            val minSdk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) appInfo.minSdkVersion else 0
+            val nativeLibName = appInfo.nativeLibraryDir?.let { File(it).name.lowercase() }
+            val is32BitOnly = nativeLibName == "arm" || nativeLibName == "x86"
 
             var installer: String? = null
             var initiating: String? = null
@@ -88,8 +100,12 @@ object InstalledAppsLoader {
                 packageName = appInfo.packageName,
                 appName = appInfo.loadLabel(pm).toString(),
                 versionName = pkgInfo?.versionName ?: "",
+                versionCode = versionCode,
                 isSystemApp = (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0,
                 sizeBytes = sizeBytes,
+                minSdk = minSdk,
+                targetSdk = appInfo.targetSdkVersion,
+                is32BitOnly = is32BitOnly,
                 installedAt = pkgInfo?.firstInstallTime ?: 0L,
                 lastUpdatedAt = pkgInfo?.lastUpdateTime ?: 0L,
                 lastUsedAt = lastUsedMap[appInfo.packageName] ?: 0L,

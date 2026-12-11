@@ -12,7 +12,9 @@ import app.pwhs.universalinstaller.presentation.manage.ManageUiState
 import app.pwhs.universalinstaller.presentation.manage.PrivilegedActionResult
 import app.pwhs.universalinstaller.presentation.manage.SortDirection
 import app.pwhs.universalinstaller.presentation.manage.SystemAppPrompt
+import app.pwhs.universalinstaller.presentation.manage.TechFilter
 import app.pwhs.universalinstaller.presentation.manage.UninstallSortBy
+import app.pwhs.universalinstaller.presentation.manage.UnusedFilter
 import app.pwhs.universalinstaller.presentation.setting.PreferencesKeys
 import kotlinx.coroutines.flow.first
 
@@ -21,9 +23,15 @@ data class ManageFilterPreferences(
     val sortDirection: SortDirection = SortDirection.Asc,
     val groupBy: GroupBy = GroupBy.None,
     val appFilter: Set<AppFilter> = setOf(AppFilter.User),
+    val unusedFilter: UnusedFilter = UnusedFilter.Off,
+    val techFilters: Set<TechFilter> = emptySet(),
 )
 
 object ManageFilterHelper {
+
+    private const val DAY_MS = 24L * 60L * 60L * 1000L
+    private const val PLAY_STORE_PACKAGE = "com.android.vending"
+    const val OLD_TARGET_SDK_THRESHOLD = 31
 
     suspend fun loadFilterPreferences(context: Context): ManageFilterPreferences {
         return runCatching {
@@ -42,7 +50,14 @@ object ManageFilterHelper {
                 ?.toSet()
                 ?.takeIf { it.isNotEmpty() }
                 ?: setOf(AppFilter.User)
-            ManageFilterPreferences(sortBy, sortDirection, groupBy, appFilter)
+            val unusedFilter = prefs[PreferencesKeys.MANAGE_UNUSED_FILTER]
+                ?.let { name -> UnusedFilter.entries.firstOrNull { it.name == name } }
+                ?: UnusedFilter.Off
+            val techFilters = prefs[PreferencesKeys.MANAGE_TECH_FILTERS]
+                ?.mapNotNull { name -> TechFilter.entries.firstOrNull { it.name == name } }
+                ?.toSet()
+                ?: emptySet()
+            ManageFilterPreferences(sortBy, sortDirection, groupBy, appFilter, unusedFilter, techFilters)
         }.getOrDefault(ManageFilterPreferences())
     }
 
@@ -52,6 +67,8 @@ object ManageFilterHelper {
         sortDirection: SortDirection,
         groupBy: GroupBy,
         appFilter: Set<AppFilter>,
+        unusedFilter: UnusedFilter = UnusedFilter.Off,
+        techFilters: Set<TechFilter> = emptySet(),
     ) {
         runCatching {
             context.dataStore.edit { prefs ->
@@ -59,6 +76,8 @@ object ManageFilterHelper {
                 prefs[PreferencesKeys.MANAGE_SORT_DIRECTION] = sortDirection.name
                 prefs[PreferencesKeys.MANAGE_GROUP_BY] = groupBy.name
                 prefs[PreferencesKeys.MANAGE_APP_FILTER] = appFilter.map { it.name }.toSet()
+                prefs[PreferencesKeys.MANAGE_UNUSED_FILTER] = unusedFilter.name
+                prefs[PreferencesKeys.MANAGE_TECH_FILTERS] = techFilters.map { it.name }.toSet()
             }
         }
     }
@@ -84,6 +103,9 @@ object ManageFilterHelper {
         val refreshing = flows[14] as Boolean
         @Suppress("UNCHECKED_CAST")
         val blocked = flows[15] as Set<String>
+        val unusedFilter = flows[16] as UnusedFilter
+        @Suppress("UNCHECKED_CAST")
+        val techFilters = flows[17] as Set<TechFilter>
 
         val filtered = filterApps(
             apps = apps,
@@ -92,6 +114,8 @@ object ManageFilterHelper {
             blocked = blocked,
             sortBy = sortBy,
             direction = direction,
+            unusedFilter = unusedFilter,
+            techFilters = techFilters,
         )
         return ManageUiState(
             apps = apps,
@@ -100,6 +124,8 @@ object ManageFilterHelper {
             isLoading = loading,
             isRefreshing = refreshing,
             appFilter = appFilter,
+            unusedFilter = unusedFilter,
+            techFilters = techFilters,
             selectedPackages = selected,
             isSelectionMode = selected.isNotEmpty(),
             isAllSelected = filtered.isNotEmpty() && selected.containsAll(filtered.map { it.packageName }.toSet()),
@@ -122,14 +148,18 @@ object ManageFilterHelper {
         blocked: Set<String>,
         sortBy: UninstallSortBy,
         direction: SortDirection,
+        unusedFilter: UnusedFilter = UnusedFilter.Off,
+        techFilters: Set<TechFilter> = emptySet(),
+        nowMillis: Long = System.currentTimeMillis(),
     ): List<InstalledApp> {
+        val unusedThresholdMs = unusedFilter.days * DAY_MS
         val filtered = apps.filter { app ->
             val typeFilters = appFilter.filter { it == AppFilter.User || it == AppFilter.System }
             val matchesType = if (typeFilters.isEmpty()) {
                 true
             } else {
                 (AppFilter.User in appFilter && !app.isSystemApp) ||
-                (AppFilter.System in appFilter && app.isSystemApp)
+                    (AppFilter.System in appFilter && app.isSystemApp)
             }
 
             val matchesState = if (AppFilter.Disabled in appFilter) {
@@ -141,9 +171,25 @@ object ManageFilterHelper {
             if (AppFilter.Blocked in appFilter && app.packageName !in blocked) return@filter false
             if (!(matchesType && matchesState)) return@filter false
 
+            if (unusedFilter != UnusedFilter.Off) {
+                val lastActivity = maxOf(app.lastUsedAt, app.installedAt)
+                if (lastActivity <= 0L || (nowMillis - lastActivity) < unusedThresholdMs) {
+                    return@filter false
+                }
+            }
+
+            if (TechFilter.SplitApk in techFilters && !app.hasSplits) return@filter false
+            if (TechFilter.Sideloaded in techFilters && (app.isSystemApp || app.installerPackage == PLAY_STORE_PACKAGE)) {
+                return@filter false
+            }
+            if (TechFilter.OldTargetSdk in techFilters && (app.targetSdk <= 0 || app.targetSdk >= OLD_TARGET_SDK_THRESHOLD)) {
+                return@filter false
+            }
+            if (TechFilter.Bit32Only in techFilters && !app.is32BitOnly) return@filter false
+
             if (query.isBlank()) return@filter true
             app.appName.contains(query, ignoreCase = true) ||
-                    app.packageName.contains(query, ignoreCase = true)
+                app.packageName.contains(query, ignoreCase = true)
         }
         return applySort(filtered, sortBy, direction)
     }

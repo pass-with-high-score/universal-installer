@@ -50,6 +50,7 @@ internal fun ManageScreenContent(
     onRefresh: () -> Unit,
     onShowActions: (InstalledApp) -> Unit,
     onToggleSelection: (String) -> Unit,
+    onSelectAllFiltered: () -> Unit = {},
     modifier: Modifier = Modifier,
     activePackageName: String? = null,
 ) {
@@ -91,6 +92,12 @@ internal fun ManageScreenContent(
                     )
                 }
             }
+
+            UnusedCleanupBanner(
+                apps = uiState.filteredApps,
+                unusedFilter = uiState.unusedFilter,
+                onSelectAllUnused = onSelectAllFiltered,
+            )
         }
 
         val lifecycleOwner = LocalLifecycleOwner.current
@@ -108,7 +115,9 @@ internal fun ManageScreenContent(
                 val filtersActive = uiState.searchQuery.isNotBlank() ||
                     uiState.appFilter != setOf(AppFilter.User) ||
                     uiState.sortBy != UninstallSortBy.Name ||
-                    uiState.groupBy != GroupBy.None
+                    uiState.groupBy != GroupBy.None ||
+                    uiState.unusedFilter != UnusedFilter.Off ||
+                    uiState.techFilters.isNotEmpty()
                 EmptyStateView(
                     icon = Icons.Rounded.SearchOff,
                     title = stringResource(R.string.uninstall_no_apps_found),

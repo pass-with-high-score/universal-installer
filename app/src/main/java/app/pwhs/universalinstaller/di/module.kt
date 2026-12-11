@@ -22,6 +22,7 @@ import app.pwhs.universalinstaller.data.repository.SessionDataRepositoryImpl
 import app.pwhs.universalinstaller.domain.repository.SessionDataRepository
 import app.pwhs.universalinstaller.presentation.download.DownloadHistoryViewModel
 import app.pwhs.universalinstaller.presentation.manage.BackupsViewModel
+import app.pwhs.universalinstaller.presentation.manage.inspector.AppInspectorViewModel
 import app.pwhs.universalinstaller.presentation.manage.permissions.AppPermissionsViewModel
 import app.pwhs.universalinstaller.presentation.install.InstallProgressNotifier
 import app.pwhs.universalinstaller.presentation.install.InstallViewModel
@@ -152,6 +153,7 @@ val appModule = module {
     viewModelOf(::VirusTotalSettingViewModel)
     viewModelOf(::ManageViewModel)
     viewModelOf(::BackupsViewModel)
+    viewModelOf(::AppInspectorViewModel)
     viewModelOf(::AppPermissionsViewModel)
     viewModelOf(::SettingViewModel)
     viewModelOf(::UninstallLogsViewModel)

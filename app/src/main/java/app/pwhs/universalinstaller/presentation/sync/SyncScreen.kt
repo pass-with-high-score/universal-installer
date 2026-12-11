@@ -37,14 +37,17 @@ import org.koin.compose.koinInject
 @Composable
 fun SyncScreen(
     modifier: Modifier = Modifier,
-    viewModel: SyncViewModel = koinViewModel()
+    viewModel: SyncViewModel = koinViewModel(),
+    initialTab: Int = 0,
+    initialQuickDropUri: Uri? = null,
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     val recentlyReceived by viewModel.recentlyReceived.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 2)) }
+    var pendingQuickDropUri by remember(initialQuickDropUri) { mutableStateOf(initialQuickDropUri) }
     var showQrDialog by remember { mutableStateOf(false) }
     var showSettingsSheet by remember { mutableStateOf(false) }
     var showUpgradeProSheet by rememberSaveable { mutableStateOf(false) }
@@ -303,6 +306,8 @@ fun SyncScreen(
                             2 -> QuickDropTab(
                                 onInstallApk = { file -> viewModel.installApk(context, file) },
                                 onUpgradePro = { showUpgradeProSheet = true },
+                                initialPackageUri = pendingQuickDropUri,
+                                onConsumeInitialUri = { pendingQuickDropUri = null },
                             )
                         }
                     }

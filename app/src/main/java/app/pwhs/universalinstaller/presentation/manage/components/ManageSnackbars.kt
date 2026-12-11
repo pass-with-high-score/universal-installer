@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import app.pwhs.universalinstaller.R
+import app.pwhs.universalinstaller.presentation.sync.SendToTvActivity
 import app.pwhs.universalinstaller.presentation.sync.SyncActivity
 import app.pwhs.universalinstaller.presentation.manage.BatchExtractState
 import app.pwhs.universalinstaller.presentation.manage.ExtractMode
@@ -93,15 +94,7 @@ internal fun ManageSnackbars(
                         }
                     }
                     ExtractMode.Reinstall -> {
-                        val installUri = if (s.uri.scheme == "file") {
-                            androidx.core.content.FileProvider.getUriForFile(
-                                context,
-                                "${app.pwhs.universalinstaller.BuildConfig.APPLICATION_ID}.fileprovider",
-                                java.io.File(s.uri.path!!),
-                            )
-                        } else {
-                            s.uri
-                        }
+                        val installUri = toContentUri(context, s.uri)
                         val intent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
                             setDataAndType(installUri, "application/vnd.android.package-archive")
                             addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -110,6 +103,33 @@ internal fun ManageSnackbars(
                         runCatching { context.startActivity(intent) }.onFailure {
                             snackbarHostState.showSnackbar(
                                 message = "Couldn't launch Universal Installer",
+                                withDismissAction = true,
+                            )
+                        }
+                    }
+                    ExtractMode.SendToTv -> {
+                        val transferUri = toContentUri(context, s.uri)
+                        val intent = Intent(context, SendToTvActivity::class.java).apply {
+                            putExtra(SendToTvActivity.EXTRA_PENDING_PACKAGE_URI, transferUri)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        runCatching { context.startActivity(intent) }.onFailure {
+                            snackbarHostState.showSnackbar(
+                                message = resource.getString(R.string.manage_action_send_tv_failed, it.message ?: "unknown"),
+                                withDismissAction = true,
+                            )
+                        }
+                    }
+                    ExtractMode.QuickDrop -> {
+                        val transferUri = toContentUri(context, s.uri)
+                        val intent = Intent(context, SyncActivity::class.java).apply {
+                            putExtra(SyncActivity.EXTRA_INITIAL_TAB, SyncActivity.TAB_QUICK_DROP)
+                            putExtra(SyncActivity.EXTRA_PENDING_PACKAGE_URI, transferUri)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        runCatching { context.startActivity(intent) }.onFailure {
+                            snackbarHostState.showSnackbar(
+                                message = resource.getString(R.string.manage_action_quickdrop_failed, it.message ?: "unknown"),
                                 withDismissAction = true,
                             )
                         }
@@ -127,11 +147,27 @@ internal fun ManageSnackbars(
                         "Failed to add to server: ${s.message}"
                     ExtractMode.Reinstall ->
                         "Failed to extract for reinstall: ${s.message}"
+                    ExtractMode.SendToTv ->
+                        resource.getString(R.string.manage_action_send_tv_failed, s.message)
+                    ExtractMode.QuickDrop ->
+                        resource.getString(R.string.manage_action_quickdrop_failed, s.message)
                 }
                 snackbarHostState.showSnackbar(message = msg, withDismissAction = true)
                 onDismissExtractResult()
             }
             else -> Unit
         }
+    }
+}
+
+private fun toContentUri(context: android.content.Context, uri: android.net.Uri): android.net.Uri {
+    return if (uri.scheme == "file" && !uri.path.isNullOrBlank()) {
+        androidx.core.content.FileProvider.getUriForFile(
+            context,
+            "${app.pwhs.universalinstaller.BuildConfig.APPLICATION_ID}.fileprovider",
+            java.io.File(uri.path!!),
+        )
+    } else {
+        uri
     }
 }

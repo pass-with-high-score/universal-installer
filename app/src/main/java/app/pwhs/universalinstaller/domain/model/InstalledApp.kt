@@ -4,9 +4,13 @@ data class InstalledApp(
     val packageName: String,
     val appName: String,
     val versionName: String,
+    val versionCode: Long = 0L,
     val isSystemApp: Boolean,
-    /** APK size on disk, bytes. 0 if unknown. */
+    /** Total APK size on disk (base + splits), bytes. 0 if unknown. */
     val sizeBytes: Long = 0L,
+    val minSdk: Int = 0,
+    val targetSdk: Int = 0,
+    val is32BitOnly: Boolean = false,
     /** First install time, epoch ms. 0 if unknown. */
     val installedAt: Long = 0L,
     /** Last update (re-install / upgrade) time, epoch ms. 0 if unknown. */

@@ -10,8 +10,10 @@ import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelectAll
@@ -56,15 +58,18 @@ internal fun ManageHeader(
     onExtractSelected: () -> Unit,
     onRequestBatchUninstall: () -> Unit,
     onForceStopSelected: () -> Unit,
+    onEnableSelected: () -> Unit,
     onDisableSelected: () -> Unit,
     onRequestBatchClearData: () -> Unit,
     onToggleSearch: () -> Unit,
     onRefresh: () -> Unit,
     onOpenBackups: () -> Unit,
     onOpenLogs: () -> Unit,
+    onOpenExport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showBatchMenu by remember { mutableStateOf(false) }
+    var showOverflowMenu by remember { mutableStateOf(false) }
 
     if (isSelectionMode) {
         TopAppBar(
@@ -118,6 +123,14 @@ internal fun ManageHeader(
                             onClick = {
                                 showBatchMenu = false
                                 onForceStopSelected()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.manage_batch_action_enable)) },
+                            leadingIcon = { Icon(Icons.Rounded.PlayCircle, contentDescription = null) },
+                            onClick = {
+                                showBatchMenu = false
+                                onEnableSelected()
                             },
                         )
                         DropdownMenuItem(
@@ -194,10 +207,31 @@ internal fun ManageHeader(
                         contentDescription = stringResource(R.string.extract_action_backups),
                     )
                 }
-                IconButton(onClick = onOpenLogs) {
+                IconButton(onClick = { showOverflowMenu = true }) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
-                        contentDescription = stringResource(R.string.uninstall_logs_cd),
+                        imageVector = Icons.Rounded.MoreVert,
+                        contentDescription = stringResource(R.string.more_actions_cd),
+                    )
+                }
+                DropdownMenu(
+                    expanded = showOverflowMenu,
+                    onDismissRequest = { showOverflowMenu = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.manage_export_sheet_title)) },
+                        leadingIcon = { Icon(Icons.Rounded.FileDownload, contentDescription = null) },
+                        onClick = {
+                            showOverflowMenu = false
+                            onOpenExport()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.uninstall_logs_cd)) },
+                        leadingIcon = { Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = null) },
+                        onClick = {
+                            showOverflowMenu = false
+                            onOpenLogs()
+                        },
                     )
                 }
             },

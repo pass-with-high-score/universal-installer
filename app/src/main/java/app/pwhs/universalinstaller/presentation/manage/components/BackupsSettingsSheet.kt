@@ -83,6 +83,7 @@ fun BackupsSettingsSheet(
     onSetFilenameTemplate: (String) -> Unit,
     onSetSplitFormat: (String) -> Unit,
     onSetIncludeObb: (Boolean) -> Unit,
+    onSetMaxVersionsPerPkg: (Int) -> Unit = {},
 ) {
     val context = LocalContext.current
     var showDirPicker by remember { mutableStateOf(false) }
@@ -234,6 +235,32 @@ fun BackupsSettingsSheet(
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 )
+
+                Text(
+                    text = stringResource(R.string.backup_retention_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf(0, 1, 2, 3, 5).forEach { count ->
+                        FilterChip(
+                            selected = uiState.maxVersionsPerPkg == count,
+                            onClick = { onSetMaxVersionsPerPkg(count) },
+                            label = {
+                                Text(
+                                    if (count == 0) stringResource(R.string.backup_retention_all)
+                                    else count.toString(),
+                                )
+                            },
+                        )
+                    }
+                }
             }
 
             TextButton(

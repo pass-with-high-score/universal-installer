@@ -37,6 +37,24 @@ object ManageExtractHelper {
             useConfiguredPath = useConfiguredPath,
             onProgress = onProgress,
         )
+        if (useConfiguredPath && result is ApkExtractor.Result.Success) {
+            runCatching {
+                val prefs = context.dataStore.data.first()
+                val maxKeep = prefs[PreferencesKeys.BACKUP_MAX_VERSIONS_PER_PKG] ?: 0
+                if (maxKeep > 0) {
+                    val customPath = prefs[PreferencesKeys.APK_EXTRACTOR_OUTPUT_PATH]
+                    val targetDir = if (!customPath.isNullOrBlank() && customPath.startsWith("/")) {
+                        File(customPath)
+                    } else {
+                        File(
+                            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                            DEFAULT_EXTRACTED_SUBFOLDER,
+                        )
+                    }
+                    BackupRetentionHelper.pruneDirectoryForPackage(context, targetDir, packageName, maxKeep)
+                }
+            }
+        }
         return when (result) {
             is ApkExtractor.Result.Success -> ExtractState.Done(appName, result.uri, mode)
             is ApkExtractor.Result.Failure -> ExtractState.Error(appName, result.message, mode)

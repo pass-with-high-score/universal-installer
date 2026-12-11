@@ -1,19 +1,21 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 package app.pwhs.universalinstaller.presentation.manage
 
-
 import android.app.Application
 import android.os.Environment
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.pwhs.universalinstaller.presentation.setting.PreferencesKeys
 import app.pwhs.core.data.local.dataStore
+import app.pwhs.universalinstaller.presentation.manage.util.BackupRetentionHelper
+import app.pwhs.universalinstaller.presentation.manage.util.BackupVersionStatus
+import app.pwhs.universalinstaller.presentation.setting.PreferencesKeys
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -26,6 +28,10 @@ data class BackupFile(
     val sizeBytes: Long,
     val lastModified: Long,
     val isSplitBundle: Boolean,
+    val packageName: String? = null,
+    val versionName: String? = null,
+    val versionCode: Long = 0L,
+    val versionStatus: BackupVersionStatus = BackupVersionStatus.Unknown,
 )
 
 data class BackupsUiState(
@@ -37,6 +43,10 @@ data class BackupsUiState(
     /** "apks" (default) or "xapk" — container for apps that have split APKs. */
     val extractorSplitFormat: String = "apks",
     val extractorIncludeObb: Boolean = false,
+    /** 0 = keep all versions; N > 0 = keep latest N per package. */
+    val maxVersionsPerPkg: Int = 0,
+    val oldBackupsCount: Int = 0,
+    val oldBackupsBytes: Long = 0L,
 )
 
 class BackupsViewModel(
@@ -52,6 +62,7 @@ class BackupsViewModel(
         val template: String,
         val splitFormat: String,
         val includeObb: Boolean,
+        val maxVersionsPerPkg: Int,
     )
 
     private val _extractorPrefs = dataStore.data.map { prefs ->
@@ -60,6 +71,7 @@ class BackupsViewModel(
             template = prefs[PreferencesKeys.APK_EXTRACTOR_FILENAME_TEMPLATE] ?: "{name}-{version}",
             splitFormat = prefs[PreferencesKeys.APK_EXTRACTOR_SPLIT_FORMAT] ?: "apks",
             includeObb = prefs[PreferencesKeys.APK_EXTRACTOR_INCLUDE_OBB] ?: false,
+            maxVersionsPerPkg = prefs[PreferencesKeys.BACKUP_MAX_VERSIONS_PER_PKG] ?: 0,
         )
     }
 
@@ -68,6 +80,8 @@ class BackupsViewModel(
         _isLoading,
         _extractorPrefs,
     ) { files, loading, prefs ->
+        val effectiveKeep = if (prefs.maxVersionsPerPkg > 0) prefs.maxVersionsPerPkg else 1
+        val oldFiles = BackupRetentionHelper.findOldBackupsToDelete(files, effectiveKeep)
         BackupsUiState(
             files = files,
             totalBytes = files.sumOf { it.sizeBytes },
@@ -76,6 +90,9 @@ class BackupsViewModel(
             extractorFilenameTemplate = prefs.template,
             extractorSplitFormat = prefs.splitFormat,
             extractorIncludeObb = prefs.includeObb,
+            maxVersionsPerPkg = prefs.maxVersionsPerPkg,
+            oldBackupsCount = oldFiles.size,
+            oldBackupsBytes = oldFiles.sumOf { it.sizeBytes },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), BackupsUiState())
 
@@ -89,11 +106,22 @@ class BackupsViewModel(
             "UniversalInstaller/Extracted",
         )
 
+    private suspend fun resolveScanDir(): File {
+        val customPath = runCatching {
+            dataStore.data.first()[PreferencesKeys.APK_EXTRACTOR_OUTPUT_PATH]
+        }.getOrNull()
+        if (!customPath.isNullOrBlank() && customPath.startsWith("/")) {
+            val customDir = File(customPath)
+            if (customDir.exists() && customDir.isDirectory) return customDir
+        }
+        return backupsDir
+    }
+
     fun refresh() {
         viewModelScope.launch {
             _isLoading.value = true
-            val files = withContext(Dispatchers.IO) {
-                val dir = backupsDir
+            val initialFiles = withContext(Dispatchers.IO) {
+                val dir = resolveScanDir()
                 if (!dir.exists()) return@withContext emptyList()
                 dir.listFiles()
                     ?.filter { it.isFile && it.extension.lowercase() in apkExtensions }
@@ -109,8 +137,38 @@ class BackupsViewModel(
                     }
                     ?: emptyList()
             }
-            _filesState.value = files
+            _filesState.value = initialFiles
             _isLoading.value = false
+
+            if (initialFiles.isNotEmpty()) {
+                val enriched = withContext(Dispatchers.IO) {
+                    val installedCache = mutableMapOf<String, Long?>()
+                    initialFiles.map { item ->
+                        val meta = BackupRetentionHelper.readMetadataCached(
+                            context = application,
+                            file = item.file,
+                            isSplitBundle = item.isSplitBundle,
+                        )
+                        if (meta == null) {
+                            item
+                        } else {
+                            val installedCode = installedCache.getOrPut(meta.packageName) {
+                                BackupRetentionHelper.getInstalledVersionCode(application, meta.packageName)
+                            }
+                            item.copy(
+                                packageName = meta.packageName,
+                                versionName = meta.versionName,
+                                versionCode = meta.versionCode,
+                                versionStatus = BackupRetentionHelper.compareWithInstalled(
+                                    backupVersionCode = meta.versionCode,
+                                    installedVersionCode = installedCode,
+                                ),
+                            )
+                        }
+                    }
+                }
+                _filesState.value = enriched
+            }
         }
     }
 
@@ -120,11 +178,13 @@ class BackupsViewModel(
                 runCatching {
                     application.contentResolver.takePersistableUriPermission(
                         android.net.Uri.parse(path),
-                        android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                            android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
                     )
                 }
             }
             dataStore.edit { prefs -> prefs[PreferencesKeys.APK_EXTRACTOR_OUTPUT_PATH] = path }
+            refresh()
         }
     }
 
@@ -143,6 +203,24 @@ class BackupsViewModel(
     fun setExtractorIncludeObb(enabled: Boolean) {
         viewModelScope.launch {
             dataStore.edit { prefs -> prefs[PreferencesKeys.APK_EXTRACTOR_INCLUDE_OBB] = enabled }
+        }
+    }
+
+    fun setMaxVersionsPerPkg(max: Int) {
+        viewModelScope.launch {
+            dataStore.edit { prefs -> prefs[PreferencesKeys.BACKUP_MAX_VERSIONS_PER_PKG] = max.coerceAtLeast(0) }
+        }
+    }
+
+    fun cleanOldVersions() {
+        viewModelScope.launch {
+            val keep = uiState.value.maxVersionsPerPkg.let { if (it > 0) it else 1 }
+            val toDelete = BackupRetentionHelper.findOldBackupsToDelete(_filesState.value, keep)
+            if (toDelete.isEmpty()) return@launch
+            withContext(Dispatchers.IO) {
+                toDelete.forEach { runCatching { it.file.delete() } }
+            }
+            refresh()
         }
     }
 

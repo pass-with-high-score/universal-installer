@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Android
+import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.DriveFileRenameOutline
@@ -49,6 +50,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -74,6 +76,7 @@ import app.pwhs.universalinstaller.BuildConfig
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.composable.SettingsSection
 import app.pwhs.universalinstaller.presentation.manage.components.BackupsSettingsSheet
+import app.pwhs.universalinstaller.presentation.manage.util.BackupVersionStatus
 import app.pwhs.core.ui.ApkFileIconData
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
@@ -91,6 +94,7 @@ fun BackupsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     var pendingDeleteAll by remember { mutableStateOf(false) }
+    var pendingCleanOld by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<BackupFile?>(null) }
     var showSettings by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -105,7 +109,15 @@ fun BackupsScreen(
                 title = {
                     Column {
                         Text(stringResource(R.string.screen_title_backups))
-                        if (uiState.files.isNotEmpty()) {
+                        if (uiState.oldBackupsCount > 0) {
+                        IconButton(onClick = { pendingCleanOld = true }) {
+                            Icon(
+                                imageVector = Icons.Rounded.CleaningServices,
+                                contentDescription = stringResource(R.string.backup_clean_old_cd),
+                            )
+                        }
+                    }
+                    if (uiState.files.isNotEmpty()) {
                             Text(
                                 text = stringResource(
                                     R.string.backups_count_size,
@@ -146,6 +158,14 @@ fun BackupsScreen(
                             imageVector = Icons.Rounded.FolderOpen,
                             contentDescription = stringResource(R.string.backup_action_open_folder),
                         )
+                    }
+                    if (uiState.oldBackupsCount > 0) {
+                        IconButton(onClick = { pendingCleanOld = true }) {
+                            Icon(
+                                imageVector = Icons.Rounded.CleaningServices,
+                                contentDescription = stringResource(R.string.backup_clean_old_cd),
+                            )
+                        }
                     }
                     if (uiState.files.isNotEmpty()) {
                         IconButton(onClick = { pendingDeleteAll = true }) {
@@ -212,6 +232,36 @@ fun BackupsScreen(
             onSetFilenameTemplate = viewModel::setExtractorFilenameTemplate,
             onSetSplitFormat = viewModel::setExtractorSplitFormat,
             onSetIncludeObb = viewModel::setExtractorIncludeObb,
+            onSetMaxVersionsPerPkg = viewModel::setMaxVersionsPerPkg,
+        )
+    }
+
+    if (pendingCleanOld) {
+        AlertDialog(
+            onDismissRequest = { pendingCleanOld = false },
+            title = { Text(stringResource(R.string.backup_clean_old_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.backup_clean_old_msg,
+                        uiState.oldBackupsCount,
+                        Formatter.formatShortFileSize(context, uiState.oldBackupsBytes),
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.cleanOldVersions()
+                        pendingCleanOld = false
+                    },
+                ) { Text(stringResource(R.string.backup_action_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingCleanOld = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
         )
     }
 
@@ -278,16 +328,19 @@ private fun BackupRow(
             Text(backup.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
         supportingContent = {
-            Text(
-                text = "${Formatter.formatShortFileSize(context, backup.sizeBytes)} · " +
-                    DateUtils.getRelativeTimeSpanString(
-                        backup.lastModified,
-                        System.currentTimeMillis(),
-                        DateUtils.MINUTE_IN_MILLIS,
-                    ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "${Formatter.formatShortFileSize(context, backup.sizeBytes)} · " +
+                        DateUtils.getRelativeTimeSpanString(
+                            backup.lastModified,
+                            System.currentTimeMillis(),
+                            DateUtils.MINUTE_IN_MILLIS,
+                        ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                BackupStatusBadge(status = backup.versionStatus)
+            }
         },
         leadingContent = {
             SubcomposeAsyncImage(

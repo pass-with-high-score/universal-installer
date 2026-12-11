@@ -16,6 +16,8 @@ enum class SortDirection { Asc, Desc }
  */
 enum class AppFilter { User, System, Disabled, Blocked }
 enum class GroupBy { None, Installer }
+enum class UnusedFilter(val days: Int) { Off(0), Days30(30), Days60(60), Days90(90) }
+enum class TechFilter { SplitApk, Sideloaded, OldTargetSdk, Bit32Only }
 
 data class StorageBreakdown(
     val appBytes: Long,
@@ -54,7 +56,7 @@ sealed interface SystemAppPrompt {
  * Backup → save to public Download/.../Extracted, snackbar with "Open folder" action.
  * Share  → save to cacheDir, fire ACTION_SEND chooser as soon as the copy completes.
  */
-enum class ExtractMode { Backup, Share, Server, Reinstall }
+enum class ExtractMode { Backup, Share, Server, Reinstall, SendToTv, QuickDrop }
 
 sealed interface ExtractState {
     data object Idle : ExtractState
@@ -107,6 +109,8 @@ data class ManageUiState(
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
     val appFilter: Set<AppFilter> = setOf(AppFilter.User),
+    val unusedFilter: UnusedFilter = UnusedFilter.Off,
+    val techFilters: Set<TechFilter> = emptySet(),
     val selectedPackages: Set<String> = emptySet(),
     val isSelectionMode: Boolean = false,
     val isAllSelected: Boolean = false,

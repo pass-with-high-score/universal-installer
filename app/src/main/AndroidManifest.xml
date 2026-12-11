@@ -354,6 +354,11 @@
             android:exported="false"
             android:theme="@style/Theme.UniversalInstaller" />
         <activity
+            android:name=".presentation.manage.inspector.AppInspectorActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
+            android:exported="false"
+            android:theme="@style/Theme.UniversalInstaller" />
+        <activity
             android:name=".presentation.sync.SyncActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
             android:exported="false"

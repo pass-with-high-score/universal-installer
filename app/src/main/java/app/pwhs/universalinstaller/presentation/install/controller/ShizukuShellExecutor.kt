@@ -123,6 +123,33 @@ object ShizukuShellExecutor {
     suspend fun compilePackage(packageName: String): Result<String> =
         runShell(packageName, "cmd package compile -m speed -f $packageName", successToken = null, timeoutSeconds = 120)
 
+    /** Enables or disables a single component (Activity/Service/Receiver/Provider) via Shizuku. */
+    suspend fun setComponentEnabled(
+        packageName: String,
+        componentName: String,
+        enabled: Boolean,
+    ): Result<String> {
+        require(componentName.matches(Regex("^[A-Za-z0-9._$]+$"))) {
+            "Refusing to shell out with suspicious component name: $componentName"
+        }
+        val cmd = if (enabled) "pm enable $packageName/$componentName"
+        else "pm disable $packageName/$componentName"
+        val token = if (enabled) "new state: enabled" else "new state: disabled"
+        return runShell(packageName, cmd, successToken = token)
+    }
+
+    /** Starts an activity directly via `am start -n` (supports non-exported activities). */
+    suspend fun startActivity(packageName: String, activityName: String): Result<String> {
+        require(activityName.matches(Regex("^[A-Za-z0-9._$]+$"))) {
+            "Refusing to shell out with suspicious activity name: $activityName"
+        }
+        return runShell(packageName, "am start -n $packageName/$activityName", successToken = null)
+    }
+
+    /** Restores a system app uninstalled for user 0 via `pm install-existing`. */
+    suspend fun installExisting(packageName: String): Result<String> =
+        runShell(packageName, "pm install-existing --user 0 $packageName", successToken = "installed for user")
+
     /**
      * Uninstalls package via Shizuku shell with optional privileged flags.
      */
