@@ -510,6 +510,9 @@
         <receiver
             android:name=".presentation.install.InstallActionReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".data.remote.apkmirror.ApkMirrorUploadActionReceiver"
+            android:exported="false" />
 
         <!-- Android 16+ AppFunctions service exposing app capabilities to on-device AI agents. -->
         <service

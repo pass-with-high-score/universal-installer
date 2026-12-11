@@ -18,6 +18,9 @@ import app.pwhs.universalinstaller.presentation.setting.virustotal.VirusTotalSet
 import app.pwhs.universalinstaller.data.remote.PackageDownloadService
 import app.pwhs.universalinstaller.data.remote.VirusTotalNotifier
 import app.pwhs.universalinstaller.data.remote.VirusDetecService
+import app.pwhs.universalinstaller.data.remote.apkmirror.ApkMirrorService
+import app.pwhs.universalinstaller.data.remote.apkmirror.ApkMirrorUploadManager
+import app.pwhs.universalinstaller.data.remote.apkmirror.ApkMirrorUploadNotifier
 import app.pwhs.universalinstaller.data.repository.SessionDataRepositoryImpl
 import app.pwhs.universalinstaller.domain.repository.SessionDataRepository
 import app.pwhs.universalinstaller.presentation.download.DownloadHistoryViewModel
@@ -100,7 +103,8 @@ val appModule = module {
                     // you need to inspect JSON payloads (VT responses etc.).
                     level = LogLevel.HEADERS
                     sanitizeHeader { header ->
-                        header.equals("x-apikey", ignoreCase = true) ||
+                        header.equals("Authorization", ignoreCase = true) ||
+                            header.equals("x-apikey", ignoreCase = true) ||
                             header.equals("x-pro-token", ignoreCase = true)
                     }
                 }
@@ -133,6 +137,21 @@ val appModule = module {
     }
     single { VirusTotalNotifier(get()) }
     single { PackageDownloadService(get()) }
+    single {
+        ApkMirrorService(
+            username = BuildConfig.APKMIRROR_API_USER,
+            password = BuildConfig.APKMIRROR_API_PASS,
+            appVersionName = BuildConfig.VERSION_NAME,
+        )
+    }
+    single { ApkMirrorUploadNotifier(get()) }
+    single {
+        ApkMirrorUploadManager(
+            service = get(),
+            notifier = get(),
+            appScope = get(qualifier = org.koin.core.qualifier.named("appScope")),
+        )
+    }
     single { InstallProgressNotifier(get(), get(), get()) }
     single { app.pwhs.universalinstaller.presentation.install.InstallPromptNotifier(get()) }
     single<app.pwhs.universalinstaller.domain.provider.PrivilegedProvider> {

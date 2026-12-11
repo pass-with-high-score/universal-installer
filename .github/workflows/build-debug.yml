@@ -28,6 +28,9 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run Gradle Build
+        env:
+          APKMIRROR_API_USER: ${{ secrets.APKMIRROR_API_USER }}
+          APKMIRROR_API_PASS: ${{ secrets.APKMIRROR_API_PASS }}
         run: ./gradlew :app:assembleOpensourceDebug :tv:assembleDebug :wearos:assembleDebug
 
       - name: Upload debug APKs

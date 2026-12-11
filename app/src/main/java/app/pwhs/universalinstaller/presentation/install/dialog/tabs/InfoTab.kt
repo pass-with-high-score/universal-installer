@@ -32,12 +32,15 @@ import androidx.compose.ui.unit.dp
 import app.pwhs.core.util.AndroidVersionUtil
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.ApkInfo
+import app.pwhs.universalinstaller.domain.model.VtStatus
+import app.pwhs.universalinstaller.presentation.apkmirror.ApkMirrorContributeCard
 import app.pwhs.universalinstaller.presentation.install.dialog.components.DetailRow
 import app.pwhs.universalinstaller.presentation.install.dialog.components.MenuCard
 
 internal fun androidx.compose.foundation.lazy.LazyListScope.infoTab(
     apkInfo: ApkInfo,
     context: Context,
+    onSubmitToApkMirror: (() -> Unit)? = null,
 ) {
     // 1. App Details
     item(key = "details") {
@@ -171,6 +174,13 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.infoTab(
                     }
                 }
             }
+        }
+    }
+
+    // 5. Submit to APKMirror (hidden when security verdict is MALICIOUS)
+    if (onSubmitToApkMirror != null && apkInfo.vtResult?.status != VtStatus.MALICIOUS) {
+        item(key = "submit_apkmirror") {
+            ApkMirrorContributeCard(onClick = onSubmitToApkMirror)
         }
     }
 }

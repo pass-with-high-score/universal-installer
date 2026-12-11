@@ -140,6 +140,7 @@ fun DialogMenuContent(
     onSelectUserId: (Int?) -> Unit = {},
     onSelectAbiOverride: (String?) -> Unit = {},
     onMergeSplits: (() -> Unit)? = null,
+    onSubmitToApkMirror: (() -> Unit)? = null,
     initialTab: Int = 0,
 ) {
     val context = LocalContext.current
@@ -351,7 +352,7 @@ fun DialogMenuContent(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 when (page) {
-                    0 -> infoTab(apkInfo, context)
+                    0 -> infoTab(apkInfo, context, onSubmitToApkMirror)
                     1 -> securityTab(
                         apkInfo = apkInfo,
                         context = context,

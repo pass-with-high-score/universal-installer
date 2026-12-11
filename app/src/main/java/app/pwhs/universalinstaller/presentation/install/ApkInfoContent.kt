@@ -60,6 +60,7 @@ import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.ApkInfo
 import app.pwhs.universalinstaller.domain.model.InstallerProfile
 import app.pwhs.universalinstaller.domain.model.VtStatus
+import app.pwhs.universalinstaller.presentation.apkmirror.ApkMirrorContributeCard
 import app.pwhs.universalinstaller.presentation.composable.InstallerModeBadge
 import app.pwhs.universalinstaller.presentation.install.components.AbiIncompatibleBanner
 import app.pwhs.universalinstaller.presentation.install.components.AbisCard
@@ -113,6 +114,7 @@ internal fun ApkInfoContent(
     keepApk: Boolean = false,
     onKeepApkChanged: (Boolean) -> Unit = {},
     onMergeSplits: (() -> Unit)? = null,
+    onSubmitToApkMirror: (() -> Unit)? = null,
     installError: String? = null,
     onUpgradeProClick: (() -> Unit)? = null,
 ) {
@@ -243,6 +245,10 @@ internal fun ApkInfoContent(
                 )
                 Spacer(Modifier.height(16.dp))
                 DetailsCard(apkInfo = apkInfo)
+                if (onSubmitToApkMirror != null && apkInfo.vtResult?.status != VtStatus.MALICIOUS) {
+                    Spacer(Modifier.height(12.dp))
+                    ApkMirrorContributeCard(onClick = onSubmitToApkMirror)
+                }
                 if (apkInfo.splitEntries.size > 1) {
                     Spacer(Modifier.height(16.dp))
                     SplitsCard(

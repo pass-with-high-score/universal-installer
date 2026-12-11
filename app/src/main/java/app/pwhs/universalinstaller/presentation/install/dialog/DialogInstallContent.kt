@@ -48,7 +48,10 @@ import app.pwhs.core.presentation.adaptive.LocalAdaptiveLayoutInfo
 import app.pwhs.core.domain.AppThemePreset
 import app.pwhs.core.domain.ThemeMode
 import app.pwhs.universalinstaller.R
+import app.pwhs.universalinstaller.data.remote.apkmirror.ApkMirrorTarget
 import app.pwhs.universalinstaller.domain.model.InstallUiStyle
+import app.pwhs.universalinstaller.domain.model.VtStatus
+import app.pwhs.universalinstaller.presentation.apkmirror.ApkMirrorSubmitSheet
 import app.pwhs.universalinstaller.presentation.install.DialogStage
 import app.pwhs.universalinstaller.presentation.install.DialogTarget
 import app.pwhs.universalinstaller.presentation.install.InstallUiState
@@ -191,6 +194,7 @@ fun DialogInstallContent(
 
     val scope = rememberCoroutineScope()
     var showAntiSplitPrompt by remember { mutableStateOf(false) }
+    var apkMirrorTarget by remember { mutableStateOf<ApkMirrorTarget?>(null) }
     val antiSplitLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -220,6 +224,21 @@ fun DialogInstallContent(
                         showAntiSplitPrompt = true
                     }
                 }
+            }
+        } else null
+    }
+
+    val onSubmitToApkMirror: (() -> Unit)? = remember(uiState.pendingApkInfo, viewModel.pendingOriginalUri) {
+        val info = uiState.pendingApkInfo
+        val originalUri = viewModel.pendingOriginalUri
+        if (info != null && originalUri != null && info.vtResult?.status != VtStatus.MALICIOUS) {
+            {
+                apkMirrorTarget = ApkMirrorTarget.UriTarget(
+                    uri = originalUri,
+                    appName = info.appName,
+                    versionName = info.versionName,
+                    fileFormat = info.fileFormat,
+                )
             }
         } else null
     }
@@ -396,6 +415,7 @@ fun DialogInstallContent(
                                 }
                             }.takeIf { (dialogTarget?.apkUri ?: viewModel.pendingOriginalUri) != null },
                             onMergeSplits = onMergeSplits,
+                            onSubmitToApkMirror = onSubmitToApkMirror,
                             uiStyle = uiStyle,
                             onChangeEngine = { showEnginePicker = true },
                             onOpenSecurity = { viewModel.dialogShowMenu(initialTab = 1) },
@@ -425,6 +445,13 @@ fun DialogInstallContent(
             AntiSplitPromptDialog(
                 onDismiss = { showAntiSplitPrompt = false },
                 onDownload = { AntiSplitBridge.openDownloadPage(context) },
+            )
+        }
+
+        apkMirrorTarget?.let { target ->
+            ApkMirrorSubmitSheet(
+                target = target,
+                onDismiss = { apkMirrorTarget = null },
             )
         }
     }
