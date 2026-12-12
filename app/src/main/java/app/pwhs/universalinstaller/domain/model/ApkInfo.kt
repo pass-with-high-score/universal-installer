@@ -2,6 +2,7 @@ package app.pwhs.universalinstaller.domain.model
 
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import app.pwhs.universalinstaller.util.SignatureCertInfo
 
 enum class SplitType { Base, Libs, Locale, ScreenDensity, Feature, Other }
 
@@ -43,6 +44,10 @@ data class ApkInfo(
      * a mismatch. See [app.pwhs.universalinstaller.util.SignatureCheck].
      */
     val signatureMismatch: Boolean? = null,
+    /** Parsed X.509 signing certificate info of the incoming APK. */
+    val apkSignatureInfo: SignatureCertInfo? = null,
+    /** Parsed X.509 signing certificate info of the currently installed app (populated on mismatch). */
+    val installedSignatureInfo: SignatureCertInfo? = null,
     /** The user put this package on the never-install list; the Install button is disabled. */
     val isBlocked: Boolean = false,
     /** Whether the APK declares Android Auto compatibility (services or metadata). */

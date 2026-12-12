@@ -272,4 +272,36 @@
     <string name="apkmirror_notif_processing_title">APKMirror is processing %1$s</string>
     <string name="apkmirror_notif_success_title">Uploaded %1$s to APKMirror</string>
     <string name="apkmirror_notif_error_title">Failed to upload %1$s</string>
+
+    <!-- Quick Drop History -->
+    <string name="quick_drop_history_title">Recent drops</string>
+    <string name="quick_drop_history_clear_expired">Clear expired</string>
+    <string name="quick_drop_history_expired">Expired</string>
+    <string name="quick_drop_history_empty_desc">Your recent Quick Drop uploads and active PIN codes will appear here.</string>
+
+    <!-- Spatial Radar Sync UI -->
+    <string name="sync_mode_lan_radar">Wi-Fi LAN</string>
+    <string name="sync_radar_start">Broadcast</string>
+    <string name="sync_radar_stop">Stop</string>
+    <string name="sync_radar_idle_hint">Tap the orb to start broadcasting APKs over local Wi-Fi</string>
+    <string name="sync_radar_share_url">Share link</string>
+    <string name="sync_radar_tv_btn">Send to TV</string>
+    <string name="sync_peek_lan_queue">%1$d Shared • %2$d Received</string>
+    <string name="sync_peek_quickdrop_history">Recent drops (%1$d)</string>
+    <string name="quick_drop_radar_portal_cta">Drop APK</string>
+    <string name="quick_drop_radar_enter_pin_btn">Enter PIN</string>
+    <string name="quick_drop_radar_quota_short">%1$s left</string>
+    <string name="quick_drop_paste_clipboard_pin">Paste PIN %1$s</string>
+    <string name="quick_drop_preparing_hint">Inspecting package &amp; computing checksum…</string>
+    <string name="quick_drop_finalizing_status">Generating PIN…</string>
+    <string name="quick_drop_finalizing_hint">Upload complete. Waiting for server confirmation…</string>
+    <string name="apk_detail_section_splits">Splits &amp; OBB</string>
+
+    <!-- Signature Mismatch Details -->
+    <string name="sig_mismatch_installed_label">Installed App Signature</string>
+    <string name="sig_mismatch_new_apk_label">New APK Signature</string>
+    <string name="sig_cert_owner">Owner</string>
+    <string name="sig_cert_issuer">Issuer</string>
+    <string name="sig_cert_algorithm">Algorithm</string>
+    <string name="sig_cert_validity">Valid</string>
 </resources>

@@ -141,14 +141,11 @@ fun BackupSheetsHost(
         )
     }
 
-    if (uiState.showCloudSyncSheet) {
-        CloudSyncBottomSheet(
-            onDismiss = { viewModel.showCloudSyncSheet(false) },
-            onUpgradePro = {
-                viewModel.showCloudSyncSheet(false)
-                showCloudProSheet = true
-            },
-        )
+    LaunchedEffect(uiState.showCloudSyncSheet) {
+        if (uiState.showCloudSyncSheet) {
+            viewModel.showCloudSyncSheet(false)
+            context.startActivity(android.content.Intent(context, CloudSyncActivity::class.java))
+        }
     }
 
     if (showCloudProSheet) {

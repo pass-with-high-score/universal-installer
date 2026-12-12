@@ -95,6 +95,10 @@ object SharedPrefsKeys {
     val SYNC_LINK_ID = stringPreferencesKey("sync_link_id")
     /** Email address bound to the current Cloud Sync session. */
     val SYNC_EMAIL = stringPreferencesKey("sync_email")
+    /** Last email address that was signed into Cloud Sync on this device (detects account switches). */
+    val LAST_SYNC_EMAIL = stringPreferencesKey("last_sync_email")
+    /** Masked email owning this device's Play Pro purchase when signed into a different Free account. */
+    val PRO_BOUND_OWNER_EMAIL = stringPreferencesKey("pro_bound_owner_email")
     /** Server-issued 32-byte hex key used for 1-tap AES-256-GCM encryption/decryption. */
     val SYNC_KEY = stringPreferencesKey("sync_key")
     /** Epoch ms timestamp of the last privacy-preserving Play Store certificate contribution batch. */
@@ -169,6 +173,10 @@ object SharedPrefsKeys {
 
     /** Whether to run offline static checks concurrently with cloud scanner. Default: false */
     val SECURITY_RUN_OFFLINE_CHECKS = booleanPreferencesKey("security_run_offline_checks")
+
+    // --- APKMirror Contributor Preferences ---
+    val APKMIRROR_FULLNAME = stringPreferencesKey("apkmirror_fullname")
+    val APKMIRROR_EMAIL = stringPreferencesKey("apkmirror_email")
 
     // --- Backward Compatibility Helpers ---
 

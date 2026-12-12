@@ -15,6 +15,8 @@ import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.getSystemService
 import app.pwhs.universalinstaller.R
+import app.pwhs.universalinstaller.presentation.install.InstallActivity
+import app.pwhs.universalinstaller.presentation.manage.ManageActivity
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -65,11 +67,12 @@ class ApkMirrorUploadNotifier(private val context: Context) {
     fun notifyProgress(
         notificationId: Int,
         targetKey: String,
-        appName: String,
+        target: ApkMirrorTarget,
         bytesSent: Long,
         totalBytes: Long,
     ) {
         val manager = nm ?: return
+        val appName = target.appName
         val now = SystemClock.elapsedRealtime()
         val prev = lastProgressMs[notificationId] ?: 0L
         val isEdge = bytesSent == 0L || (totalBytes in 1..bytesSent)
@@ -119,13 +122,19 @@ class ApkMirrorUploadNotifier(private val context: Context) {
                 context.getString(R.string.cancel),
                 cancelPendingIntent,
             )
-        createOpenAppPendingIntent(notificationId)?.let { builder.setContentIntent(it) }
+            .setContentIntent(createOpenSheetPendingIntent(notificationId, targetKey, target))
 
         runCatching { manager.notify(notificationId, builder.build()) }
     }
 
-    fun notifySuccess(progressNotificationId: Int, appName: String, message: String) {
+    fun notifySuccess(
+        progressNotificationId: Int,
+        targetKey: String,
+        target: ApkMirrorTarget,
+        message: String,
+    ) {
         val manager = nm ?: return
+        val appName = target.appName
         lastProgressMs.remove(progressNotificationId)
         runCatching { manager.cancel(progressNotificationId) }
 
@@ -148,7 +157,7 @@ class ApkMirrorUploadNotifier(private val context: Context) {
             .setAutoCancel(true)
             .setOngoing(false)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-        createOpenAppPendingIntent(resultId)?.let { builder.setContentIntent(it) }
+            .setContentIntent(createOpenSheetPendingIntent(resultId, targetKey, target))
 
         runCatching { manager.notify(resultId, builder.build()) }
         Handler(Looper.getMainLooper()).post {
@@ -164,11 +173,13 @@ class ApkMirrorUploadNotifier(private val context: Context) {
 
     fun notifyError(
         progressNotificationId: Int,
-        appName: String,
+        targetKey: String,
+        target: ApkMirrorTarget,
         errorMessage: String,
         link: String? = null,
     ) {
         val manager = nm ?: return
+        val appName = target.appName
         lastProgressMs.remove(progressNotificationId)
         runCatching { manager.cancel(progressNotificationId) }
 
@@ -185,27 +196,36 @@ class ApkMirrorUploadNotifier(private val context: Context) {
         val tapIntent = if (!link.isNullOrBlank()) {
             createOpenUrlPendingIntent(resultId, link)
         } else {
-            createOpenAppPendingIntent(resultId)
+            createOpenSheetPendingIntent(resultId, targetKey, target)
         }
-        tapIntent?.let { builder.setContentIntent(it) }
+        builder.setContentIntent(tapIntent)
 
         runCatching { manager.notify(resultId, builder.build()) }
     }
 
-    private fun createOpenAppPendingIntent(requestCode: Int): PendingIntent? {
-        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
-            ?.apply {
-                addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            } ?: return null
+    private fun createOpenSheetPendingIntent(
+        requestCode: Int,
+        targetKey: String,
+        target: ApkMirrorTarget,
+    ): PendingIntent {
+        val hostClass = when (target) {
+            is ApkMirrorTarget.InstalledAppTarget -> ManageActivity::class.java
+            is ApkMirrorTarget.UriTarget -> InstallActivity::class.java
+        }
+        val intent = Intent(context, hostClass).apply {
+            action = ACTION_OPEN_UPLOAD_SHEET
+            putExtra(EXTRA_OPEN_TARGET_KEY, targetKey)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
         return PendingIntent.getActivity(
             context,
             requestCode,
-            launchIntent,
+            intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }
 
-    private fun createOpenUrlPendingIntent(requestCode: Int, url: String): PendingIntent? {
+    private fun createOpenUrlPendingIntent(requestCode: Int, url: String): PendingIntent {
         val viewIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -223,6 +243,8 @@ class ApkMirrorUploadNotifier(private val context: Context) {
     }
 
     companion object {
+        const val ACTION_OPEN_UPLOAD_SHEET = "app.pwhs.universalinstaller.action.OPEN_APKMIRROR_UPLOAD"
+        const val EXTRA_OPEN_TARGET_KEY = "extra_open_apkmirror_target_key"
         private const val CHANNEL_PROGRESS = "apkmirror_upload_progress"
         private const val CHANNEL_RESULT = "apkmirror_upload_result"
         private const val NOTIF_ID_PROGRESS_BASE = 4600

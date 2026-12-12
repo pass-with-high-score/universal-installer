@@ -23,12 +23,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Icon
+import androidx.tv.material3.Surface
+import app.pwhs.tv.TvNoScale
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -39,6 +48,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -51,13 +62,14 @@ import app.pwhs.core.util.StorageUtil
 import app.pwhs.tv.R
 import app.pwhs.tv.presentation.components.TvInstallerModeBadge
 import app.pwhs.tv.presentation.receive.components.DownloadUrlContent
+import app.pwhs.tv.presentation.receive.components.HorizontalInstallTab
 import app.pwhs.tv.presentation.receive.components.InstallStatusOverlay
 import app.pwhs.tv.presentation.receive.components.LocalFilesContent
 import app.pwhs.tv.presentation.receive.components.QuickDropPinDialog
 import app.pwhs.tv.presentation.receive.components.ReceiveContent
-import app.pwhs.tv.presentation.receive.components.SidebarTab
 import app.pwhs.tv.presentation.receive.components.TvCloudSyncPairDialog
-import app.pwhs.tv.presentation.receive.components.TvStorageCard
+import app.pwhs.tv.presentation.receive.components.TvCompactStorageBar
+import app.pwhs.tv.presentation.receive.components.TvHomeGuideDialog
 
 private enum class InstallTab { Receive, DownloadUrl, LocalFiles }
 
@@ -85,9 +97,12 @@ fun ReceiveScreen(
     var selectedApk by remember { mutableStateOf<TvApkItem?>(null) }
     var showQuickDropDialog by remember { mutableStateOf(false) }
     var showCloudPairDialog by remember { mutableStateOf(false) }
+    var showGuideDialog by remember { mutableStateOf(false) }
     var currentTab by remember { mutableStateOf(InstallTab.Receive) }
 
     val installFocus = remember { FocusRequester() }
+    val quickDropBtnFocus = remember { FocusRequester() }
+    val receiveTabFocus = remember { FocusRequester() }
 
     val readPerm = if (Build.VERSION.SDK_INT <= 32) Manifest.permission.READ_EXTERNAL_STORAGE else null
     fun checkStoragePermission(): Boolean {
@@ -173,68 +188,148 @@ fun ReceiveScreen(
         )
     }
 
+    if (showGuideDialog) {
+        TvHomeGuideDialog(onDismiss = { showGuideDialog = false })
+    }
+
     Box(modifier = modifier.fillMaxSize()) {
-        Row(modifier = Modifier.fillMaxSize().padding(horizontal = 48.dp)) {
-            // ── Left Pane: Sidebar Navigation ────────────────────────────────────
-            Column(
-                modifier = Modifier
-                    .weight(0.38f)
-                    .fillMaxHeight()
-                    .padding(vertical = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 32.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            // ── Top Header: Title + Status Pills ──
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Column(
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Text(
+                    text = stringResource(R.string.tv_app_tab_install),
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(
-                        stringResource(R.string.tv_app_tab_install),
-                        style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
                     TvInstallerModeBadge()
+                    Surface(
+                        onClick = {
+                            viewModel.refreshCloudPairStatus()
+                            showCloudPairDialog = true
+                        },
+                        scale = TvNoScale,
+                        shape = ClickableSurfaceDefaults.shape(CircleShape),
+                        colors = ClickableSurfaceDefaults.colors(
+                            containerColor = if (cloudPairState.isLinked) {
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                            },
+                            focusedContainerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = if (cloudPairState.isLinked) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            focusedContentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.CloudSync,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = if (cloudPairState.isLinked && cloudPairState.boundEmail.isNotBlank()) {
+                                    cloudPairState.boundEmail
+                                } else {
+                                    stringResource(R.string.tv_cloud_pair_card_title)
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
+                    Surface(
+                        onClick = { showGuideDialog = true },
+                        scale = TvNoScale,
+                        shape = ClickableSurfaceDefaults.shape(CircleShape),
+                        colors = ClickableSurfaceDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            focusedContainerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            focusedContentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                    ) {
+                        Box(
+                            modifier = Modifier.size(34.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.HelpOutline,
+                                contentDescription = stringResource(R.string.tv_home_guide_title),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
                 }
-                
-                SidebarTab(
+            }
+
+            // ── Horizontal 3-Tab Bar (D-pad Left/Right; 1x Down jumps straight to Quick Drop PIN) ──
+            val tabDownModifier = if (currentTab == InstallTab.Receive && pending == null && receivingProgress == null && connectedClient == null) {
+                Modifier.focusProperties { down = quickDropBtnFocus }
+            } else {
+                Modifier
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                HorizontalInstallTab(
                     selected = currentTab == InstallTab.Receive,
                     label = stringResource(R.string.tv_receive_from_phone),
                     icon = Icons.Rounded.PhoneAndroid,
-                    onClick = { currentTab = InstallTab.Receive }
+                    onClick = { currentTab = InstallTab.Receive },
+                    modifier = Modifier
+                        .focusRequester(receiveTabFocus)
+                        .then(tabDownModifier),
                 )
-
-                SidebarTab(
+                HorizontalInstallTab(
                     selected = currentTab == InstallTab.DownloadUrl,
                     label = stringResource(R.string.tv_tab_download_url),
                     icon = Icons.Rounded.Link,
-                    onClick = { currentTab = InstallTab.DownloadUrl }
+                    onClick = { currentTab = InstallTab.DownloadUrl },
+                    modifier = tabDownModifier,
                 )
-
-                SidebarTab(
+                HorizontalInstallTab(
                     selected = currentTab == InstallTab.LocalFiles,
                     label = stringResource(R.string.tv_receive_local_files),
                     icon = Icons.Rounded.Folder,
-                    onClick = { currentTab = InstallTab.LocalFiles }
+                    onClick = { currentTab = InstallTab.LocalFiles },
+                    modifier = tabDownModifier,
                 )
-
-                Spacer(Modifier.weight(1f))
-
-                TvStorageCard(stats = storageStats)
             }
 
-            Spacer(Modifier.width(28.dp))
-
-            // ── Right Pane: Dynamic Content Area ─────────────────────────────────
+            // ── Full-Width Main Stage ──
             Box(
                 modifier = Modifier
-                    .weight(0.62f)
-                    .fillMaxHeight()
-                    .padding(vertical = 24.dp)
+                    .fillMaxWidth()
+                    .weight(1f),
             ) {
                 AnimatedContent(
                     targetState = currentTab,
                     transitionSpec = { fadeIn() togetherWith fadeOut() },
-                    label = "installTabTransition"
+                    label = "installTabTransition",
                 ) { tab ->
                     when (tab) {
                         InstallTab.Receive -> ReceiveContent(
@@ -249,6 +344,7 @@ fun ReceiveScreen(
                             onDisconnectClient = { viewModel.disconnect() },
                             onOpenUrlDownload = { currentTab = InstallTab.DownloadUrl },
                             onOpenQuickDrop = { showQuickDropDialog = true },
+                            quickDropFocusRequester = quickDropBtnFocus,
                             onOpenCloudPair = {
                                 viewModel.refreshCloudPairStatus()
                                 showCloudPairDialog = true
@@ -262,7 +358,7 @@ fun ReceiveScreen(
                                 receivingProgress = receivingProgress,
                                 onDownload = { url ->
                                     viewModel.downloadFromUrl(url)
-                                }
+                                },
                             )
                         }
                         InstallTab.LocalFiles -> LocalFilesContent(
@@ -278,11 +374,14 @@ fun ReceiveScreen(
                                 } else {
                                     readPerm?.let { permLauncher.launch(it) }
                                 }
-                            }
+                            },
                         )
                     }
                 }
             }
+
+            // ── Compact Bottom Storage Bar ──
+            TvCompactStorageBar(stats = storageStats)
         }
 
         // ── Install / Operation status overlay (progress · result pill) ────

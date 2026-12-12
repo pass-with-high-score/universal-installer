@@ -53,9 +53,10 @@ object UserStatsTracker {
 
     val KEY_ANNOUNCED_MILESTONES = stringSetPreferencesKey("stats_announced_milestones")
     val KEY_UNSEEN_MILESTONES = stringSetPreferencesKey("stats_unseen_milestones")
+    val KEY_MILESTONE_UNLOCK_DATES = stringSetPreferencesKey("stats_milestone_unlock_dates")
 
     // Legacy key from ReviewGate so we never undercount installs recorded before Stats existed
-    private val REVIEW_SUCCESSFUL_INSTALLS = intPreferencesKey("review_successful_installs")
+    internal val REVIEW_SUCCESSFUL_INSTALLS = intPreferencesKey("review_successful_installs")
 
     private val _milestoneEvents = MutableSharedFlow<MilestoneId>(extraBufferCapacity = 4)
     val milestoneEvents: SharedFlow<MilestoneId> = _milestoneEvents.asSharedFlow()
@@ -217,182 +218,12 @@ object UserStatsTracker {
         installHistory: List<InstallHistoryEntity>,
         uninstallLogs: List<UninstallLogEntity>,
         downloadHistory: List<DownloadHistoryEntity>,
-    ): UserStatsSummary {
-        val successEntries = installHistory.filter { it.success }
-        val failEntries = installHistory.filter { !it.success }
-
-        val reviewInstalls = prefs[REVIEW_SUCCESSFUL_INSTALLS] ?: 0
-        val totalSuccess = maxOf(prefs[KEY_SUCCESS_INSTALLS] ?: 0, successEntries.size, reviewInstalls)
-        val totalFailed = max(prefs[KEY_FAILED_INSTALLS] ?: 0, failEntries.size)
-        val totalAttempts = totalSuccess + totalFailed
-        val successRate = if (totalAttempts > 0) {
-            ((totalSuccess.toDouble() / totalAttempts.toDouble()) * 100.0).roundToInt()
-        } else {
-            100
-        }
-
-        val histNew = successEntries.count { it.operationType == null || it.operationType == "INSTALL" }
-        val histUpdate = successEntries.count { it.operationType == "UPDATE" }
-        val histDowngrade = successEntries.count { it.operationType == "DOWNGRADE" }
-
-        val newInstalls = max(prefs[KEY_NEW_INSTALLS] ?: 0, histNew)
-        val updates = max(prefs[KEY_UPDATES] ?: 0, histUpdate)
-        val downgrades = max(prefs[KEY_DOWNGRADES] ?: 0, histDowngrade)
-        val totalUninstalls = max(prefs[KEY_UNINSTALLS] ?: 0, uninstallLogs.count { it.success })
-
-        val histBytes = successEntries.sumOf { max(0L, it.fileSizeBytes) }
-        val totalBytesInstalled = max(prefs[KEY_BYTES_INSTALLED] ?: 0L, histBytes)
-        val totalBytesCleaned = prefs[KEY_BYTES_CLEANED] ?: 0L
-        val totalFilesCleaned = prefs[KEY_FILES_CLEANED] ?: 0
-
-        val histSplit = successEntries.count { isSplitFileName(it.fileName) }
-        val histSingle = successEntries.size - histSplit
-        val splitBundleCount = max(prefs[KEY_SPLIT_BUNDLE_COUNT] ?: 0, histSplit)
-        val singleApkCount = max(prefs[KEY_SINGLE_APK_COUNT] ?: 0, histSingle)
-        val obbInstallCount = prefs[KEY_OBB_INSTALL_COUNT] ?: 0
-
-        val shizukuCount = max(
-            prefs[KEY_MODE_SHIZUKU] ?: 0,
-            successEntries.count { it.installerMode == "Shizuku" },
-        )
-        val rootCount = max(
-            prefs[KEY_MODE_ROOT] ?: 0,
-            successEntries.count { it.installerMode == "Root" },
-        )
-        val dhizukuCount = max(
-            prefs[KEY_MODE_DHIZUKU] ?: 0,
-            successEntries.count { it.installerMode == "Dhizuku" },
-        )
-        val defaultCount = max(
-            prefs[KEY_MODE_DEFAULT] ?: 0,
-            successEntries.count {
-                it.installerMode == null || it.installerMode == "Default" || it.installerMode == "Manual"
-            },
-        )
-
-        val vtScans = prefs[KEY_VT_SCANS] ?: 0
-        val trackerScans = prefs[KEY_TRACKER_SCANS] ?: 0
-        val trackersDetected = prefs[KEY_TRACKERS_DETECTED] ?: 0
-
-        val unseenSet = prefs[KEY_UNSEEN_MILESTONES].orEmpty()
-        val privilegedTotal = (shizukuCount + rootCount + dhizukuCount).toLong()
-        val securityScansTotal = (vtScans + trackerScans).toLong()
-        val isProUser = prefs[SharedPrefsKeys.IS_PRO_USER] ?: false
-        val proStatusVal = if (isProUser) 1L else 0L
-        val proVtScans = if (isProUser) vtScans.toLong() else 0L
-
-        val milestones = MilestoneId.entries.map { id ->
-            val currentVal = when (id) {
-                MilestoneId.FIRST_INSTALL,
-                MilestoneId.TEN_INSTALLS,
-                MilestoneId.FIFTY_INSTALLS,
-                MilestoneId.HUNDRED_INSTALLS -> totalSuccess.toLong()
-                MilestoneId.SPLIT_BUNDLE -> splitBundleCount.toLong()
-                MilestoneId.OBB_MASTER -> obbInstallCount.toLong()
-                MilestoneId.GIGABYTE_CLUB,
-                MilestoneId.TEN_GIGABYTES -> totalBytesInstalled
-                MilestoneId.PRIVILEGED_USER -> privilegedTotal
-                MilestoneId.TIME_TRAVELER -> downgrades.toLong()
-                MilestoneId.DEBLOAT_WARRIOR -> totalUninstalls.toLong()
-                MilestoneId.SECURITY_GUARDIAN -> securityScansTotal
-                MilestoneId.PRO_SUPPORTER -> proStatusVal
-                MilestoneId.PRO_VIRUSTOTAL_GUARDIAN,
-                MilestoneId.PRO_UNLIMITED_CHAMPION -> proVtScans
-            }
-            MilestoneProgress(
-                id = id,
-                currentValue = currentVal,
-                targetValue = id.targetValue,
-                isUnlocked = currentVal >= id.targetValue,
-                isNewlyUnlocked = id.name in unseenSet,
-            )
-        }
-
-        val unlockedCount = milestones.count { it.isUnlocked }
-        val (rank, nextRank) = UserRank.forUnlockedCount(unlockedCount)
-
-        val last7Days = buildDailyStats(installHistory, days = 7)
-        val last30Days = buildDailyStats(installHistory, days = 30)
-        val busiestDay = last30Days.maxOfOrNull { it.totalCount } ?: 0
-
-        val topApps = successEntries
-            .filter { it.packageName.isNotBlank() }
-            .groupBy { it.packageName }
-            .map { (pkg, entries) ->
-                val latest = entries.maxByOrNull { it.installedAt } ?: entries.first()
-                TopAppStat(
-                    packageName = pkg,
-                    appName = latest.appName.ifBlank { pkg },
-                    iconPath = entries.firstNotNullOfOrNull { it.iconPath },
-                    totalInstalls = entries.size,
-                    updateCount = entries.count { it.operationType == "UPDATE" },
-                )
-            }
-            .sortedWith(compareByDescending<TopAppStat> { it.totalInstalls }.thenByDescending { it.updateCount })
-            .take(5)
-
-        return UserStatsSummary(
-            totalSuccessInstalls = totalSuccess,
-            totalFailedInstalls = totalFailed,
-            successRatePercent = successRate,
-            newInstallCount = newInstalls,
-            updateCount = updates,
-            downgradeCount = downgrades,
-            totalUninstalls = totalUninstalls,
-            totalDownloads = downloadHistory.size,
-            totalBytesInstalled = totalBytesInstalled,
-            totalBytesCleaned = totalBytesCleaned,
-            totalFilesCleaned = totalFilesCleaned,
-            singleApkCount = singleApkCount,
-            splitBundleCount = splitBundleCount,
-            obbInstallCount = obbInstallCount,
-            defaultModeCount = defaultCount,
-            shizukuModeCount = shizukuCount,
-            rootModeCount = rootCount,
-            dhizukuModeCount = dhizukuCount,
-            virusTotalScans = vtScans,
-            trackerScans = trackerScans,
-            trackersDetectedCount = trackersDetected,
-            last7DaysActivity = last7Days,
-            last30DaysActivity = last30Days,
-            busiestDayCount = busiestDay,
-            topUpdatedApps = topApps,
-            rank = rank,
-            nextRank = nextRank,
-            milestones = milestones,
-            unlockedCount = unlockedCount,
-            totalMilestones = MilestoneId.entries.size,
-        )
-    }
-
-    private fun buildDailyStats(
-        history: List<InstallHistoryEntity>,
-        days: Int,
-    ): List<DailyInstallStat> {
-        val cal = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        val dayFmt = SimpleDateFormat("EEE", Locale.getDefault())
-        val dateFmt = SimpleDateFormat("dd/MM", Locale.getDefault())
-
-        val dayBuckets = (days - 1 downTo 0).map { offset ->
-            val startCal = (cal.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -offset) }
-            val startMs = startCal.timeInMillis
-            val endMs = startMs + 24L * 60L * 60L * 1000L
-            val dayEntries = history.filter { it.installedAt in startMs until endMs }
-            DailyInstallStat(
-                dayLabel = dayFmt.format(Date(startMs)),
-                dateLabel = dateFmt.format(Date(startMs)),
-                epochDay = startMs / (24L * 60L * 60L * 1000L),
-                successCount = dayEntries.count { it.success },
-                failCount = dayEntries.count { !it.success },
-            )
-        }
-        return dayBuckets
-    }
+    ): UserStatsSummary = StatsSummaryBuilder.build(
+        prefs = prefs,
+        installHistory = installHistory,
+        uninstallLogs = uninstallLogs,
+        downloadHistory = downloadHistory,
+    )
 
     private suspend fun updateAndCheckMilestones(
         context: Context,
@@ -408,13 +239,11 @@ object UserStatsTracker {
         runCatching {
             context.dataStore.edit { prefs ->
                 mutator(prefs)
-                if (!isStoreUser) {
-                    prefs[KEY_UNSEEN_MILESTONES] = emptySet()
-                    prefs[SharedPrefsKeys.UNSEEN_MILESTONE_COUNT] = 0
-                    return@edit
-                }
                 val announced = prefs[KEY_ANNOUNCED_MILESTONES].orEmpty().toMutableSet()
                 val unseen = prefs[KEY_UNSEEN_MILESTONES].orEmpty().toMutableSet()
+                val unlockDates = prefs[KEY_MILESTONE_UNLOCK_DATES].orEmpty().toMutableSet()
+                val existingDatedKeys = unlockDates.map { it.substringBefore(':') }.toSet()
+                val now = System.currentTimeMillis()
 
                 val totalSuccess = max(
                     prefs[KEY_SUCCESS_INSTALLS] ?: 0,
@@ -436,6 +265,7 @@ object UserStatsTracker {
                 val proVtScans = if (isProUser) (prefs[KEY_VT_SCANS] ?: 0).toLong() else 0L
 
                 for (id in MilestoneId.entries) {
+                    if (!isStoreUser && !isProUser && id.category == MilestoneCategory.PREMIUM) continue
                     val value = when (id) {
                         MilestoneId.FIRST_INSTALL,
                         MilestoneId.TEN_INSTALLS,
@@ -456,12 +286,16 @@ object UserStatsTracker {
                     if (value >= id.targetValue && id.name !in announced) {
                         announced += id.name
                         unseen += id.name
+                        if (id.name !in existingDatedKeys) {
+                            unlockDates += "${id.name}:$now"
+                        }
                         newlyUnlocked += id
                     }
                 }
 
                 prefs[KEY_ANNOUNCED_MILESTONES] = announced
                 prefs[KEY_UNSEEN_MILESTONES] = unseen
+                prefs[KEY_MILESTONE_UNLOCK_DATES] = unlockDates
                 prefs[SharedPrefsKeys.UNSEEN_MILESTONE_COUNT] = unseen.size
                 totalUnlockedCount = announced.size
             }
@@ -470,7 +304,7 @@ object UserStatsTracker {
         }
 
         if (emitPopup) {
-            if (newlyUnlocked.isNotEmpty()) {
+            if (isStoreUser && newlyUnlocked.isNotEmpty()) {
                 app.pwhs.universalinstaller.domain.pro.ProTrialManager.checkAndGrantMilestoneTierTrials(
                     context = context,
                     unlockedCount = totalUnlockedCount,

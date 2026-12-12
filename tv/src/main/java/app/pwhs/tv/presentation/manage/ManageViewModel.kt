@@ -1,10 +1,13 @@
 package app.pwhs.tv.presentation.manage
 
 import android.app.Application
+import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.pwhs.core.data.AppRepository
 import app.pwhs.core.data.PrivilegedAppOps
+import app.pwhs.core.data.local.SharedPrefsKeys
+import app.pwhs.core.data.local.dataStore
 import app.pwhs.core.domain.InstalledApp
 import app.pwhs.core.util.RootShell
 import kotlinx.coroutines.Dispatchers
@@ -13,12 +16,20 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import app.pwhs.core.install.ApkExtractor
+import app.pwhs.core.network.apkmirror.ApkMirrorPackager
+import app.pwhs.core.network.apkmirror.ApkMirrorService
+import app.pwhs.core.network.apkmirror.ApkMirrorSubmitCoordinator
+import app.pwhs.core.network.apkmirror.ApkMirrorSubmitState
+import app.pwhs.core.network.apkmirror.ApkMirrorTarget
+import app.pwhs.core.network.SyncTokenStore
 import app.pwhs.core.telemetry.AnalyticsHelper
 import app.pwhs.core.telemetry.TelemetryEvents
+import app.pwhs.tv.BuildConfig
 
 enum class AppFilter { User, Sideloaded, System, Disabled }
 enum class SortBy { Name, Size, Date }
@@ -75,8 +86,25 @@ class ManageViewModel(application: Application) : AndroidViewModel(application) 
     private val _actionResult = MutableStateFlow<ActionResult?>(null)
     val actionResult: StateFlow<ActionResult?> = _actionResult.asStateFlow()
 
+    private val apkMirrorService = ApkMirrorService(
+        username = BuildConfig.APKMIRROR_API_USER,
+        password = BuildConfig.APKMIRROR_API_PASS,
+        appVersionName = BuildConfig.VERSION_NAME,
+    )
+    val isApkMirrorConfigured: Boolean = apkMirrorService.isConfigured()
+
+    private val _apkMirrorState = MutableStateFlow<ApkMirrorSubmitState>(ApkMirrorSubmitState.Idle)
+    val apkMirrorState: StateFlow<ApkMirrorSubmitState> = _apkMirrorState.asStateFlow()
+
+    private val _apkMirrorFullName = MutableStateFlow("")
+    val apkMirrorFullName: StateFlow<String> = _apkMirrorFullName.asStateFlow()
+
+    private val _apkMirrorEmail = MutableStateFlow("")
+    val apkMirrorEmail: StateFlow<String> = _apkMirrorEmail.asStateFlow()
+
     private var actionInFlight = false
     private var extractJob: kotlinx.coroutines.Job? = null
+    private var apkMirrorJob: kotlinx.coroutines.Job? = null
 
     val uiState: StateFlow<ManageUiState> = combine(
         listOf(
@@ -254,6 +282,83 @@ class ManageViewModel(application: Application) : AndroidViewModel(application) 
 
     fun dismissExtractResult() {
         _extractState.value = ExtractState.Idle
+    }
+
+    // ── Submit to APKMirror ────────────────────────────────────────────────
+
+    fun submitToApkMirror(app: InstalledApp) {
+        if (!isApkMirrorConfigured) return
+        if (_apkMirrorState.value is ApkMirrorSubmitState.Preparing ||
+            _apkMirrorState.value is ApkMirrorSubmitState.Checking ||
+            _apkMirrorState.value is ApkMirrorSubmitState.Uploading
+        ) return
+
+        AnalyticsHelper.logAppManagementAction("submit_apkmirror")
+        apkMirrorJob?.cancel()
+        apkMirrorJob = viewModelScope.launch {
+            val prefs = runCatching { appContext.dataStore.data.first() }.getOrNull()
+            _apkMirrorFullName.value = prefs?.get(SharedPrefsKeys.APKMIRROR_FULLNAME).orEmpty()
+            val savedEmail = prefs?.get(SharedPrefsKeys.APKMIRROR_EMAIL).orEmpty()
+            _apkMirrorEmail.value = savedEmail.ifBlank {
+                runCatching { SyncTokenStore.getBoundEmail(appContext).orEmpty() }.getOrDefault("")
+            }
+            ApkMirrorSubmitCoordinator.prepareAndCheck(
+                context = appContext,
+                service = apkMirrorService,
+                target = ApkMirrorTarget.InstalledAppTarget(
+                    packageName = app.packageName,
+                    appName = app.appName,
+                    versionName = app.versionName,
+                ),
+                onState = { _apkMirrorState.value = it },
+            )
+        }
+    }
+
+    fun confirmApkMirrorUpload(fullName: String, email: String, changes: String) {
+        val ready = _apkMirrorState.value as? ApkMirrorSubmitState.ReadyToSubmit ?: return
+        val trimmedName = fullName.trim()
+        val trimmedEmail = email.trim()
+        val trimmedChanges = changes.trim().ifBlank { null }
+
+        apkMirrorJob?.cancel()
+        apkMirrorJob = viewModelScope.launch {
+            runCatching {
+                appContext.dataStore.edit { prefs ->
+                    prefs[SharedPrefsKeys.APKMIRROR_FULLNAME] = trimmedName
+                    prefs[SharedPrefsKeys.APKMIRROR_EMAIL] = trimmedEmail
+                }
+            }
+            _apkMirrorFullName.value = trimmedName
+            _apkMirrorEmail.value = trimmedEmail
+
+            ApkMirrorSubmitCoordinator.uploadPrepared(
+                service = apkMirrorService,
+                ready = ready,
+                fullName = trimmedName,
+                email = trimmedEmail,
+                changes = trimmedChanges,
+                onState = { _apkMirrorState.value = it },
+            )
+        }
+    }
+
+    fun cancelApkMirrorSubmit() {
+        apkMirrorJob?.cancel()
+        apkMirrorJob = null
+        val current = _apkMirrorState.value
+        if (current is ApkMirrorSubmitState.ReadyToSubmit) {
+            ApkMirrorPackager.cleanup(current.tempDir)
+        }
+        _apkMirrorState.value = ApkMirrorSubmitState.Idle
+    }
+
+    fun dismissApkMirrorSubmit() {
+        val current = _apkMirrorState.value
+        if (current is ApkMirrorSubmitState.ReadyToSubmit) {
+            ApkMirrorPackager.cleanup(current.tempDir)
+        }
+        _apkMirrorState.value = ApkMirrorSubmitState.Idle
     }
 
     fun setFilter(filter: AppFilter) {

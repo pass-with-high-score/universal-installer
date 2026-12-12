@@ -1,4 +1,4 @@
-<resources>    <string name="app_name">Universal Installer</string>
+<resources>    <string name="app_name">Universal Installer TV</string>
     <string name="tv_receive_from_phone">Λήψη από τηλέφωνο</string>
     <string name="tv_receive_starting">Εκκίνηση δέκτη…</string>
     <string name="tv_receive_installing">Εγκατάσταση %s…</string>

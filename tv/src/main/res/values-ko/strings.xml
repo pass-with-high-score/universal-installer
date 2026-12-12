@@ -1,4 +1,4 @@
-<resources>    <string name="app_name">Universal Installer</string>
+<resources>    <string name="app_name">Universal Installer TV</string>
     <string name="tv_receive_from_phone">전화로 받기</string>
     <string name="tv_receive_starting">수신기 시작 중…</string>
     <string name="tv_receive_installing">%s 설치 중…</string>

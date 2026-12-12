@@ -45,6 +45,33 @@ class ApkMirrorUploadManager(
     val uploads: StateFlow<Map<String, ApkMirrorUploadJobState>> = _uploads.asStateFlow()
 
     private val runningJobs = ConcurrentHashMap<String, Job>()
+    private val knownTargets = ConcurrentHashMap<String, ApkMirrorTarget>()
+    private val openSheetKeys = ConcurrentHashMap.newKeySet<String>()
+
+    private val _pendingOpenTarget = MutableStateFlow<ApkMirrorTarget?>(null)
+    val pendingOpenTarget: StateFlow<ApkMirrorTarget?> = _pendingOpenTarget.asStateFlow()
+
+    fun onSheetOpened(targetKey: String) {
+        openSheetKeys.add(targetKey)
+    }
+
+    fun onSheetClosed(targetKey: String) {
+        openSheetKeys.remove(targetKey)
+    }
+
+    fun requestOpenSheet(targetKey: String) {
+        // Do not stack a second sheet if any APKMirror sheet is already visible,
+        // and do not reopen the form if the finished result was already dismissed.
+        if (openSheetKeys.isNotEmpty()) return
+        if (_uploads.value[targetKey] == null) return
+        knownTargets[targetKey]?.let { target ->
+            _pendingOpenTarget.value = target
+        }
+    }
+
+    fun consumePendingOpenTarget() {
+        _pendingOpenTarget.value = null
+    }
 
     fun targetKey(target: ApkMirrorTarget): String = when (target) {
         is ApkMirrorTarget.InstalledAppTarget -> "pkg:${target.packageName}"
@@ -59,21 +86,23 @@ class ApkMirrorUploadManager(
      * which deletes [tempDir] in `finally` after the upload completes or is cancelled.
      */
     fun startUpload(
-        targetKey: String,
-        appName: String,
+        target: ApkMirrorTarget,
         apkFiles: List<File>,
         tempDir: File?,
         fullName: String,
         email: String,
         changes: String?,
     ) {
+        val targetKey = targetKey(target)
+        val appName = target.appName
+        knownTargets[targetKey] = target
         runningJobs.remove(targetKey)?.cancel()
 
         val totalBytes = apkFiles.sumOf { it.length().coerceAtLeast(0L) }
         val notifId = notifier.allocateProgressId()
 
         _uploads.update { it + (targetKey to ApkMirrorUploadJobState.Running(0L, totalBytes)) }
-        notifier.notifyProgress(notifId, targetKey, appName, 0L, totalBytes)
+        notifier.notifyProgress(notifId, targetKey, target, 0L, totalBytes)
 
         val job = appScope.launch {
             try {
@@ -86,7 +115,7 @@ class ApkMirrorUploadManager(
                         _uploads.update {
                             it + (targetKey to ApkMirrorUploadJobState.Running(sent, total))
                         }
-                        notifier.notifyProgress(notifId, targetKey, appName, sent, total)
+                        notifier.notifyProgress(notifId, targetKey, target, sent, total)
                     },
                 )
 
@@ -96,12 +125,12 @@ class ApkMirrorUploadManager(
                             _uploads.update {
                                 it + (targetKey to ApkMirrorUploadJobState.Succeeded(uploadRes.message))
                             }
-                            notifier.notifySuccess(notifId, appName, uploadRes.message)
+                            notifier.notifySuccess(notifId, targetKey, target, uploadRes.message)
                         } else {
                             _uploads.update {
                                 it + (targetKey to ApkMirrorUploadJobState.Failed(uploadRes.message, uploadRes.link))
                             }
-                            notifier.notifyError(notifId, appName, uploadRes.message, uploadRes.link)
+                            notifier.notifyError(notifId, targetKey, target, uploadRes.message, uploadRes.link)
                         }
                     },
                     onFailure = { err ->
@@ -109,7 +138,7 @@ class ApkMirrorUploadManager(
                         Timber.w(err, "APKMirror background upload failed for %s", appName)
                         val msg = err.message ?: "Upload failed"
                         _uploads.update { it + (targetKey to ApkMirrorUploadJobState.Failed(msg)) }
-                        notifier.notifyError(notifId, appName, msg)
+                        notifier.notifyError(notifId, targetKey, target, msg)
                     },
                 )
             } catch (ce: CancellationException) {

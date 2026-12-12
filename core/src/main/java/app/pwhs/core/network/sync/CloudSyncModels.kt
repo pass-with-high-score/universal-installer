@@ -23,6 +23,9 @@ data class VaultMetaResponse(
     val maxProDevices: Int = 0,
     val activeProDevices: Int = 0,
     val extraDeviceSlots: Int = 0,
+    val proBoundToOtherAccount: Boolean = false,
+    val proOwnerMaskedEmail: String = "",
+    val canTransferPro: Boolean = false,
 )
 
 data class VaultSaveResponse(
@@ -48,6 +51,7 @@ data class PairingClaimResponse(
     val syncToken: String = "",
     val expiresAt: Long = 0L,
     val vaultId: String = "",
+    val linkId: String = "",
 )
 
 data class EmailOtpRequestResponse(
@@ -73,6 +77,20 @@ data class EmailOtpVerifyResponse(
     val activeProDevices: Int = 0,
     val extraDeviceSlots: Int = 0,
     val hasBackup: Boolean = false,
+    val proBoundToOtherAccount: Boolean = false,
+    val proOwnerMaskedEmail: String = "",
+    val canTransferPro: Boolean = false,
+)
+
+data class TransferProResponse(
+    val transferred: Boolean = false,
+    val email: String = "",
+    val isPro: Boolean = false,
+    val accountHasPro: Boolean = false,
+    val proTier: String = "",
+    val maxProDevices: Int = 0,
+    val activeProDevices: Int = 0,
+    val extraDeviceSlots: Int = 0,
 )
 
 data class LinkedVaultDevice(
@@ -121,6 +139,9 @@ object CloudSyncJsonParser {
             maxProDevices = json.optInt("max_pro_devices", 0),
             activeProDevices = json.optInt("active_pro_devices", 0),
             extraDeviceSlots = json.optInt("extra_device_slots", 0),
+            proBoundToOtherAccount = json.optBoolean("pro_bound_to_other_account", false),
+            proOwnerMaskedEmail = json.optSafeString("pro_owner_masked_email"),
+            canTransferPro = json.optBoolean("can_transfer_pro", false),
         )
     }
 
@@ -156,6 +177,7 @@ object CloudSyncJsonParser {
             syncToken = json.optSafeString("sync_token"),
             expiresAt = parseEpochMillis(json, "expires_at"),
             vaultId = json.optSafeString("vault_id"),
+            linkId = json.optSafeString("link_id"),
         )
     }
 
@@ -185,6 +207,22 @@ object CloudSyncJsonParser {
             activeProDevices = json.optInt("active_pro_devices", 0),
             extraDeviceSlots = json.optInt("extra_device_slots", 0),
             hasBackup = json.optBoolean("has_backup", false),
+            proBoundToOtherAccount = json.optBoolean("pro_bound_to_other_account", false),
+            proOwnerMaskedEmail = json.optSafeString("pro_owner_masked_email"),
+            canTransferPro = json.optBoolean("can_transfer_pro", false),
+        )
+    }
+
+    fun parseTransferPro(json: JSONObject): TransferProResponse {
+        return TransferProResponse(
+            transferred = json.optBoolean("transferred", false),
+            email = json.optSafeString("email"),
+            isPro = json.optBoolean("is_pro", false),
+            accountHasPro = json.optBoolean("account_has_pro", false),
+            proTier = json.optSafeString("pro_tier"),
+            maxProDevices = json.optInt("max_pro_devices", 0),
+            activeProDevices = json.optInt("active_pro_devices", 0),
+            extraDeviceSlots = json.optInt("extra_device_slots", 0),
         )
     }
 

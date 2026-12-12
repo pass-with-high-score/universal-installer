@@ -4,15 +4,21 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -20,15 +26,17 @@ import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
@@ -45,6 +53,8 @@ import app.pwhs.core.util.openUriSafely
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.ApkInfo
 import app.pwhs.universalinstaller.domain.model.VtStatus
+import app.pwhs.universalinstaller.presentation.install.components.SignatureMismatchDetailsBox
+import app.pwhs.universalinstaller.util.SignatureCertInfo
 import app.pwhs.universalinstaller.util.SignatureCheck
 import kotlinx.coroutines.launch
 
@@ -64,7 +74,11 @@ sealed interface InstallRisk {
      * The installed app is signed with a different key. Unlike the others this one cannot be
      * accepted and pushed through — Android will refuse the install until the old copy is gone.
      */
-    data class SignatureMismatch(val packageName: String) : InstallRisk
+    data class SignatureMismatch(
+        val packageName: String,
+        val installedCert: SignatureCertInfo? = null,
+        val apkCert: SignatureCertInfo? = null,
+    ) : InstallRisk
 
     /** VirusTotal flagged the APK as malicious — N engines reported a threat. */
     data class VtMalicious(val engineCount: Int, val sha256: String = "") : InstallRisk
@@ -105,7 +119,11 @@ fun detectInstallRisks(
     }
     // Only `true` counts. `null` means the check couldn't run and must not raise an alarm.
     if (apkInfo.signatureMismatch == true) {
-        risks += InstallRisk.SignatureMismatch(apkInfo.packageName)
+        risks += InstallRisk.SignatureMismatch(
+            packageName = apkInfo.packageName,
+            installedCert = apkInfo.installedSignatureInfo,
+            apkCert = apkInfo.apkSignatureInfo,
+        )
     }
     if (blockOnTrackers && apkInfo.trackers.isNotEmpty()) {
         risks += InstallRisk.TrackersDetected(apkInfo.trackers.size)
@@ -124,6 +142,7 @@ fun detectInstallRisks(
     return risks
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RiskConfirmDialog(
     risks: List<InstallRisk>,
@@ -141,29 +160,57 @@ fun RiskConfirmDialog(
     val severe = risks.any { it is InstallRisk.VtMalicious }
     val titleRes = if (severe) R.string.dialog_risk_title_severe else R.string.dialog_risk_title_warn
     val proceedRes = if (severe) R.string.dialog_risk_proceed_severe else R.string.dialog_risk_proceed_warn
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    AlertDialog(
+    ModalBottomSheet(
         onDismissRequest = onCancel,
-        // This dialog opens on top of the install dialog, which is dark and rounded too. Without
-        // a distinct container the two overlapping surfaces read as one notched shape.
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        tonalElevation = 8.dp,
-        icon = {
-            Icon(
-                imageVector = if (severe) Icons.Rounded.Security else Icons.Rounded.Warning,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(32.dp),
-            )
-        },
-        title = {
-            Text(
-                text = stringResource(titleRes),
-                color = MaterialTheme.colorScheme.error,
-            )
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 16.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    modifier = Modifier.size(40.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = if (severe) Icons.Rounded.Security else Icons.Rounded.Warning,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(titleRes),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 // Keyed: the list is mutated at runtime (resolving the mismatch removes entries),
                 // and without an identity Compose would reuse a card's slot — and its remembered
                 // activity-result launcher — for a different risk.
@@ -174,29 +221,36 @@ fun RiskConfirmDialog(
                     text = stringResource(R.string.dialog_risk_footer),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp, start = 4.dp, end = 4.dp),
+                    modifier = Modifier.padding(horizontal = 4.dp),
                 )
             }
-        },
-        // Filled for the action that carries the risk, outlined for the safe one: two flat text
-        // buttons gave equal visual weight to "back out" and "do it anyway".
-        confirmButton = {
-            Button(
-                onClick = onConfirm,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                ),
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Filled for the action that carries the risk, outlined for the safe one.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(text = stringResource(proceedRes), fontWeight = FontWeight.SemiBold)
+                OutlinedButton(
+                    onClick = onCancel,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(stringResource(R.string.dialog_cancel_btn))
+                }
+                Button(
+                    onClick = onConfirm,
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                ) {
+                    Text(text = stringResource(proceedRes), fontWeight = FontWeight.SemiBold)
+                }
             }
-        },
-        dismissButton = {
-            OutlinedButton(onClick = onCancel) {
-                Text(stringResource(R.string.dialog_cancel_btn))
-            }
-        },
-    )
+        }
+    }
 }
 
 /**
@@ -233,19 +287,28 @@ private fun RiskCard(
         color = MaterialTheme.colorScheme.errorContainer.copy(alpha = if (severe) 1f else 0.30f),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier
+                        .padding(top = 2.dp)
+                        .size(18.dp),
                 )
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = line,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            if (risk is InstallRisk.SignatureMismatch && (risk.installedCert != null || risk.apkCert != null)) {
+                Spacer(modifier = Modifier.height(8.dp))
+                SignatureMismatchDetailsBox(
+                    installedCert = risk.installedCert,
+                    apkCert = risk.apkCert,
                 )
             }
             RiskAction(risk, onExistingAppUninstalled, onPrivilegedUninstall)
@@ -307,14 +370,23 @@ private fun RiskAction(
         is InstallRisk.TrackersDetected -> return
     }
 
-    Spacer(modifier = Modifier.height(4.dp))
-    TextButton(
+    Spacer(modifier = Modifier.height(8.dp))
+    FilledTonalButton(
         onClick = onClick,
-        modifier = Modifier.padding(start = 22.dp),
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f),
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Icon(actionIcon, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(modifier = Modifier.width(6.dp))
-        Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
+        Text(
+            text = stringResource(label),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }

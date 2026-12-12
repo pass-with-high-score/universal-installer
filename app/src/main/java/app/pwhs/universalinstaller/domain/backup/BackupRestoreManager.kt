@@ -1,7 +1,10 @@
 package app.pwhs.universalinstaller.domain.backup
 
 import android.content.Context
+import androidx.biometric.BiometricManager
 import androidx.datastore.preferences.core.edit
+import com.topjohnwu.superuser.Shell
+import rikka.shizuku.Shizuku
 import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
 import app.pwhs.universalinstaller.BuildConfig
@@ -251,6 +254,17 @@ class BackupRestoreManager(
         // 1. Restore App Settings
         if (options.restoreSettings && backup.settings != null) {
             val s = backup.settings
+            val canUseBiometric = runCatching {
+                BiometricManager.from(context).canAuthenticate(
+                    BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.BIOMETRIC_WEAK,
+                ) == BiometricManager.BIOMETRIC_SUCCESS
+            }.getOrDefault(false)
+            val canUseShizuku = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
+            val canUseRoot = runCatching { Shell.isAppGrantedRoot() == true }.getOrDefault(false)
+            val canUseDhizuku = runCatching {
+                context.packageManager.getPackageInfo("com.rosan.dhizuku", 0)
+                true
+            }.getOrDefault(false)
             context.dataStore.edit { prefs ->
                 s.themeMode?.let { prefs[PreferencesKeys.THEME_MODE] = it; prefs[SharedPrefsKeys.THEME_MODE] = it }
                 s.dynamicColor?.let { prefs[PreferencesKeys.DYNAMIC_COLOR] = it; prefs[SharedPrefsKeys.DYNAMIC_COLOR] = it }
@@ -260,9 +274,9 @@ class BackupRestoreManager(
                 s.strictVirusTotalCheck?.let { prefs[PreferencesKeys.STRICT_VIRUSTOTAL_CHECK] = it; prefs[SharedPrefsKeys.STRICT_VIRUSTOTAL_CHECK] = it }
                 s.virusTotalDisabled?.let { prefs[PreferencesKeys.DISABLE_VIRUSTOTAL] = it }
                 s.securityLevel?.let { prefs[PreferencesKeys.SECURITY_LEVEL] = it; prefs[SharedPrefsKeys.SECURITY_LEVEL] = it }
-                s.useShizuku?.let { prefs[PreferencesKeys.USE_SHIZUKU] = it }
-                s.useRoot?.let { prefs[PreferencesKeys.USE_ROOT] = it }
-                s.useDhizuku?.let { prefs[PreferencesKeys.USE_DHIZUKU] = it }
+                s.useShizuku?.let { prefs[PreferencesKeys.USE_SHIZUKU] = it && canUseShizuku }
+                s.useRoot?.let { prefs[PreferencesKeys.USE_ROOT] = it && canUseRoot }
+                s.useDhizuku?.let { prefs[PreferencesKeys.USE_DHIZUKU] = it && canUseDhizuku }
                 s.useCustomAuthorizer?.let { prefs[PreferencesKeys.USE_CUSTOM_AUTHORIZER] = it }
                 s.useMicrog?.let { prefs[PreferencesKeys.USE_MICROG] = it }
                 s.customAuthorizerCommand?.let { prefs[PreferencesKeys.CUSTOM_AUTHORIZER_COMMAND] = it }
@@ -324,14 +338,13 @@ class BackupRestoreManager(
                 s.pinLockUninstall?.let { prefs[PreferencesKeys.PIN_LOCK_UNINSTALL] = it }
                 s.pinLockAppOpen?.let { prefs[PreferencesKeys.PIN_LOCK_APP_OPEN] = it }
                 s.pinLockProtectSettings?.let { prefs[PreferencesKeys.PIN_LOCK_PROTECT_SETTINGS] = it }
-                s.biometricLockInstall?.let { prefs[PreferencesKeys.BIOMETRIC_LOCK_INSTALL] = it }
-                s.biometricLockUninstall?.let { prefs[PreferencesKeys.BIOMETRIC_LOCK_UNINSTALL] = it }
+                s.biometricLockInstall?.let { prefs[PreferencesKeys.BIOMETRIC_LOCK_INSTALL] = it && canUseBiometric }
+                s.biometricLockUninstall?.let { prefs[PreferencesKeys.BIOMETRIC_LOCK_UNINSTALL] = it && canUseBiometric }
                 s.syncRequirePin?.let { prefs[PreferencesKeys.SYNC_REQUIRE_PIN] = it }
                 s.syncPinCode?.let { prefs[PreferencesKeys.SYNC_PIN_CODE] = it }
                 s.syncServerPort?.let { prefs[PreferencesKeys.SYNC_SERVER_PORT] = it }
 
-                // APK Extractor
-                s.apkExtractorOutputPath?.let { prefs[PreferencesKeys.APK_EXTRACTOR_OUTPUT_PATH] = it }
+                // APK Extractor (skip device-local SAF URI apkExtractorOutputPath on restore)
                 s.apkExtractorFilenameTemplate?.let { prefs[PreferencesKeys.APK_EXTRACTOR_FILENAME_TEMPLATE] = it }
                 s.apkExtractorSplitFormat?.let { prefs[PreferencesKeys.APK_EXTRACTOR_SPLIT_FORMAT] = it }
                 s.apkExtractorIncludeObb?.let { prefs[PreferencesKeys.APK_EXTRACTOR_INCLUDE_OBB] = it }

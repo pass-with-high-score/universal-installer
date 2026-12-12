@@ -122,9 +122,12 @@ fun ApkMirrorSubmitSheet(
         }
     }
 
-    // Clean up temp files still owned by this sheet (i.e. user dismissed before starting upload).
-    DisposableEffect(target) {
+    // Track open state to avoid stacking duplicate sheets from notification taps, and
+    // clean up temp files still owned by this sheet when dismissed before starting upload.
+    DisposableEffect(targetKey) {
+        uploadManager.onSheetOpened(targetKey)
         onDispose {
+            uploadManager.onSheetClosed(targetKey)
             ApkMirrorPackager.cleanup(ownedTempDir)
             ownedTempDir = null
         }
@@ -266,8 +269,7 @@ fun ApkMirrorSubmitSheet(
             val handoffTempDir = ownedTempDir
             ownedTempDir = null
             uploadManager.startUpload(
-                targetKey = targetKey,
-                appName = target.appName,
+                target = target,
                 apkFiles = ready.uploadableFiles,
                 tempDir = handoffTempDir,
                 fullName = fullName.trim(),

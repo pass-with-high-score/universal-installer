@@ -29,7 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -42,6 +44,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import app.pwhs.core.R as CoreR
 import app.pwhs.core.domain.InstalledApp
 import app.pwhs.tv.R
 import app.pwhs.tv.formatSize
@@ -58,6 +61,8 @@ fun AppDetailsPane(
     onClearData: (InstalledApp) -> Unit,
     onUninstall: (InstalledApp) -> Unit,
     onExtract: (InstalledApp) -> Unit,
+    showApkMirrorAction: Boolean,
+    onSubmitToApkMirror: (InstalledApp) -> Unit,
     onOpenSettings: (InstalledApp) -> Unit,
     onClearSearch: () -> Unit,
     modifier: Modifier = Modifier
@@ -82,14 +87,21 @@ fun AppDetailsPane(
                     modifier = Modifier
                         .size(64.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                        .then(
+                            if (appIcon == null) {
+                                Modifier.background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                            } else {
+                                Modifier
+                            }
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     if (appIcon != null) {
                         Image(
                             bitmap = appIcon,
                             contentDescription = null,
-                            modifier = Modifier.fillMaxSize().padding(6.dp)
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
                         )
                     } else {
                         Text(
@@ -221,6 +233,15 @@ fun AppDetailsPane(
                     }
                 }
 
+                if (showApkMirrorAction) {
+                    item {
+                        ApkMirrorActionItem(
+                            label = stringResource(R.string.tv_manage_action_submit_apkmirror),
+                            onClick = { onSubmitToApkMirror(app) },
+                        )
+                    }
+                }
+
                 item {
                     ActionItem(label = stringResource(R.string.tv_manage_action_settings)) {
                         onOpenSettings(app)
@@ -305,6 +326,53 @@ fun ActionItem(
                 text = label,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun ApkMirrorActionItem(
+    label: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(12.dp)
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(56.dp),
+        scale = app.pwhs.tv.TvNoScale,
+        shape = ClickableSurfaceDefaults.shape(shape),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = ApkMirrorOrange.copy(alpha = 0.14f),
+            focusedContainerColor = ApkMirrorOrange,
+            contentColor = ApkMirrorOrange,
+            focusedContentColor = androidx.compose.ui.graphics.Color.White,
+        ),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Image(
+                painter = painterResource(CoreR.drawable.ic_apkmirror),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(22.dp)
+                    .clip(RoundedCornerShape(6.dp)),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

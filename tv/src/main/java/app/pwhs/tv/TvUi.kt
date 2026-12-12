@@ -2,6 +2,11 @@ package app.pwhs.tv
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.Drawable
+import android.os.Build
 import android.util.DisplayMetrics
 import android.util.LruCache
 import android.view.KeyEvent
@@ -129,7 +134,7 @@ fun rememberAppIcon(packageName: String, sizePx: Int = 128): ImageBitmap? {
                 } else {
                     pm.getApplicationIcon(appInfo)
                 }
-                drawable?.toBitmap(sizePx, sizePx)?.asImageBitmap()
+                drawable?.toFullBleedBitmap(sizePx)?.asImageBitmap()
             }.getOrNull()
         }
         if (loaded != null) {
@@ -138,4 +143,27 @@ fun rememberAppIcon(packageName: String, sizePx: Int = 128): ImageBitmap? {
         value = loaded
     }
     return icon
+}
+
+/**
+ * Renders an app icon full-bleed to [sizePx]×[sizePx] so it fills rounded icon containers cleanly
+ * without an extra adaptive-icon mask gap.
+ */
+private fun Drawable.toFullBleedBitmap(sizePx: Int): Bitmap {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && this is AdaptiveIconDrawable) {
+        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        // Adaptive icon layers are 108dp with a 72dp visible viewport (18dp bleed on each side = 25% of viewport).
+        val inset = sizePx / 4
+        background?.let { bg ->
+            bg.setBounds(-inset, -inset, sizePx + inset, sizePx + inset)
+            bg.draw(canvas)
+        }
+        foreground?.let { fg ->
+            fg.setBounds(-inset, -inset, sizePx + inset, sizePx + inset)
+            fg.draw(canvas)
+        }
+        return bitmap
+    }
+    return toBitmap(sizePx, sizePx)
 }

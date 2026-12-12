@@ -166,6 +166,12 @@ private fun UpdateDiffBody(
                     color = sigTint,
                 )
             }
+            if (sigMismatch && (apkInfo.installedSignatureInfo != null || apkInfo.apkSignatureInfo != null)) {
+                SignatureMismatchDetailsBox(
+                    installedCert = apkInfo.installedSignatureInfo,
+                    apkCert = apkInfo.apkSignatureInfo,
+                )
+            }
         }
 
         // 2. Added Permissions Diff

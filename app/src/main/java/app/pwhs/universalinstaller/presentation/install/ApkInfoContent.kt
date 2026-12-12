@@ -64,6 +64,8 @@ import app.pwhs.universalinstaller.presentation.apkmirror.ApkMirrorContributeCar
 import app.pwhs.universalinstaller.presentation.composable.InstallerModeBadge
 import app.pwhs.universalinstaller.presentation.install.components.AbiIncompatibleBanner
 import app.pwhs.universalinstaller.presentation.install.components.AbisCard
+import app.pwhs.universalinstaller.presentation.install.components.ApkDetailSection
+import app.pwhs.universalinstaller.presentation.install.components.ApkInfoDetailSectionBar
 import app.pwhs.universalinstaller.presentation.install.components.ApkInfoHeader
 import app.pwhs.universalinstaller.presentation.install.components.ApkInfoChipsRow
 import app.pwhs.universalinstaller.presentation.install.components.ApkInfoFooter
@@ -122,6 +124,7 @@ internal fun ApkInfoContent(
     val uriHandler = LocalUriHandler.current
     val currentMappingProfileId = appProfileMapping[apkInfo.packageName]
     var isExpanded by rememberSaveable { mutableStateOf(!startCompact) }
+    var selectedSection by rememberSaveable { mutableStateOf(ApkDetailSection.INFO) }
     var showTrackersDialog by rememberSaveable { mutableStateOf(false) }
     var showAbiWarningDialog by rememberSaveable { mutableStateOf(false) }
     var showSupportSheet by rememberSaveable { mutableStateOf(false) }
@@ -154,133 +157,190 @@ internal fun ApkInfoContent(
         apkInfo.versionCode < apkInfo.installedVersionCode
 
     Column(modifier = Modifier.fillMaxWidth()) {
+        // Engine badge pinned cleanly at top-left of the sheet.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 8.dp),
+            horizontalArrangement = Arrangement.Start,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            InstallerModeBadge()
+        }
+
+        // Pinned top header + section action chips when expanded so users toggle
+        // only the detail lens they want instead of scrolling through 10+ stacked cards.
+        if (isExpanded) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                ApkInfoHeader(
+                    apkInfo = apkInfo,
+                    icon = iconBitmap,
+                    isExpanded = false,
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            ApkInfoDetailSectionBar(
+                apkInfo = apkInfo,
+                vtDisabled = vtDisabled,
+                selected = selectedSection,
+                onSelect = { selectedSection = it },
+            )
+            Spacer(Modifier.height(8.dp))
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
-                .padding(top = 8.dp),
+                .padding(top = if (isExpanded) 4.dp else 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            ApkInfoHeader(
-                apkInfo = apkInfo,
-                icon = iconBitmap,
-                isExpanded = isExpanded,
-            )
-
-            Spacer(Modifier.height(16.dp))
-            InstallerModeBadge()
-            Spacer(Modifier.height(16.dp))
-
-            ApkInfoChipsRow(
-                apkInfo = apkInfo,
-                isExpanded = isExpanded,
-                isDowngrade = isDowngrade,
-                vtDisabled = vtDisabled,
-                onCheckVirusTotal = onCheckVirusTotal,
-                onShowTrackers = { showTrackersDialog = true },
-                onExpand = { isExpanded = true },
-                onOpenSettings = { showQuotaUnlockDialog = true },
-                onOpenDetail = { showVtDetailSheet = true },
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            if (!vtDisabled) {
-                Spacer(Modifier.height(12.dp))
-                VirusTotalInstallPrompt(
+            if (!isExpanded) {
+                ApkInfoHeader(
                     apkInfo = apkInfo,
-                    onScan = onCheckVirusTotal,
-                    onOpenScanProgress = {
-                        scanSheetPendingInstall = false
-                        showScanProgressSheet = true
+                    icon = iconBitmap,
+                    isExpanded = false,
+                )
+
+                Spacer(Modifier.height(14.dp))
+
+                ApkInfoChipsRow(
+                    apkInfo = apkInfo,
+                    isExpanded = false,
+                    isDowngrade = isDowngrade,
+                    vtDisabled = vtDisabled,
+                    onCheckVirusTotal = onCheckVirusTotal,
+                    onShowTrackers = { showTrackersDialog = true },
+                    onExpandSection = { section ->
+                        selectedSection = section
+                        isExpanded = true
                     },
-                )
-                val sigIntel = apkInfo.vtResult?.signatureIntel ?: apkInfo.vtResult?.report?.signatureIntel
-                if (sigIntel != null && sigIntel.status != SignatureStatus.UNKNOWN &&
-                    (!isExpanded || sigIntel.status == SignatureStatus.CRITICAL_IMPERSONATION)
-                ) {
-                    Spacer(Modifier.height(8.dp))
-                    SignatureIntelBadge(signatureIntel = sigIntel)
-                }
-            }
-
-            TrackerScanCard(
-                apkInfo = apkInfo,
-                onShowTrackers = { showTrackersDialog = true },
-                modifier = Modifier.padding(top = 8.dp),
-            )
-
-            if (isExpanded) {
-                if (apkInfo.isUpdateInstalled) {
-                    Spacer(Modifier.height(16.dp))
-                    UpdateDiffCard(apkInfo = apkInfo)
-                }
-
-                Spacer(Modifier.height(16.dp))
-
-                InstallTargetCard(
-                    allUsers = allUsers,
-                    selectedUserId = selectedUserId,
-                    onToggleAllUsers = onToggleAllUsers,
-                    onSelectUserId = onSelectUserId,
+                    onOpenSettings = { showQuotaUnlockDialog = true },
+                    onOpenDetail = { showVtDetailSheet = true },
+                    modifier = Modifier.fillMaxWidth(),
                 )
 
-                Spacer(Modifier.height(16.dp))
-
-                ProfilePickerCard(
-                    profiles = profiles,
-                    currentMappingProfileId = currentMappingProfileId,
-                    onProfileSelected = onProfileSelected,
-                    onMappingToggle = { profileId ->
-                        onMappingChanged(apkInfo.packageName, profileId)
-                    },
-                )
-
-                Spacer(Modifier.height(16.dp))
-                ObbAttachCard(
-                    attached = attachedObbFiles,
-                    onAttach = onAttachObb,
-                    onRemove = onRemoveObb,
-                )
-                Spacer(Modifier.height(16.dp))
-                DetailsCard(apkInfo = apkInfo)
-                if (onSubmitToApkMirror != null && apkInfo.vtResult?.status != VtStatus.MALICIOUS) {
+                if (!vtDisabled) {
                     Spacer(Modifier.height(12.dp))
-                    ApkMirrorContributeCard(onClick = onSubmitToApkMirror)
-                }
-                if (apkInfo.splitEntries.size > 1) {
-                    Spacer(Modifier.height(16.dp))
-                    SplitsCard(
-                        splits = apkInfo.splitEntries,
-                        onToggle = onToggleSplit,
-                        onMergeSplits = onMergeSplits,
+                    VirusTotalInstallPrompt(
+                        apkInfo = apkInfo,
+                        onScan = onCheckVirusTotal,
+                        onOpenScanProgress = {
+                            scanSheetPendingInstall = false
+                            showScanProgressSheet = true
+                        },
                     )
+                    val sigIntel = apkInfo.vtResult?.signatureIntel ?: apkInfo.vtResult?.report?.signatureIntel
+                    if (sigIntel != null && sigIntel.status != SignatureStatus.UNKNOWN) {
+                        Spacer(Modifier.height(8.dp))
+                        SignatureIntelBadge(signatureIntel = sigIntel)
+                    }
                 }
-                if (apkInfo.supportedAbis.isNotEmpty()) {
-                    Spacer(Modifier.height(16.dp))
-                    AbisCard(abis = apkInfo.supportedAbis)
-                }
-                Spacer(Modifier.height(16.dp))
-                if (!vtDisabled) VirusTotalCard(
-                    vt = apkInfo.vtResult,
-                    fileSizeBytes = apkInfo.fileSizeBytes,
-                    sha256 = apkInfo.sha256,
-                    packageName = apkInfo.packageName,
-                    appName = apkInfo.appName,
-                    onCheck = onCheckVirusTotal,
-                    onOpenSettings = { showVtKeyDialog = true },
-                    onGetKey = { uriHandler.openUri("https://www.virustotal.com/gui/my-apikey") },
-                    onUpgradeProClick = onUpgradeProClick,
-                    onOpenLink = {
-                        if (apkInfo.vtResult?.status in setOf(VtStatus.CLEAN, VtStatus.MALICIOUS, VtStatus.SUSPICIOUS)) {
-                            showVtDetailSheet = true
-                        }
-                    },
+
+                TrackerScanCard(
+                    apkInfo = apkInfo,
+                    onShowTrackers = { showTrackersDialog = true },
+                    modifier = Modifier.padding(top = 8.dp),
                 )
-                if (apkInfo.permissions.isNotEmpty()) {
-                    Spacer(Modifier.height(16.dp))
-                    PermissionsCard(permissions = apkInfo.permissions)
+            } else {
+                when (selectedSection) {
+                    ApkDetailSection.INFO -> {
+                        if (apkInfo.isUpdateInstalled) {
+                            UpdateDiffCard(apkInfo = apkInfo)
+                            Spacer(Modifier.height(12.dp))
+                        }
+                        DetailsCard(apkInfo = apkInfo)
+                        if (apkInfo.supportedAbis.isNotEmpty()) {
+                            Spacer(Modifier.height(12.dp))
+                            AbisCard(abis = apkInfo.supportedAbis)
+                        }
+                        if (onSubmitToApkMirror != null && apkInfo.vtResult?.status != VtStatus.MALICIOUS) {
+                            Spacer(Modifier.height(12.dp))
+                            ApkMirrorContributeCard(onClick = onSubmitToApkMirror)
+                        }
+                    }
+
+                    ApkDetailSection.SECURITY -> {
+                        if (!vtDisabled) {
+                            val sigIntel = apkInfo.vtResult?.signatureIntel ?: apkInfo.vtResult?.report?.signatureIntel
+                            if (sigIntel != null && sigIntel.status != SignatureStatus.UNKNOWN) {
+                                SignatureIntelBadge(signatureIntel = sigIntel)
+                                Spacer(Modifier.height(12.dp))
+                            }
+                            VirusTotalCard(
+                                vt = apkInfo.vtResult,
+                                fileSizeBytes = apkInfo.fileSizeBytes,
+                                sha256 = apkInfo.sha256,
+                                packageName = apkInfo.packageName,
+                                appName = apkInfo.appName,
+                                onCheck = onCheckVirusTotal,
+                                onOpenSettings = { showVtKeyDialog = true },
+                                onGetKey = { uriHandler.openUri("https://www.virustotal.com/gui/my-apikey") },
+                                onUpgradeProClick = onUpgradeProClick,
+                                onOpenLink = {
+                                    if (apkInfo.vtResult?.status in setOf(VtStatus.CLEAN, VtStatus.MALICIOUS, VtStatus.SUSPICIOUS)) {
+                                        showVtDetailSheet = true
+                                    }
+                                },
+                            )
+                            Spacer(Modifier.height(12.dp))
+                        }
+                        TrackerScanCard(
+                            apkInfo = apkInfo,
+                            onShowTrackers = { showTrackersDialog = true },
+                        )
+                    }
+
+                    ApkDetailSection.SPLITS_OBB -> {
+                        if (apkInfo.splitEntries.size > 1) {
+                            SplitsCard(
+                                splits = apkInfo.splitEntries,
+                                onToggle = onToggleSplit,
+                                onMergeSplits = onMergeSplits,
+                            )
+                            Spacer(Modifier.height(12.dp))
+                        }
+                        ObbAttachCard(
+                            attached = attachedObbFiles,
+                            onAttach = onAttachObb,
+                            onRemove = onRemoveObb,
+                        )
+                    }
+
+                    ApkDetailSection.PERMISSIONS -> {
+                        if (apkInfo.permissions.isNotEmpty()) {
+                            PermissionsCard(
+                                permissions = apkInfo.permissions,
+                                defaultExpanded = true,
+                            )
+                        }
+                    }
+
+                    ApkDetailSection.OPTIONS -> {
+                        InstallTargetCard(
+                            allUsers = allUsers,
+                            selectedUserId = selectedUserId,
+                            onToggleAllUsers = onToggleAllUsers,
+                            onSelectUserId = onSelectUserId,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        ProfilePickerCard(
+                            profiles = profiles,
+                            currentMappingProfileId = currentMappingProfileId,
+                            onProfileSelected = onProfileSelected,
+                            onMappingToggle = { profileId ->
+                                onMappingChanged(apkInfo.packageName, profileId)
+                            },
+                        )
+                    }
                 }
             }
 

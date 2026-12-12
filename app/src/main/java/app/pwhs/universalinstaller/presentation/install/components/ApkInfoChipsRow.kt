@@ -40,7 +40,7 @@ fun ApkInfoChipsRow(
     vtDisabled: Boolean = false,
     onCheckVirusTotal: () -> Unit,
     onShowTrackers: () -> Unit,
-    onExpand: () -> Unit,
+    onExpandSection: (ApkDetailSection) -> Unit,
     onOpenSettings: () -> Unit = {},
     onOpenDetail: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -66,11 +66,12 @@ fun ApkInfoChipsRow(
                 },
                 containerColor = MaterialTheme.colorScheme.errorContainer,
                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                onClick = { onExpandSection(ApkDetailSection.INFO) },
             )
         }
         UpdateDiffStatusChip(
             apkInfo = apkInfo,
-            onClick = onExpand,
+            onClick = { onExpandSection(ApkDetailSection.INFO) },
         )
         if (apkInfo.isAbiIncompatible) {
             InfoChip(
@@ -85,6 +86,7 @@ fun ApkInfoChipsRow(
                 },
                 containerColor = MaterialTheme.colorScheme.errorContainer,
                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                onClick = { onExpandSection(ApkDetailSection.INFO) },
             )
         }
         if (apkInfo.isAndroidAutoSupported) {
@@ -100,6 +102,7 @@ fun ApkInfoChipsRow(
                 },
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                onClick = { onExpandSection(ApkDetailSection.INFO) },
             )
         }
         if (apkInfo.isRootRequested) {
@@ -115,6 +118,11 @@ fun ApkInfoChipsRow(
                 },
                 containerColor = MaterialTheme.colorScheme.errorContainer,
                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                onClick = {
+                    onExpandSection(
+                        if (apkInfo.permissions.isNotEmpty()) ApkDetailSection.PERMISSIONS else ApkDetailSection.INFO,
+                    )
+                },
             )
         }
         if (apkInfo.isShizukuRequested) {
@@ -130,6 +138,11 @@ fun ApkInfoChipsRow(
                 },
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                onClick = {
+                    onExpandSection(
+                        if (apkInfo.permissions.isNotEmpty()) ApkDetailSection.PERMISSIONS else ApkDetailSection.INFO,
+                    )
+                },
             )
         }
         if (apkInfo.fileSizeBytes > 0) {
@@ -143,7 +156,7 @@ fun ApkInfoChipsRow(
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 },
-                onClick = onExpand,
+                onClick = { onExpandSection(ApkDetailSection.INFO) },
             )
         }
         if (apkInfo.targetSdkVersion > 0) {
@@ -157,7 +170,7 @@ fun ApkInfoChipsRow(
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 },
-                onClick = onExpand,
+                onClick = { onExpandSection(ApkDetailSection.INFO) },
             )
         }
         if (!apkInfo.isAbiIncompatible) {
@@ -176,7 +189,7 @@ fun ApkInfoChipsRow(
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 },
-                onClick = onExpand,
+                onClick = { onExpandSection(ApkDetailSection.INFO) },
             )
         }
         if (apkInfo.permissions.isNotEmpty()) {
@@ -190,7 +203,7 @@ fun ApkInfoChipsRow(
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 },
-                onClick = onExpand,
+                onClick = { onExpandSection(ApkDetailSection.PERMISSIONS) },
             )
         }
         if (isExpanded && apkInfo.versionName.isNotBlank()) {
@@ -207,13 +220,13 @@ fun ApkInfoChipsRow(
             }
             InfoChip(
                 label = splitLabel,
-                onClick = onExpand,
+                onClick = { onExpandSection(ApkDetailSection.SPLITS_OBB) },
             )
         }
         if (apkInfo.obbFileNames.isNotEmpty()) {
             InfoChip(
                 label = "OBB: ${apkInfo.obbFileNames.size}",
-                onClick = onExpand,
+                onClick = { onExpandSection(ApkDetailSection.SPLITS_OBB) },
             )
         }
     }

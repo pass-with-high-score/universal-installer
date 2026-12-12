@@ -32,6 +32,17 @@ android {
         }
     }
 
+    val localProps = Properties().apply {
+        val f = rootProject.file("local.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+
+    fun secretProp(key: String): String =
+        (System.getenv(key) ?: localProps.getProperty(key) ?: "")
+            .trim()
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+
     defaultConfig {
         // Must match the phone app: the Wearable Data Layer only routes a channel to the app with
         // the same package name and signing certificate on the other node.
@@ -40,6 +51,9 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1043
         versionName = "2.0.1"
+
+        buildConfigField("String", "APKMIRROR_API_USER", "\"${secretProp("APKMIRROR_API_USER")}\"")
+        buildConfigField("String", "APKMIRROR_API_PASS", "\"${secretProp("APKMIRROR_API_PASS")}\"")
     }
 
     // Same keystore as :app — a matching package name is not enough, the certificates must match too.
@@ -89,6 +103,7 @@ android {
     useLibrary("wear-sdk")
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

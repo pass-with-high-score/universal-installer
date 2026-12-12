@@ -259,6 +259,8 @@ object InstallApkSplitsHelper {
         var minSdk = 0
         var targetSdk = 0
         var signatureMismatch: Boolean? = null
+        var apkSignatureInfo: app.pwhs.universalinstaller.util.SignatureCertInfo? = null
+        var installedSignatureInfo: app.pwhs.universalinstaller.util.SignatureCertInfo? = null
         var certSha256 = ""
         var isAndroidAutoSupported = false
         var isWearOsSupported = false
@@ -317,6 +319,10 @@ object InstallApkSplitsHelper {
                 targetSdk = packageInfo.applicationInfo?.targetSdkVersion ?: 0
                 signatureMismatch = SignatureCheck.isMismatch(context, packageInfo.packageName, packageInfo)
                 certSha256 = SignatureCheck.extractCertSha256(packageInfo)
+                apkSignatureInfo = SignatureCheck.extractCertInfo(packageInfo)
+                if (signatureMismatch == true) {
+                    installedSignatureInfo = SignatureCheck.extractInstalledCertInfo(context, packageInfo.packageName)
+                }
 
                 val metaData = packageInfo.applicationInfo?.metaData
                 val hasCarMeta = metaData?.containsKey("com.google.android.gms.car.application") == true ||
@@ -399,6 +405,8 @@ object InstallApkSplitsHelper {
             certSha256 = certSha256,
             splitEntries = splitEntries,
             signatureMismatch = signatureMismatch,
+            apkSignatureInfo = apkSignatureInfo,
+            installedSignatureInfo = installedSignatureInfo,
             isBlocked = isBlocked,
             isAndroidAutoSupported = isAndroidAutoSupported,
             isWearOsSupported = isWearOsSupported,

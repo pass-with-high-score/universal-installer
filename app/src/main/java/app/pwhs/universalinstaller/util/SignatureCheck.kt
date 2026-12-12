@@ -5,6 +5,27 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import timber.log.Timber
+import java.io.ByteArrayInputStream
+import java.security.MessageDigest
+import java.security.cert.CertificateFactory
+import java.security.cert.X509Certificate
+
+data class SignatureCertInfo(
+    val subject: String,
+    val issuer: String,
+    val sha256: String,
+    val sha1: String,
+    val algorithm: String,
+    val validFromMs: Long,
+    val validUntilMs: Long,
+) {
+    /** Formatted colon-separated uppercase SHA-256 fingerprint (e.g. `AB:CD:EF:...`). */
+    val formattedSha256: String
+        get() = sha256.uppercase().chunked(2).joinToString(":")
+
+    val formattedSha1: String
+        get() = sha1.uppercase().chunked(2).joinToString(":")
+}
 
 /**
  * Answers whether an APK can update the copy already installed, or whether Android will reject it
@@ -76,19 +97,70 @@ object SignatureCheck {
     /** Computes the lowercase hex SHA-256 hash of the first signing certificate in [archive]. */
     fun extractCertSha256(archive: PackageInfo?): String {
         return try {
-            val signers = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                archive?.signingInfo?.apkContentsSigners
-            } else {
-                @Suppress("DEPRECATION")
-                archive?.signatures
-            }
-            val rawCert = signers?.firstOrNull()?.toByteArray() ?: return ""
-            val digest = java.security.MessageDigest.getInstance("SHA-256")
-            digest.digest(rawCert).joinToString("") { "%02x".format(it) }
+            val rawCert = firstSignerBytes(archive) ?: return ""
+            MessageDigest.getInstance("SHA-256")
+                .digest(rawCert)
+                .joinToString("") { "%02x".format(it) }
         } catch (e: Exception) {
             Timber.w(e, "Could not extract cert SHA-256")
             ""
         }
+    }
+
+    /** Parses detailed X.509 metadata from the first signing certificate of [archive]. */
+    fun extractCertInfo(archive: PackageInfo?): SignatureCertInfo? {
+        return try {
+            val rawCert = firstSignerBytes(archive) ?: return null
+            val factory = CertificateFactory.getInstance("X.509")
+            val x509 = factory.generateCertificate(ByteArrayInputStream(rawCert)) as? X509Certificate
+                ?: return null
+            val sha256 = MessageDigest.getInstance("SHA-256")
+                .digest(rawCert)
+                .joinToString("") { "%02x".format(it) }
+            val sha1 = MessageDigest.getInstance("SHA-1")
+                .digest(rawCert)
+                .joinToString("") { "%02x".format(it) }
+            SignatureCertInfo(
+                subject = x509.subjectX500Principal?.name.orEmpty(),
+                issuer = x509.issuerX500Principal?.name.orEmpty(),
+                sha256 = sha256,
+                sha1 = sha1,
+                algorithm = x509.sigAlgName.orEmpty(),
+                validFromMs = x509.notBefore?.time ?: 0L,
+                validUntilMs = x509.notAfter?.time ?: 0L,
+            )
+        } catch (e: Exception) {
+            Timber.w(e, "Could not parse X.509 certificate info")
+            null
+        }
+    }
+
+    /** Extracts X.509 certificate metadata for the currently installed [packageName], if present. */
+    fun extractInstalledCertInfo(context: Context, packageName: String): SignatureCertInfo? {
+        if (packageName.isBlank()) return null
+        return try {
+            val pm = context.packageManager
+            val pkgInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(archiveFlag.toLong()))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getPackageInfo(packageName, archiveFlag)
+            }
+            extractCertInfo(pkgInfo)
+        } catch (e: Exception) {
+            Timber.w(e, "Could not extract installed cert info for $packageName")
+            null
+        }
+    }
+
+    private fun firstSignerBytes(archive: PackageInfo?): ByteArray? {
+        val signers = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            archive?.signingInfo?.apkContentsSigners
+        } else {
+            @Suppress("DEPRECATION")
+            archive?.signatures
+        }
+        return signers?.firstOrNull()?.toByteArray()
     }
 
     private fun isInstalled(pm: PackageManager, packageName: String): Boolean = try {

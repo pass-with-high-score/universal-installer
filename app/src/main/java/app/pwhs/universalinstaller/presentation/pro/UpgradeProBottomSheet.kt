@@ -25,12 +25,16 @@ import app.pwhs.core.billing.BillingManager
 import app.pwhs.core.billing.BillingPurchaseResult
 import app.pwhs.core.billing.ProEntitlement
 import app.pwhs.core.billing.ProProductType
+import app.pwhs.core.data.local.SharedPrefsKeys
+import app.pwhs.core.data.local.dataStore
 import app.pwhs.core.util.openUriSafely
 import app.pwhs.core.telemetry.AnalyticsHelper
 import app.pwhs.universalinstaller.presentation.pro.components.PaywallContent
+import app.pwhs.universalinstaller.presentation.pro.components.ProBoundOtherAccountView
 import app.pwhs.universalinstaller.presentation.pro.components.ProCelebrationContent
 import app.pwhs.universalinstaller.presentation.pro.components.ProIssueDialog
 import app.pwhs.universalinstaller.presentation.pro.components.ProSupporterView
+import app.pwhs.universalinstaller.presentation.setting.backup.CloudSyncActivity
 
 private const val SUPPORT_COMMUNITY_URL = "https://t.me/blockads_android_chat"
 private const val GOOGLE_PLAY_SUBS_URL = "https://play.google.com/store/account/subscriptions"
@@ -70,6 +74,13 @@ internal fun ProPaywallFlow(
     val proEntitlement by billingManager.proEntitlement.collectAsState()
     val yearlyPrice by billingManager.yearlyPrice.collectAsState()
     val lifetimePrice by billingManager.lifetimePrice.collectAsState()
+    val storedPrefs by context.dataStore.data.collectAsState(initial = null)
+    val syncEmail = storedPrefs?.get(SharedPrefsKeys.SYNC_EMAIL)?.trim().orEmpty()
+    val isSignedIn = !storedPrefs?.get(SharedPrefsKeys.SYNC_TOKEN).isNullOrBlank()
+    val isPlayPro = storedPrefs?.get(SharedPrefsKeys.IS_PLAY_PRO) == true
+    val isEmailPro = storedPrefs?.get(SharedPrefsKeys.IS_EMAIL_PRO) == true
+    val proBoundOwnerEmail = storedPrefs?.get(SharedPrefsKeys.PRO_BOUND_OWNER_EMAIL)?.trim()
+    val isPlayProBoundToOtherAccount = isSignedIn && !isEmailPro && (isPlayPro || !proBoundOwnerEmail.isNullOrBlank())
 
     var justPurchased by remember { mutableStateOf(false) }
     var selectedPlan by remember { mutableStateOf(ProProductType.LIFETIME) }
@@ -119,6 +130,7 @@ internal fun ProPaywallFlow(
         targetState = when {
             justPurchased -> SheetContentState.CELEBRATION
             proEntitlement is ProEntitlement.Purchased -> SheetContentState.ALREADY_PRO
+            isPlayProBoundToOtherAccount -> SheetContentState.BOUND_TO_OTHER_ACCOUNT
             else -> SheetContentState.PAYWALL
         },
         label = "PaywallStateTransition",
@@ -132,6 +144,22 @@ internal fun ProPaywallFlow(
                 ProSupporterView(
                     planType = (proEntitlement as? ProEntitlement.Purchased)?.planType,
                     onManageSubscriptions = { uriHandler.openUriSafely(context, GOOGLE_PLAY_SUBS_URL) },
+                    onManageCloudSync = {
+                        onDismissRequest()
+                        context.startActivity(Intent(context, CloudSyncActivity::class.java))
+                    },
+                    onDismiss = onDismissRequest,
+                )
+            }
+
+            SheetContentState.BOUND_TO_OTHER_ACCOUNT -> {
+                ProBoundOtherAccountView(
+                    currentEmail = syncEmail,
+                    ownerMaskedEmail = proBoundOwnerEmail,
+                    onOpenCloudSync = {
+                        onDismissRequest()
+                        context.startActivity(Intent(context, CloudSyncActivity::class.java))
+                    },
                     onDismiss = onDismissRequest,
                 )
             }
@@ -188,4 +216,5 @@ private enum class SheetContentState {
     PAYWALL,
     CELEBRATION,
     ALREADY_PRO,
+    BOUND_TO_OTHER_ACCOUNT,
 }

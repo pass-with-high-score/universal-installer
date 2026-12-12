@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.CloudSync
@@ -35,14 +36,14 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -63,6 +64,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.pwhs.core.billing.BillingManager
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.backup.CloudVaultMetaUi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import org.koin.compose.koinInject
 import java.time.Instant
 import java.time.ZoneId
@@ -71,14 +74,13 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CloudSyncBottomSheet(
-    onDismiss: () -> Unit,
+fun CloudSyncScreen(
+    onBack: () -> Unit,
     onUpgradePro: () -> Unit,
     cloudViewModel: CloudSyncViewModel = viewModel(),
     billingManager: BillingManager = koinInject(),
 ) {
     val context = LocalContext.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val state by cloudViewModel.uiState.collectAsState()
     val isBillingAvailable by billingManager.isBillingAvailable.collectAsState()
     var showPassphrase by remember { mutableStateOf(false) }
@@ -89,6 +91,14 @@ fun CloudSyncBottomSheet(
         cloudViewModel.refreshAccessAndVault()
     }
 
+    LaunchedEffect(state.isSignedIn) {
+        if (!state.isSignedIn) return@LaunchedEffect
+        while (isActive) {
+            delay(5_000L)
+            cloudViewModel.pollLinkedDevicesQuietly()
+        }
+    }
+
     LaunchedEffect(state.statusMessage) {
         state.statusMessage?.let { msg ->
             Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
@@ -96,34 +106,46 @@ fun CloudSyncBottomSheet(
         }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-    ) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CloudSync,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.cloud_vault_sheet_title),
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = null,
+                        )
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(innerPadding)
                 .padding(horizontal = 20.dp)
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 32.dp),
+                .padding(top = 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.CloudSync,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(26.dp),
-                )
-                Text(
-                    text = stringResource(R.string.cloud_vault_sheet_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
 
             if (!state.isSignedIn) {
                 CloudSyncEmailAuthSection(
@@ -156,6 +178,13 @@ fun CloudSyncBottomSheet(
                     maxProDevices = state.maxProDevices,
                     isSigningOut = state.isSigningOut,
                     onSignOut = cloudViewModel::signOut,
+                )
+
+                CloudSyncAccountSwitchBanners(
+                    state = state,
+                    onRestoreNow = { cloudViewModel.restoreFromCloudVault() },
+                    onDismissSwitchPrompt = cloudViewModel::dismissAccountSwitchRestorePrompt,
+                    onConfirmTransferPro = cloudViewModel::transferProToCurrentAccount,
                 )
 
                 if (state.accountHasPro && state.proDeviceLimitReached && state.maxProDevices > 0) {
@@ -296,12 +325,14 @@ fun CloudSyncBottomSheet(
                             )
                         }
 
-                        CloudSyncTvPairingCodeSection(
-                            activePairingCode = state.activePairingCode,
-                            remainingSeconds = state.pairingRemainingSeconds,
-                            isCreatingCode = state.isCreatingPairingCode,
-                            onGenerateCode = cloudViewModel::generatePairingCode,
-                        )
+                        if (state.accountHasPro) {
+                            CloudSyncTvPairingCodeSection(
+                                activePairingCode = state.activePairingCode,
+                                remainingSeconds = state.pairingRemainingSeconds,
+                                isCreatingCode = state.isCreatingPairingCode,
+                                onGenerateCode = cloudViewModel::generatePairingCode,
+                            )
+                        }
                     }
                 }
             }
@@ -331,6 +362,8 @@ fun CloudSyncBottomSheet(
                     }
                 }
             }
+
+            CloudSyncSupportCard()
         }
     }
 

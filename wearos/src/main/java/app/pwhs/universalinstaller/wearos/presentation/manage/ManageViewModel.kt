@@ -7,7 +7,13 @@ import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.pwhs.core.domain.InstalledApp
+import app.pwhs.core.network.apkmirror.ApkMirrorService
+import app.pwhs.core.network.apkmirror.ApkMirrorSubmitCoordinator
+import app.pwhs.core.network.apkmirror.ApkMirrorSubmitState
+import app.pwhs.core.network.apkmirror.ApkMirrorTarget
+import app.pwhs.universalinstaller.wearos.BuildConfig
 import app.pwhs.universalinstaller.wearos.data.WearInstalledAppsRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +29,18 @@ class ManageViewModel(
 
     private val _includeSystem = MutableStateFlow(false)
     val includeSystem: StateFlow<Boolean> = _includeSystem.asStateFlow()
+
+    private val apkMirrorService = ApkMirrorService(
+        username = BuildConfig.APKMIRROR_API_USER,
+        password = BuildConfig.APKMIRROR_API_PASS,
+        appVersionName = BuildConfig.VERSION_NAME,
+    )
+    val isApkMirrorConfigured: Boolean = apkMirrorService.isConfigured()
+
+    private val _apkMirrorState = MutableStateFlow<ApkMirrorSubmitState>(ApkMirrorSubmitState.Idle)
+    val apkMirrorState: StateFlow<ApkMirrorSubmitState> = _apkMirrorState.asStateFlow()
+
+    private var apkMirrorJob: Job? = null
 
     init {
         refresh()
@@ -57,5 +75,39 @@ class ManageViewModel(
         val intent = Intent(Intent.ACTION_DELETE, "package:$packageName".toUri())
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { getApplication<Application>().startActivity(intent) }
+    }
+
+    fun submitToApkMirror(app: InstalledApp) {
+        if (!isApkMirrorConfigured) return
+        if (_apkMirrorState.value is ApkMirrorSubmitState.Preparing ||
+            _apkMirrorState.value is ApkMirrorSubmitState.Checking ||
+            _apkMirrorState.value is ApkMirrorSubmitState.Uploading
+        ) return
+
+        apkMirrorJob?.cancel()
+        apkMirrorJob = viewModelScope.launch {
+            ApkMirrorSubmitCoordinator.submit(
+                context = getApplication<Application>().applicationContext,
+                service = apkMirrorService,
+                target = ApkMirrorTarget.InstalledAppTarget(
+                    packageName = app.packageName,
+                    appName = app.appName,
+                    versionName = app.versionName,
+                ),
+                fullName = "Universal Installer Wear",
+                email = "",
+                onState = { _apkMirrorState.value = it },
+            )
+        }
+    }
+
+    fun cancelApkMirrorSubmit() {
+        apkMirrorJob?.cancel()
+        apkMirrorJob = null
+        _apkMirrorState.value = ApkMirrorSubmitState.Idle
+    }
+
+    fun dismissApkMirrorSubmit() {
+        _apkMirrorState.value = ApkMirrorSubmitState.Idle
     }
 }

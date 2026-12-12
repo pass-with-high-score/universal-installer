@@ -142,7 +142,7 @@
     <string name="setting_dex2oat_optimization_sub">Compile package code into machine code (speed) after installation via Root/Shizuku</string>
     <string name="setting_shizuku_set_source">Set install source</string>
     <string name="setting_shizuku_set_source_sub">Defaults to this app when off</string>
-    <string name="setting_shizuku_installer_label">installed by (package name)</string>
+    <string name="setting_shizuku_installer_label">Installed by (package name)</string>
     <string name="setting_shizuku_installer_preset_play" translatable="false">Google Play Store</string>
     <string name="setting_shizuku_installer_preset_aurora" translatable="false">Aurora Store</string>
     <string name="setting_shizuku_installer_preset_fdroid" translatable="false">F-Droid</string>

@@ -1,22 +1,22 @@
 package app.pwhs.universalinstaller.presentation.stats.components
 
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -24,13 +24,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MoveToInbox
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -45,17 +45,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.stats.UserStatsSummary
+import java.util.Calendar
 
 @Composable
 internal fun rememberCountUpInt(target: Int, durationMillis: Int = 750): Int {
@@ -81,390 +86,350 @@ internal fun rememberGrowFloat(target: Float, durationMillis: Int = 800): Float 
     return animated
 }
 
+/**
+ * Frameless Hero header directly on the screen background — eliminates box-in-box clutter
+ * by pairing giant tabular metrics with a Compose Canvas Radial Success Gauge & Reddit-style
+ * Clean Sideload Streak flame pill.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun UserRankBannerCard(
+fun StatsHeroOverview(
     summary: UserStatsSummary,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val progressTarget = if (summary.totalMilestones > 0) {
-        summary.unlockedCount.toFloat() / summary.totalMilestones.toFloat()
-    } else {
-        0f
+
+    if (!summary.hasAnyActivity) {
+        EmptyStatsHeroCard(modifier = modifier)
+        return
     }
-    val animatedProgress = rememberGrowFloat(target = progressTarget, durationMillis = 900)
-    val animatedUnlocked = rememberCountUpInt(target = summary.unlockedCount, durationMillis = 700)
 
-    val infiniteTransition = rememberInfiniteTransition(label = "rankPulse")
-    val badgeScale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.07f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "rankBadgeScale",
-    )
+    val animInstalled = rememberCountUpInt(summary.totalSuccessInstalls)
+    val animRate = rememberCountUpInt(summary.successRatePercent)
+    val hasAttempts = (summary.totalSuccessInstalls + summary.totalFailedInstalls) > 0
+    val rateFraction = if (hasAttempts) summary.successRatePercent / 100f else 0f
+    val animArc = rememberGrowFloat(target = rateFraction, durationMillis = 900)
+    val rankProgress = if (summary.totalMilestones > 0) {
+        summary.unlockedCount.toFloat() / summary.totalMilestones.toFloat()
+    } else 0f
+    val animRankProgress = rememberGrowFloat(target = rankProgress, durationMillis = 850)
+    val personaPalette = summary.persona.rarity.palette()
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = colors.primaryContainer,
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.5f)),
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
+        // Status Pills Row: Rank + Clean Sideload Streak Flame
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            Surface(
+                shape = CircleShape,
+                color = personaPalette.containerTint,
+                border = BorderStroke(1.dp, personaPalette.accent.copy(alpha = 0.45f)),
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = colors.primary,
-                    modifier = Modifier
-                        .size(52.dp)
-                        .graphicsLayer {
-                            scaleX = badgeScale
-                            scaleY = badgeScale
-                        },
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.WorkspacePremium,
-                            contentDescription = null,
-                            tint = colors.onPrimary,
-                            modifier = Modifier.size(28.dp),
-                        )
-                    }
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.stats_rank_label).uppercase(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.onPrimaryContainer.copy(alpha = 0.75f),
-                        fontWeight = FontWeight.Bold,
+                    Icon(
+                        imageVector = Icons.Rounded.WorkspacePremium,
+                        contentDescription = null,
+                        tint = personaPalette.accent,
+                        modifier = Modifier.size(15.dp),
                     )
                     Text(
                         text = stringResource(summary.rank.titleRes),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = colors.onPrimaryContainer,
-                    )
-                    Text(
-                        text = stringResource(summary.rank.subtitleRes),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onPrimaryContainer.copy(alpha = 0.85f),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.onSurface,
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            if (summary.cleanInstallStreak > 0) {
+                val flameColor = streakFlameColor(summary.cleanInstallStreak)
+                Surface(
+                    shape = CircleShape,
+                    color = flameColor.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, flameColor.copy(alpha = 0.4f)),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.LocalFireDepartment,
+                            contentDescription = null,
+                            tint = flameColor,
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.stats_clean_streak_badge, summary.cleanInstallStreak),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = flameColor,
+                        )
+                    }
+                }
+            }
+        }
 
+        // Main Hero Row: Big Display Number + Canvas Donut Ring Gauge
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        text = animInstalled.toString(),
+                        style = MaterialTheme.typography.displayMedium.copy(
+                            fontSize = 48.sp,
+                            lineHeight = 52.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontFeatureSettings = "tnum",
+                        ),
+                        color = colors.onBackground,
+                        maxLines = 1,
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.stats_hero_installed_suffix),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                // Clean inline breakdown instead of 4 boxy MiniStatPills
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    InlineStatToken(summary.newInstallCount, stringResource(R.string.stats_op_new))
+                    InlineStatToken(summary.updateCount, stringResource(R.string.stats_op_update))
+                    if (summary.downgradeCount > 0) {
+                        InlineStatToken(summary.downgradeCount, stringResource(R.string.stats_op_downgrade))
+                    }
+                    if (summary.totalUninstalls > 0) {
+                        InlineStatToken(summary.totalUninstalls, stringResource(R.string.stats_total_uninstalled))
+                    }
+                    if (summary.totalDownloads > 0) {
+                        InlineStatToken(summary.totalDownloads, stringResource(R.string.stats_downloads_label, summary.totalDownloads), showNumber = false)
+                    }
+                    if (summary.totalFailedInstalls > 0) {
+                        InlineStatToken(
+                            count = summary.totalFailedInstalls,
+                            label = stringResource(R.string.stats_failed_installs),
+                            accent = colors.error,
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            // Canvas Radial Success Ring
+            RadialSuccessRing(
+                progress = animArc,
+                rateText = if (hasAttempts) "$animRate%" else "—",
+                subLabel = stringResource(R.string.stats_hero_clean_label),
+                ringColor = when {
+                    !hasAttempts -> colors.outlineVariant
+                    summary.successRatePercent >= 90 -> Color(0xFF22C55E)
+                    summary.successRatePercent >= 70 -> colors.primary
+                    else -> colors.error
+                },
+            )
+        }
+
+        // Sleek Rank Progression Strip (no outer box)
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val nextRank = summary.nextRank
                 Text(
-                    text = stringResource(
-                        R.string.stats_next_rank_progress,
-                        animatedUnlocked,
-                        summary.totalMilestones,
-                    ),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.onPrimaryContainer,
+                    text = if (nextRank != null) {
+                        val needed = (nextRank.minUnlockedMilestones - summary.unlockedCount).coerceAtLeast(1)
+                        stringResource(R.string.stats_next_rank_hint, needed, stringResource(nextRank.titleRes))
+                    } else {
+                        stringResource(R.string.stats_max_rank_reached)
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
-                val pct = (animatedProgress * 100).toInt()
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "$pct%",
-                    style = MaterialTheme.typography.labelMedium,
+                    text = "${summary.unlockedCount}/${summary.totalMilestones}",
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                     fontWeight = FontWeight.Bold,
-                    color = colors.onPrimaryContainer,
+                    color = colors.primary,
                 )
             }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
             LinearProgressIndicator(
-                progress = { animatedProgress },
+                progress = { animRankProgress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp)),
-                color = colors.primary,
-                trackColor = colors.onPrimaryContainer.copy(alpha = 0.15f),
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp)),
+                color = personaPalette.accent,
+                trackColor = colors.surfaceContainerHighest,
                 strokeCap = StrokeCap.Round,
                 gapSize = 0.dp,
                 drawStopIndicator = {},
             )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            val nextRank = summary.nextRank
-            Text(
-                text = if (nextRank != null) {
-                    val needed = (nextRank.minUnlockedMilestones - summary.unlockedCount).coerceAtLeast(1)
-                    stringResource(
-                        R.string.stats_next_rank_hint,
-                        needed,
-                        stringResource(nextRank.titleRes),
-                    )
-                } else {
-                    stringResource(R.string.stats_max_rank_reached)
-                },
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.onPrimaryContainer.copy(alpha = 0.85f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }
 
 @Composable
-fun InstallUninstallOverviewCard(
-    summary: UserStatsSummary,
-    modifier: Modifier = Modifier,
+private fun InlineStatToken(
+    count: Int,
+    label: String,
+    accent: Color? = null,
+    showNumber: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
-    val animInstalled = rememberCountUpInt(summary.totalSuccessInstalls)
-    val animRate = rememberCountUpInt(summary.successRatePercent)
-    val animUninstalled = rememberCountUpInt(summary.totalUninstalls)
-    val animNew = rememberCountUpInt(summary.newInstallCount)
-    val animUpdate = rememberCountUpInt(summary.updateCount)
-    val animDowngrade = rememberCountUpInt(summary.downgradeCount)
-    val animFailed = rememberCountUpInt(summary.totalFailedInstalls)
-
-    StatsSectionCard(
-        title = stringResource(R.string.stats_section_install_uninstall),
-        icon = Icons.Rounded.MoveToInbox,
-        modifier = modifier,
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            HighlightMetricBox(
-                label = stringResource(R.string.stats_total_installed),
-                value = animInstalled.toString(),
-                accentColor = colors.primary,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
+        if (showNumber) {
+            Text(
+                text = count.toString(),
+                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                fontWeight = FontWeight.ExtraBold,
+                color = accent ?: colors.onSurface,
             )
-            HighlightMetricBox(
-                label = stringResource(R.string.stats_success_rate),
-                value = "$animRate%",
-                accentColor = colors.tertiary,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
+            Text(
+                text = label.lowercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
             )
-            HighlightMetricBox(
-                label = stringResource(R.string.stats_total_uninstalled),
-                value = animUninstalled.toString(),
-                accentColor = colors.secondary,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-            )
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.4f))
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            MiniStatPill(
-                label = stringResource(R.string.stats_op_new),
-                value = animNew.toString(),
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-            )
-            MiniStatPill(
-                label = stringResource(R.string.stats_op_update),
-                value = animUpdate.toString(),
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-            )
-            MiniStatPill(
-                label = stringResource(R.string.stats_op_downgrade),
-                value = animDowngrade.toString(),
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-            )
-            MiniStatPill(
-                label = stringResource(R.string.stats_failed_installs),
-                value = animFailed.toString(),
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
+        } else {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
             )
         }
     }
 }
 
 @Composable
-fun StatsSectionCard(
-    title: String,
-    icon: ImageVector,
-    modifier: Modifier = Modifier,
-    trailingHeader: @Composable (() -> Unit)? = null,
-    content: @Composable () -> Unit,
+private fun RadialSuccessRing(
+    progress: Float,
+    rateText: String,
+    subLabel: String,
+    ringColor: Color,
 ) {
-    val colors = MaterialTheme.colorScheme
-    var appeared by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { appeared = true }
-    val scale by animateFloatAsState(
-        targetValue = if (appeared) 1f else 0.96f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessMediumLow,
-        ),
-        label = "cardScale",
-    )
-    val alpha by animateFloatAsState(
-        targetValue = if (appeared) 1f else 0f,
-        animationSpec = tween(durationMillis = 350),
-        label = "cardAlpha",
-    )
+    val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    Box(
+        modifier = Modifier.size(86.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val strokeWidth = 8.dp.toPx()
+            val inset = strokeWidth / 2f
+            val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
+            drawArc(
+                color = trackColor,
+                startAngle = -90f,
+                sweepAngle = 360f,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+            )
+            if (progress > 0f) {
+                drawArc(
+                    color = ringColor,
+                    startAngle = -90f,
+                    sweepAngle = 360f * progress.coerceIn(0f, 1f),
+                    useCenter = false,
+                    topLeft = Offset(inset, inset),
+                    size = arcSize,
+                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+                )
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = rateText,
+                style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = subLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
 
+@Composable
+private fun EmptyStatsHeroCard(modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                this.alpha = alpha
-            },
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = colors.surfaceContainerLow,
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow),
         border = BorderStroke(1.dp, colors.outlineVariant),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = colors.primaryContainer,
+                modifier = Modifier.size(52.dp),
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = colors.primary,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Rounded.RocketLaunch,
+                        contentDescription = null,
+                        tint = colors.onPrimaryContainer,
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = title,
+                    text = stringResource(R.string.stats_hero_empty_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = colors.onSurface,
-                    modifier = Modifier.weight(1f),
                 )
-                trailingHeader?.invoke()
+                Text(
+                    text = stringResource(R.string.stats_hero_empty_sub),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
             }
-            Spacer(modifier = Modifier.height(14.dp))
-            content()
         }
     }
 }
 
-@Composable
-internal fun HighlightMetricBox(
-    label: String,
-    value: String,
-    accentColor: Color,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = colors.surfaceContainerHigh,
-        modifier = modifier,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight()
-                .padding(horizontal = 8.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold,
-                color = accentColor,
-                maxLines = 1,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-internal fun MiniStatPill(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = colors.surfaceContainer,
-        modifier = modifier,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight()
-                .padding(horizontal = 6.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = colors.onSurface,
-                maxLines = 1,
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}

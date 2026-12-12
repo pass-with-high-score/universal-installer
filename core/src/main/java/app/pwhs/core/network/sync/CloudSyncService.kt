@@ -106,6 +106,21 @@ open class CloudSyncService(
         }
     }
 
+    open suspend fun transferPro(): Result<TransferProResponse> = withContext(Dispatchers.IO) {
+        runCatching {
+            val response = httpHelper.executeWithFallback { url ->
+                httpHelper.client.post("$url/api/v1/sync/email/transfer-pro") {
+                    httpHelper.attachCommonHeaders(this)
+                    setBody("{}")
+                }
+            }
+            if (!response.status.isSuccess()) {
+                httpHelper.handleApiError(response)
+            }
+            CloudSyncJsonParser.parseTransferPro(JSONObject(response.bodyAsText()))
+        }
+    }
+
     open suspend fun getVaultMeta(): Result<VaultMetaResponse> = withContext(Dispatchers.IO) {
         runCatching {
             val response = httpHelper.executeWithFallback { url ->

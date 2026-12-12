@@ -7,13 +7,13 @@ import app.pwhs.core.data.local.dataStore
 import app.pwhs.core.telemetry.AnalyticsHelper
 
 /**
- * Reconciles the two independent Pro entitlement sources:
- * - [SharedPrefsKeys.IS_PLAY_PRO]: active Google Play Billing purchase on this device.
- * - [SharedPrefsKeys.IS_EMAIL_PRO]: active Pro device slot granted via Cloud Sync Email sign-in.
- *
- * Keeps [SharedPrefsKeys.IS_PRO_USER] in sync as `isPlayPro || isEmailPro` so Play Billing
- * queries on secondary/non-Play devices never wipe Email-restored Pro, and signing out of
- * Cloud Sync never wipes a local Play purchase.
+ * Reconciles the two Pro entitlement sources using an Account-First model (VPN-style):
+ * - When signed into a Cloud Sync email account ([SharedPrefsKeys.SYNC_TOKEN] is present),
+ *   the signed-in account's entitlement ([SharedPrefsKeys.IS_EMAIL_PRO]) is authoritative:
+ *   signing into a Free email drops the app to Free even if this device holds a Play purchase
+ *   belonging to another email.
+ * - When signed out (guest mode), falls back to the local Google Play entitlement
+ *   ([SharedPrefsKeys.IS_PLAY_PRO]) so non-sync Play users keep their Pro access.
  */
 object ProStatusStore {
 
@@ -25,8 +25,9 @@ object ProStatusStore {
         var effectivePro = isPlayPro
         context.dataStore.edit { prefs ->
             prefs[SharedPrefsKeys.IS_PLAY_PRO] = isPlayPro
+            val isSignedIn = !prefs[SharedPrefsKeys.SYNC_TOKEN].isNullOrBlank()
             val emailPro = prefs[SharedPrefsKeys.IS_EMAIL_PRO] == true
-            effectivePro = isPlayPro || emailPro
+            effectivePro = if (isSignedIn) emailPro else isPlayPro
             prefs[SharedPrefsKeys.IS_PRO_USER] = effectivePro
             if (isPlayPro && planType != null) {
                 prefs[SharedPrefsKeys.PRO_PLAN_TYPE] = planType.name
@@ -48,7 +49,8 @@ object ProStatusStore {
             val playPro = prefs[SharedPrefsKeys.IS_PLAY_PRO]
                 ?: (prefs[SharedPrefsKeys.IS_PRO_USER] == true && prefs[SharedPrefsKeys.IS_EMAIL_PRO] != true)
             prefs[SharedPrefsKeys.IS_EMAIL_PRO] = isEmailPro
-            effectivePro = playPro || isEmailPro
+            val isSignedIn = !prefs[SharedPrefsKeys.SYNC_TOKEN].isNullOrBlank()
+            effectivePro = if (isSignedIn) isEmailPro else playPro
             prefs[SharedPrefsKeys.IS_PRO_USER] = effectivePro
             if (!effectivePro) {
                 prefs.remove(SharedPrefsKeys.PRO_PLAN_TYPE)

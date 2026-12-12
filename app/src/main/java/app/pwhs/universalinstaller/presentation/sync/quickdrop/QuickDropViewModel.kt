@@ -3,7 +3,6 @@ package app.pwhs.universalinstaller.presentation.sync.quickdrop
 import android.app.Application
 import android.net.Uri
 import android.os.Build
-import android.provider.OpenableColumns
 import android.text.format.Formatter
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -30,7 +29,6 @@ import org.json.JSONObject
 import org.koin.core.context.GlobalContext
 import timber.log.Timber
 import java.io.File
-import java.security.MessageDigest
 
 class QuickDropViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -51,12 +49,27 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
 
     init {
         viewModelScope.launch {
+            restorePersistedDrops()
             refreshTier()
             refreshQuota()
             billingManager?.proEntitlement?.collect {
                 refreshTier()
                 refreshQuota()
             }
+        }
+    }
+
+    private suspend fun restorePersistedDrops() {
+        val loaded = QuickDropHistoryStore.load(appContext)
+        val latestActive = loaded.firstOrNull { !it.isExpired }?.toActiveDropUi()
+        _uiState.update { state ->
+            state.copy(
+                activeDrop = state.activeDrop ?: latestActive,
+                recentDrops = loaded,
+            )
+        }
+        if (loaded.any { !it.isExpired } || latestActive != null) {
+            startCountdown()
         }
     }
 
@@ -110,7 +123,7 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
                 )
             }
 
-            val meta = withContext(Dispatchers.IO) { queryUriMeta(uri) }
+            val meta = withContext(Dispatchers.IO) { QuickDropFileUtils.queryUriMeta(appContext, uri) }
             val displayName = meta.first
             val reportedSize = meta.second
             val ext = displayName.substringAfterLast('.', "").lowercase()
@@ -135,7 +148,7 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
                     if (ext == "zip" && !ZipPackageInspector.isZipPackage(appContext, uri)) {
                         throw IllegalArgumentException("Selected ZIP does not contain an installable APK package.")
                     }
-                    copyAndHashUri(uri, tempFile, maxBytes)
+                    QuickDropFileUtils.copyAndHashUri(appContext, uri, tempFile, maxBytes)
                 }
                 if (actualSize > maxBytes) {
                     emitSizeLimitError(actualSize, tier)
@@ -165,33 +178,40 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
                 )
 
                 result.onSuccess { created ->
+                    val nowMs = System.currentTimeMillis()
                     val expiresSec = created.expiresInSeconds.coerceAtLeast(60)
-                    val active = ActiveDropUi(
+                    val expiresAtMs = nowMs + expiresSec * 1000L
+                    val appName = pkgMeta?.appName ?: displayName
+                    val historyItem = QuickDropHistoryItem(
                         dropId = created.dropId,
                         pinCode = created.pinCode,
                         fileName = displayName,
-                        appName = pkgMeta?.appName ?: displayName,
+                        appName = appName,
                         fileSize = actualSize,
-                        expiresAtEpochMs = System.currentTimeMillis() + expiresSec * 1000L,
+                        createdAtEpochMs = nowMs,
+                        expiresAtEpochMs = expiresAtMs,
                         remainingSeconds = expiresSec,
                     )
+                    val updatedHistory = QuickDropHistoryStore.record(appContext, historyItem, nowMs)
+                    val active = historyItem.toActiveDropUi()
                     _uiState.update { state ->
                         val updatedQuota = created.quota ?: state.quota
                         state.copy(
                             isUploading = false,
                             uploadProgressPct = 100,
                             activeDrop = active,
+                            recentDrops = updatedHistory,
                             quota = updatedQuota,
                             tier = QuickDropTier.fromServerTier(updatedQuota?.tier) ?: state.tier,
                             sendError = null,
                             showSendProUpsell = false,
                         )
                     }
-                    startCountdown(active.expiresAtEpochMs)
+                    startCountdown()
                 }.onFailure { err ->
                     handleSendApiError(err, tier)
                 }
-            } catch (e: SizeExceededException) {
+            } catch (e: QuickDropSizeExceededException) {
                 emitSizeLimitError(e.sizeBytes, tier)
             } catch (e: Exception) {
                 Timber.w(e, "QuickDrop send failed")
@@ -208,6 +228,18 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun cancelOngoingUpload() {
+        uploadJob?.cancel()
+        uploadJob = null
+        _uiState.update {
+            it.copy(
+                isPreparingSend = false,
+                isUploading = false,
+                uploadProgressPct = 0,
+            )
+        }
+    }
+
     fun cancelActiveDrop() {
         val active = _uiState.value.activeDrop ?: return
         if (_uiState.value.isCancellingDrop) return
@@ -215,11 +247,13 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
             _uiState.update { it.copy(isCancellingDrop = true, sendError = null) }
             gateway.deleteDrop(active.dropId)
                 .onSuccess {
-                    countdownJob?.cancel()
+                    val updatedHistory = QuickDropHistoryStore.remove(appContext, active.dropId)
+                    val nextActive = updatedHistory.firstOrNull { !it.isExpired }?.toActiveDropUi()
                     _uiState.update {
                         it.copy(
                             isCancellingDrop = false,
-                            activeDrop = null,
+                            activeDrop = nextActive,
+                            recentDrops = updatedHistory,
                             toastMessage = appContext.getString(R.string.quick_drop_deleted_toast),
                         )
                     }
@@ -323,16 +357,76 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
         _uiState.update { it.copy(toastMessage = null) }
     }
 
-    private fun startCountdown(expiresAtMs: Long) {
-        countdownJob?.cancel()
+    fun deleteHistoryDrop(item: QuickDropHistoryItem) {
+        if (item.dropId in _uiState.value.deletingDropIds) return
+        viewModelScope.launch {
+            if (item.isExpired) {
+                val updated = QuickDropHistoryStore.remove(appContext, item.dropId)
+                _uiState.update { state ->
+                    state.copy(
+                        recentDrops = updated,
+                        activeDrop = state.activeDrop?.takeUnless { it.dropId == item.dropId },
+                    )
+                }
+                return@launch
+            }
+            _uiState.update { it.copy(deletingDropIds = it.deletingDropIds + item.dropId, sendError = null) }
+            val result = gateway.deleteDrop(item.dropId)
+            val isNotFound = (result.exceptionOrNull() as? VirusDetecApiException)?.httpCode == 404
+            if (result.isSuccess || isNotFound) {
+                val updated = QuickDropHistoryStore.remove(appContext, item.dropId)
+                val nextActive = if (_uiState.value.activeDrop?.dropId == item.dropId) {
+                    updated.firstOrNull { !it.isExpired }?.toActiveDropUi()
+                } else {
+                    _uiState.value.activeDrop
+                }
+                _uiState.update { state ->
+                    state.copy(
+                        deletingDropIds = state.deletingDropIds - item.dropId,
+                        activeDrop = nextActive,
+                        recentDrops = updated,
+                        toastMessage = appContext.getString(R.string.quick_drop_deleted_toast),
+                    )
+                }
+                refreshQuota()
+            } else {
+                _uiState.update { state ->
+                    state.copy(
+                        deletingDropIds = state.deletingDropIds - item.dropId,
+                        sendError = result.exceptionOrNull()?.message ?: "Failed to cancel drop",
+                    )
+                }
+            }
+        }
+    }
+
+    fun clearExpiredHistory() {
+        viewModelScope.launch {
+            val updated = QuickDropHistoryStore.clearExpired(appContext)
+            _uiState.update { it.copy(recentDrops = updated) }
+        }
+    }
+
+    private fun startCountdown() {
+        if (countdownJob?.isActive == true) return
         countdownJob = viewModelScope.launch {
             while (isActive) {
-                val remaining = ((expiresAtMs - System.currentTimeMillis()) / 1000L).toInt().coerceAtLeast(0)
+                val nowMs = System.currentTimeMillis()
+                var anyActive = false
                 _uiState.update { state ->
-                    val current = state.activeDrop ?: return@update state
-                    state.copy(activeDrop = current.copy(remainingSeconds = remaining))
+                    val updatedActive = state.activeDrop?.let { cur ->
+                        val rem = ((cur.expiresAtEpochMs - nowMs) / 1000L).toInt().coerceAtLeast(0)
+                        if (rem > 0) anyActive = true
+                        cur.copy(remainingSeconds = rem)
+                    }
+                    val updatedHistory = state.recentDrops.map { item ->
+                        val rem = ((item.expiresAtEpochMs - nowMs) / 1000L).toInt().coerceAtLeast(0)
+                        if (rem > 0) anyActive = true
+                        item.copy(remainingSeconds = rem)
+                    }
+                    state.copy(activeDrop = updatedActive, recentDrops = updatedHistory)
                 }
-                if (remaining <= 0) break
+                if (!anyActive) break
                 delay(1000L)
             }
         }
@@ -356,6 +450,7 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
                 isUploading = false,
                 sendError = msg,
                 showSendProUpsell = upsell,
+                pendingProPaywallTrigger = if (upsell) it.pendingProPaywallTrigger + 1 else it.pendingProPaywallTrigger,
             )
         }
     }
@@ -382,7 +477,8 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
                 val maxActive = details?.optInt("max_active_drops", 0)?.takeIf { it > 0 }
                     ?: _uiState.value.quota?.maxActiveDrops
                     ?: if (serverTier == QuickDropTier.PRO) 2 else 1
-                appContext.getString(R.string.quick_drop_err_max_active_drops_count, maxActive) to false
+                val showUpsell = canBuyPro && serverTier != QuickDropTier.PRO
+                appContext.getString(R.string.quick_drop_err_max_active_drops_count, maxActive) to showUpsell
             }
             "DROP_QUOTA_EXCEEDED" -> {
                 val windowSec = details?.optLong("window_seconds", 0L)?.takeIf { it > 0L }
@@ -413,46 +509,11 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
                 isUploading = false,
                 sendError = msg,
                 showSendProUpsell = upsell,
+                pendingProPaywallTrigger = if (upsell) it.pendingProPaywallTrigger + 1 else it.pendingProPaywallTrigger,
             )
         }
         if (apiErr?.httpCode == 429 || apiErr?.httpCode == 413) {
             refreshQuota()
         }
     }
-
-    private fun queryUriMeta(uri: Uri): Pair<String, Long> {
-        var name = "package_${System.currentTimeMillis()}.apk"
-        var size = -1L
-        appContext.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-            if (cursor.moveToFirst()) {
-                val nameIdx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                if (nameIdx != -1) cursor.getString(nameIdx)?.takeIf { it.isNotBlank() }?.let { name = it }
-                val sizeIdx = cursor.getColumnIndex(OpenableColumns.SIZE)
-                if (sizeIdx != -1 && !cursor.isNull(sizeIdx)) size = cursor.getLong(sizeIdx)
-            }
-        }
-        return name to size
-    }
-
-    private fun copyAndHashUri(uri: Uri, target: File, maxBytes: Long): Pair<Long, String> {
-        val digest = MessageDigest.getInstance("SHA-256")
-        var total = 0L
-        val buffer = ByteArray(64 * 1024)
-        appContext.contentResolver.openInputStream(uri)?.use { input ->
-            target.outputStream().use { out ->
-                while (true) {
-                    val read = input.read(buffer)
-                    if (read == -1) break
-                    total += read
-                    if (total > maxBytes) throw SizeExceededException(total)
-                    out.write(buffer, 0, read)
-                    digest.update(buffer, 0, read)
-                }
-            }
-        } ?: throw IllegalStateException("Cannot open selected package file")
-        val hex = digest.digest().joinToString("") { "%02x".format(it) }
-        return total to hex
-    }
-
-    private class SizeExceededException(val sizeBytes: Long) : Exception()
 }

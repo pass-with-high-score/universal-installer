@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Universal Installer</string>
+    <string name="app_name">Universal Installer TV</string>
     <string name="tv_receive_from_phone">從手機接收</string>
     <string name="tv_receive_code_label">代碼：</string>
     <string name="tv_receive_step_app">📱 Android 應用程式：開啟應用程式即可立即連線</string>

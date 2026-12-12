@@ -62,4 +62,13 @@
     <string name="about_package">Package</string>
     <string name="about_rate">Rate this app</string>
     <string name="cancel">Cancel</string>
+    <string name="manage_app_info">App info</string>
+    <string name="apkmirror_submit_action">APKMirror</string>
+    <string name="apkmirror_preparing">Preparing APK…</string>
+    <string name="apkmirror_checking">Checking APKMirror…</string>
+    <string name="apkmirror_uploading">Uploading %1$d%%…</string>
+    <string name="apkmirror_processing">Processing on APKMirror…</string>
+    <string name="apkmirror_success">Uploaded! Thank you for contributing.</string>
+    <string name="apkmirror_already_exists">Already on APKMirror.</string>
+    <string name="apkmirror_done">Done</string>
 </resources>

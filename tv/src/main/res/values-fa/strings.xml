@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Universal Installer</string>
+    <string name="app_name">Universal Installer TV</string>
     <string name="tv_receive_from_phone">دریافت از گوشی</string>
     <string name="tv_receive_code_label">کد:</string>
     <string name="tv_receive_step_app">📱 برنامه اندروید: برای اتصال فوری برنامه را باز کنید</string>
