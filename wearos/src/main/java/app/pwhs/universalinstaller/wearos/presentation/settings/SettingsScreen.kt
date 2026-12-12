@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -19,6 +20,7 @@ import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ListHeaderDefaults
 import androidx.wear.compose.material3.MaterialTheme
@@ -30,6 +32,7 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import app.pwhs.universalinstaller.wearos.R
+import app.pwhs.universalinstaller.wearos.install.WearShizuku
 import app.pwhs.universalinstaller.wearos.presentation.theme.UniversalInstallerTheme
 import org.koin.androidx.compose.koinViewModel
 
@@ -38,9 +41,13 @@ fun SettingsScreen(
     onAboutClick: () -> Unit,
     onLanguageClick: () -> Unit,
     onAccentClick: () -> Unit,
+    onInstallEngineClick: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val keep by viewModel.keepAfterInstall.collectAsState()
+    val useShizuku by viewModel.useShizuku.collectAsState()
+    val useRoot by viewModel.useRoot.collectAsState()
+    val shizukuStatus by viewModel.shizukuStatus.collectAsState()
     val accent by viewModel.accent.collectAsState()
     val languageTag by viewModel.languageTag.collectAsState()
     val languageLabel = if (languageTag == AppLocale.SYSTEM) {
@@ -48,13 +55,21 @@ fun SettingsScreen(
     } else {
         AppLocale.displayName(languageTag)
     }
+    val engineLabel = when {
+        useShizuku && shizukuStatus == WearShizuku.Status.Ready -> "Shizuku"
+        useRoot -> "Root"
+        else -> stringResource(R.string.engine_package_installer)
+    }
     val queueBytes by viewModel.queueBytes.collectAsState()
     val freeBytes by viewModel.freeBytes.collectAsState()
+
     SettingsScreenContent(
         keepAfterInstall = keep,
+        engineLabel = engineLabel,
         queueBytes = queueBytes,
         freeBytes = freeBytes,
         onKeepChange = viewModel::setKeepAfterInstall,
+        onInstallEngineClick = onInstallEngineClick,
         onClearQueue = viewModel::clearQueue,
         onOpenInstallPermission = viewModel::openInstallPermission,
         onAboutClick = onAboutClick,
@@ -68,9 +83,11 @@ fun SettingsScreen(
 @Composable
 fun SettingsScreenContent(
     keepAfterInstall: Boolean,
+    engineLabel: String,
     queueBytes: Long,
     freeBytes: Long,
     onKeepChange: (Boolean) -> Unit,
+    onInstallEngineClick: () -> Unit,
     onClearQueue: () -> Unit,
     onOpenInstallPermission: () -> Unit,
     onAboutClick: () -> Unit,
@@ -111,6 +128,7 @@ fun SettingsScreenContent(
                         Formatter.formatShortFileSize(context, freeBytes),
                     ),
                     onClick = { confirmClear = true },
+                    iconRes = R.drawable.ic_storage,
                     modifier = Modifier.transformedHeight(this, spec),
                     transformation = SurfaceTransformation(spec),
                 )
@@ -120,6 +138,12 @@ fun SettingsScreenContent(
                 SwitchButton(
                     checked = keepAfterInstall,
                     onCheckedChange = onKeepChange,
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_inventory),
+                            contentDescription = null,
+                        )
+                    },
                     label = { Text(stringResource(R.string.settings_keep_after_install)) },
                     secondaryLabel = {
                         Text(
@@ -141,6 +165,7 @@ fun SettingsScreenContent(
                     title = stringResource(R.string.settings_language),
                     summary = languageLabel,
                     onClick = onLanguageClick,
+                    iconRes = R.drawable.ic_language,
                     modifier = Modifier.transformedHeight(this, spec),
                     transformation = SurfaceTransformation(spec),
                 )
@@ -151,6 +176,18 @@ fun SettingsScreenContent(
                     title = stringResource(R.string.settings_accent),
                     summary = accentLabel,
                     onClick = onAccentClick,
+                    iconRes = R.drawable.ic_palette,
+                    modifier = Modifier.transformedHeight(this, spec),
+                    transformation = SurfaceTransformation(spec),
+                )
+            }
+
+            item {
+                SettingRow(
+                    title = stringResource(R.string.settings_install_engine),
+                    summary = engineLabel,
+                    onClick = onInstallEngineClick,
+                    iconRes = R.drawable.ic_memory,
                     modifier = Modifier.transformedHeight(this, spec),
                     transformation = SurfaceTransformation(spec),
                 )
@@ -161,6 +198,7 @@ fun SettingsScreenContent(
                     title = stringResource(R.string.settings_install_permission),
                     summary = stringResource(R.string.settings_install_permission_summary),
                     onClick = onOpenInstallPermission,
+                    iconRes = R.drawable.ic_shield,
                     modifier = Modifier.transformedHeight(this, spec),
                     transformation = SurfaceTransformation(spec),
                 )
@@ -171,6 +209,7 @@ fun SettingsScreenContent(
                     title = stringResource(R.string.settings_about),
                     summary = stringResource(R.string.settings_about_summary),
                     onClick = onAboutClick,
+                    iconRes = R.drawable.ic_info,
                     modifier = Modifier
                         .transformedHeight(this, spec)
                         .minimumVerticalContentPadding(
@@ -213,7 +252,21 @@ fun SettingsScreenContent(
 private fun SettingsScreenPreview() {
     UniversalInstallerTheme {
         AppScaffold {
-            SettingsScreenContent(false, 125_179_933L, 2_400_000_000L, {}, {}, {}, {}, {}, {}, "Tiếng Việt", "Orange")
+            SettingsScreenContent(
+                keepAfterInstall = false,
+                engineLabel = "Shizuku",
+                queueBytes = 125_179_933L,
+                freeBytes = 2_400_000_000L,
+                onKeepChange = {},
+                onInstallEngineClick = {},
+                onClearQueue = {},
+                onOpenInstallPermission = {},
+                onAboutClick = {},
+                onLanguageClick = {},
+                onAccentClick = {},
+                languageLabel = "Tiếng Việt",
+                accentLabel = "Orange",
+            )
         }
     }
 }
@@ -223,7 +276,21 @@ private fun SettingsScreenPreview() {
 private fun SettingsScreenKeepOnPreview() {
     UniversalInstallerTheme {
         AppScaffold {
-            SettingsScreenContent(true, 0L, 2_400_000_000L, {}, {}, {}, {}, {}, {}, "Watch language", "Blue")
+            SettingsScreenContent(
+                keepAfterInstall = true,
+                engineLabel = "Package Installer",
+                queueBytes = 0L,
+                freeBytes = 2_400_000_000L,
+                onKeepChange = {},
+                onInstallEngineClick = {},
+                onClearQueue = {},
+                onOpenInstallPermission = {},
+                onAboutClick = {},
+                onLanguageClick = {},
+                onAccentClick = {},
+                languageLabel = "Watch language",
+                accentLabel = "Blue",
+            )
         }
     }
 }

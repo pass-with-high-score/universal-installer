@@ -44,7 +44,9 @@ fun HomeScreen(
     val storage by viewModel.storage.collectAsState()
     val queueBytes by viewModel.queueBytes.collectAsState()
     val quickDropState by viewModel.quickDropState.collectAsState()
+    val urlDownloadState by viewModel.urlDownloadState.collectAsState()
     var showQuickDrop by remember { mutableStateOf(false) }
+    var showUrlDownload by remember { mutableStateOf(false) }
 
     LaunchedEffect(quickDropState.completedApkId) {
         val apkId = quickDropState.completedApkId ?: return@LaunchedEffect
@@ -53,15 +55,33 @@ fun HomeScreen(
         onApkClick(apkId)
     }
 
+    LaunchedEffect(urlDownloadState.completedApkId) {
+        val apkId = urlDownloadState.completedApkId ?: return@LaunchedEffect
+        showUrlDownload = false
+        viewModel.resetUrlDownload()
+        onApkClick(apkId)
+    }
+
     if (showQuickDrop) {
         WearQuickDropSheet(
             state = quickDropState,
             onResolvePin = viewModel::resolveQuickDrop,
             onDownloadResolved = viewModel::downloadQuickDrop,
+            onCancelDownload = viewModel::cancelQuickDropDownload,
             onReset = viewModel::resetQuickDrop,
             onDismiss = {
                 viewModel.resetQuickDrop()
                 showQuickDrop = false
+            },
+        )
+    } else if (showUrlDownload) {
+        WearUrlDownloadSheet(
+            state = urlDownloadState,
+            onDownload = viewModel::downloadFromUrl,
+            onCancelDownload = viewModel::cancelUrlDownload,
+            onDismiss = {
+                viewModel.resetUrlDownload()
+                showUrlDownload = false
             },
         )
     } else {
@@ -76,6 +96,7 @@ fun HomeScreen(
             onMoreClick = onMoreClick,
             onDelete = viewModel::delete,
             onQuickDropClick = { showQuickDrop = true },
+            onUrlDownloadClick = { showUrlDownload = true },
         )
     }
 }
@@ -92,6 +113,7 @@ fun HomeScreenContent(
     onMoreClick: () -> Unit,
     onDelete: (String) -> Unit,
     onQuickDropClick: () -> Unit = {},
+    onUrlDownloadClick: () -> Unit = {},
 ) {
     val listState = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
@@ -141,9 +163,35 @@ fun HomeScreenContent(
                         .fillMaxWidth()
                         .transformedHeight(this, spec),
                     transformation = SurfaceTransformation(spec),
-                ) {
-                    Text(text = stringResource(R.string.wear_quick_drop_btn), maxLines = 1)
-                }
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_bolt),
+                            contentDescription = null,
+                        )
+                    },
+                    label = {
+                        Text(text = stringResource(R.string.wear_quick_drop_btn), maxLines = 1)
+                    },
+                )
+            }
+
+            item {
+                FilledTonalButton(
+                    onClick = onUrlDownloadClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .transformedHeight(this, spec),
+                    transformation = SurfaceTransformation(spec),
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_link),
+                            contentDescription = null,
+                        )
+                    },
+                    label = {
+                        Text(text = stringResource(R.string.wear_url_download_btn), maxLines = 1)
+                    },
+                )
             }
 
             if (receiveState !is WearReceiveState.Idle) {

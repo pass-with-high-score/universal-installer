@@ -7,11 +7,13 @@ import app.pwhs.core.network.DownloadResult
 import app.pwhs.core.network.NetworkApkDownloader
 import app.pwhs.core.util.StorageStats
 import app.pwhs.core.util.StorageUtil
+import app.pwhs.core.util.TransferFormatter
 import app.pwhs.universalinstaller.wearos.data.WearApkInfo
 import app.pwhs.universalinstaller.wearos.data.WearApkRepository
 import app.pwhs.universalinstaller.wearos.data.WearReceiveProgress
 import app.pwhs.universalinstaller.wearos.data.WearReceiveState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +40,12 @@ class HomeViewModel(
 
     private val _quickDropState = MutableStateFlow(WearQuickDropState())
     val quickDropState: StateFlow<WearQuickDropState> = _quickDropState.asStateFlow()
+
+    private val _urlDownloadState = MutableStateFlow(WearUrlDownloadState())
+    val urlDownloadState: StateFlow<WearUrlDownloadState> = _urlDownloadState.asStateFlow()
+
+    private var quickDropDownloadJob: Job? = null
+    private var urlDownloadJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -71,7 +79,8 @@ class HomeViewModel(
     fun downloadQuickDrop() {
         val resolved = _quickDropState.value.resolved ?: return
         if (_quickDropState.value.isDownloading) return
-        viewModelScope.launch {
+        quickDropDownloadJob?.cancel()
+        quickDropDownloadJob = viewModelScope.launch {
             if (resolved.fileSize > 0 && !StorageUtil.hasSufficientStorage(resolved.fileSize)) {
                 _quickDropState.value = _quickDropState.value.copy(error = "Not enough free space on watch")
                 return@launch
@@ -121,6 +130,71 @@ class HomeViewModel(
                 }
             }
         }
+    }
+
+    fun cancelQuickDropDownload() {
+        quickDropDownloadJob?.cancel()
+        quickDropDownloadJob = null
+        _quickDropState.value = _quickDropState.value.copy(isDownloading = false, downloadProgressPct = 0)
+    }
+
+    fun downloadFromUrl(rawUrl: String) {
+        val trimmed = rawUrl.trim()
+        if (trimmed.isBlank() || _urlDownloadState.value.isDownloading) return
+        urlDownloadJob?.cancel()
+        urlDownloadJob = viewModelScope.launch {
+            _urlDownloadState.value = WearUrlDownloadState(isDownloading = true, progressPct = 0)
+            val result = withContext(Dispatchers.IO) {
+                downloader.download(trimmed) { progress ->
+                    val pct = progress.progress?.let { (it * 100f).toInt() } ?: 0
+                    val speed = TransferFormatter.formatSpeed(progress.speedBytesPerSec)
+                    _urlDownloadState.value = _urlDownloadState.value.copy(
+                        progressPct = pct.coerceIn(0, 100),
+                        speedText = speed,
+                    )
+                }
+            }
+            when (result) {
+                is DownloadResult.Success -> {
+                    val staged = withContext(Dispatchers.IO) {
+                        val target = repository.createTempApkFile(result.fileName)
+                        result.file.inputStream().use { input ->
+                            target.outputStream().use { out -> input.copyTo(out) }
+                        }
+                        result.file.delete()
+                        target
+                    }
+                    val apkInfo = repository.addApk(staged)
+                    if (apkInfo == null) {
+                        staged.delete()
+                        _urlDownloadState.value = WearUrlDownloadState(
+                            error = "Could not parse downloaded package",
+                        )
+                        return@launch
+                    }
+                    refreshStorage()
+                    _urlDownloadState.value = WearUrlDownloadState(completedApkId = apkInfo.id)
+                }
+                is DownloadResult.Error -> {
+                    _urlDownloadState.value = WearUrlDownloadState(error = result.message)
+                }
+                DownloadResult.Cancelled -> {
+                    _urlDownloadState.value = WearUrlDownloadState()
+                }
+            }
+        }
+    }
+
+    fun cancelUrlDownload() {
+        urlDownloadJob?.cancel()
+        urlDownloadJob = null
+        _urlDownloadState.value = WearUrlDownloadState()
+    }
+
+    fun resetUrlDownload() {
+        urlDownloadJob?.cancel()
+        urlDownloadJob = null
+        _urlDownloadState.value = WearUrlDownloadState()
     }
 
     fun resetQuickDrop() {

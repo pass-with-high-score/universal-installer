@@ -12,6 +12,7 @@ data class WearApkInfo(
     val versionName: String,
     val versionCode: Long,
     val minSdk: Int,
+    val targetSdk: Int = 0,
     val isBundle: Boolean,
     val sizeBytes: Long,
     /** Absolute path to the cached package file in internal storage. */
@@ -20,5 +21,6 @@ data class WearApkInfo(
     val declaresWatchFeature: Boolean = false,
     /** Version of this package already on the watch, null when it is not installed. */
     val installedVersionCode: Long? = null,
+    val permissions: List<String> = emptyList(),
     val receivedAt: Long = System.currentTimeMillis(),
 )

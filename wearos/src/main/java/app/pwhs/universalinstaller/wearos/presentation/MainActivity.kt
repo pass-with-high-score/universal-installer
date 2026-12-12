@@ -22,6 +22,7 @@ import app.pwhs.universalinstaller.wearos.presentation.more.MoreScreen
 import app.pwhs.universalinstaller.wearos.data.WearSettings
 import app.pwhs.universalinstaller.wearos.presentation.settings.AccentScreen
 import app.pwhs.universalinstaller.wearos.presentation.settings.AppLocale
+import app.pwhs.universalinstaller.wearos.presentation.settings.InstallEngineScreen
 import app.pwhs.universalinstaller.wearos.presentation.settings.LanguageScreen
 import app.pwhs.universalinstaller.wearos.presentation.settings.SettingsScreen
 import app.pwhs.universalinstaller.wearos.presentation.settings.SettingsViewModel
@@ -83,6 +84,7 @@ private object Routes {
     const val ABOUT = "about"
     const val LANGUAGE = "language"
     const val ACCENT = "accent"
+    const val INSTALL_ENGINE = "install_engine"
     fun detail(apkId: String) = "detail/$apkId"
 }
 
@@ -136,8 +138,10 @@ fun WearNavGraph(
                 onAboutClick = { navController.navigate(Routes.ABOUT) },
                 onLanguageClick = { navController.navigate(Routes.LANGUAGE) },
                 onAccentClick = { navController.navigate(Routes.ACCENT) },
+                onInstallEngineClick = { navController.navigate(Routes.INSTALL_ENGINE) },
             )
         }
+        composable(Routes.INSTALL_ENGINE) { InstallEngineScreen() }
         composable(Routes.LANGUAGE) {
             val viewModel: SettingsViewModel = koinViewModel()
             val tag by viewModel.languageTag.collectAsState()

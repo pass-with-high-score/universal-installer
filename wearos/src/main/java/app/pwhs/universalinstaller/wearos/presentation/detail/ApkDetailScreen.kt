@@ -3,17 +3,25 @@ package app.pwhs.universalinstaller.wearos.presentation.detail
 import android.content.Intent
 import android.provider.Settings
 import app.pwhs.core.util.PermissionSettingsHelper
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,6 +59,20 @@ fun ApkDetailScreen(
     val apkInfo by viewModel.apkInfo.collectAsState()
     val installState by viewModel.installState.collectAsState()
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner, installState) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME &&
+                installState is InstallState.NeedsUnknownSources &&
+                context.packageManager.canRequestPackageInstalls()
+            ) {
+                viewModel.resetInstallState()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     LaunchedEffect(installState) {
         if (installState is InstallState.Success) onInstallSuccess()
@@ -186,7 +208,121 @@ private fun ApkDetailContent(
                     )
                 }
             }
+
+            if (apkInfo != null) {
+                item {
+                    WearApkInfoCard(
+                        info = apkInfo,
+                        modifier = Modifier.transformedHeight(this, spec),
+                    )
+                }
+                if (apkInfo.permissions.isNotEmpty()) {
+                    item {
+                        WearApkPermissionsCard(
+                            permissions = apkInfo.permissions,
+                            modifier = Modifier.transformedHeight(this, spec),
+                        )
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun WearApkInfoCard(info: WearApkInfo, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = RoundedCornerShape(16.dp),
+            )
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.detail_section_info),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        InfoLine(stringResource(R.string.detail_version_code), info.versionCode.toString())
+        if (info.minSdk > 0) {
+            InfoLine(stringResource(R.string.detail_min_sdk), "API ${info.minSdk}")
+        }
+        if (info.targetSdk > 0) {
+            InfoLine(stringResource(R.string.detail_target_sdk), "API ${info.targetSdk}")
+        }
+        InfoLine(
+            stringResource(R.string.detail_format),
+            stringResource(if (info.isBundle) R.string.detail_format_bundle else R.string.detail_format_apk),
+        )
+        InfoLine(
+            stringResource(R.string.detail_target_device),
+            stringResource(if (info.declaresWatchFeature) R.string.detail_device_watch else R.string.badge_phone_app),
+        )
+    }
+}
+
+@Composable
+private fun WearApkPermissionsCard(permissions: List<String>, modifier: Modifier = Modifier) {
+    val shown = permissions.take(8)
+    val remaining = (permissions.size - shown.size).coerceAtLeast(0)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = RoundedCornerShape(16.dp),
+            )
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.detail_permissions_count, permissions.size),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        shown.forEach { perm ->
+            val shortName = perm.substringAfterLast('.')
+            Text(
+                text = "• $shortName",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (remaining > 0) {
+            Text(
+                text = stringResource(R.string.detail_permissions_more, remaining),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun InfoLine(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
