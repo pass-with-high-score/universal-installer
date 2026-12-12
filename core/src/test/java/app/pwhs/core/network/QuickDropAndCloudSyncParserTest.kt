@@ -274,4 +274,71 @@ class QuickDropAndCloudSyncParserTest {
         assertEquals("l2", arrayDevices[0].linkId)
         assertNotNull(CloudSyncJsonParser.parseVaultSave(JSONObject()))
     }
+
+    @Test
+    fun parseCloudSyncAccountSwitchConflictAndTransferPro() {
+        val verifyResp = CloudSyncJsonParser.parseEmailOtpVerify(
+            JSONObject(
+                """
+                {
+                  "sync_token": "tok_b",
+                  "link_id": "link_b",
+                  "expires_at": 1799999999000,
+                  "email": "bob.free@gmail.com",
+                  "is_pro": false,
+                  "account_has_pro": false,
+                  "has_backup": true,
+                  "pro_bound_to_other_account": true,
+                  "pro_owner_masked_email": "a***e@gmail.com",
+                  "can_transfer_pro": true
+                }
+                """.trimIndent()
+            )
+        )
+        assertTrue(verifyResp.proBoundToOtherAccount)
+        assertEquals("a***e@gmail.com", verifyResp.proOwnerMaskedEmail)
+        assertTrue(verifyResp.canTransferPro)
+        assertTrue(verifyResp.hasBackup)
+
+        val metaResp = CloudSyncJsonParser.parseVaultMeta(
+            JSONObject(
+                """
+                {
+                  "exists": false,
+                  "bound_email": "bob.free@gmail.com",
+                  "pro_bound_to_other_account": true,
+                  "pro_owner_masked_email": "a***e@gmail.com",
+                  "can_transfer_pro": false
+                }
+                """.trimIndent()
+            )
+        )
+        assertTrue(metaResp.proBoundToOtherAccount)
+        assertEquals("a***e@gmail.com", metaResp.proOwnerMaskedEmail)
+        assertFalse(metaResp.canTransferPro)
+
+        val transferResp = CloudSyncJsonParser.parseTransferPro(
+            JSONObject(
+                """
+                {
+                  "success": true,
+                  "transferred": true,
+                  "email": "bob.free@gmail.com",
+                  "is_pro": true,
+                  "account_has_pro": true,
+                  "pro_tier": "subscription",
+                  "max_pro_devices": 3,
+                  "active_pro_devices": 1,
+                  "extra_device_slots": 0
+                }
+                """.trimIndent()
+            )
+        )
+        assertTrue(transferResp.transferred)
+        assertTrue(transferResp.isPro)
+        assertTrue(transferResp.accountHasPro)
+        assertEquals("subscription", transferResp.proTier)
+        assertEquals(3, transferResp.maxProDevices)
+        assertEquals(1, transferResp.activeProDevices)
+    }
 }

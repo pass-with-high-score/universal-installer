@@ -1,5 +1,6 @@
 package app.pwhs.universalinstaller.presentation.stats.components
 
+import android.text.format.Formatter
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -7,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,19 +36,25 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pwhs.universalinstaller.R
+import app.pwhs.universalinstaller.domain.stats.HeatmapDayStat
 import app.pwhs.universalinstaller.domain.stats.TopAppStat
 import app.pwhs.universalinstaller.domain.stats.UserStatsSummary
 import coil3.compose.AsyncImage
@@ -58,6 +68,9 @@ fun ActivityTimelineCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    var selectedBarIndex by remember(selectedDays) { mutableIntStateOf(-1) }
+    var selectedHeatIndex by remember { mutableIntStateOf(-1) }
 
     StatsSectionCard(
         title = stringResource(R.string.stats_section_activity),
@@ -86,9 +99,7 @@ fun ActivityTimelineCard(
     ) {
         AnimatedContent(
             targetState = selectedDays,
-            transitionSpec = {
-                fadeIn(tween(250)) togetherWith fadeOut(tween(200))
-            },
+            transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(180)) },
             label = "timelinePeriodSwitch",
         ) { periodDays ->
             val points = if (periodDays == 30) summary.last30DaysActivity else summary.last7DaysActivity
@@ -101,7 +112,7 @@ fun ActivityTimelineCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(100.dp),
+                        .height(88.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -112,32 +123,58 @@ fun ActivityTimelineCard(
                 }
             } else {
                 Column {
+                    // Interactive Tap-to-Inspect Bar Readout
+                    val inspected = points.getOrNull(selectedBarIndex)
+                    if (inspected != null) {
+                        Text(
+                            text = stringResource(
+                                R.string.stats_bar_day_detail,
+                                inspected.dayLabel,
+                                inspected.dateLabel,
+                                inspected.successCount,
+                                inspected.failCount,
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.primary,
+                            modifier = Modifier.padding(bottom = 6.dp),
+                        )
+                    }
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(if (periodDays == 30) 3.dp else 8.dp),
                         verticalAlignment = Alignment.Bottom,
                     ) {
                         points.forEachIndexed { index, stat ->
+                            val isSelected = selectedBarIndex == index
                             val fraction = (stat.totalCount.toFloat() / maxCount.toFloat()).coerceIn(0f, 1f)
-                            val targetHeightFraction = if (stat.totalCount > 0) fraction.coerceAtLeast(0.12f) else 0.04f
+                            val targetHeightFraction = if (stat.totalCount > 0) fraction.coerceAtLeast(0.14f) else 0.05f
                             val animatedFraction by animateFloatAsState(
                                 targetValue = if (barsEntered) targetHeightFraction else 0f,
                                 animationSpec = tween(
-                                    durationMillis = 550,
-                                    delayMillis = index * (if (periodDays == 30) 12 else 40),
+                                    durationMillis = 520,
+                                    delayMillis = index * (if (periodDays == 30) 10 else 35),
                                     easing = FastOutSlowInEasing,
                                 ),
                                 label = "bar_$index",
                             )
 
+                            val barHeightDp = (80 * animatedFraction).dp
+                            val failRatio = if (stat.totalCount > 0) stat.failCount.toFloat() / stat.totalCount else 0f
+
                             Column(
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .clickable {
+                                        selectedBarIndex = if (selectedBarIndex == index) -1 else index
+                                    },
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
-                                // Fixed top slot so every bar shares the exact same baseline
                                 if (periodDays == 7) {
                                     Box(
-                                        modifier = Modifier.height(18.dp),
+                                        modifier = Modifier.height(16.dp),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         if (stat.totalCount > 0) {
@@ -145,42 +182,67 @@ fun ActivityTimelineCard(
                                                 text = stat.totalCount.toString(),
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                color = colors.primary,
+                                                color = if (isSelected) colors.tertiary else colors.primary,
                                             )
                                         }
                                     }
                                     Spacer(modifier = Modifier.height(2.dp))
                                 }
 
-                                // Fixed bar track area
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(80.dp),
                                     contentAlignment = Alignment.BottomCenter,
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height((80 * animatedFraction).dp)
-                                            .clip(
-                                                RoundedCornerShape(
-                                                    topStart = 6.dp,
-                                                    topEnd = 6.dp,
-                                                    bottomStart = 3.dp,
-                                                    bottomEnd = 3.dp,
+                                    if (stat.totalCount == 0) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(barHeightDp)
+                                                .clip(RoundedCornerShape(3.dp))
+                                                .background(colors.outlineVariant.copy(alpha = 0.35f)),
+                                        )
+                                    } else {
+                                        // Stacked Bar: Fail (top, error color) + Success (bottom, primary color)
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(barHeightDp)
+                                                .clip(
+                                                    RoundedCornerShape(
+                                                        topStart = 6.dp,
+                                                        topEnd = 6.dp,
+                                                        bottomStart = 3.dp,
+                                                        bottomEnd = 3.dp,
+                                                    ),
                                                 ),
-                                            )
-                                            .background(
-                                                if (stat.totalCount > 0) colors.primary
-                                                else colors.outlineVariant.copy(alpha = 0.35f),
-                                            ),
-                                    )
+                                        ) {
+                                            if (failRatio > 0f) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .weight(failRatio.coerceAtLeast(0.15f))
+                                                        .background(colors.error),
+                                                )
+                                            }
+                                            val successRatio = 1f - failRatio
+                                            if (successRatio > 0f) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .weight(successRatio.coerceAtLeast(0.15f))
+                                                        .background(
+                                                            if (isSelected) colors.tertiary else colors.primary,
+                                                        ),
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
 
                                 Spacer(modifier = Modifier.height(6.dp))
 
-                                // Fixed bottom label slot so day labels never shift or clip
                                 Box(
                                     modifier = Modifier.height(16.dp),
                                     contentAlignment = Alignment.Center,
@@ -189,24 +251,64 @@ fun ActivityTimelineCard(
                                         Text(
                                             text = if (periodDays == 7) stat.dayLabel else stat.dateLabel,
                                             fontSize = 10.sp,
-                                            fontWeight = if (index == points.lastIndex) FontWeight.Bold else FontWeight.Normal,
+                                            fontWeight = if (index == points.lastIndex || isSelected) FontWeight.Bold else FontWeight.Normal,
                                             maxLines = 1,
-                                            color = if (index == points.lastIndex) colors.primary else colors.onSurfaceVariant,
+                                            color = if (index == points.lastIndex || isSelected) colors.primary else colors.onSurfaceVariant,
                                         )
                                     }
                                 }
                             }
                         }
                     }
+                }
+            }
+        }
 
-                    if (summary.busiestDayCount > 0) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Text(
-                            text = stringResource(R.string.stats_busiest_day, summary.busiestDayCount),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.onSurfaceVariant,
-                        )
-                    }
+        // 36-Day GitHub/Reddit Activity Rhythm Heatmap
+        if (summary.heatmapDays.isNotEmpty() && summary.heatmapDays.any { it.totalCount > 0 }) {
+            Spacer(modifier = Modifier.height(14.dp))
+            HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.4f))
+            Spacer(modifier = Modifier.height(12.dp))
+
+            ActivityHeatmapSection(
+                days = summary.heatmapDays,
+                selectedIndex = selectedHeatIndex,
+                onSelectIndex = { idx ->
+                    selectedHeatIndex = if (selectedHeatIndex == idx) -1 else idx
+                },
+            )
+        }
+
+        // Personal Bests Footer
+        if (summary.busiestDayCount > 0 || summary.heaviestPackageName != null) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (summary.busiestDayCount > 0) {
+                    Text(
+                        text = stringResource(R.string.stats_busiest_day, summary.busiestDayCount),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+                val heaviestName = summary.heaviestPackageName
+                if (heaviestName != null && summary.heaviestPackageBytes > 0L) {
+                    Text(
+                        text = stringResource(
+                            R.string.stats_personal_best_heaviest,
+                            heaviestName,
+                            Formatter.formatShortFileSize(context, summary.heaviestPackageBytes),
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
                 }
             }
         }
@@ -214,92 +316,75 @@ fun ActivityTimelineCard(
 }
 
 @Composable
-fun TopInstalledAppsCard(
-    topApps: List<TopAppStat>,
-    modifier: Modifier = Modifier,
+private fun ActivityHeatmapSection(
+    days: List<HeatmapDayStat>,
+    selectedIndex: Int,
+    onSelectIndex: (Int) -> Unit,
 ) {
-    if (topApps.isEmpty()) return
     val colors = MaterialTheme.colorScheme
+    val maxDay = (days.maxOfOrNull { it.totalCount } ?: 1).coerceAtLeast(1)
+    val selected = days.getOrNull(selectedIndex)
 
-    StatsSectionCard(
-        title = stringResource(R.string.stats_section_top_apps),
-        icon = Icons.AutoMirrored.Rounded.TrendingUp,
-        modifier = modifier,
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            topApps.forEachIndexed { index, app ->
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = colors.surfaceContainerHigh,
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.stats_heatmap_title),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onSurface,
+            )
+            Text(
+                text = if (selected != null) {
+                    stringResource(
+                        R.string.stats_heatmap_day_detail,
+                        selected.dateLabel,
+                        selected.successCount,
+                        selected.failCount,
+                    )
+                } else {
+                    stringResource(R.string.stats_heatmap_tap_hint)
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = if (selected != null) colors.primary else colors.onSurfaceVariant,
+            )
+        }
+
+        val rows = days.chunked(12)
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            rows.forEachIndexed { rowIdx, rowItems ->
+                Row(
                     modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = colors.primaryContainer,
-                            modifier = Modifier.size(26.dp),
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = "#${index + 1}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.onPrimaryContainer,
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-
-                        val iconFile = app.iconPath?.let { File(it) }?.takeIf { it.exists() }
-                        if (iconFile != null) {
-                            AsyncImage(
-                                model = iconFile,
-                                contentDescription = app.appName,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(8.dp)),
-                            )
+                    rowItems.forEachIndexed { colIdx, stat ->
+                        val flatIdx = rowIdx * 12 + colIdx
+                        val isSelected = selectedIndex == flatIdx
+                        val alpha = if (stat.totalCount == 0) {
+                            0f
                         } else {
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = colors.secondaryContainer,
-                                modifier = Modifier.size(36.dp),
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Android,
-                                        contentDescription = null,
-                                        tint = colors.onSecondaryContainer,
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                }
-                            }
+                            (0.24f + (stat.totalCount.toFloat() / maxDay.toFloat()) * 0.76f).coerceIn(0.24f, 1f)
                         }
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = app.appName,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = stringResource(
-                                    R.string.stats_top_app_meta,
-                                    app.totalInstalls,
-                                    app.updateCount,
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.onSurfaceVariant,
-                            )
-                        }
+                        Surface(
+                            shape = RoundedCornerShape(5.dp),
+                            color = if (stat.totalCount == 0) {
+                                colors.surfaceContainerHighest.copy(alpha = 0.65f)
+                            } else {
+                                colors.primary.copy(alpha = alpha)
+                            },
+                            border = if (isSelected) BorderStroke(1.5.dp, colors.tertiary) else null,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(18.dp)
+                                .clip(RoundedCornerShape(5.dp))
+                                .clickable { onSelectIndex(flatIdx) },
+                        ) {}
+                    }
+                    repeat((12 - rowItems.size).coerceAtLeast(0)) {
+                        Spacer(modifier = Modifier.weight(1f))
                     }
                 }
             }

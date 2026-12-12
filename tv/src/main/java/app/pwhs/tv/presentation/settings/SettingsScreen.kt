@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Security
@@ -36,6 +37,7 @@ import app.pwhs.core.domain.AppThemePreset
 import app.pwhs.core.domain.ThemeMode
 import app.pwhs.tv.R
 import app.pwhs.tv.presentation.settings.components.AboutSettingsPane
+import app.pwhs.tv.presentation.settings.components.CloudSyncSettingsPane
 import app.pwhs.tv.presentation.settings.components.GeneralSettingsPane
 import app.pwhs.tv.presentation.settings.components.InstallSettingsPane
 import app.pwhs.tv.presentation.settings.components.SettingsCategorySidebar
@@ -51,6 +53,11 @@ enum class SettingsCategory(
         title = "Install & Security",
         description = "Root, Shizuku, permissions",
         icon = Icons.Default.Security
+    ),
+    CloudSync(
+        title = "Cloud Sync & Pro",
+        description = "Account, Pro status, pairing",
+        icon = Icons.Default.CloudSync
     ),
     Appearance(
         title = "Appearance",
@@ -151,6 +158,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                                 InstallSettingsPane(
                                     onOpenInstallOptions = { showInstallOptions = true }
                                 )
+                            }
+                            SettingsCategory.CloudSync -> {
+                                CloudSyncSettingsPane()
                             }
                             SettingsCategory.Appearance -> {
                                 GeneralSettingsPane(

@@ -48,8 +48,8 @@ internal fun OnboardingHeroPanel(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .fillMaxHeight(0.76f)
-            .heightIn(min = 320.dp, max = 520.dp),
+            .fillMaxHeight(0.84f)
+            .heightIn(min = 240.dp, max = 520.dp),
         shape = RoundedCornerShape(32.dp),
         color = surfaceLow,
         border = BorderStroke(

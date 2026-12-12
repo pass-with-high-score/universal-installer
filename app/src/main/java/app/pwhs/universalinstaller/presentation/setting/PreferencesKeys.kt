@@ -185,4 +185,7 @@ object PreferencesKeys {
     // APKMirror contributor info (stored locally for convenience)
     val APKMIRROR_FULL_NAME = stringPreferencesKey("apkmirror_full_name")
     val APKMIRROR_EMAIL = stringPreferencesKey("apkmirror_email")
+
+    // Quick Drop local upload history (JSON array of recent drops)
+    val QUICK_DROP_HISTORY = stringPreferencesKey("quick_drop_history")
 }

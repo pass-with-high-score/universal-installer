@@ -1,4 +1,4 @@
-<resources>    <string name="app_name">Universal Installer</string>
+<resources>    <string name="app_name">Universal Installer TV</string>
     <string name="tv_receive_from_phone">从手机接收</string>
     <string name="tv_receive_starting">启动接收器...</string>
     <string name="tv_receive_installing">正在安装 %s...</string>

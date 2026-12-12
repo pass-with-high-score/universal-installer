@@ -1,6 +1,7 @@
 package app.pwhs.tv.presentation.receive
 
 import android.content.Context
+import app.pwhs.core.billing.ProStatusStore
 import app.pwhs.core.domain.model.Verdict
 import app.pwhs.core.network.SyncTokenStore
 import app.pwhs.core.network.drop.QuickDropService
@@ -31,9 +32,23 @@ data class TvQuickDropState(
     val error: String? = null,
 )
 
+data class TvCloudAccountStatus(
+    val boundEmail: String = "",
+    val isProDevice: Boolean = false,
+    val accountHasPro: Boolean = false,
+    val proDeviceLimitReached: Boolean = false,
+    val activeProDevices: Int = 0,
+    val maxProDevices: Int = 0,
+)
+
 data class TvCloudPairState(
     val isLinked: Boolean = false,
     val boundEmail: String = "",
+    val isProDevice: Boolean = false,
+    val accountHasPro: Boolean = false,
+    val proDeviceLimitReached: Boolean = false,
+    val activeProDevices: Int = 0,
+    val maxProDevices: Int = 0,
     val isClaiming: Boolean = false,
     val challengeId: String? = null,
     val maskedEmail: String = "",
@@ -65,7 +80,7 @@ internal class TvCloudGateway(private val context: Context) {
         otp: String,
         challengeId: String,
         deviceName: String,
-    ): Result<String> = runCatching {
+    ): Result<TvCloudAccountStatus> = runCatching {
         val resp = cloudSyncService.verifyEmailOtp(
             email = email,
             otp = otp,
@@ -83,7 +98,42 @@ internal class TvCloudGateway(private val context: Context) {
             syncKey = resp.syncKey,
             isPro = resp.isPro,
         )
-        resolvedEmail
+        TvCloudAccountStatus(
+            boundEmail = resolvedEmail,
+            isProDevice = resp.isPro,
+            accountHasPro = resp.accountHasPro,
+            proDeviceLimitReached = resp.proDeviceLimitReached,
+            activeProDevices = resp.activeProDevices,
+            maxProDevices = resp.maxProDevices,
+        )
+    }
+
+    suspend fun fetchAccountStatus(): Result<TvCloudAccountStatus> = runCatching {
+        val meta = cloudSyncService.getVaultMeta().getOrThrow()
+        ProStatusStore.updateEmailPro(appContext, meta.isPro)
+        val email = meta.boundEmail.ifBlank { SyncTokenStore.getBoundEmail(appContext).orEmpty() }
+        if (email.isNotBlank()) {
+            val token = SyncTokenStore.getValidToken(appContext).orEmpty()
+            if (token.isNotBlank() && SyncTokenStore.getBoundEmail(appContext).isNullOrBlank()) {
+                SyncTokenStore.saveEmailSession(
+                    context = appContext,
+                    token = token,
+                    expiresAt = 0L,
+                    linkId = SyncTokenStore.getLinkId(appContext).orEmpty(),
+                    email = email,
+                    syncKey = SyncTokenStore.getSyncKey(appContext).orEmpty(),
+                    isPro = meta.isPro,
+                )
+            }
+        }
+        TvCloudAccountStatus(
+            boundEmail = email,
+            isProDevice = meta.isPro,
+            accountHasPro = meta.accountHasPro,
+            proDeviceLimitReached = meta.accountHasPro && !meta.isPro && meta.maxProDevices > 0 && meta.activeProDevices >= meta.maxProDevices,
+            activeProDevices = meta.activeProDevices,
+            maxProDevices = meta.maxProDevices,
+        )
     }
 
     suspend fun resolveDrop(pinCode: String): Result<TvResolvedDrop> {
@@ -114,12 +164,14 @@ internal class TvCloudGateway(private val context: Context) {
 
     suspend fun ackDrop(dropId: String): Result<Unit> = quickDropService.ackDrop(dropId)
 
-    suspend fun claimPairing(pairingCode: String, deviceName: String): Result<Unit> = runCatching {
+    suspend fun claimPairing(pairingCode: String, deviceName: String): Result<TvCloudAccountStatus> = runCatching {
         val resp = cloudSyncService.claimPairing(
             pairingCode = pairingCode,
             deviceName = deviceName,
             formFactor = "TV",
         ).getOrThrow()
-        SyncTokenStore.saveToken(appContext, resp.syncToken, resp.expiresAt)
+        SyncTokenStore.saveToken(appContext, resp.syncToken, resp.expiresAt, linkId = resp.linkId)
+        // Immediately pull vault metadata so boundEmail & Pro entitlement sync to TV right away.
+        fetchAccountStatus().getOrDefault(TvCloudAccountStatus())
     }
 }

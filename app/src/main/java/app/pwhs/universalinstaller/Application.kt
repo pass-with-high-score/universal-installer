@@ -139,6 +139,7 @@ class App : Application(), SingletonImageLoader.Factory {
             BackendSelfHeal.runOnce(this@App, backendFactory)
             app.pwhs.universalinstaller.domain.scanner.DexTrackerScanner.getOrLoadRules(this@App)
             app.pwhs.universalinstaller.domain.pro.ProTrialManager.checkAndGrantNewUserTrial(this@App)
+            app.pwhs.core.network.sync.CloudSyncSessionRefresher.refreshIfSignedIn(this@App)
         }
     }
 

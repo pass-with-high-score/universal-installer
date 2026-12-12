@@ -143,4 +143,27 @@
     <string name="cloud_sync_slot_pack_10">+10 Pro Devices</string>
     <string name="cloud_sync_slot_popular_badge">Best Value</string>
     <string name="cloud_sync_slot_added_toast">Extra Pro device slots added!</string>
+    <string name="cloud_sync_pro_conflict_free_banner">Google Play Pro on this device is linked to %1$s. This email is currently on the Free plan.</string>
+    <string name="cloud_sync_pro_conflict_own_pro_banner">Google Play Pro on this device is linked to %1$s. This account uses its own Pro plan.</string>
+    <string name="cloud_sync_transfer_pro_btn">Move Pro to this email</string>
+    <string name="cloud_sync_transfer_pro_dialog_title">Move Pro subscription?</string>
+    <string name="cloud_sync_transfer_pro_dialog_desc">This will move your Google Play Pro binding from %1$s to %2$s. Devices signed into %1$s will lose Pro slots (Cloud Sync stays active). You can transfer once every 30 days.</string>
+    <string name="cloud_sync_transfer_pro_confirm_btn">Move Pro</string>
+    <string name="cloud_sync_transfer_pro_success_toast">Pro moved to %1$s</string>
+    <string name="cloud_sync_err_transfer_cooldown">Pro was recently moved. Try again in %1$d day(s).</string>
+    <string name="cloud_sync_err_purchase_inactive">This Google Play Pro purchase is expired or refunded.</string>
+    <string name="cloud_sync_err_transfer_unavailable">Unable to verify the Google Play Pro purchase on this device.</string>
+    <string name="cloud_sync_switch_restore_title">Cloud backup found for this account</string>
+    <string name="cloud_sync_switch_restore_desc">You switched to %1$s. Restore its cloud backup before uploading so local data does not overwrite it.</string>
+    <string name="cloud_sync_switch_restore_btn">Restore now</string>
+    <string name="cloud_sync_switch_keep_local_btn">Keep local</string>
+    <string name="pro_bound_other_account_title">Pro Linked to Another Account</string>
+    <string name="pro_bound_other_account_desc">The Google Play Pro purchase on this device is already linked to %1$s. To use Pro on %2$s, open Cloud Sync to move Pro to this email, or sign back into %1$s.</string>
+    <string name="pro_bound_other_account_got_it">Got it</string>
+    <string name="cloud_sync_support_title">Lost account or need Pro recovery?</string>
+    <string name="cloud_sync_support_desc">Contact support with your Google Play receipt (GPA order ID) to recover your Pro subscription.</string>
+    <string name="cloud_sync_support_btn">Contact Support</string>
+    <string name="cloud_sync_device_connected_toast">Device connected: %1$s</string>
+    <string name="pro_manage_cloud_sync_btn">Manage Cloud Sync &amp; Devices</string>
+    <string name="cloud_sync_err_pro_required">This feature requires an active Pro account.</string>
 </resources>

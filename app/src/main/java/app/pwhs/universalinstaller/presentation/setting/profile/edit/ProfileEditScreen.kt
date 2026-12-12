@@ -29,12 +29,10 @@ import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.DriveFileRenameOutline
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.automirrored.rounded.List
-import androidx.compose.material.icons.rounded.SettingsApplications
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Storefront
 import app.pwhs.universalinstaller.domain.model.BackendIcon
 import app.pwhs.universalinstaller.domain.model.InstallBackend
+import app.pwhs.universalinstaller.presentation.setting.profile.PackageNamePickerDialog
 import app.pwhs.universalinstaller.util.DhizukuCompat
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -90,14 +88,8 @@ fun ProfileEditScreen(
     var name by remember { mutableStateOf("") }
     var installerPkg by remember { mutableStateOf("") }
     var backend by remember { mutableStateOf("Default") }
-    
-    // Flags
-    var replaceExisting by remember { mutableStateOf<Boolean?>(null) }
-    var allowTest by remember { mutableStateOf<Boolean?>(null) }
-    var requestDowngrade by remember { mutableStateOf<Boolean?>(null) }
-    var grantAllPermissions by remember { mutableStateOf<Boolean?>(null) }
-    var bypassLowTargetSdk by remember { mutableStateOf<Boolean?>(null) }
-    var allUsers by remember { mutableStateOf<Boolean?>(null) }
+    var flags by remember { mutableStateOf(ProfileFlagsState()) }
+    var showInstallerPicker by remember { mutableStateOf(false) }
 
     // True from the moment Save is tapped until the DataStore write commits and we
     // finish the activity. Drives the spinner + disabled Save action so the user
@@ -113,12 +105,21 @@ fun ProfileEditScreen(
             name = it.name
             installerPkg = it.installerPackageName ?: ""
             backend = it.preferredBackend ?: "Default"
-            replaceExisting = it.replaceExisting
-            allowTest = it.allowTest
-            requestDowngrade = it.requestDowngrade
-            grantAllPermissions = it.grantAllPermissions
-            bypassLowTargetSdk = it.bypassLowTargetSdk
-            allUsers = it.allUsers
+            flags = ProfileFlagsState(
+                replaceExisting = it.replaceExisting,
+                allowTest = it.allowTest,
+                requestDowngrade = it.requestDowngrade,
+                grantAllPermissions = it.grantAllPermissions,
+                bypassLowTargetSdk = it.bypassLowTargetSdk,
+                allUsers = it.allUsers,
+                allowRestrictedPermissions = it.allowRestrictedPermissions,
+                dontKillApp = it.dontKillApp,
+                disableVerification = it.disableVerification,
+                enableRollback = it.enableRollback,
+                requestUpdateOwnership = it.requestUpdateOwnership,
+                deleteApkAfterInstall = it.deleteApkAfterInstall,
+                autoOpenAfterInstall = it.autoOpenAfterInstall,
+            )
         }
     }
 
@@ -129,22 +130,13 @@ fun ProfileEditScreen(
         onNameChange = { name = it },
         installerPkg = installerPkg,
         onInstallerPkgChange = { installerPkg = it },
+        onOpenInstallerPicker = { showInstallerPicker = true },
         backend = backend,
         onBackendChange = { backend = it },
         rootSupported = uiState.rootSupported,
         rootState = uiState.rootState,
-        replaceExisting = replaceExisting,
-        onReplaceExistingChange = { replaceExisting = it },
-        allowTest = allowTest,
-        onAllowTestChange = { allowTest = it },
-        requestDowngrade = requestDowngrade,
-        onRequestDowngradeChange = { requestDowngrade = it },
-        grantAllPermissions = grantAllPermissions,
-        onGrantAllPermissionsChange = { grantAllPermissions = it },
-        bypassLowTargetSdk = bypassLowTargetSdk,
-        onBypassLowTargetSdkChange = { bypassLowTargetSdk = it },
-        allUsers = allUsers,
-        onAllUsersChange = { allUsers = it },
+        flags = flags,
+        onFlagsChange = { flags = it },
         onBack = { (context as? android.app.Activity)?.finish() },
         onSave = {
             if (name.isNotBlank() && !isSaving) {
@@ -153,12 +145,19 @@ fun ProfileEditScreen(
                     name = name,
                     installerPackageName = installerPkg.ifBlank { null },
                     preferredBackend = if (backend == "Default") null else backend,
-                    replaceExisting = replaceExisting,
-                    allowTest = allowTest,
-                    requestDowngrade = requestDowngrade,
-                    grantAllPermissions = grantAllPermissions,
-                    bypassLowTargetSdk = bypassLowTargetSdk,
-                    allUsers = allUsers,
+                    replaceExisting = flags.replaceExisting,
+                    allowTest = flags.allowTest,
+                    requestDowngrade = flags.requestDowngrade,
+                    grantAllPermissions = flags.grantAllPermissions,
+                    bypassLowTargetSdk = flags.bypassLowTargetSdk,
+                    allUsers = flags.allUsers,
+                    allowRestrictedPermissions = flags.allowRestrictedPermissions,
+                    dontKillApp = flags.dontKillApp,
+                    disableVerification = flags.disableVerification,
+                    enableRollback = flags.enableRollback,
+                    requestUpdateOwnership = flags.requestUpdateOwnership,
+                    deleteApkAfterInstall = flags.deleteApkAfterInstall,
+                    autoOpenAfterInstall = flags.autoOpenAfterInstall,
                 )
                 // finish() only after the write commits — see saveProfile's doc.
                 viewModel.saveProfile(profile) {
@@ -167,6 +166,17 @@ fun ProfileEditScreen(
             }
         }
     )
+
+    if (showInstallerPicker) {
+        PackageNamePickerDialog(
+            initialValue = installerPkg,
+            onDismiss = { showInstallerPicker = false },
+            onConfirm = { picked ->
+                installerPkg = picked
+                showInstallerPicker = false
+            },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -178,22 +188,13 @@ private fun ProfileEditUi(
     onNameChange: (String) -> Unit,
     installerPkg: String,
     onInstallerPkgChange: (String) -> Unit,
+    onOpenInstallerPicker: () -> Unit,
     backend: String,
     onBackendChange: (String) -> Unit,
     rootSupported: Boolean,
     rootState: app.pwhs.universalinstaller.presentation.install.controller.RootState,
-    replaceExisting: Boolean?,
-    onReplaceExistingChange: (Boolean?) -> Unit,
-    allowTest: Boolean?,
-    onAllowTestChange: (Boolean?) -> Unit,
-    requestDowngrade: Boolean?,
-    onRequestDowngradeChange: (Boolean?) -> Unit,
-    grantAllPermissions: Boolean?,
-    onGrantAllPermissionsChange: (Boolean?) -> Unit,
-    bypassLowTargetSdk: Boolean?,
-    onBypassLowTargetSdkChange: (Boolean?) -> Unit,
-    allUsers: Boolean?,
-    onAllUsersChange: (Boolean?) -> Unit,
+    flags: ProfileFlagsState,
+    onFlagsChange: (ProfileFlagsState) -> Unit,
     onBack: () -> Unit,
     onSave: () -> Unit,
 ) {
@@ -279,6 +280,11 @@ private fun ProfileEditUi(
                             singleLine = true,
                             shape = MaterialTheme.shapes.medium,
                             leadingIcon = { Icon(Icons.Rounded.DriveFileRenameOutline, null) },
+                            trailingIcon = {
+                                IconButton(onClick = onOpenInstallerPicker) {
+                                    Icon(Icons.Rounded.Storefront, contentDescription = null)
+                                }
+                            },
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
                         )
                     }
@@ -359,58 +365,18 @@ private fun ProfileEditUi(
             }
 
             item {
-                SettingsSection(
-                    title = stringResource(R.string.dialog_menu_title),
-                    icon = Icons.AutoMirrored.Rounded.List
-                ) {
-                    Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                        ProfileFlagItem(stringResource(R.string.setting_shizuku_replace), replaceExisting, onReplaceExistingChange)
-                        ProfileFlagItem(stringResource(R.string.setting_shizuku_allow_test), allowTest, onAllowTestChange)
-                        ProfileFlagItem(stringResource(R.string.setting_shizuku_downgrade), requestDowngrade, onRequestDowngradeChange)
-                        ProfileFlagItem(stringResource(R.string.setting_shizuku_grant_permissions), grantAllPermissions, onGrantAllPermissionsChange)
-                        ProfileFlagItem(stringResource(R.string.setting_shizuku_bypass_sdk), bypassLowTargetSdk, onBypassLowTargetSdkChange)
-                        ProfileFlagItem(stringResource(R.string.setting_shizuku_all_users), allUsers, onAllUsersChange)
-                    }
-                }
+                ProfileInstallFlagsSection(
+                    flags = flags,
+                    onFlagsChange = onFlagsChange,
+                )
+            }
+
+            item {
+                ProfilePostInstallSection(
+                    flags = flags,
+                    onFlagsChange = onFlagsChange,
+                )
             }
         }
     }
-}
-
-@Composable
-private fun ProfileFlagItem(
-    label: String,
-    checked: Boolean?,
-    onCheckedChange: (Boolean?) -> Unit
-) {
-    ListItem(
-        headlineContent = {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (checked == null) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f) else MaterialTheme.colorScheme.onSurface
-            )
-        },
-        leadingContent = {
-            val state = when (checked) {
-                true -> androidx.compose.ui.state.ToggleableState.On
-                false -> androidx.compose.ui.state.ToggleableState.Off
-                null -> androidx.compose.ui.state.ToggleableState.Indeterminate
-            }
-            androidx.compose.material3.TriStateCheckbox(
-                state = state,
-                onClick = null
-            )
-        },
-        modifier = Modifier.clickable {
-            onCheckedChange(
-                when (checked) {
-                    true -> false
-                    false -> null
-                    null -> true
-                }
-            )
-        },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-    )
 }

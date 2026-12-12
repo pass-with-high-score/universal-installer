@@ -52,4 +52,13 @@
     <string name="accent_purple">Tím</string>
     <string name="about_rate">Đánh giá ứng dụng</string>
     <string name="receive_channel_name">Đang nhận gói</string>
+    <string name="manage_app_info">Thông tin ứng dụng</string>
+    <string name="apkmirror_submit_action">Đóng góp APKMirror</string>
+    <string name="apkmirror_preparing">Đang chuẩn bị APK…</string>
+    <string name="apkmirror_checking">Đang kiểm tra APKMirror…</string>
+    <string name="apkmirror_uploading">Đang tải lên %1$d%%…</string>
+    <string name="apkmirror_processing">APKMirror đang xử lý…</string>
+    <string name="apkmirror_success">Đã tải lên! Cảm ơn bạn đã đóng góp.</string>
+    <string name="apkmirror_already_exists">Đã có trên APKMirror.</string>
+    <string name="apkmirror_done">Xong</string>
 </resources>

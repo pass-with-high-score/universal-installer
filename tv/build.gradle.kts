@@ -42,6 +42,17 @@ android {
         }
     }
 
+    val localProps = Properties().apply {
+        val f = rootProject.file("local.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+
+    fun secretProp(key: String): String =
+        (System.getenv(key) ?: localProps.getProperty(key) ?: "")
+            .trim()
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+
     defaultConfig {
         // One Play listing, three form factors. Play tells the artifacts apart by their
         // uses-feature requirements — leanback here, watch in :wearos, neither in :app — so each
@@ -52,6 +63,8 @@ android {
         versionCode = 2038
         versionName = "2.1.0"
 
+        buildConfigField("String", "APKMIRROR_API_USER", "\"${secretProp("APKMIRROR_API_USER")}\"")
+        buildConfigField("String", "APKMIRROR_API_PASS", "\"${secretProp("APKMIRROR_API_PASS")}\"")
     }
 
     // Load signing config from key.properties (CI/CD)

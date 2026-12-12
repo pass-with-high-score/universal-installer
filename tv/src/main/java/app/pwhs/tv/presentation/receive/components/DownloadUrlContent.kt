@@ -8,6 +8,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,9 +42,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
@@ -78,7 +82,7 @@ import org.json.JSONArray
 private const val PREFS_NAME = "tv_url_download_history"
 private const val KEY_HISTORY = "recent_urls"
 
-@OptIn(ExperimentalTvMaterial3Api::class)
+@OptIn(ExperimentalTvMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun DownloadUrlContent(
     isDownloading: Boolean,
@@ -94,6 +98,7 @@ fun DownloadUrlContent(
 
     val textFieldFocusRequester = remember { FocusRequester() }
     val downloadBtnFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
     val recentUrls = remember { mutableStateListOf<String>() }
 
     LaunchedEffect(Unit) {
@@ -192,71 +197,63 @@ fun DownloadUrlContent(
                 }
 
                 // URL Input Area (Unified single-container card)
-                item {
-                    if (!isEditing) {
-                        Surface(
-                            onClick = { isEditing = true },
-                            scale = TvNoScale,
-                            shape = ClickableSurfaceDefaults.shape(inputShape),
-                            border = ClickableSurfaceDefaults.border(
-                                focusedBorder = Border(
-                                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
-                                    shape = inputShape
-                                )
-                            ),
-                            colors = ClickableSurfaceDefaults.colors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-                                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                                contentColor = MaterialTheme.colorScheme.onSurface,
-                                focusedContentColor = MaterialTheme.colorScheme.onSurface
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .onFocusChanged { isBoxFocused = it.isFocused }
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    Icons.Rounded.Link,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(22.dp),
-                                    tint = if (isBoxFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Spacer(Modifier.width(14.dp))
-                                Text(
-                                    text = inputUrl.ifEmpty { stringResource(R.string.tv_url_download_placeholder) },
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontFamily = if (inputUrl.isNotEmpty()) FontFamily.Monospace else FontFamily.Default,
-                                    color = if (inputUrl.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f) else MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f)
-                                )
+                // Stable single Surface + BasicTextField (never swaps nodes on edit, so focus never jumps to NavigationRail)
+                item(key = "url_input") {
+                    Surface(
+                        onClick = {
+                            isEditing = true
+                            runCatching { textFieldFocusRequester.requestFocus() }
+                            keyboardController?.show()
+                        },
+                        scale = TvNoScale,
+                        shape = ClickableSurfaceDefaults.shape(inputShape),
+                        border = ClickableSurfaceDefaults.border(
+                            focusedBorder = Border(
+                                border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+                                shape = inputShape
+                            )
+                        ),
+                        colors = ClickableSurfaceDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            focusedContentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .onFocusChanged {
+                                isBoxFocused = it.hasFocus
+                                if (!it.hasFocus) isEditing = false
                             }
-                        }
-                    } else {
-                        Box(
+                            .border(
+                                width = if (isBoxFocused) 2.dp else 1.dp,
+                                color = if (isBoxFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f),
+                                shape = inputShape,
+                            )
+                    ) {
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f), inputShape)
-                                .border(2.dp, MaterialTheme.colorScheme.secondary, inputShape)
-                                .padding(horizontal = 20.dp, vertical = 16.dp)
+                                .padding(horizontal = 20.dp, vertical = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    Icons.Rounded.Link,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(22.dp),
-                                    tint = MaterialTheme.colorScheme.secondary
-                                )
-                                Spacer(Modifier.width(14.dp))
+                            Icon(
+                                Icons.Rounded.Link,
+                                contentDescription = null,
+                                modifier = Modifier.size(22.dp),
+                                tint = if (isBoxFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(Modifier.width(14.dp))
+                            Box(modifier = Modifier.weight(1f)) {
+                                if (inputUrl.isEmpty()) {
+                                    Text(
+                                        text = stringResource(R.string.tv_url_download_placeholder),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                                 BasicTextField(
                                     value = inputUrl,
                                     onValueChange = { inputUrl = it },
@@ -273,26 +270,34 @@ fun DownloadUrlContent(
                                     keyboardActions = KeyboardActions(
                                         onGo = {
                                             isEditing = false
+                                            keyboardController?.hide()
                                             submitDownload(inputUrl)
                                         }
                                     ),
                                     modifier = Modifier
-                                        .weight(1f)
+                                        .fillMaxWidth()
                                         .focusRequester(textFieldFocusRequester)
+                                        .onFocusChanged {
+                                            if (it.isFocused) {
+                                                isEditing = true
+                                                keyboardController?.show()
+                                            }
+                                        }
                                         .onPreviewKeyEvent { keyEvent ->
                                             if (keyEvent.type == KeyEventType.KeyDown && (keyEvent.key == Key.Back || keyEvent.key == Key.Escape)) {
-                                                isEditing = false
-                                                true
+                                                if (isEditing) {
+                                                    isEditing = false
+                                                    keyboardController?.hide()
+                                                    true
+                                                } else false
                                             } else if (keyEvent.type == KeyEventType.KeyDown && keyEvent.key == Key.DirectionDown) {
                                                 isEditing = false
-                                                focusManager.clearFocus()
+                                                keyboardController?.hide()
+                                                focusManager.moveFocus(FocusDirection.Down)
                                                 true
                                             } else false
                                         }
                                 )
-                            }
-                            LaunchedEffect(isEditing) {
-                                textFieldFocusRequester.requestFocus()
                             }
                         }
                     }
@@ -300,7 +305,7 @@ fun DownloadUrlContent(
 
                 // Type Hint
                 if (inputUrl.isNotBlank()) {
-                    item {
+                    item(key = "type_hint") {
                         Text(
                             text = if (isShortcode) stringResource(R.string.tv_url_download_shortcode_hint) else stringResource(R.string.tv_url_download_url_hint),
                             style = MaterialTheme.typography.labelMedium,
@@ -311,7 +316,7 @@ fun DownloadUrlContent(
                 }
 
                 // Action Buttons Row (Download, Paste, Clear)
-                item {
+                item(key = "actions_row") {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -378,12 +383,13 @@ fun DownloadUrlContent(
                     }
                 }
 
-                // Quick Chips Row
-                item {
+                // Quick Chips Row (FlowRow + single-line labels so chips never wrap mid-word)
+                item(key = "quick_chips") {
                     val chips = listOf("https://", "aftv.news/", ".apk", "github.com")
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         chips.forEach { chip ->
                             Surface(
@@ -409,6 +415,8 @@ fun DownloadUrlContent(
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Medium,
                                     fontFamily = FontFamily.Monospace,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                                 )
                             }

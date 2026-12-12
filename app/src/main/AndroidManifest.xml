@@ -428,6 +428,11 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
             android:exported="false"
             android:theme="@style/Theme.UniversalInstaller" />
+        <activity
+            android:name=".presentation.setting.backup.CloudSyncActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
+            android:exported="false"
+            android:theme="@style/Theme.UniversalInstaller" />
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

@@ -74,6 +74,7 @@ fun ReceiveContent(
     onDisconnectClient: () -> Unit,
     onOpenUrlDownload: () -> Unit,
     onOpenQuickDrop: () -> Unit = {},
+    quickDropFocusRequester: FocusRequester? = null,
     onOpenCloudPair: () -> Unit = {},
     isCloudVaultLinked: Boolean = false,
 ) {
@@ -127,31 +128,12 @@ fun ReceiveContent(
                         if (s.ip == "0.0.0.0") {
                             NoNetworkState()
                         } else {
-                            CenteredHeroCard(url = s.url, ip = s.ip, port = s.port)
-                            Spacer(Modifier.height(12.dp))
-                            TvActionRowCard(
-                                icon = Icons.Rounded.Bolt,
-                                title = stringResource(R.string.tv_quick_drop_card_title),
-                                subtitle = stringResource(R.string.tv_quick_drop_card_subtitle),
-                                onClick = onOpenQuickDrop,
-                            )
-                            Spacer(Modifier.height(10.dp))
-                            TvActionRowCard(
-                                icon = Icons.Rounded.Link,
-                                title = stringResource(R.string.tv_receive_card_url_download_title),
-                                subtitle = stringResource(R.string.tv_receive_card_url_download_subtitle),
-                                onClick = onOpenUrlDownload,
-                            )
-                            Spacer(Modifier.height(10.dp))
-                            TvActionRowCard(
-                                icon = Icons.Rounded.CloudSync,
-                                title = stringResource(R.string.tv_cloud_pair_card_title),
-                                subtitle = if (isCloudVaultLinked) {
-                                    stringResource(R.string.tv_cloud_pair_card_linked_subtitle)
-                                } else {
-                                    stringResource(R.string.tv_cloud_pair_card_subtitle)
-                                },
-                                onClick = onOpenCloudPair,
+                            TvReceiveHeroStage(
+                                url = s.url,
+                                ip = s.ip,
+                                port = s.port,
+                                onOpenQuickDrop = onOpenQuickDrop,
+                                quickDropFocusRequester = quickDropFocusRequester,
                             )
                         }
                     }

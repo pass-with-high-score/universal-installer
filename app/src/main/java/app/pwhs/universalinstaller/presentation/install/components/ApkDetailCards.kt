@@ -193,17 +193,27 @@ fun InfoRow(label: String, value: String) {
 }
 
 @Composable
-fun DetailsCard(apkInfo: ApkInfo) {
+fun DetailsCard(
+    apkInfo: ApkInfo,
+    defaultExpanded: Boolean = true,
+) {
+    val context = LocalContext.current
     SectionCard(
         icon = Icons.Rounded.Android,
         title = stringResource(R.string.apk_info_label_package),
         summary = apkInfo.packageName,
-        defaultExpanded = false,
+        defaultExpanded = defaultExpanded,
     ) {
         Column {
             InfoRow(stringResource(R.string.apk_info_label_package), apkInfo.packageName)
             if (apkInfo.versionName.isNotBlank()) {
                 InfoRow(stringResource(R.string.apk_info_label_version), apkInfo.versionName)
+            }
+            if (apkInfo.fileSizeBytes > 0) {
+                InfoRow(
+                    stringResource(R.string.install_storage_title),
+                    Formatter.formatFileSize(context, apkInfo.fileSizeBytes),
+                )
             }
             if (apkInfo.minSdkVersion > 0) {
                 InfoRow(
@@ -226,13 +236,16 @@ fun DetailsCard(apkInfo: ApkInfo) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AbisCard(abis: List<String>) {
+fun AbisCard(
+    abis: List<String>,
+    defaultExpanded: Boolean = true,
+) {
     SectionCard(
         icon = Icons.Rounded.Memory,
         title = stringResource(R.string.apk_info_section_architectures),
         summary = abis.joinToString(", "),
         badge = abis.size.toString(),
-        defaultExpanded = false,
+        defaultExpanded = defaultExpanded,
     ) {
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -244,14 +257,17 @@ fun AbisCard(abis: List<String>) {
 }
 
 @Composable
-fun PermissionsCard(permissions: List<String>) {
-    var expanded by remember { mutableStateOf(false) }
+fun PermissionsCard(
+    permissions: List<String>,
+    defaultExpanded: Boolean = true,
+) {
+    var expanded by remember { mutableStateOf(defaultExpanded) }
     val visible = if (expanded) permissions else permissions.take(5)
     SectionCard(
         icon = Icons.Rounded.Security,
         title = stringResource(R.string.apk_info_section_permissions, permissions.size),
         badge = permissions.size.toString(),
-        defaultExpanded = false,
+        defaultExpanded = defaultExpanded,
     ) {
         if (permissions.isEmpty()) {
             Row(

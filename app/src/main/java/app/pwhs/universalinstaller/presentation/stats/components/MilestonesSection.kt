@@ -10,6 +10,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,22 +21,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.material.icons.rounded.MoveToInbox
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MilitaryTech
+import androidx.compose.material.icons.rounded.MoveToInbox
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SportsEsports
@@ -58,21 +55,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.stats.MilestoneCategory
 import app.pwhs.universalinstaller.domain.stats.MilestoneId
 import app.pwhs.universalinstaller.domain.stats.MilestoneProgress
-import kotlin.math.roundToLong
+import app.pwhs.universalinstaller.domain.stats.MilestoneRarity
 
 @Composable
 fun MilestoneCategoryFilterRow(
@@ -106,178 +105,202 @@ fun MilestoneCategoryFilterRow(
 }
 
 @Composable
-fun MilestoneItemCard(
+fun RarityLegendRow(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        MilestoneRarity.entries.forEach { rarity ->
+            val palette = rarity.palette()
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = palette.containerTint,
+                border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.45f)),
+            ) {
+                Text(
+                    text = stringResource(rarity.labelRes),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.accent,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Reddit-inspired Trophy Showcase Tile for 3-column grids: layered HexagonalCrestBadge
+ * colored by Rarity tier (Common / Rare / Epic / Legendary) instead of monochrome list rows.
+ */
+@Composable
+fun MilestoneTrophyTile(
     item: MilestoneProgress,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
+    val palette = item.id.rarity.palette()
 
     var entered by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { entered = true }
 
     val animatedProgress by animateFloatAsState(
         targetValue = if (entered) item.progressFraction else 0f,
-        animationSpec = tween(durationMillis = 750, easing = FastOutSlowInEasing),
-        label = "milestone_${item.id.name}",
+        animationSpec = tween(durationMillis = 700, easing = FastOutSlowInEasing),
+        label = "trophyProg_${item.id.name}",
     )
-
     val iconPopScale by animateFloatAsState(
-        targetValue = if (entered) 1f else 0.6f,
+        targetValue = if (entered) 1f else 0.72f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMediumLow,
         ),
-        label = "iconPop_${item.id.name}",
+        label = "trophyPop_${item.id.name}",
     )
 
-    val displayedCurrent = (item.currentValue.coerceAtMost(item.targetValue) *
-        (if (entered) 1f else 0f)).roundToLong()
-
-    val progressText = if (item.id.isBytes) {
-        val currentFmt = Formatter.formatFileSize(
-            context,
-            (item.targetValue * animatedProgress).roundToLong(),
-        )
-        val targetFmt = Formatter.formatFileSize(context, item.targetValue)
-        "$currentFmt / $targetFmt"
+    val shortProgress = if (item.id.isBytes) {
+        Formatter.formatShortFileSize(context, item.currentValue.coerceAtMost(item.targetValue))
     } else {
-        "${(item.targetValue * animatedProgress).roundToLong().coerceAtMost(displayedCurrent)} / ${item.targetValue}"
+        "${item.currentValue}/${item.targetValue}"
     }
 
     Card(
-        onClick = onClick ?: {},
-        enabled = onClick != null,
+        onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (item.isUnlocked) {
-                colors.secondaryContainer.copy(alpha = 0.55f).compositeOver(colors.surface)
-            } else {
-                colors.surfaceContainerLow
-            },
+            containerColor = if (item.isUnlocked) colors.surfaceContainerLow else colors.surfaceContainerLowest,
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, colors.outlineVariant),
+        border = BorderStroke(
+            width = if (item.isUnlocked) 1.3.dp else 1.dp,
+            color = if (item.isUnlocked) palette.accent.copy(alpha = 0.65f) else colors.outlineVariant.copy(alpha = 0.5f),
+        ),
     ) {
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(horizontal = 8.dp, vertical = 12.dp),
         ) {
-            Surface(
-                shape = CircleShape,
-                color = if (item.isUnlocked) colors.primary else colors.surfaceContainerHighest,
+            if (item.isNewlyUnlocked) {
+                val pulse = rememberInfiniteTransition(label = "newPulse")
+                val badgeScale by pulse.animateFloat(
+                    initialValue = 1f,
+                    targetValue = 1.12f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(650, easing = FastOutSlowInEasing),
+                        repeatMode = RepeatMode.Reverse,
+                    ),
+                    label = "newBadgeScale",
+                )
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = colors.tertiary,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .graphicsLayer {
+                            scaleX = badgeScale
+                            scaleY = badgeScale
+                        },
+                ) {
+                    Text(
+                        text = stringResource(R.string.milestone_badge_new),
+                        fontSize = 8.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = colors.onTertiary,
+                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                    )
+                }
+            } else if (!item.isUnlocked) {
+                Icon(
+                    imageVector = Icons.Rounded.Lock,
+                    contentDescription = null,
+                    tint = colors.onSurfaceVariant.copy(alpha = 0.45f),
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(13.dp),
+                )
+            }
+
+            Column(
                 modifier = Modifier
-                    .size(46.dp)
-                    .graphicsLayer {
+                    .fillMaxWidth()
+                    .alpha(if (item.isUnlocked) 1f else 0.62f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                HexagonalCrestBadge(
+                    icon = item.id.iconVector(),
+                    rarity = item.id.rarity,
+                    unlocked = item.isUnlocked,
+                    size = 56.dp,
+                    iconSize = 24.dp,
+                    modifier = Modifier.graphicsLayer {
                         scaleX = iconPopScale
                         scaleY = iconPopScale
                     },
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = item.id.iconVector(),
-                        contentDescription = null,
-                        tint = if (item.isUnlocked) colors.onPrimary else colors.onSurfaceVariant,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.width(14.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = stringResource(item.id.titleRes),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.onSurface,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (item.isNewlyUnlocked) {
-                        val pulseTransition = rememberInfiniteTransition(label = "newBadgePulse")
-                        val newBadgeScale by pulseTransition.animateFloat(
-                            initialValue = 1f,
-                            targetValue = 1.12f,
-                            animationSpec = infiniteRepeatable(
-                                animation = tween(650, easing = FastOutSlowInEasing),
-                                repeatMode = RepeatMode.Reverse,
-                            ),
-                            label = "newBadgeScale",
-                        )
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = colors.tertiary,
-                            modifier = Modifier.graphicsLayer {
-                                scaleX = newBadgeScale
-                                scaleY = newBadgeScale
-                            },
-                        ) {
-                            Text(
-                                text = stringResource(R.string.milestone_badge_new),
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = colors.onTertiary,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            )
-                        }
-                    } else if (item.isUnlocked) {
-                        Icon(
-                            imageVector = Icons.Rounded.CheckCircle,
-                            contentDescription = stringResource(R.string.milestone_unlocked_label),
-                            tint = colors.primary,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.Lock,
-                            contentDescription = null,
-                            tint = colors.onSurfaceVariant.copy(alpha = 0.6f),
-                            modifier = Modifier.size(14.dp),
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(2.dp))
-
-                Text(
-                    text = stringResource(item.id.descRes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(7.dp))
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                Surface(
+                    shape = RoundedCornerShape(5.dp),
+                    color = if (item.isUnlocked) palette.containerTint else colors.surfaceContainerHighest,
                 ) {
-                    LinearProgressIndicator(
-                        progress = { animatedProgress },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(3.dp)),
-                        color = if (item.isUnlocked) colors.primary else colors.secondary,
-                        trackColor = colors.surfaceContainerHighest,
-                        strokeCap = StrokeCap.Round,
-                        gapSize = 0.dp,
-                        drawStopIndicator = {},
-                    )
                     Text(
-                        text = progressText,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (item.isUnlocked) colors.primary else colors.onSurfaceVariant,
+                        text = stringResource(item.id.rarity.labelRes).uppercase(),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = if (item.isUnlocked) palette.accent else colors.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                        maxLines = 1,
                     )
                 }
+
+                Spacer(modifier = Modifier.height(5.dp))
+
+                Text(
+                    text = stringResource(item.id.titleRes),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onSurface,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    minLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                LinearProgressIndicator(
+                    progress = { animatedProgress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp)),
+                    color = if (item.isUnlocked) palette.accent else colors.secondary,
+                    trackColor = colors.surfaceContainerHighest,
+                    strokeCap = StrokeCap.Round,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {},
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = shortProgress,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 10.sp,
+                        fontFeatureSettings = "tnum",
+                    ),
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (item.isUnlocked) palette.accent else colors.onSurfaceVariant,
+                    maxLines = 1,
+                )
             }
         }
     }

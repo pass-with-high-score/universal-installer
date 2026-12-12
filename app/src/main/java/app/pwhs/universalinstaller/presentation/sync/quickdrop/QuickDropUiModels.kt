@@ -42,6 +42,30 @@ data class ActiveDropUi(
     val remainingSeconds: Int,
 )
 
+data class QuickDropHistoryItem(
+    val dropId: String,
+    val pinCode: String,
+    val fileName: String,
+    val appName: String,
+    val fileSize: Long,
+    val createdAtEpochMs: Long,
+    val expiresAtEpochMs: Long,
+    val remainingSeconds: Int,
+) {
+    val isExpired: Boolean
+        get() = remainingSeconds <= 0
+
+    fun toActiveDropUi(): ActiveDropUi = ActiveDropUi(
+        dropId = dropId,
+        pinCode = pinCode,
+        fileName = fileName,
+        appName = appName,
+        fileSize = fileSize,
+        expiresAtEpochMs = expiresAtEpochMs,
+        remainingSeconds = remainingSeconds,
+    )
+}
+
 data class ResolvedDropUi(
     val dropId: String,
     val pinCode: String,
@@ -67,9 +91,12 @@ data class QuickDropUiState(
     val isUploading: Boolean = false,
     val uploadProgressPct: Int = 0,
     val activeDrop: ActiveDropUi? = null,
+    val recentDrops: List<QuickDropHistoryItem> = emptyList(),
+    val deletingDropIds: Set<String> = emptySet(),
     val isCancellingDrop: Boolean = false,
     val sendError: String? = null,
     val showSendProUpsell: Boolean = false,
+    val pendingProPaywallTrigger: Int = 0,
     // Receive state
     val pinInput: String = "",
     val isResolving: Boolean = false,

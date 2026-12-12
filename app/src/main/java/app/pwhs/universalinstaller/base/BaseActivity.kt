@@ -21,10 +21,14 @@ import app.pwhs.core.data.local.dataStore
 import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.domain.AppThemePreset
 import app.pwhs.core.presentation.adaptive.ProvideAdaptiveLayoutInfo
+import app.pwhs.universalinstaller.data.remote.apkmirror.ApkMirrorUploadManager
+import app.pwhs.universalinstaller.data.remote.apkmirror.ApkMirrorUploadNotifier
+import app.pwhs.universalinstaller.presentation.apkmirror.ApkMirrorSubmitSheet
 import app.pwhs.universalinstaller.ui.theme.UniversalInstallerTheme
 import app.pwhs.universalinstaller.util.LocaleHelper
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import org.koin.core.context.GlobalContext
 import app.pwhs.universalinstaller.util.extension.disableSceneTransition
 
 abstract class BaseActivity : FragmentActivity() {
@@ -45,6 +49,7 @@ abstract class BaseActivity : FragmentActivity() {
         
         // Remove standard sliding window transitions to mimic Compose navigation speed
         disableSceneTransition()
+        handleApkMirrorNotificationIntent(intent)
     }
 
     override fun onStart() {
@@ -58,6 +63,16 @@ abstract class BaseActivity : FragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         disableSceneTransition()
+        handleApkMirrorNotificationIntent(intent)
+    }
+
+    private fun handleApkMirrorNotificationIntent(intent: android.content.Intent?) {
+        val targetKey = intent?.getStringExtra(ApkMirrorUploadNotifier.EXTRA_OPEN_TARGET_KEY)
+            ?.takeIf { it.isNotBlank() } ?: return
+        intent.removeExtra(ApkMirrorUploadNotifier.EXTRA_OPEN_TARGET_KEY)
+        GlobalContext.getOrNull()
+            ?.getOrNull<ApkMirrorUploadManager>()
+            ?.requestOpenSheet(targetKey)
     }
 
     override fun finish() {
@@ -133,6 +148,18 @@ abstract class BaseActivity : FragmentActivity() {
                         app.pwhs.universalinstaller.presentation.setting.security.components.AppLockGate()
                     }
                     content()
+                    val apkMirrorManager = remember {
+                        GlobalContext.getOrNull()?.getOrNull<ApkMirrorUploadManager>()
+                    }
+                    if (apkMirrorManager != null) {
+                        val pendingTarget by apkMirrorManager.pendingOpenTarget.collectAsState()
+                        pendingTarget?.let { target ->
+                            ApkMirrorSubmitSheet(
+                                target = target,
+                                onDismiss = { apkMirrorManager.consumePendingOpenTarget() },
+                            )
+                        }
+                    }
                 }
             }
         }

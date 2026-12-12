@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Universal Installer</string>
+    <string name="app_name">Universal Installer TV</string>
 
     <!-- TV Receive Screen -->
     <string name="tv_receive_from_phone">Receive from phone</string>
@@ -261,4 +261,36 @@
     <string name="tv_vt_strict_warning_desc">AppShield detected threats in this package (%d threat(s)). Do you still want to install?</string>
     <string name="tv_settings_telegram_channel_title">Telegram Channel</string>
     <string name="tv_settings_telegram_channel_subtitle">Updates &amp; announcements</string>
+    <string name="tv_settings_cloud_sync_title">Cloud Sync &amp; Pro Account</string>
+    <string name="tv_settings_cloud_pro_active">Pro active on this TV</string>
+    <string name="tv_settings_cloud_pro_active_slots">Pro active • %1$d/%2$d devices</string>
+    <string name="tv_settings_cloud_pro_limit">Pro device limit reached (%1$d/%2$d)</string>
+    <string name="tv_settings_cloud_pro_limit_hint">Open Cloud Sync on your phone to toggle Pro off on another device or add more slots.</string>
+    <string name="tv_settings_cloud_free_badge">Free Cloud Sync</string>
+    <string name="tv_settings_cloud_not_linked_title">Not signed in</string>
+    <string name="tv_settings_cloud_not_linked_desc">Sign in with your Email OTP or enter an 8-character pairing code generated from your phone to sync Pro and Cloud Backup to this TV.</string>
+    <string name="tv_settings_cloud_sign_in_btn">Sign In / Pair</string>
+    <string name="tv_settings_cloud_switch_btn">Manage Account</string>
+    <string name="tv_settings_cloud_refresh_btn">Refresh</string>
+    <string name="tv_quick_drop_short_hint">6-Digit PIN • Any Network</string>
+    <string name="tv_quick_drop_enter_pin_btn">Enter 6-Digit PIN</string>
+    <string name="tv_home_guide_title">How to Send APKs to TV</string>
+    <string name="tv_home_guide_got_it">Got it</string>
+    <string name="tv_manage_action_submit_apkmirror">Submit to APKMirror</string>
+    <string name="tv_apkmirror_title">Submit to APKMirror</string>
+    <string name="tv_apkmirror_preparing">Preparing APK files…</string>
+    <string name="tv_apkmirror_checking">Checking %1$d file(s) (%2$s) on APKMirror…</string>
+    <string name="tv_apkmirror_uploading">Uploading… %1$d%%</string>
+    <string name="tv_apkmirror_processing">Upload sent — processing on APKMirror…</string>
+    <string name="tv_apkmirror_success_msg">Thank you for contributing! APKMirror received your upload and will review it shortly.</string>
+    <string name="tv_apkmirror_already_exists">This version is already on APKMirror.</string>
+    <string name="tv_apkmirror_ready_badge">Ready to upload • %1$d file(s) (%2$s)</string>
+    <string name="tv_apkmirror_field_fullname">Contributor Name (optional)</string>
+    <string name="tv_apkmirror_field_fullname_hint">Your name or alias</string>
+    <string name="tv_apkmirror_field_email">Email (optional)</string>
+    <string name="tv_apkmirror_field_email_hint">you@example.com</string>
+    <string name="tv_apkmirror_invalid_email">Please enter a valid email address</string>
+    <string name="tv_apkmirror_field_changes">What\'s new / Notes (optional)</string>
+    <string name="tv_apkmirror_field_changes_hint">Short changelog or note</string>
+    <string name="tv_apkmirror_upload_btn">Upload to APKMirror</string>
 </resources>

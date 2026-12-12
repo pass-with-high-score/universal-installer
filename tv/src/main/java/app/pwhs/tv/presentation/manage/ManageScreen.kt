@@ -60,6 +60,7 @@ import app.pwhs.tv.presentation.manage.components.ConfirmDialog
 import app.pwhs.tv.presentation.manage.components.LoadingRow
 import app.pwhs.tv.presentation.manage.components.ManageStatusOverlay
 import app.pwhs.tv.presentation.manage.components.SmallFilterChip
+import app.pwhs.tv.presentation.manage.components.TvApkMirrorDialog
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -69,6 +70,9 @@ fun ManageScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val actionResult by viewModel.actionResult.collectAsState()
+    val apkMirrorState by viewModel.apkMirrorState.collectAsState()
+    val apkMirrorFullName by viewModel.apkMirrorFullName.collectAsState()
+    val apkMirrorEmail by viewModel.apkMirrorEmail.collectAsState()
     var focusedApp by remember { mutableStateOf<InstalledApp?>(null) }
     var confirm by remember { mutableStateOf<ConfirmAction?>(null) }
     val context = LocalContext.current
@@ -88,8 +92,6 @@ fun ManageScreen(
         coroutineScope.launch {
             listState.scrollToItem(0)
             focusedApp = uiState.filteredApps.firstOrNull()
-            delay(50)
-            runCatching { firstRowFocus.requestFocus() }
         }
     }
 
@@ -103,8 +105,6 @@ fun ManageScreen(
             if (uiState.filteredApps.isNotEmpty()) {
                 listState.scrollToItem(0)
                 focusedApp = uiState.filteredApps.firstOrNull()
-                delay(50)
-                runCatching { firstRowFocus.requestFocus() }
             }
         }
     }
@@ -113,17 +113,7 @@ fun ManageScreen(
         if (uiState.isLoading) return@LaunchedEffect
         val current = focusedApp
         val fresh = uiState.filteredApps.firstOrNull { it.packageName == current?.packageName }
-        when {
-            fresh != null -> if (fresh != current) focusedApp = fresh
-            else -> {
-                focusedApp = uiState.filteredApps.firstOrNull()
-                if (uiState.filteredApps.isNotEmpty()) runCatching { firstRowFocus.requestFocus() }
-            }
-        }
-        if (!didRequestFocus && uiState.filteredApps.isNotEmpty()) {
-            didRequestFocus = true
-            runCatching { firstRowFocus.requestFocus() }
-        }
+        focusedApp = fresh ?: uiState.filteredApps.firstOrNull()
     }
 
     confirm?.let { pending ->
@@ -381,6 +371,8 @@ fun ManageScreen(
                     }
                 },
                 onExtract = { app -> viewModel.extractApp(app.packageName, app.appName) },
+                showApkMirrorAction = viewModel.isApkMirrorConfigured,
+                onSubmitToApkMirror = { app -> viewModel.submitToApkMirror(app) },
                 onOpenSettings = { app ->
                     runCatching {
                         context.startActivity(
@@ -406,6 +398,17 @@ fun ManageScreen(
                 runCatching { firstRowFocus.requestFocus() }
             },
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp),
+        )
+
+        TvApkMirrorDialog(
+            state = apkMirrorState,
+            initialFullName = apkMirrorFullName,
+            initialEmail = apkMirrorEmail,
+            onConfirmUpload = { name, email, changes ->
+                viewModel.confirmApkMirrorUpload(name, email, changes)
+            },
+            onCancel = { viewModel.cancelApkMirrorSubmit() },
+            onDismiss = { viewModel.dismissApkMirrorSubmit() },
         )
     }
 }

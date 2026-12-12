@@ -386,6 +386,15 @@ object InstallSessionManager {
                 p[PreferencesKeys.SHIZUKU_REQUEST_UPDATE_OWNERSHIP] = it
                 p[PreferencesKeys.ROOT_REQUEST_UPDATE_OWNERSHIP] = it
             }
+            profile.targetUserId?.let {
+                p[PreferencesKeys.INSTALL_USER_ID] = it
+            }
+            profile.deleteApkAfterInstall?.let {
+                p[PreferencesKeys.DELETE_APK_AFTER_INSTALL] = it
+            }
+            profile.autoOpenAfterInstall?.let {
+                p[PreferencesKeys.AUTO_OPEN_AFTER_INSTALL] = it
+            }
         }
     }
 

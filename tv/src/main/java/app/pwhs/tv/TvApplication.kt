@@ -2,7 +2,12 @@ package app.pwhs.tv
 
 import android.app.Application
 import app.pwhs.core.network.VirusDetecHttpHelper
+import app.pwhs.core.network.sync.CloudSyncSessionRefresher
 import app.pwhs.tv.di.flavorModule
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
@@ -17,6 +22,9 @@ class TvApplication : Application() {
             androidLogger()
             androidContext(this@TvApplication)
             modules(flavorModule)
+        }
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            CloudSyncSessionRefresher.refreshIfSignedIn(this@TvApplication)
         }
     }
 }

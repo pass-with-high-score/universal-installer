@@ -420,10 +420,15 @@ class ReceiveViewModel(application: Application) : AndroidViewModel(application)
             _cloudPairState.value = _cloudPairState.value.copy(isClaiming = true, error = null, statusMessage = null)
             val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}".trim().take(64)
             cloudGateway.verifyEmailOtp(email.trim(), digits, cid, deviceName)
-                .onSuccess { boundEmail ->
+                .onSuccess { status ->
                     _cloudPairState.value = TvCloudPairState(
                         isLinked = true,
-                        boundEmail = boundEmail,
+                        boundEmail = status.boundEmail,
+                        isProDevice = status.isProDevice,
+                        accountHasPro = status.accountHasPro,
+                        proDeviceLimitReached = status.proDeviceLimitReached,
+                        activeProDevices = status.activeProDevices,
+                        maxProDevices = status.maxProDevices,
                         statusMessage = context.getString(R.string.tv_cloud_pair_success),
                     )
                 }
@@ -440,9 +445,15 @@ class ReceiveViewModel(application: Application) : AndroidViewModel(application)
             _cloudPairState.value = _cloudPairState.value.copy(isClaiming = true, error = null, statusMessage = null)
             val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}".trim().take(64)
             cloudGateway.claimPairing(clean, deviceName)
-                .onSuccess {
+                .onSuccess { status ->
                     _cloudPairState.value = TvCloudPairState(
                         isLinked = true,
+                        boundEmail = status.boundEmail,
+                        isProDevice = status.isProDevice,
+                        accountHasPro = status.accountHasPro,
+                        proDeviceLimitReached = status.proDeviceLimitReached,
+                        activeProDevices = status.activeProDevices,
+                        maxProDevices = status.maxProDevices,
                         statusMessage = context.getString(R.string.tv_cloud_pair_success),
                     )
                 }

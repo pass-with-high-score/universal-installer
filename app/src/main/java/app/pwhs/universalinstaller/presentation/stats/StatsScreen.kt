@@ -19,12 +19,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.ui.Alignment
-import app.pwhs.core.presentation.adaptive.LocalAdaptiveLayoutInfo
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.QueryStats
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -38,28 +38,38 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.pwhs.core.presentation.adaptive.LocalAdaptiveLayoutInfo
 import app.pwhs.core.telemetry.AnalyticsHelper
 import app.pwhs.core.util.InstallationSourceHelper
 import app.pwhs.universalinstaller.BuildConfig
 import app.pwhs.universalinstaller.R
+import app.pwhs.universalinstaller.domain.stats.MilestoneCategory
+import app.pwhs.universalinstaller.domain.stats.MilestoneProgress
 import app.pwhs.universalinstaller.presentation.stats.components.ActivityTimelineCard
-import app.pwhs.universalinstaller.presentation.stats.components.InstallUninstallOverviewCard
 import app.pwhs.universalinstaller.presentation.stats.components.MilestoneCategoryFilterRow
-import app.pwhs.universalinstaller.presentation.stats.components.MilestoneItemCard
+import app.pwhs.universalinstaller.presentation.stats.components.MilestoneDetailSheet
 import app.pwhs.universalinstaller.presentation.stats.components.MilestoneRewardTrackCard
+import app.pwhs.universalinstaller.presentation.stats.components.MilestoneTrophyTile
 import app.pwhs.universalinstaller.presentation.stats.components.ModesAndSecurityCard
+import app.pwhs.universalinstaller.presentation.stats.components.RarityLegendRow
+import app.pwhs.universalinstaller.presentation.stats.components.StatsHeroOverview
+import app.pwhs.universalinstaller.presentation.stats.components.StatsShareCardRenderer
+import app.pwhs.universalinstaller.presentation.stats.components.StatsWrappedCardSheet
 import app.pwhs.universalinstaller.presentation.stats.components.StorageFormatsCard
 import app.pwhs.universalinstaller.presentation.stats.components.TopInstalledAppsCard
-import app.pwhs.universalinstaller.presentation.stats.components.UserRankBannerCard
+import app.pwhs.universalinstaller.presentation.stats.components.WrappedRecapEntryCard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -76,12 +86,22 @@ fun StatsScreen(
     val milestoneRewardEnabled by viewModel.milestoneRewardEnabled.collectAsState()
     val claimingTierId by viewModel.claimingTierId.collectAsState()
     val context = LocalContext.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val scope = rememberCoroutineScope()
     val isStoreUser = remember(context) {
         InstallationSourceHelper.isInstalledFromStore(context, isStoreFlavor = BuildConfig.FLAVOR == "play")
     }
-    var activeTab by rememberSaveable { mutableIntStateOf(if (isStoreUser) initialTab else 0) }
-    var showSoftReviewCard by remember { androidx.compose.runtime.mutableStateOf(false) }
+    var activeTab by rememberSaveable { mutableIntStateOf(initialTab) }
+    var showSoftReviewCard by remember { mutableStateOf(false) }
+    var selectedMilestone by remember { mutableStateOf<MilestoneProgress?>(null) }
+    var showWrappedSheet by remember { mutableStateOf(false) }
+
+    // Clear bottom-bar red notification badge once the user visits the Milestones tab
+    LaunchedEffect(activeTab) {
+        if (activeTab == 1) {
+            delay(800L)
+            viewModel.markMilestonesSeen()
+        }
+    }
 
     LaunchedEffect(isStoreUser, summary.unlockedCount) {
         if (isStoreUser && summary.unlockedCount >= 1) {
@@ -98,14 +118,44 @@ fun StatsScreen(
         }
     }
 
-    LaunchedEffect(isStoreUser) {
-        if (isStoreUser && initialTab == 1) {
+    LaunchedEffect(initialTab) {
+        if (initialTab == 1) {
             AnalyticsHelper.logStatsTabChanged("milestones")
         }
     }
 
     val adaptiveInfo = LocalAdaptiveLayoutInfo.current
     val isTwoColumn = adaptiveInfo.useTwoPane
+
+    val showPremiumMilestones = isStoreUser || isPurchasedPro
+    val visibleMilestones = remember(summary.milestones, showPremiumMilestones) {
+        summary.milestones.filter { showPremiumMilestones || it.id.category != MilestoneCategory.PREMIUM }
+    }
+    val visibleUnlockedCount = remember(visibleMilestones) { visibleMilestones.count { it.isUnlocked } }
+
+    selectedMilestone?.let { trophy ->
+        MilestoneDetailSheet(
+            item = trophy,
+            onShareClick = { item ->
+                scope.launch {
+                    StatsShareCardRenderer.shareMilestoneCard(context, item)
+                }
+            },
+            onDismiss = { selectedMilestone = null },
+        )
+    }
+
+    if (showWrappedSheet) {
+        StatsWrappedCardSheet(
+            summary = summary,
+            onShareCard = { hideApps ->
+                scope.launch {
+                    StatsShareCardRenderer.shareWrappedCard(context, summary, hideApps)
+                }
+            },
+            onDismiss = { showWrappedSheet = false },
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -115,6 +165,17 @@ fun StatsScreen(
                         text = stringResource(R.string.stats_screen_title),
                         fontWeight = FontWeight.Bold,
                     )
+                },
+                actions = {
+                    if (summary.hasAnyActivity) {
+                        IconButton(onClick = { showWrappedSheet = true }) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoAwesome,
+                                contentDescription = stringResource(R.string.stats_wrapped_banner_cta),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
@@ -128,19 +189,18 @@ fun StatsScreen(
                 .padding(top = innerPadding.calculateTopPadding()),
             contentAlignment = Alignment.TopCenter,
         ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .widthIn(max = if (isTwoColumn) 1080.dp else 680.dp),
-            contentPadding = PaddingValues(
-                top = 4.dp,
-                bottom = 24.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            if (isStoreUser) {
-                item(key = "rank_banner") {
-                    UserRankBannerCard(
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = if (isTwoColumn) 1080.dp else 680.dp),
+                contentPadding = PaddingValues(
+                    top = 4.dp,
+                    bottom = 28.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                item(key = "hero_overview") {
+                    StatsHeroOverview(
                         summary = summary,
                         modifier = Modifier
                             .padding(horizontal = 16.dp)
@@ -196,248 +256,212 @@ fun StatsScreen(
                             },
                         ) {
                             Text(
-                                text = "${stringResource(R.string.stats_tab_milestones)} (${summary.unlockedCount}/${summary.totalMilestones})",
+                                text = "${stringResource(R.string.stats_tab_milestones)} ($visibleUnlockedCount/${visibleMilestones.size})",
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
                 }
-            }
 
-            if (!isStoreUser || activeTab == 0) {
-                if (isTwoColumn) {
-                    item(key = "overview_row_1") {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(IntrinsicSize.Max)
-                                .padding(horizontal = 16.dp)
-                                .animateItem(),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            InstallUninstallOverviewCard(
+                if (activeTab == 0) {
+                    if (summary.hasAnyActivity) {
+                        item(key = "wrapped_entry_banner") {
+                            WrappedRecapEntryCard(
                                 summary = summary,
+                                onOpenWrapped = { showWrappedSheet = true },
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                            )
-                            StorageFormatsCard(
-                                summary = summary,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
+                                    .padding(horizontal = 16.dp)
+                                    .animateItem(),
                             )
                         }
                     }
-                    item(key = "overview_row_2") {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(IntrinsicSize.Max)
-                                .padding(horizontal = 16.dp)
-                                .animateItem(),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            ModesAndSecurityCard(
-                                summary = summary,
+
+                    if (isTwoColumn) {
+                        item(key = "overview_bento_row") {
+                            Row(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                            )
+                                    .fillMaxWidth()
+                                    .height(IntrinsicSize.Max)
+                                    .padding(horizontal = 16.dp)
+                                    .animateItem(),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            ) {
+                                StorageFormatsCard(
+                                    summary = summary,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight(),
+                                )
+                                ModesAndSecurityCard(
+                                    summary = summary,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight(),
+                                )
+                            }
+                        }
+                        item(key = "activity_timeline_card") {
                             ActivityTimelineCard(
                                 summary = summary,
                                 selectedDays = selectedDays,
                                 onSelectDays = viewModel::selectPeriodDays,
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
+                                    .padding(horizontal = 16.dp)
+                                    .animateItem(),
+                            )
+                        }
+                    } else {
+                        item(key = "storage_formats_card") {
+                            StorageFormatsCard(
+                                summary = summary,
+                                modifier = Modifier
+                                    .padding(horizontal = 16.dp)
+                                    .animateItem(),
+                            )
+                        }
+                        item(key = "modes_security_card") {
+                            ModesAndSecurityCard(
+                                summary = summary,
+                                modifier = Modifier
+                                    .padding(horizontal = 16.dp)
+                                    .animateItem(),
+                            )
+                        }
+                        item(key = "activity_timeline_card") {
+                            ActivityTimelineCard(
+                                summary = summary,
+                                selectedDays = selectedDays,
+                                onSelectDays = viewModel::selectPeriodDays,
+                                modifier = Modifier
+                                    .padding(horizontal = 16.dp)
+                                    .animateItem(),
+                            )
+                        }
+                    }
+                    if (summary.topUpdatedApps.isNotEmpty()) {
+                        item(key = "top_apps_card") {
+                            TopInstalledAppsCard(
+                                topApps = summary.topUpdatedApps,
+                                modifier = Modifier
+                                    .padding(horizontal = 16.dp)
+                                    .animateItem(),
                             )
                         }
                     }
                 } else {
-                    item(key = "install_uninstall_card") {
-                        InstallUninstallOverviewCard(
-                            summary = summary,
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp)
-                                .animateItem(),
-                        )
+                    if (isStoreUser && milestoneRewardEnabled && !isPurchasedPro) {
+                        item(key = "milestone_reward_track") {
+                            MilestoneRewardTrackCard(
+                                unlockedCount = summary.unlockedCount,
+                                claimedTiers = claimedRewardTiers,
+                                baseRewardHours = viewModel.baseRewardHours,
+                                claimingTierId = claimingTierId,
+                                onClaimTier = viewModel::claimRewardTier,
+                                modifier = Modifier
+                                    .padding(horizontal = 16.dp)
+                                    .animateItem(),
+                            )
+                        }
                     }
-                    item(key = "storage_formats_card") {
-                        StorageFormatsCard(
-                            summary = summary,
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp)
-                                .animateItem(),
-                        )
-                    }
-                    item(key = "modes_security_card") {
-                        ModesAndSecurityCard(
-                            summary = summary,
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp)
-                                .animateItem(),
-                        )
-                    }
-                    item(key = "activity_timeline_card") {
-                        ActivityTimelineCard(
-                            summary = summary,
-                            selectedDays = selectedDays,
-                            onSelectDays = viewModel::selectPeriodDays,
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp)
-                                .animateItem(),
-                        )
-                    }
-                }
-                if (summary.topUpdatedApps.isNotEmpty()) {
-                    item(key = "top_apps_card") {
-                        TopInstalledAppsCard(
-                            topApps = summary.topUpdatedApps,
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp)
-                                .animateItem(),
-                        )
-                    }
-                }
-            } else {
-                if (isStoreUser && milestoneRewardEnabled && !isPurchasedPro) {
-                    item(key = "milestone_reward_track") {
-                        MilestoneRewardTrackCard(
-                            unlockedCount = summary.unlockedCount,
-                            claimedTiers = claimedRewardTiers,
-                            baseRewardHours = viewModel.baseRewardHours,
-                            claimingTierId = claimingTierId,
-                            onClaimTier = viewModel::claimRewardTier,
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp)
-                                .animateItem(),
-                        )
-                    }
-                }
 
-                if (isStoreUser && showSoftReviewCard && summary.unlockedCount >= 1) {
-                    item(key = "milestone_soft_review_card") {
-                        app.pwhs.universalinstaller.review.SoftReviewCard(
-                            compact = false,
-                            onRateClick = {
-                                showSoftReviewCard = false
-                                val activity = context as? android.app.Activity
-                                if (activity != null) {
-                                    scope.launch {
-                                        app.pwhs.universalinstaller.review.ReviewLauncher.handleSoftRateClick(
-                                            activity = activity,
-                                            source = "soft_card_milestone",
-                                        )
+                    if (isStoreUser && showSoftReviewCard && summary.unlockedCount >= 1) {
+                        item(key = "milestone_soft_review_card") {
+                            app.pwhs.universalinstaller.review.SoftReviewCard(
+                                compact = false,
+                                onRateClick = {
+                                    showSoftReviewCard = false
+                                    val activity = context as? android.app.Activity
+                                    if (activity != null) {
+                                        scope.launch {
+                                            app.pwhs.universalinstaller.review.ReviewLauncher.handleSoftRateClick(
+                                                activity = activity,
+                                                source = "soft_card_milestone",
+                                            )
+                                        }
+                                    } else {
+                                        app.pwhs.universalinstaller.review.ReviewLauncher.openPlayStoreForReview(context)
                                     }
-                                } else {
-                                    app.pwhs.universalinstaller.review.ReviewLauncher.openPlayStoreForReview(context)
-                                }
-                            },
-                            onReportIssueClick = {
-                                showSoftReviewCard = false
-                                scope.launch {
-                                    app.pwhs.universalinstaller.review.ReviewGate.recordSoftPromptDismissed(context)
-                                }
-                                app.pwhs.universalinstaller.review.ReviewLauncher.openFeedbackChannel(context)
-                            },
-                            onDismissClick = {
-                                showSoftReviewCard = false
-                                scope.launch {
-                                    app.pwhs.universalinstaller.review.ReviewGate.recordSoftPromptDismissed(context)
-                                }
-                            },
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp)
-                                .animateItem(),
+                                },
+                                onReportIssueClick = {
+                                    showSoftReviewCard = false
+                                    scope.launch {
+                                        app.pwhs.universalinstaller.review.ReviewGate.recordSoftPromptDismissed(context)
+                                    }
+                                    app.pwhs.universalinstaller.review.ReviewLauncher.openFeedbackChannel(context)
+                                },
+                                onDismissClick = {
+                                    showSoftReviewCard = false
+                                    scope.launch {
+                                        app.pwhs.universalinstaller.review.ReviewGate.recordSoftPromptDismissed(context)
+                                    }
+                                },
+                                modifier = Modifier
+                                    .padding(horizontal = 16.dp)
+                                    .animateItem(),
+                            )
+                        }
+                    }
+
+                    item(key = "milestone_category_filter") {
+                        MilestoneCategoryFilterRow(
+                            selectedCategory = selectedCategory,
+                            onSelectCategory = viewModel::selectCategory,
+                            showPremiumCategory = showPremiumMilestones,
+                            modifier = Modifier.animateItem(),
                         )
                     }
-                }
 
-                val showPremiumMilestones = isStoreUser || isPurchasedPro
-                item(key = "milestone_category_filter") {
-                    MilestoneCategoryFilterRow(
-                        selectedCategory = selectedCategory,
-                        onSelectCategory = viewModel::selectCategory,
-                        showPremiumCategory = showPremiumMilestones,
-                        modifier = Modifier.animateItem(),
-                    )
-                }
+                    item(key = "rarity_legend_row") {
+                        RarityLegendRow(modifier = Modifier.animateItem())
+                    }
 
-                val filteredMilestones = summary.milestones
-                    .filter { showPremiumMilestones || it.id.category != app.pwhs.universalinstaller.domain.stats.MilestoneCategory.PREMIUM }
-                    .filter { selectedCategory == null || it.id.category == selectedCategory }
-                    .sortedWith(
-                        compareByDescending<app.pwhs.universalinstaller.domain.stats.MilestoneProgress> { it.isNewlyUnlocked }
-                            .thenByDescending { it.isUnlocked }
-                            .thenByDescending { it.progressFraction },
-                    )
+                    val filteredMilestones = visibleMilestones
+                        .filter { selectedCategory == null || it.id.category == selectedCategory }
+                        .sortedWith(
+                            compareByDescending<MilestoneProgress> { it.isNewlyUnlocked }
+                                .thenByDescending { it.isUnlocked }
+                                .thenByDescending { it.id.rarity.ordinal }
+                                .thenByDescending { it.progressFraction },
+                        )
 
-                if (isTwoColumn) {
-                    val rows = filteredMilestones.chunked(2)
+                    val columns = if (isTwoColumn) 4 else 3
+                    val rows = filteredMilestones.chunked(columns)
                     items(
                         items = rows,
-                        key = { row -> "milestone_row_${row.first().id.name}" },
+                        key = { row -> "trophy_row_${row.first().id.name}" },
                     ) { row ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp)
                                 .animateItem(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            MilestoneItemCard(
-                                item = row[0],
-                                modifier = Modifier.weight(1f),
-                                onClick = {
-                                    if (row[0].isNewlyUnlocked) {
-                                        viewModel.markMilestoneSeen(row[0].id)
-                                    }
-                                    AnalyticsHelper.logMilestoneClicked(row[0].id.name, row[0].isUnlocked)
-                                },
-                            )
-                            if (row.size > 1) {
-                                MilestoneItemCard(
-                                    item = row[1],
+                            row.forEach { trophy ->
+                                MilestoneTrophyTile(
+                                    item = trophy,
                                     modifier = Modifier.weight(1f),
                                     onClick = {
-                                        if (row[1].isNewlyUnlocked) {
-                                            viewModel.markMilestoneSeen(row[1].id)
+                                        if (trophy.isNewlyUnlocked) {
+                                            viewModel.markMilestoneSeen(trophy.id)
                                         }
-                                        AnalyticsHelper.logMilestoneClicked(row[1].id.name, row[1].isUnlocked)
+                                        AnalyticsHelper.logMilestoneClicked(trophy.id.name, trophy.isUnlocked)
+                                        selectedMilestone = trophy
                                     },
                                 )
-                            } else {
+                            }
+                            repeat((columns - row.size).coerceAtLeast(0)) {
                                 Spacer(modifier = Modifier.weight(1f))
                             }
                         }
                     }
-                } else {
-                    items(
-                        items = filteredMilestones,
-                        key = { "milestone_${it.id.name}" },
-                    ) { milestone ->
-                        MilestoneItemCard(
-                            item = milestone,
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp)
-                                .animateItem(),
-                            onClick = {
-                                if (milestone.isNewlyUnlocked) {
-                                    viewModel.markMilestoneSeen(milestone.id)
-                                }
-                                AnalyticsHelper.logMilestoneClicked(milestone.id.name, milestone.isUnlocked)
-                            },
-                        )
-                    }
+                }
+
+                item(key = "bottom_spacer") {
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
             }
-
-            item(key = "bottom_spacer") {
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-        }
         }
     }
 }

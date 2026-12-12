@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -22,6 +23,10 @@ import app.pwhs.tv.presentation.receive.ExternalApkIntake
 import app.pwhs.core.data.local.dataStore
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.launch
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import app.pwhs.core.presentation.adaptive.AdaptiveLayoutInfo
+import app.pwhs.core.presentation.adaptive.LocalAdaptiveLayoutInfo
 import app.pwhs.core.presentation.onboarding.OnboardingScreen
 import app.pwhs.tv.presentation.splash.SplashScreen
 import app.pwhs.tv.ui.theme.OnboardingThemeBridge
@@ -112,15 +117,23 @@ class MainActivity : ComponentActivity() {
                     when (onboardingCompleted) {
                         false -> {
                             val scope = androidx.compose.runtime.rememberCoroutineScope()
-                            // Bridge the TV brand palette into the shared (mobile-material3) onboarding.
+                            // Bridge the TV brand palette into the shared (mobile-material3) onboarding,
+                            // and force 2-pane landscape layout so content fits 16:9 TV screens cleanly.
                             OnboardingThemeBridge(themeMode) {
-                                OnboardingScreen(onFinish = {
-                                    scope.launch {
-                                        dataStore.edit { prefs ->
-                                            prefs[SharedPrefsKeys.ONBOARDING_COMPLETED] = true
+                                CompositionLocalProvider(
+                                    LocalAdaptiveLayoutInfo provides AdaptiveLayoutInfo(
+                                        widthSizeClass = WindowWidthSizeClass.Expanded,
+                                        heightSizeClass = WindowHeightSizeClass.Compact,
+                                    ),
+                                ) {
+                                    OnboardingScreen(onFinish = {
+                                        scope.launch {
+                                            dataStore.edit { prefs ->
+                                                prefs[SharedPrefsKeys.ONBOARDING_COMPLETED] = true
+                                            }
                                         }
-                                    }
-                                })
+                                    })
+                                }
                             }
                         }
 

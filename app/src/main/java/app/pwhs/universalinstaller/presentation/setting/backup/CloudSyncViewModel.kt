@@ -21,49 +21,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.koin.core.context.GlobalContext
 
-data class CloudSyncUiState(
-    val isSignedIn: Boolean = false,
-    val boundEmail: String = "",
-    val currentLinkId: String = "",
-    val hasDefaultSyncKey: Boolean = false,
-    val isProDevice: Boolean = false,
-    val accountHasPro: Boolean = false,
-    val proDeviceLimitReached: Boolean = false,
-    val maxProDevices: Int = 0,
-    val activeProDevices: Int = 0,
-    // Email OTP auth
-    val emailInput: String = "",
-    val otpInput: String = "",
-    val challengeId: String? = null,
-    val maskedEmail: String = "",
-    val isRequestingOtp: Boolean = false,
-    val isVerifyingOtp: Boolean = false,
-    val resendCooldownSeconds: Int = 0,
-    // Vault sync
-    val isLoadingMeta: Boolean = false,
-    val vaultMeta: CloudVaultMetaUi? = null,
-    val useCustomPassphrase: Boolean = false,
-    val passphrase: String = "",
-    val passphraseError: String? = null,
-    val showRestorePassphrasePrompt: Boolean = false,
-    val isUploading: Boolean = false,
-    val isRestoring: Boolean = false,
-    val isSigningOut: Boolean = false,
-    // Devices & legacy pairing
-    val linkedDevices: List<CloudLinkedDeviceUi> = emptyList(),
-    val isLoadingDevices: Boolean = false,
-    val togglingProLinkId: String? = null,
-    val revokingLinkId: String? = null,
-    val isCreatingPairingCode: Boolean = false,
-    val activePairingCode: String? = null,
-    val pairingRemainingSeconds: Int = 0,
-    val claimCodeInput: String = "",
-    val isClaimingCode: Boolean = false,
-    // Feedback
-    val statusMessage: String? = null,
-    val errorMessage: String? = null,
-)
-
 class CloudSyncViewModel(application: Application) : AndroidViewModel(application) {
 
     private val appContext = application.applicationContext
@@ -76,6 +33,7 @@ class CloudSyncViewModel(application: Application) : AndroidViewModel(applicatio
 
     private var cooldownJob: Job? = null
     private var pairingTimerJob: Job? = null
+    private var hasLoadedDevicesOnce = false
 
     init {
         refreshAccessAndVault()
@@ -151,17 +109,25 @@ class CloudSyncViewModel(application: Application) : AndroidViewModel(applicatio
         if (state.otpInput.length != 6 || state.isVerifyingOtp) return
         viewModelScope.launch {
             _uiState.update { it.copy(isVerifyingOtp = true, errorMessage = null) }
+            val previousEmail = cloudBackupManager.getLastSyncEmail()
             cloudBackupManager.verifyEmailOtp(
                 email = state.emailInput.trim(),
                 otp = state.otpInput,
                 challengeId = challengeId,
             ).onSuccess { resp ->
                 cooldownJob?.cancel()
+                val resolvedEmail = resp.email.ifBlank { state.emailInput.trim() }
+                val switchedAccountWithBackup = resp.hasBackup &&
+                    !previousEmail.isNullOrBlank() &&
+                    !previousEmail.equals(resolvedEmail, ignoreCase = true)
+                if (!switchedAccountWithBackup) {
+                    cloudBackupManager.markLastSyncEmail(resolvedEmail)
+                }
                 _uiState.update {
                     it.copy(
                         isVerifyingOtp = false,
                         isSignedIn = true,
-                        boundEmail = resp.email.ifBlank { state.emailInput.trim() },
+                        boundEmail = resolvedEmail,
                         currentLinkId = resp.linkId,
                         hasDefaultSyncKey = resp.syncKey.isNotBlank(),
                         isProDevice = resp.isPro,
@@ -169,16 +135,20 @@ class CloudSyncViewModel(application: Application) : AndroidViewModel(applicatio
                         proDeviceLimitReached = resp.proDeviceLimitReached,
                         maxProDevices = resp.maxProDevices,
                         activeProDevices = resp.activeProDevices,
+                        proBoundToOtherAccount = resp.proBoundToOtherAccount,
+                        proOwnerMaskedEmail = resp.proOwnerMaskedEmail,
+                        canTransferPro = resp.canTransferPro,
+                        showAccountSwitchRestorePrompt = switchedAccountWithBackup,
                         challengeId = null,
                         otpInput = "",
-                        statusMessage = appContext.getString(R.string.cloud_sync_signed_in_toast, resp.email),
+                        statusMessage = appContext.getString(R.string.cloud_sync_signed_in_toast, resolvedEmail),
                     )
                 }
                 loadVaultMeta()
                 loadLinkedDevices()
             }.onFailure { err ->
                 _uiState.update {
-                    it.copy(isVerifyingOtp = false, errorMessage = mapErrorMessage(err))
+                    it.copy(isVerifyingOtp = false, errorMessage = mapCloudSyncErrorMessage(appContext, err))
                 }
             }
         }
@@ -234,9 +204,11 @@ class CloudSyncViewModel(application: Application) : AndroidViewModel(applicatio
                 customPassphrase = customPass,
                 expectedRevision = expectedRev,
             ).onSuccess { saved ->
+                cloudBackupManager.markLastSyncEmail(_uiState.value.boundEmail)
                 _uiState.update {
                     it.copy(
                         isUploading = false,
+                        showAccountSwitchRestorePrompt = false,
                         statusMessage = appContext.getString(R.string.cloud_vault_sync_success, saved.revision),
                     )
                 }
@@ -265,6 +237,7 @@ class CloudSyncViewModel(application: Application) : AndroidViewModel(applicatio
             }
             cloudBackupManager.downloadAndRestoreVault(customPassphrase = effectivePass)
                 .onSuccess { summary ->
+                    cloudBackupManager.markLastSyncEmail(_uiState.value.boundEmail)
                     val parts = buildList {
                         if (summary.settingsRestored) add("Settings")
                         if (summary.tokensRestored) add("Tokens")
@@ -275,6 +248,7 @@ class CloudSyncViewModel(application: Application) : AndroidViewModel(applicatio
                     _uiState.update {
                         it.copy(
                             isRestoring = false,
+                            showAccountSwitchRestorePrompt = false,
                             statusMessage = appContext.getString(R.string.cloud_vault_restore_success, parts),
                         )
                     }
@@ -379,6 +353,43 @@ class CloudSyncViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun dismissAccountSwitchRestorePrompt() {
+        viewModelScope.launch {
+            cloudBackupManager.markLastSyncEmail(_uiState.value.boundEmail)
+            _uiState.update { it.copy(showAccountSwitchRestorePrompt = false) }
+        }
+    }
+
+    fun transferProToCurrentAccount() {
+        if (_uiState.value.isTransferringPro) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isTransferringPro = true, errorMessage = null) }
+            cloudBackupManager.transferProToCurrentAccount()
+                .onSuccess { resp ->
+                    _uiState.update {
+                        it.copy(
+                            isTransferringPro = false,
+                            isProDevice = resp.isPro,
+                            accountHasPro = resp.accountHasPro,
+                            maxProDevices = resp.maxProDevices.takeIf { m -> m > 0 } ?: it.maxProDevices,
+                            activeProDevices = resp.activeProDevices,
+                            proDeviceLimitReached = resp.accountHasPro && !resp.isPro && resp.maxProDevices > 0 && resp.activeProDevices >= resp.maxProDevices,
+                            proBoundToOtherAccount = false,
+                            proOwnerMaskedEmail = "",
+                            canTransferPro = false,
+                            statusMessage = appContext.getString(R.string.cloud_sync_transfer_pro_success_toast, resp.email.ifBlank { it.boundEmail }),
+                        )
+                    }
+                    loadVaultMeta()
+                    loadLinkedDevices()
+                }
+                .onFailure { err ->
+                    handlePossibleAuthFailure(err)
+                    _uiState.update { it.copy(isTransferringPro = false, errorMessage = mapCloudSyncErrorMessage(appContext, err)) }
+                }
+        }
+    }
+
     fun clearFeedback() = _uiState.update { it.copy(statusMessage = null) }
 
     private fun loadVaultMeta() {
@@ -396,6 +407,9 @@ class CloudSyncViewModel(application: Application) : AndroidViewModel(applicatio
                             maxProDevices = meta.maxProDevices.takeIf { m -> m > 0 } ?: it.maxProDevices,
                             activeProDevices = meta.activeProDevices,
                             proDeviceLimitReached = meta.accountHasPro && !meta.isPro && meta.maxProDevices > 0 && meta.activeProDevices >= meta.maxProDevices,
+                            proBoundToOtherAccount = meta.proBoundToOtherAccount,
+                            proOwnerMaskedEmail = meta.proOwnerMaskedEmail,
+                            canTransferPro = meta.canTransferPro,
                         )
                     }
                 }
@@ -411,6 +425,7 @@ class CloudSyncViewModel(application: Application) : AndroidViewModel(applicatio
             _uiState.update { it.copy(isLoadingDevices = true) }
             cloudBackupManager.listDevicesWithQuota()
                 .onSuccess { quota ->
+                    hasLoadedDevicesOnce = true
                     _uiState.update {
                         it.copy(
                             isLoadingDevices = false,
@@ -424,6 +439,38 @@ class CloudSyncViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun pollLinkedDevicesQuietly() {
+        val current = _uiState.value
+        if (!current.isSignedIn || current.isSigningOut || current.isLoadingDevices) return
+        viewModelScope.launch {
+            cloudBackupManager.listDevicesWithQuota()
+                .onSuccess { quota ->
+                    val prevIds = _uiState.value.linkedDevices.map { it.linkId }.toSet()
+                    val newlyAdded = if (hasLoadedDevicesOnce && prevIds.isNotEmpty()) {
+                        quota.devices.filter { it.linkId !in prevIds }
+                    } else {
+                        emptyList()
+                    }
+                    hasLoadedDevicesOnce = true
+                    val toast = newlyAdded.firstOrNull()?.let { dev ->
+                        appContext.getString(R.string.cloud_sync_device_connected_toast, dev.deviceName.ifBlank { dev.formFactor })
+                    }
+                    _uiState.update { s ->
+                        val maxPro = quota.maxProDevices.takeIf { m -> m > 0 } ?: s.maxProDevices
+                        s.copy(
+                            linkedDevices = quota.devices,
+                            maxProDevices = maxPro,
+                            activeProDevices = quota.activeProDevices,
+                            proDeviceLimitReached = s.accountHasPro && !s.isProDevice && maxPro > 0 && quota.activeProDevices >= maxPro,
+                            activePairingCode = if (newlyAdded.isNotEmpty()) null else s.activePairingCode,
+                            statusMessage = toast ?: s.statusMessage,
+                        )
+                    }
+                }
+                .onFailure { err -> handlePossibleAuthFailure(err) }
+        }
+    }
+
     private suspend fun handlePossibleAuthFailure(err: Throwable) {
         val apiErr = err as? VirusDetecApiException ?: return
         if (apiErr.httpCode == 401 || apiErr.errorCode == "SYNC_AUTH_REQUIRED") {
@@ -432,28 +479,15 @@ class CloudSyncViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    private fun mapErrorMessage(err: Throwable): String {
-        val apiErr = err as? VirusDetecApiException
-        return when (apiErr?.errorCode) {
-            "INVALID_EMAIL" -> appContext.getString(R.string.cloud_sync_err_invalid_email)
-            "OTP_INVALID_OR_EXPIRED" -> appContext.getString(R.string.cloud_sync_err_otp_invalid)
-            "OTP_RATE_LIMITED" -> appContext.getString(R.string.cloud_sync_err_otp_rate_limited)
-            "PRO_DEVICE_LIMIT_REACHED" -> appContext.getString(R.string.cloud_sync_err_pro_slot_limit)
-            "SYNC_AUTH_REQUIRED" -> appContext.getString(R.string.cloud_sync_err_session_expired)
-            else -> err.message ?: "Cloud Sync request failed"
-        }
-    }
+    private fun mapErrorMessage(err: Throwable): String = mapCloudSyncErrorMessage(appContext, err)
 
     private fun startResendCooldown(seconds: Int) {
         cooldownJob?.cancel()
         cooldownJob = viewModelScope.launch {
-            var remaining = seconds
-            while (isActive && remaining > 0) {
+            for (remaining in seconds downTo 0) {
                 _uiState.update { it.copy(resendCooldownSeconds = remaining) }
-                delay(1000L)
-                remaining--
+                if (remaining > 0) delay(1000L)
             }
-            _uiState.update { it.copy(resendCooldownSeconds = 0) }
         }
     }
 
@@ -461,10 +495,9 @@ class CloudSyncViewModel(application: Application) : AndroidViewModel(applicatio
         pairingTimerJob?.cancel()
         pairingTimerJob = viewModelScope.launch {
             while (isActive) {
-                val remaining = ((expiresAtMs - System.currentTimeMillis()) / 1000L).toInt().coerceAtLeast(0)
-                _uiState.update { it.copy(pairingRemainingSeconds = remaining) }
-                if (remaining <= 0) break
-                delay(1000L)
+                val rem = ((expiresAtMs - System.currentTimeMillis()) / 1000L).toInt().coerceAtLeast(0)
+                _uiState.update { it.copy(pairingRemainingSeconds = rem) }
+                if (rem <= 0) break else delay(1000L)
             }
         }
     }

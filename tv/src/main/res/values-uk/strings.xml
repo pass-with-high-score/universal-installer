@@ -1,4 +1,4 @@
-<resources>    <string name="app_name">Universal Installer</string>
+<resources>    <string name="app_name">Universal Installer TV</string>
     <string name="tv_receive_from_phone">Отримати з телефону</string>
     <string name="tv_receive_starting">Запуск приймача…</string>
     <string name="tv_receive_installing">Встановлення %s…</string>

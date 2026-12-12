@@ -41,9 +41,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ClickableSurfaceDefaults
@@ -74,7 +76,10 @@ fun TvCloudSyncPairDialog(
     var code by remember { mutableStateOf("") }
     val actionBtnFocus = remember { FocusRequester() }
 
-    Dialog(onDismissRequest = { if (!state.isClaiming) onDismiss() }) {
+    Dialog(
+        onDismissRequest = { if (!state.isClaiming) onDismiss() },
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
         Box(
             modifier = Modifier
                 .width(580.dp)
@@ -228,14 +233,21 @@ fun TvCloudSyncPairDialog(
                             contentColor = MaterialTheme.colorScheme.onSurface,
                         ),
                     ) {
-                        Text(stringResource(R.string.tv_dialog_btn_cancel), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                        Text(
+                            text = stringResource(R.string.tv_dialog_btn_cancel),
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                     if (state.isLinked) {
                         Button(
                             onClick = onUnlink,
                             enabled = !state.isClaiming,
                             scale = TvButtonNoScale,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1.2f),
                             shape = ButtonDefaults.shape(RoundedCornerShape(12.dp)),
                             colors = ButtonDefaults.colors(
                                 containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -244,7 +256,12 @@ fun TvCloudSyncPairDialog(
                         ) {
                             Icon(Icons.Rounded.LinkOff, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.tv_cloud_pair_unlink_btn))
+                            Text(
+                                text = stringResource(R.string.tv_cloud_pair_unlink_btn),
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                     val primaryEnabled = if (useEmailMode) {
@@ -277,7 +294,12 @@ fun TvCloudSyncPairDialog(
                     ) {
                         Icon(Icons.Rounded.Link, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(primaryLabel)
+                        Text(
+                            text = primaryLabel,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }
@@ -296,9 +318,15 @@ private fun TvDialogTextField(
     onClickSurface: () -> Unit,
     isMonospace: Boolean = false,
 ) {
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val textFieldFocus = remember { FocusRequester() }
     var isFocused by remember { mutableStateOf(false) }
     Surface(
-        onClick = onClickSurface,
+        onClick = {
+            runCatching { textFieldFocus.requestFocus() }
+            keyboardController?.show()
+            onClickSurface()
+        },
         scale = TvNoScale,
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)),
         colors = ClickableSurfaceDefaults.colors(
@@ -307,7 +335,7 @@ private fun TvDialogTextField(
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .onFocusChanged { isFocused = it.isFocused }
+            .onFocusChanged { isFocused = it.hasFocus }
             .border(
                 width = if (isFocused) 2.dp else 1.dp,
                 color = if (isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f),
@@ -336,7 +364,14 @@ private fun TvDialogTextField(
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 keyboardOptions = keyboardOptions,
                 keyboardActions = KeyboardActions(onDone = { onDone() }),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(textFieldFocus)
+                    .onFocusChanged {
+                        if (it.isFocused) {
+                            keyboardController?.show()
+                        }
+                    },
             )
         }
     }

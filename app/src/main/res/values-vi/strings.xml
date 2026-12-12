@@ -272,4 +272,61 @@
     <string name="apkmirror_notif_processing_title">APKMirror đang xử lý %1$s</string>
     <string name="apkmirror_notif_success_title">Đã tải %1$s lên APKMirror</string>
     <string name="apkmirror_notif_error_title">Tải %1$s lên APKMirror thất bại</string>
+
+    <!-- Quick Drop History -->
+    <string name="quick_drop_history_title">Lịch sử Quick Drop</string>
+    <string name="quick_drop_history_clear_expired">Xóa đã hết hạn</string>
+    <string name="quick_drop_history_expired">Đã hết hạn</string>
+    <string name="quick_drop_history_empty_desc">Các tệp bạn vừa gửi qua Quick Drop và mã PIN đang hoạt động sẽ hiển thị tại đây.</string>
+
+    <!-- Spatial Radar Sync UI -->
+    <string name="sync_mode_lan_radar">Wi-Fi LAN</string>
+    <string name="sync_radar_start">Phát Wi-Fi</string>
+    <string name="sync_radar_stop">Tắt phát</string>
+    <string name="sync_radar_idle_hint">Chạm vào tâm radar để bắt đầu chia sẻ &amp; nhận APK qua Wi-Fi</string>
+    <string name="sync_radar_share_url">Chia sẻ link</string>
+    <string name="sync_radar_tv_btn">Gửi lên TV</string>
+    <string name="sync_peek_lan_queue">%1$d Đang phát • %2$d Đã nhận</string>
+    <string name="sync_peek_quickdrop_history">Lịch sử Quick Drop (%1$d)</string>
+    <string name="quick_drop_radar_portal_cta">Gửi APK</string>
+    <string name="quick_drop_radar_enter_pin_btn">Nhập mã PIN</string>
+    <string name="quick_drop_radar_quota_short">Còn %1$s lượt</string>
+    <string name="quick_drop_paste_clipboard_pin">Dán mã %1$s</string>
+    <string name="quick_drop_preparing_hint">Đang kiểm tra tệp &amp; tính mã băm…</string>
+    <string name="quick_drop_finalizing_status">Đang tạo mã PIN…</string>
+    <string name="quick_drop_finalizing_hint">Đã gửi xong dữ liệu. Đang chờ máy chủ xác nhận…</string>
+    <string name="apk_detail_section_splits">Splits &amp; OBB</string>
+
+    <!-- Signature Mismatch Details -->
+    <string name="sig_mismatch_installed_label">Chữ ký app đang cài</string>
+    <string name="sig_mismatch_new_apk_label">Chữ ký tệp APK mới</string>
+    <string name="sig_cert_owner">Chủ sở hữu</string>
+    <string name="sig_cert_issuer">Đơn vị cấp</string>
+    <string name="sig_cert_algorithm">Thuật toán</string>
+    <string name="sig_cert_validity">Hiệu lực</string>
+
+    <!-- Cloud Sync Account Switching & Pro Transfer -->
+    <string name="cloud_sync_pro_conflict_free_banner">Gói Google Play Pro trên máy này đang gắn với %1$s. Email hiện tại đang ở gói Miễn phí.</string>
+    <string name="cloud_sync_pro_conflict_own_pro_banner">Gói Google Play Pro trên máy này đang gắn với %1$s. Tài khoản này đang dùng gói Pro riêng.</string>
+    <string name="cloud_sync_transfer_pro_btn">Chuyển Pro sang email này</string>
+    <string name="cloud_sync_transfer_pro_dialog_title">Chuyển gói Pro sang email này?</string>
+    <string name="cloud_sync_transfer_pro_dialog_desc">Thao tác này sẽ chuyển liên kết Google Play Pro từ %1$s sang %2$s. Các thiết bị đang đăng nhập %1$s sẽ mất slot Pro (vẫn giữ Cloud Sync). Chỉ có thể chuyển 1 lần mỗi 30 ngày.</string>
+    <string name="cloud_sync_transfer_pro_confirm_btn">Chuyển Pro</string>
+    <string name="cloud_sync_transfer_pro_success_toast">Đã chuyển Pro sang %1$s</string>
+    <string name="cloud_sync_err_transfer_cooldown">Gói Pro vừa được chuyển gần đây. Vui lòng thử lại sau %1$d ngày.</string>
+    <string name="cloud_sync_err_purchase_inactive">Gói Google Play Pro này đã hết hạn hoặc bị hoàn tiền.</string>
+    <string name="cloud_sync_err_transfer_unavailable">Không thể xác minh gói Google Play Pro trên thiết bị này.</string>
+    <string name="cloud_sync_switch_restore_title">Phát hiện bản sao lưu của tài khoản này</string>
+    <string name="cloud_sync_switch_restore_desc">Bạn vừa đổi sang %1$s. Hãy khôi phục bản sao lưu trên Cloud trước khi tải lên để tránh ghi đè dữ liệu cũ.</string>
+    <string name="cloud_sync_switch_restore_btn">Khôi phục ngay</string>
+    <string name="cloud_sync_switch_keep_local_btn">Giữ trên máy</string>
+    <string name="pro_bound_other_account_title">Gói Pro đang gắn với tài khoản khác</string>
+    <string name="pro_bound_other_account_desc">Gói Google Play Pro trên thiết bị này đã được liên kết với %1$s. Để dùng Pro trên %2$s, hãy mở Đồng bộ đám mây để chuyển Pro sang email này, hoặc đăng nhập lại bằng %1$s.</string>
+    <string name="pro_bound_other_account_got_it">Đã hiểu</string>
+    <string name="cloud_sync_support_title">Mất tài khoản hoặc cần khôi phục Pro?</string>
+    <string name="cloud_sync_support_desc">Liên hệ hỗ trợ kèm hóa đơn Google Play (mã đơn GPA) để chúng tôi hỗ trợ khôi phục gói Pro.</string>
+    <string name="cloud_sync_support_btn">Liên hệ hỗ trợ</string>
+    <string name="cloud_sync_device_connected_toast">Đã kết nối thiết bị: %1$s</string>
+    <string name="pro_manage_cloud_sync_btn">Quản lý Cloud Sync &amp; Thiết bị</string>
+    <string name="cloud_sync_err_pro_required">Tính năng này yêu cầu tài khoản Pro đang hoạt động.</string>
 </resources>

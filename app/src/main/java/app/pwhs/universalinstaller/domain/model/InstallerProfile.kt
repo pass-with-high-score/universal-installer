@@ -20,4 +20,6 @@ data class InstallerProfile(
     val enableRollback: Boolean? = null,
     val requestUpdateOwnership: Boolean? = null,
     val targetUserId: Int? = null,
+    val deleteApkAfterInstall: Boolean? = null,
+    val autoOpenAfterInstall: Boolean? = null,
 )
