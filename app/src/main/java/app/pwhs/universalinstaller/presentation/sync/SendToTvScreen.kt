@@ -60,9 +60,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.install.util.PackageFileFilter
 import app.pwhs.universalinstaller.util.extension.getDisplayName
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -83,6 +85,7 @@ internal fun SendToTvScreen(
 
     var scanned by rememberSaveable { mutableStateOf<String?>(null) }
     var uploading by remember { mutableStateOf(false) }
+    var uploadJob by remember { mutableStateOf<Job?>(null) }
     var uploadProgress by remember { mutableIntStateOf(0) }
     var uploadBytes by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     var uploadSpeed by remember { mutableLongStateOf(0L) }
@@ -171,7 +174,8 @@ internal fun SendToTvScreen(
                 errorMessage = null
                 isSuccess = false
 
-                scope.launch {
+                uploadJob?.cancel()
+                uploadJob = scope.launch {
                     val estimator = app.pwhs.core.util.TransferEstimator()
                     val result = TvUploadClient.upload(context, target, uri, name) { copied, total, pct ->
                         val est = estimator.update(copied, total)
@@ -181,8 +185,16 @@ internal fun SendToTvScreen(
                         uploadEta = est.etaSeconds
                     }
                     uploading = false
+                    uploadJob = null
                     when (result) {
                         is TvUploadClient.Result.Success -> isSuccess = true
+                        is TvUploadClient.Result.Cancelled -> {
+                            currentFileName = null
+                            uploadProgress = 0
+                            uploadBytes = null
+                            uploadSpeed = 0L
+                            uploadEta = null
+                        }
                         is TvUploadClient.Result.Failure -> errorMessage = result.message
                     }
                 }
@@ -214,7 +226,20 @@ internal fun SendToTvScreen(
         }
     }
 
+    fun cancelUpload() {
+        uploadJob?.cancel()
+        uploadJob = null
+        uploading = false
+        currentFileName = null
+        uploadProgress = 0
+        uploadBytes = null
+        uploadSpeed = 0L
+        uploadEta = null
+    }
+
     fun disconnect() {
+        uploadJob?.cancel()
+        uploadJob = null
         val currentTarget = scanned
         if (currentTarget != null) {
             scope.launch { TvConnectionHelper.notifyDisconnect(currentTarget) }
@@ -337,7 +362,6 @@ internal fun SendToTvScreen(
                     targetState = when {
                         scanned == null -> TvScreenMode.Scan
                         uploading -> TvScreenMode.Uploading
-                        isSuccess -> TvScreenMode.Success
                         errorMessage != null -> TvScreenMode.Error
                         else -> TvScreenMode.Connected
                     },
@@ -413,21 +437,11 @@ internal fun SendToTvScreen(
                                 bytes = uploadBytes,
                                 speedBytesPerSec = uploadSpeed,
                                 etaSeconds = uploadEta,
+                                onCancel = { cancelUpload() },
                             )
                         }
 
-                        TvScreenMode.Success -> {
-                            TvUploadSuccessCard(
-                                fileName = currentFileName ?: "application.apk",
-                                onSendAnother = {
-                                    isSuccess = false
-                                    errorMessage = null
-                                    currentFileName = null
-                                    safeLaunchApkPicker()
-                                },
-                                onDone = { onBack() },
-                            )
-                        }
+                        TvScreenMode.Success -> Unit
 
                         TvScreenMode.Error -> {
                             val host = scanned?.let { Uri.parse(it).host } ?: "Android TV"
@@ -448,6 +462,28 @@ internal fun SendToTvScreen(
                     }
                 }
             }
+        }
+    }
+
+    if (isSuccess && scanned != null) {
+        val dismissSuccess = {
+            isSuccess = false
+            errorMessage = null
+            currentFileName = null
+            uploadProgress = 0
+            uploadBytes = null
+            uploadSpeed = 0L
+            uploadEta = null
+        }
+        Dialog(onDismissRequest = dismissSuccess) {
+            TvUploadSuccessCard(
+                fileName = currentFileName ?: "application.apk",
+                onSendAnother = {
+                    dismissSuccess()
+                    safeLaunchApkPicker()
+                },
+                onDone = dismissSuccess,
+            )
         }
     }
 

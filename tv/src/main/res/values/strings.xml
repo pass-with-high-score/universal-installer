@@ -293,4 +293,23 @@
     <string name="tv_apkmirror_field_changes">What\'s new / Notes (optional)</string>
     <string name="tv_apkmirror_field_changes_hint">Short changelog or note</string>
     <string name="tv_apkmirror_upload_btn">Upload to APKMirror</string>
+    <string name="tv_vt_details_title">Security Scan Report</string>
+    <string name="tv_vt_risk_score">Risk %1$d/100</string>
+    <string name="tv_vt_stat_malicious">%1$d malicious</string>
+    <string name="tv_vt_stat_suspicious">%1$d suspicious</string>
+    <string name="tv_vt_stat_clean">%1$d clean</string>
+    <string name="tv_vt_details_clean_empty">No threats or suspicious behaviors were detected in this package.</string>
+    <string name="tv_vt_details_no_breakdown">Detailed per-engine breakdown is not available for this report.</string>
+    <string name="tv_vt_status_rate_limited">AppShield: Daily scan limit reached</string>
+    <string name="tv_vt_status_too_large">AppShield: File too large to scan</string>
+    <string name="tv_vt_report_fp_btn">Report False Positive</string>
+    <string name="tv_vt_report_fp_title">Report False Positive</string>
+    <string name="tv_vt_report_fp_subtitle">Select a reason so we can review and whitelist this safe APK:</string>
+    <string name="tv_vt_fp_reason_official">Official / Play Store app</string>
+    <string name="tv_vt_fp_reason_opensource">Open-source / GitHub</string>
+    <string name="tv_vt_fp_reason_dev_build">Own / Developer build</string>
+    <string name="tv_vt_report_fp_note_label">Extra note (optional)</string>
+    <string name="tv_vt_report_fp_submit">Submit Report</string>
+    <string name="tv_vt_report_fp_submitting">Submitting…</string>
+    <string name="tv_vt_report_fp_success">Thank you! Your false positive report has been sent to AppShield for review.</string>
 </resources>
