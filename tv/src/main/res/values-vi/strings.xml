@@ -263,4 +263,23 @@
     <string name="tv_apkmirror_field_changes">Ghi chú / Có gì mới (tuỳ chọn)</string>
     <string name="tv_apkmirror_field_changes_hint">Mô tả ngắn hoặc ghi chú</string>
     <string name="tv_apkmirror_upload_btn">Tải lên APKMirror</string>
+    <string name="tv_vt_details_title">Chi tiết báo cáo quét</string>
+    <string name="tv_vt_risk_score">Rủi ro %1$d/100</string>
+    <string name="tv_vt_stat_malicious">%1$d độc hại</string>
+    <string name="tv_vt_stat_suspicious">%1$d đáng ngờ</string>
+    <string name="tv_vt_stat_clean">%1$d an toàn</string>
+    <string name="tv_vt_details_clean_empty">Không phát hiện mã độc hay hành vi đáng ngờ nào trong gói này.</string>
+    <string name="tv_vt_details_no_breakdown">Chưa có chi tiết từng công cụ quét cho báo cáo này.</string>
+    <string name="tv_vt_status_rate_limited">AppShield: Đã hết lượt quét hôm nay</string>
+    <string name="tv_vt_status_too_large">AppShield: Tệp quá lớn để quét</string>
+    <string name="tv_vt_report_fp_btn">Báo nhận nhầm</string>
+    <string name="tv_vt_report_fp_title">Báo cáo nhận nhầm (False Positive)</string>
+    <string name="tv_vt_report_fp_subtitle">Chọn lý do để AppShield xem xét và gỡ cảnh báo cho tệp an toàn này:</string>
+    <string name="tv_vt_fp_reason_official">Ứng dụng chính chủ / Play Store</string>
+    <string name="tv_vt_fp_reason_opensource">Mã nguồn mở / GitHub</string>
+    <string name="tv_vt_fp_reason_dev_build">Bản build cá nhân / Dev</string>
+    <string name="tv_vt_report_fp_note_label">Ghi chú thêm (tuỳ chọn)</string>
+    <string name="tv_vt_report_fp_submit">Gửi báo cáo</string>
+    <string name="tv_vt_report_fp_submitting">Đang gửi…</string>
+    <string name="tv_vt_report_fp_success">Cảm ơn bạn! Báo cáo nhận nhầm đã được gửi tới AppShield để kiểm tra lại.</string>
 </resources>

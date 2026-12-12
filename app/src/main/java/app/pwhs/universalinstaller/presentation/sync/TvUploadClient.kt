@@ -2,11 +2,14 @@ package app.pwhs.universalinstaller.presentation.sync
 
 import android.content.Context
 import android.net.Uri
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.DataOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlin.coroutines.coroutineContext
 
 /**
  * Uploads an APK to a TV's receiver server (the QR encodes its `url` + `token`). Streams the
@@ -17,6 +20,7 @@ object TvUploadClient {
 
     sealed interface Result {
         data object Success : Result
+        data object Cancelled : Result
         data class Failure(val message: String) : Result
     }
 
@@ -64,8 +68,9 @@ object TvUploadClient {
         android.util.Log.d("TvUploadClient", "Starting upload: file=$fileName, size=$size, totalLength=$totalLength, target=http://$host:$port/upload")
 
         val uploadUrl = if (token.isNotBlank()) "http://$host:$port/upload?token=$token" else "http://$host:$port/upload"
+        var conn: HttpURLConnection? = null
         return@withContext try {
-            val conn = (URL(uploadUrl).openConnection() as HttpURLConnection).apply {
+            conn = (URL(uploadUrl).openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
                 connectTimeout = 15_000
@@ -85,6 +90,7 @@ object TvUploadClient {
                     var lastProgressMs = 0L
                     var read: Int
                     while (input.read(buffer).also { read = it } >= 0) {
+                        coroutineContext.ensureActive()
                         out.write(buffer, 0, read)
                         bytesCopied += read
                         val now = System.currentTimeMillis()
@@ -102,7 +108,11 @@ object TvUploadClient {
             conn.disconnect()
             if (code in 200..299) Result.Success
             else Result.Failure("TV rejected upload (HTTP $code)")
+        } catch (ce: CancellationException) {
+            runCatching { conn?.disconnect() }
+            Result.Cancelled
         } catch (t: Throwable) {
+            runCatching { conn?.disconnect() }
             Result.Failure(t.message ?: "Upload failed")
         }
     }

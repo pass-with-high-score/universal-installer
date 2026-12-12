@@ -82,7 +82,12 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
         }
         _uiState.update { state ->
             val resolvedTier = QuickDropTier.fromServerTier(state.quota?.tier) ?: tier
-            state.copy(tier = resolvedTier)
+            val clearUpsell = state.showSendProUpsell && resolvedTier == QuickDropTier.PRO
+            state.copy(
+                tier = resolvedTier,
+                sendError = if (clearUpsell) null else state.sendError,
+                showSendProUpsell = if (clearUpsell) false else state.showSendProUpsell,
+            )
         }
     }
 
@@ -92,10 +97,15 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
             gateway.getQuota()
                 .onSuccess { quota ->
                     _uiState.update { state ->
+                        val resolvedTier = QuickDropTier.fromServerTier(quota.tier) ?: state.tier
+                        val clearUpsell = state.showSendProUpsell &&
+                            (resolvedTier == QuickDropTier.PRO || quota.remainingDrops > 0)
                         state.copy(
                             quota = quota,
-                            tier = QuickDropTier.fromServerTier(quota.tier) ?: state.tier,
+                            tier = resolvedTier,
                             isLoadingQuota = false,
+                            sendError = if (clearUpsell) null else state.sendError,
+                            showSendProUpsell = if (clearUpsell) false else state.showSendProUpsell,
                         )
                     }
                 }

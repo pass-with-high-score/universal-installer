@@ -169,15 +169,11 @@ fun HeroPendingCard(
     val shape = RoundedCornerShape(28.dp)
     LaunchedEffect(Unit) { runCatching { installFocus.requestFocus() } }
     Surface(
-        onClick = onInstall,
-        scale = TvNoScale,
         modifier = Modifier.width(600.dp),
-        shape = ClickableSurfaceDefaults.shape(shape),
-        colors = ClickableSurfaceDefaults.colors(
+        shape = shape,
+        colors = SurfaceDefaults.colors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
             contentColor = MaterialTheme.colorScheme.onSurface,
-            focusedContentColor = MaterialTheme.colorScheme.onSurface
         )
     ) {
         Row(Modifier.padding(32.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -298,7 +294,13 @@ fun HeroPendingCard(
                         modifier = Modifier
                             .focusRequester(installFocus)
                             .weight(1.2f),
-                        shape = ButtonDefaults.shape(btnShape)
+                        shape = ButtonDefaults.shape(btnShape),
+                        colors = ButtonDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            focusedContainerColor = MaterialTheme.colorScheme.primary,
+                            focusedContentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
                     ) {
                         Text(
                             text = if (isInstalling) stringResource(R.string.tv_receive_installing_plain) else stringResource(R.string.tv_receive_install),
@@ -317,6 +319,8 @@ fun HeroPendingCard(
                         colors = ButtonDefaults.colors(
                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            focusedContainerColor = MaterialTheme.colorScheme.onSurface,
+                            focusedContentColor = MaterialTheme.colorScheme.surface,
                         )
                     ) {
                         Text(

@@ -52,6 +52,7 @@ fun TvUploadingProgressCard(
     bytes: Pair<Long, Long>?,
     speedBytesPerSec: Long = 0L,
     etaSeconds: Long? = null,
+    onCancel: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val animatedProgress by animateFloatAsState(
@@ -148,6 +149,20 @@ fun TvUploadingProgressCard(
                     color = if (etaText != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     fontWeight = if (etaText != null) FontWeight.Medium else FontWeight.Normal,
                 )
+            }
+
+            if (onCancel != null) {
+                OutlinedButton(
+                    onClick = onCancel,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.cancel),
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
             }
         }
     }

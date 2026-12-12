@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.GppGood
 import androidx.compose.material.icons.rounded.Refresh
@@ -26,6 +27,10 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,9 +41,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
+import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import app.pwhs.core.domain.model.VtResult
 import app.pwhs.core.domain.model.VtStatus
@@ -61,6 +68,15 @@ fun TvVirusTotalCard(
     val isBusy = status == VtStatus.SCANNING || status == VtStatus.UPLOADING ||
         status == VtStatus.QUEUED || status == VtStatus.ANALYZING
     val isNotFound = status == VtStatus.NOT_FOUND || isPrecheck
+    val canViewDetails = isClean || isThreat
+    var showDetailsDialog by remember { mutableStateOf(false) }
+
+    if (showDetailsDialog && canViewDetails) {
+        TvScanDetailsDialog(
+            vtResult = vtResult,
+            onDismiss = { showDetailsDialog = false },
+        )
+    }
 
     val containerBg = when {
         isClean -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
@@ -86,10 +102,10 @@ fun TvVirusTotalCard(
         VtStatus.QUEUED -> stringResource(R.string.tv_vt_status_queued)
         VtStatus.ANALYZING -> stringResource(R.string.tv_vt_status_analyzing)
         VtStatus.NOT_FOUND -> stringResource(R.string.tv_vt_status_not_found)
+        VtStatus.RATE_LIMITED -> stringResource(R.string.tv_vt_status_rate_limited)
+        VtStatus.TOO_LARGE -> stringResource(R.string.tv_vt_status_too_large)
         VtStatus.NO_API_KEY,
         VtStatus.INVALID_API_KEY,
-        VtStatus.RATE_LIMITED,
-        VtStatus.TOO_LARGE,
         VtStatus.ERROR -> stringResource(R.string.tv_vt_status_error)
     }
 
@@ -97,110 +113,170 @@ fun TvVirusTotalCard(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(containerBg)
-            .padding(horizontal = 14.dp, vertical = 10.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
+        val cardContent: @Composable () -> Unit = {
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                if (isBusy) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                } else {
-                    val icon = when {
-                        isClean -> Icons.Rounded.GppGood
-                        isThreat -> Icons.Rounded.Warning
-                        status == VtStatus.NOT_FOUND -> Icons.Rounded.CloudUpload
-                        else -> Icons.Rounded.Security
-                    }
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = iconColor,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-
-                Spacer(Modifier.width(10.dp))
-
-                Column {
-                    Text(
-                        text = titleText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = if (isThreat || isClean) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isThreat) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-
-                    if (status == VtStatus.UPLOADING) {
-                        Spacer(Modifier.height(4.dp))
-                        LinearProgressIndicator(
-                            progress = { vtResult.uploadProgress / 100f },
-                            modifier = Modifier
-                                .fillMaxWidth(0.8f)
-                                .height(4.dp)
-                                .clip(RoundedCornerShape(2.dp)),
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (isBusy) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
                             color = MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        )
+                    } else {
+                        val icon = when {
+                            isClean -> Icons.Rounded.GppGood
+                            isThreat -> Icons.Rounded.Warning
+                            status == VtStatus.NOT_FOUND -> Icons.Rounded.CloudUpload
+                            else -> Icons.Rounded.Security
+                        }
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = iconColor,
+                            modifier = Modifier.size(22.dp),
                         )
                     }
-                }
-            }
 
-            // Action button for Not Found (Upload) or Error (Retry)
-            if (isNotFound) {
-                Spacer(Modifier.width(10.dp))
-                Button(
-                    onClick = onUploadAndScan,
-                    modifier = Modifier.heightIn(min = 34.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    colors = ButtonDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
-                ) {
-                    Text(
-                        stringResource(R.string.tv_vt_action_upload),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-            } else if (status == VtStatus.ERROR || status == VtStatus.RATE_LIMITED) {
-                Spacer(Modifier.width(10.dp))
-                Button(
-                    onClick = onRetry,
-                    modifier = Modifier.heightIn(min = 34.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    colors = ButtonDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(14.dp))
-                        Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(10.dp))
+
+                    Column {
                         Text(
-                            stringResource(R.string.tv_vt_action_retry),
-                            style = MaterialTheme.typography.labelSmall,
+                            text = titleText,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = if (isThreat || isClean) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isThreat) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
+
+                        if ((status == VtStatus.ERROR || status == VtStatus.RATE_LIMITED ||
+                                status == VtStatus.TOO_LARGE || status == VtStatus.INVALID_API_KEY) &&
+                            vtResult.errorMessage.isNotBlank()
+                        ) {
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = vtResult.errorMessage,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+
+                        if (status == VtStatus.UPLOADING) {
+                            Spacer(Modifier.height(4.dp))
+                            LinearProgressIndicator(
+                                progress = { vtResult.uploadProgress / 100f },
+                                modifier = Modifier
+                                    .fillMaxWidth(0.8f)
+                                    .height(4.dp)
+                                    .clip(RoundedCornerShape(2.dp)),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            )
+                        }
+                    }
+                }
+
+                // Trailing action: Details chevron (when scan done), Upload (Not Found), or Retry (Error)
+                if (canViewDetails) {
+                    Spacer(Modifier.width(10.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.tv_details_action_details),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isThreat) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                        )
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronRight,
+                            contentDescription = null,
+                            tint = if (isThreat) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                } else if (isNotFound) {
+                    Spacer(Modifier.width(10.dp))
+                    Button(
+                        onClick = onUploadAndScan,
+                        modifier = Modifier.heightIn(min = 34.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        colors = ButtonDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
+                    ) {
+                        Text(
+                            stringResource(R.string.tv_vt_action_upload),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                } else if (status == VtStatus.ERROR || status == VtStatus.RATE_LIMITED) {
+                    Spacer(Modifier.width(10.dp))
+                    Button(
+                        onClick = onRetry,
+                        modifier = Modifier.heightIn(min = 34.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        colors = ButtonDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                stringResource(R.string.tv_vt_action_retry),
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                        }
                     }
                 }
             }
         }
-    }
+
+        if (canViewDetails) {
+            Surface(
+                onClick = { showDetailsDialog = true },
+                modifier = Modifier.fillMaxWidth(),
+                scale = app.pwhs.tv.TvNoScale,
+                border = app.pwhs.tv.TvCardBorder,
+                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
+                colors = ClickableSurfaceDefaults.colors(
+                    containerColor = containerBg,
+                    focusedContainerColor = if (isThreat) {
+                        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f)
+                    } else {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                    },
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    focusedContentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            ) {
+                cardContent()
+            }
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(containerBg),
+            ) {
+                cardContent()
+            }
+        }
     }
 }
