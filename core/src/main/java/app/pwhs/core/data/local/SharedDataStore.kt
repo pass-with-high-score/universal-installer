@@ -28,6 +28,21 @@ object SharedPrefsKeys {
     val TV_ROOT_TEST = booleanPreferencesKey("tv_root_test")
     val TV_SHIZUKU_ALL_USERS = booleanPreferencesKey("tv_shizuku_all_users")
     val TV_ROOT_ALL_USERS = booleanPreferencesKey("tv_root_all_users")
+    val TV_SHIZUKU_SET_INSTALL_SOURCE = booleanPreferencesKey("tv_shizuku_set_install_source")
+    val TV_SHIZUKU_INSTALLER_PACKAGE = stringPreferencesKey("tv_shizuku_installer_package")
+    val TV_ROOT_SET_INSTALL_SOURCE = booleanPreferencesKey("tv_root_set_install_source")
+    val TV_ROOT_INSTALLER_PACKAGE = stringPreferencesKey("tv_root_installer_package")
+
+    const val DEFAULT_INSTALLER_PACKAGE = "com.android.vending"
+
+    /** Common installer source presets for Shizuku / Root `-i` spoofing on TV & Wear OS. */
+    val INSTALL_SOURCE_PRESETS: List<Pair<String, String>> = listOf(
+        "Google Play Store" to "com.android.vending",
+        "Android Shell" to "com.android.shell",
+        "Package Installer" to "com.google.android.packageinstaller",
+        "F-Droid" to "org.fdroid.fdroid",
+        "Aurora Store" to "com.aurora.store",
+    )
 
     /**
      * "Normal" or "Strict". Declared here because onboarding lives in :core but the setting is

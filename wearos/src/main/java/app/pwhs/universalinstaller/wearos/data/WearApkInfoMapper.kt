@@ -15,10 +15,12 @@ fun PackageMetadata.toWearApkInfo(
     versionName = versionName,
     versionCode = versionCode,
     minSdk = minSdk,
+    targetSdk = targetSdk,
     isBundle = isBundle,
     sizeBytes = file.length(),
     cachedFilePath = file.absolutePath,
     declaresWatchFeature = declaresWatchFeature,
     installedVersionCode = installedVersionCode,
+    permissions = permissions,
     receivedAt = file.lastModified(),
 )

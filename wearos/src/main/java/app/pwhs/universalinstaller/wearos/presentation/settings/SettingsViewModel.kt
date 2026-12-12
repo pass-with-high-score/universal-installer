@@ -6,9 +6,13 @@ import android.provider.Settings
 import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.pwhs.core.util.RootShell
 import app.pwhs.core.util.StorageUtil
 import app.pwhs.universalinstaller.wearos.data.WearApkRepository
+import app.pwhs.universalinstaller.wearos.data.WearInstallFlags
 import app.pwhs.universalinstaller.wearos.data.WearSettings
+import app.pwhs.universalinstaller.wearos.install.WearShizuku
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class SettingsViewModel(
     private val repository: WearApkRepository,
@@ -26,6 +31,15 @@ class SettingsViewModel(
 
     val keepAfterInstall: StateFlow<Boolean> =
         settings.keepAfterInstall.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    val useShizuku: StateFlow<Boolean> =
+        settings.useShizuku.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    val useRoot: StateFlow<Boolean> =
+        settings.useRoot.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    val installFlags: StateFlow<WearInstallFlags> =
+        settings.installFlags.stateIn(viewModelScope, SharingStarted.Eagerly, WearInstallFlags())
 
     val accent: StateFlow<WearAccent> = settings.accentId
         .map { WearAccent.fromId(it) }
@@ -40,6 +54,12 @@ class SettingsViewModel(
     private val _freeBytes = MutableStateFlow(0L)
     val freeBytes: StateFlow<Long> = _freeBytes.asStateFlow()
 
+    private val _shizukuStatus = MutableStateFlow(WearShizuku.Status.Missing)
+    val shizukuStatus: StateFlow<WearShizuku.Status> = _shizukuStatus.asStateFlow()
+
+    private val _rootAvailable = MutableStateFlow(false)
+    val rootAvailable: StateFlow<Boolean> = _rootAvailable.asStateFlow()
+
     init {
         refresh()
     }
@@ -48,7 +68,65 @@ class SettingsViewModel(
         viewModelScope.launch {
             _queueBytes.value = repository.queueBytes()
             _freeBytes.value = StorageUtil.getStorageStats().freeBytes
+            val appCtx = getApplication<Application>().applicationContext
+            _shizukuStatus.value = WearShizuku.status(appCtx)
+            _rootAvailable.value = withContext(Dispatchers.IO) { RootShell.isAvailable() }
         }
+    }
+
+    fun refreshShizukuStatus() {
+        val appCtx = getApplication<Application>().applicationContext
+        _shizukuStatus.value = WearShizuku.status(appCtx)
+    }
+
+    fun setUseShizuku(enabled: Boolean) {
+        viewModelScope.launch {
+            val appCtx = getApplication<Application>().applicationContext
+            if (!enabled) {
+                settings.setUseShizuku(false)
+                return@launch
+            }
+            val status = WearShizuku.status(appCtx)
+            _shizukuStatus.value = status
+            when (status) {
+                WearShizuku.Status.Ready -> {
+                    settings.setUseShizuku(true)
+                    settings.setUseRoot(false)
+                }
+                WearShizuku.Status.PermissionRequired -> {
+                    WearShizuku.requestPermission()
+                }
+                else -> Unit
+            }
+        }
+    }
+
+    fun onShizukuPermissionResult(granted: Boolean) {
+        viewModelScope.launch {
+            refreshShizukuStatus()
+            if (granted) {
+                settings.setUseShizuku(true)
+                settings.setUseRoot(false)
+            }
+        }
+    }
+
+    fun setUseRoot(enabled: Boolean) {
+        viewModelScope.launch {
+            settings.setUseRoot(enabled)
+            if (enabled) settings.setUseShizuku(false)
+        }
+    }
+
+    fun selectPackageInstaller() {
+        viewModelScope.launch {
+            settings.setUseShizuku(false)
+            settings.setUseRoot(false)
+        }
+    }
+
+    fun updateInstallFlags(transform: (WearInstallFlags) -> WearInstallFlags) {
+        viewModelScope.launch { settings.updateInstallFlags(transform) }
     }
 
     fun setAccent(accent: WearAccent) {

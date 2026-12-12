@@ -4,10 +4,14 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.pwhs.core.install.ApkInstaller
+import app.pwhs.core.install.RootInstaller
+import app.pwhs.core.util.RootShell
 import app.pwhs.universalinstaller.wearos.data.WearApkInfo
 import app.pwhs.universalinstaller.wearos.data.WearApkRepository
 import app.pwhs.universalinstaller.wearos.data.WearSettings
 import app.pwhs.universalinstaller.wearos.domain.ApkCompatibilityCheck
+import app.pwhs.universalinstaller.wearos.install.WearShizuku
+import app.pwhs.universalinstaller.wearos.install.WearShizukuInstaller
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +31,10 @@ class DetailViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
 
+    private val appContext = application.applicationContext
+    private val shizukuInstaller by lazy { WearShizukuInstaller(appContext) }
+    private val rootInstaller by lazy { RootInstaller(appContext) }
+
     // Observed rather than read once: opening this screen from a notification can beat the
     // repository's disk scan.
     val apkInfo: StateFlow<WearApkInfo?> = repository.apks
@@ -36,21 +44,34 @@ class DetailViewModel(
     private val _installState = MutableStateFlow<InstallState>(InstallState.Idle)
     val installState: StateFlow<InstallState> = _installState.asStateFlow()
 
+    private suspend fun resolvePrivilegedMode(): String? {
+        if (settings.useShizuku.first() && WearShizuku.status(appContext) == WearShizuku.Status.Ready) {
+            return "shizuku"
+        }
+        if (settings.useRoot.first() && RootShell.isAvailable()) {
+            return "root"
+        }
+        return null
+    }
+
     fun install() {
         val info = apkInfo.value ?: return
 
-        if (!getApplication<Application>().packageManager.canRequestPackageInstalls()) {
-            _installState.value = InstallState.NeedsUnknownSources
-            return
-        }
+        viewModelScope.launch {
+            val privilegedMode = resolvePrivilegedMode()
+            if (privilegedMode == null && !appContext.packageManager.canRequestPackageInstalls()) {
+                _installState.value = InstallState.NeedsUnknownSources
+                return@launch
+            }
 
-        val incompatibility = compatibility.check(info)
-        if (incompatibility != null) {
-            _installState.value = InstallState.Incompatible(incompatibility)
-            return
-        }
+            val incompatibility = compatibility.check(info)
+            if (incompatibility != null) {
+                _installState.value = InstallState.Incompatible(incompatibility)
+                return@launch
+            }
 
-        installAnyway()
+            installAnyway()
+        }
     }
 
     fun installAnyway() {
@@ -63,25 +84,41 @@ class DetailViewModel(
 
         val ext = if (info.isBundle) "apks" else "apk"
         val startTime = System.currentTimeMillis()
-        app.pwhs.core.telemetry.AnalyticsHelper.logInstallStarted(
-            fileType = ext,
-            installMode = "session_installer",
-            isSplit = info.isBundle,
-            fileSizeBytes = info.sizeBytes,
-        )
 
         viewModelScope.launch {
-            _installState.value = InstallState.Installing(null)
-            val result = installer.install(
-                uri = android.net.Uri.fromFile(apkFile),
-                isBundle = info.isBundle,
-                totalBytes = info.sizeBytes,
-                onProgress = { written, total ->
-                    if (total > 0) {
-                        _installState.value = InstallState.Installing(written.toFloat() / total)
-                    }
-                },
+            val privilegedMode = resolvePrivilegedMode()
+            val installMode = privilegedMode ?: "session_installer"
+            app.pwhs.core.telemetry.AnalyticsHelper.logInstallStarted(
+                fileType = ext,
+                installMode = installMode,
+                isSplit = info.isBundle,
+                fileSizeBytes = info.sizeBytes,
             )
+
+            _installState.value = InstallState.Installing(null)
+            val fileUri = android.net.Uri.fromFile(apkFile)
+            val result = when (privilegedMode) {
+                "shizuku" -> shizukuInstaller.install(
+                    uri = fileUri,
+                    isBundle = info.isBundle,
+                    onProgress = { pct -> _installState.value = InstallState.Installing(pct) },
+                )
+                "root" -> rootInstaller.install(
+                    uri = fileUri,
+                    isBundle = info.isBundle,
+                    onProgress = { pct -> _installState.value = InstallState.Installing(pct) },
+                )
+                else -> installer.install(
+                    uri = fileUri,
+                    isBundle = info.isBundle,
+                    totalBytes = info.sizeBytes,
+                    onProgress = { written, total ->
+                        if (total > 0) {
+                            _installState.value = InstallState.Installing(written.toFloat() / total)
+                        }
+                    },
+                )
+            }
             val durationMs = System.currentTimeMillis() - startTime
             val status = if (result is ApkInstaller.Result.Success) {
                 app.pwhs.core.telemetry.TelemetryEvents.RESULT_SUCCESS
@@ -111,7 +148,7 @@ class DetailViewModel(
                 errorCode = errorCode,
                 errorType = errorType,
                 errorReason = errorCode,
-                installMode = "session_installer",
+                installMode = installMode,
                 durationMs = durationMs
             )
 

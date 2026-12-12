@@ -53,10 +53,17 @@ class RootInstaller(private val context: Context) {
             val grant = prefs[SharedPrefsKeys.TV_ROOT_GRANT] ?: false
             val test = prefs[SharedPrefsKeys.TV_ROOT_TEST] ?: false
             val allUsers = prefs[SharedPrefsKeys.TV_ROOT_ALL_USERS] ?: false
+            val setInstallSource = prefs[SharedPrefsKeys.TV_ROOT_SET_INSTALL_SOURCE] ?: false
+            val installerPackage = if (setInstallSource) {
+                prefs[SharedPrefsKeys.TV_ROOT_INSTALLER_PACKAGE]
+                    ?.trim()
+                    ?.ifBlank { SharedPrefsKeys.DEFAULT_INSTALLER_PACKAGE }
+                    ?: SharedPrefsKeys.DEFAULT_INSTALLER_PACKAGE
+            } else null
             val splits = stage(uri, isBundle, stagingDir, onProgress)
             require(splits.isNotEmpty()) { "No APK found to install" }
 
-            val sessionId = createSession(replace, downgrade, grant, test, allUsers)
+            val sessionId = createSession(replace, downgrade, grant, test, allUsers, installerPackage)
             splits.forEachIndexed { idx, file ->
                 writeSplit(sessionId, idx, file)
                 onProgress(0.8f + 0.15f * ((idx + 1f) / splits.size))
@@ -163,13 +170,24 @@ class RootInstaller(private val context: Context) {
     private fun openInput(uri: Uri) =
         context.contentResolver.openInputStream(uri) ?: throw IllegalStateException("Cannot open $uri")
 
-    private suspend fun createSession(replace: Boolean, downgrade: Boolean, grant: Boolean, test: Boolean, allUsers: Boolean): String {
+    private suspend fun createSession(
+        replace: Boolean,
+        downgrade: Boolean,
+        grant: Boolean,
+        test: Boolean,
+        allUsers: Boolean,
+        installerPackage: String? = null,
+    ): String {
+        val safeInstaller = installerPackage
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() && it.matches(Regex("[A-Za-z0-9._]+")) }
         val flags = buildString {
             if (replace) append(" -r")
             if (downgrade) append(" -d")
             if (grant) append(" -g")
             if (test) append(" -t")
             if (allUsers) append(" --user 0")
+            if (safeInstaller != null) append(" -i $safeInstaller")
         }
         val r = RootShell.exec("pm install-create$flags")
         if (!r.isSuccess) throw RuntimeException("pm install-create failed: ${r.output.trim()}")

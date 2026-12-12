@@ -40,6 +40,12 @@ class ShizukuInstaller(private val context: Context) {
                         grantAllRequestedPermissions = prefs[SharedPrefsKeys.TV_SHIZUKU_GRANT] ?: false
                         allowTest = prefs[SharedPrefsKeys.TV_SHIZUKU_TEST] ?: false
                         allUsers = prefs[SharedPrefsKeys.TV_SHIZUKU_ALL_USERS] ?: false
+                        if (prefs[SharedPrefsKeys.TV_SHIZUKU_SET_INSTALL_SOURCE] == true) {
+                            installerPackageName = prefs[SharedPrefsKeys.TV_SHIZUKU_INSTALLER_PACKAGE]
+                                ?.trim()
+                                ?.ifBlank { SharedPrefsKeys.DEFAULT_INSTALLER_PACKAGE }
+                                ?: SharedPrefsKeys.DEFAULT_INSTALLER_PACKAGE
+                        }
                     }
                 }
                 val progressJob = launch {

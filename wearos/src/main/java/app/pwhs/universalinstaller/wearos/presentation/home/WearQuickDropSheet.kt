@@ -5,11 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,7 +31,7 @@ import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
-import androidx.wear.compose.material3.CompactButton
+import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
@@ -41,17 +43,22 @@ import androidx.wear.compose.material3.lazy.transformedHeight
 import app.pwhs.universalinstaller.wearos.R
 import app.pwhs.universalinstaller.wearos.presentation.component.ThinProgressBar
 
+/**
+ * Wear OS Quick Drop sheet:
+ * - PIN entry fits cleanly on a single round screen (no scrolling needed) and auto-resolves
+ *   the instant all 6 digits are entered.
+ * - Resolved preview & download uses a scrollable card with Cancel support.
+ */
 @Composable
 fun WearQuickDropSheet(
     state: WearQuickDropState,
     onResolvePin: (String) -> Unit,
     onDownloadResolved: () -> Unit,
+    onCancelDownload: () -> Unit,
     onReset: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    val listState = rememberTransformingLazyColumnState()
-    val spec = rememberTransformationSpec()
     var pin by remember { mutableStateOf("") }
 
     Box(
@@ -59,103 +66,133 @@ fun WearQuickDropSheet(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        ScreenScaffold(scrollState = listState) { contentPadding ->
-            TransformingLazyColumn(
-                state = listState,
-                contentPadding = contentPadding,
+        val resolved = state.resolved
+        if (resolved == null) {
+            // Fixed round-screen layout: fits all 12 keys + PIN readout without scrolling.
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                item {
-                    ListHeader(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .transformedHeight(this, spec),
-                        transformation = SurfaceTransformation(spec),
-                    ) {
-                        Text(text = stringResource(R.string.wear_quick_drop_title))
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    val display = buildString {
+                        for (i in 0 until 6) {
+                            if (i == 3) append(' ')
+                            append(pin.getOrNull(i) ?: '•')
+                        }
+                    }
+                    Text(
+                        text = if (state.isResolving) {
+                            stringResource(R.string.wear_quick_drop_checking)
+                        } else {
+                            display
+                        },
+                        fontSize = if (state.isResolving) 13.sp else 18.sp,
+                        fontFamily = if (state.isResolving) FontFamily.Default else FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                    )
+                    if (state.error != null) {
+                        Text(
+                            text = state.error,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
 
-                val resolved = state.resolved
-                if (resolved == null) {
-                    item {
-                        val display = buildString {
-                            for (i in 0 until 6) {
-                                if (i == 3) append(' ')
-                                append(pin.getOrNull(i) ?: '•')
-                            }
-                        }
-                        Text(
-                            text = display,
-                            fontSize = 20.sp,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp),
-                        )
-                    }
-
-                    val rows = listOf(
-                        listOf("1", "2", "3"),
-                        listOf("4", "5", "6"),
-                        listOf("7", "8", "9"),
-                        listOf("C", "0", "⌫"),
-                    )
-                    items(rows.size) { rowIndex ->
-                        val row = rows[rowIndex]
+                val rows = listOf(
+                    listOf("1", "2", "3"),
+                    listOf("4", "5", "6"),
+                    listOf("7", "8", "9"),
+                    listOf("✕", "0", "⌫"),
+                )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    rows.forEach { row ->
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 2.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             row.forEach { key ->
-                                CompactButton(
+                                val isActionKey = key == "✕" || key == "⌫"
+                                Button(
                                     onClick = {
-                                        if (state.isResolving) return@CompactButton
+                                        if (state.isResolving) return@Button
                                         when (key) {
-                                            "C" -> pin = ""
+                                            "✕" -> if (pin.isNotEmpty()) pin = "" else onDismiss()
                                             "⌫" -> if (pin.isNotEmpty()) pin = pin.dropLast(1)
-                                            else -> if (pin.length < 6) pin += key
+                                            else -> if (pin.length < 6) {
+                                                val next = pin + key
+                                                pin = next
+                                                if (next.length == 6) {
+                                                    onResolvePin(next)
+                                                }
+                                            }
                                         }
                                     },
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(34.dp),
+                                        .height(30.dp),
+                                    shape = CircleShape,
+                                    contentPadding = PaddingValues(0.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (isActionKey) {
+                                            MaterialTheme.colorScheme.surfaceContainerHigh
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceContainer
+                                        },
+                                        contentColor = if (key == "✕") {
+                                            MaterialTheme.colorScheme.error
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
+                                    ),
                                 ) {
                                     Text(
                                         text = key,
+                                        fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth(),
                                     )
                                 }
                             }
                         }
                     }
-
+                }
+            }
+        } else {
+            val listState = rememberTransformingLazyColumnState()
+            val spec = rememberTransformationSpec()
+            ScreenScaffold(scrollState = listState) { contentPadding ->
+                TransformingLazyColumn(
+                    state = listState,
+                    contentPadding = contentPadding,
+                ) {
                     item {
-                        Button(
-                            onClick = { onResolvePin(pin) },
-                            enabled = pin.length == 6 && !state.isResolving,
+                        ListHeader(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = 6.dp)
                                 .transformedHeight(this, spec),
                             transformation = SurfaceTransformation(spec),
                         ) {
-                            Text(
-                                text = if (state.isResolving) {
-                                    stringResource(R.string.wear_quick_drop_checking)
-                                } else {
-                                    stringResource(R.string.wear_quick_drop_go)
-                                },
-                                maxLines = 1,
-                            )
+                            Text(text = stringResource(R.string.wear_quick_drop_title))
                         }
                     }
-                } else {
+
                     item {
                         Column(
                             modifier = Modifier
@@ -198,7 +235,19 @@ fun WearQuickDropSheet(
                         }
                     }
 
-                    if (!state.isDownloading) {
+                    if (state.isDownloading) {
+                        item {
+                            FilledTonalButton(
+                                onClick = onCancelDownload,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .transformedHeight(this, spec),
+                                transformation = SurfaceTransformation(spec),
+                            ) {
+                                Text(stringResource(R.string.cancel), maxLines = 1)
+                            }
+                        }
+                    } else {
                         item {
                             Button(
                                 onClick = onDownloadResolved,
@@ -225,32 +274,18 @@ fun WearQuickDropSheet(
                             }
                         }
                     }
-                }
 
-                if (state.error != null) {
-                    item {
-                        Text(
-                            text = state.error,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.error,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                        )
-                    }
-                }
-
-                if (!state.isDownloading) {
-                    item {
-                        FilledTonalButton(
-                            onClick = onDismiss,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .transformedHeight(this, spec),
-                            transformation = SurfaceTransformation(spec),
-                        ) {
-                            Text(stringResource(android.R.string.cancel), maxLines = 1)
+                    if (state.error != null) {
+                        item {
+                            Text(
+                                text = state.error,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.error,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                            )
                         }
                     }
                 }
