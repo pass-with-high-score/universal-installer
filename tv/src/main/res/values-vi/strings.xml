@@ -282,4 +282,18 @@
     <string name="tv_vt_report_fp_submit">Gửi báo cáo</string>
     <string name="tv_vt_report_fp_submitting">Đang gửi…</string>
     <string name="tv_vt_report_fp_success">Cảm ơn bạn! Báo cáo nhận nhầm đã được gửi tới AppShield để kiểm tra lại.</string>
+    <string name="tv_receive_card_url_download_title">Tải xuống từ URL / Mã</string>
+    <string name="tv_receive_card_url_download_subtitle">Tải xuống và cài đặt trực tiếp từ liên kết web hoặc mã rút gọn</string>
+    <string name="tv_tab_download_url">Liên kết / Mã</string>
+    <string name="tv_url_download_dialog_title">Tải xuống từ liên kết hoặc mã</string>
+    <string name="tv_url_download_dialog_desc">Nhập liên kết tải APK trực tiếp (https://…) hoặc mã rút gọn AFTVnews (ví dụ: 71893).</string>
+    <string name="tv_url_download_placeholder">https://… hoặc mã (ví dụ: 71893)</string>
+    <string name="tv_url_download_shortcode_hint">Đã phát hiện mã rút gọn (phân giải qua aftv.news)</string>
+    <string name="tv_url_download_url_hint">Đã phát hiện liên kết web</string>
+    <string name="tv_url_download_paste">Dán</string>
+    <string name="tv_url_download_clear">Xóa</string>
+    <string name="tv_url_download_clear_history">Xóa lịch sử</string>
+    <string name="tv_url_download_recent">Gần đây</string>
+    <string name="tv_url_download_btn">Tải xuống</string>
+    <string name="tv_url_download_in_progress">Đang tải xuống…</string>
 </resources>
