@@ -1,6 +1,8 @@
 package app.pwhs.tv
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -77,57 +80,75 @@ fun TvApp(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
     ) {
         Row(Modifier.fillMaxSize()) {
-            // Static Side Navigation Rail (Icon only)
+            // Floating Capsule Navigation Pill (Icon only)
             Column(
                 Modifier
                     .fillMaxHeight()
-                    .width(100.dp)
+                    .width(96.dp)
                     .background(MaterialTheme.colorScheme.surface)
-                    // Overscan-safe: the rail background bleeds to the edge
-                    .padding(start = 32.dp, end = 12.dp, top = 28.dp, bottom = 28.dp),
+                    // Overscan-safe: left edge margin keeps the capsule clear of TV overscan.
+                    .padding(start = 24.dp, end = 8.dp, top = 28.dp, bottom = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // App Logo
+                // App Logo aligned with top screen header
                 Box(
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.logo),
                         contentDescription = null,
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(34.dp),
                         tint = Color.Unspecified
                     )
                 }
 
-                Spacer(Modifier.height(32.dp))
-
-                NavigationItem(
-                    selected = currentRoute == TvRoute.RECEIVE,
-                    onClick = { navController.switchTab(TvRoute.RECEIVE) },
-                    iconRes = R.drawable.ic_apk_install
-                )
-                if (TvUpdatesProvider.isAvailable) {
-                    Spacer(Modifier.height(12.dp))
-                    NavigationItem(
-                        selected = currentRoute == TvRoute.UPDATES,
-                        onClick = { navController.switchTab(TvRoute.UPDATES) },
-                        imageVector = Icons.Rounded.RocketLaunch,
-                        badgeCount = updateCount,
-                    )
+                // Centered vertical capsule pill holding navigation tabs
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val pillShape = RoundedCornerShape(percent = 50)
+                    Column(
+                        modifier = Modifier
+                            .clip(pillShape)
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+                            .border(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f),
+                                shape = pillShape,
+                            )
+                            .padding(vertical = 8.dp, horizontal = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        NavigationItem(
+                            selected = currentRoute == TvRoute.RECEIVE,
+                            onClick = { navController.switchTab(TvRoute.RECEIVE) },
+                            iconRes = R.drawable.ic_apk_install
+                        )
+                        if (TvUpdatesProvider.isAvailable) {
+                            NavigationItem(
+                                selected = currentRoute == TvRoute.UPDATES,
+                                onClick = { navController.switchTab(TvRoute.UPDATES) },
+                                imageVector = Icons.Rounded.RocketLaunch,
+                                badgeCount = updateCount,
+                            )
+                        }
+                        NavigationItem(
+                            selected = currentRoute == TvRoute.MANAGE,
+                            onClick = { navController.switchTab(TvRoute.MANAGE) },
+                            iconRes = R.drawable.ic_delete
+                        )
+                        NavigationItem(
+                            selected = currentRoute == TvRoute.SETTINGS,
+                            onClick = { navController.switchTab(TvRoute.SETTINGS) },
+                            iconRes = R.drawable.ic_setting
+                        )
+                    }
                 }
-                Spacer(Modifier.height(12.dp))
-                NavigationItem(
-                    selected = currentRoute == TvRoute.MANAGE,
-                    onClick = { navController.switchTab(TvRoute.MANAGE) },
-                    iconRes = R.drawable.ic_delete
-                )
-                Spacer(Modifier.height(12.dp))
-                NavigationItem(
-                    selected = currentRoute == TvRoute.SETTINGS,
-                    onClick = { navController.switchTab(TvRoute.SETTINGS) },
-                    iconRes = R.drawable.ic_setting
-                )
             }
 
             // Content Area
@@ -171,21 +192,20 @@ private fun NavigationItem(
     imageVector: ImageVector? = null,
     badgeCount: Int = 0,
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = CircleShape
     Surface(
         onClick = onClick,
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f),
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else Color.Transparent,
-            focusedContainerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-            pressedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f) else Color.Transparent,
+            focusedContainerColor = MaterialTheme.colorScheme.primary,
+            pressedContainerColor = MaterialTheme.colorScheme.primary,
             contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-            focusedContentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+            focusedContentColor = MaterialTheme.colorScheme.onPrimary,
         ),
         modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp) // Fixed height to make it a square-like button
+            .size(48.dp)
             .clip(shape)
     ) {
         Box(
