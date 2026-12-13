@@ -169,4 +169,7 @@
     <string name="setting_pro_banner_desc_active">Ευχαριστούμε που στηρίζετε το έργο μας!</string>
     <string name="setting_pro_banner_badge_active">Ενεργό</string>
     <string name="setting_pro_banner_badge_upgrade">Αναβάθμιση</string>
+    <string name="apkmirror_upload_timeout_likely_received">Η αποστολή ολοκληρώθηκε, αλλά το APKMirror άργησε να απαντήσει. Η υποβολή σας πιθανότατα ελήφθη — μην την ξαναστείλετε.</string>
+    <string name="apkmirror_err_not_uploadable">Το APKMirror δεν επέστρεψε κατάσταση δυνατότητας μεταφόρτωσης για αυτά τα αρχεία.</string>
+    <string name="apkmirror_err_upload_failed">Η μεταφόρτωση απέτυχε</string>
 </resources>

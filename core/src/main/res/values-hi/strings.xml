@@ -169,4 +169,7 @@
     <string name="setting_pro_banner_desc_active">हमारे प्रोजेक्ट का समर्थन करने के लिए धन्यवाद!</string>
     <string name="setting_pro_banner_badge_active">सक्रिय</string>
     <string name="setting_pro_banner_badge_upgrade">अपग्रेड</string>
+    <string name="apkmirror_upload_timeout_likely_received">फ़ाइल भेजना पूरा हो गया है, लेकिन APKMirror से जवाब आने में अधिक समय लगा। आपका अपलोड संभवतः प्राप्त हो गया है — कृपया दोबारा न भेजें।</string>
+    <string name="apkmirror_err_not_uploadable">APKMirror ने इन फ़ाइलों के लिए अपलोड योग्य स्थिति वापस नहीं की।</string>
+    <string name="apkmirror_err_upload_failed">अपलोड विफल रहा</string>
 </resources>

@@ -170,8 +170,9 @@ fun WearApkMirrorDialog(
 
     val isEmailValid = remember(email) {
         val trimmed = email.trim()
-        trimmed.isEmpty() || Patterns.EMAIL_ADDRESS.matcher(trimmed).matches()
+        trimmed.isNotEmpty() && Patterns.EMAIL_ADDRESS.matcher(trimmed).matches()
     }
+    val canConfirm = fullName.isNotBlank() && isEmailValid
 
     val appName = when (state) {
         is ApkMirrorSubmitState.Preparing -> state.appName
@@ -234,7 +235,7 @@ fun WearApkMirrorDialog(
             item {
                 Button(
                     onClick = { onConfirmUpload(fullName, email, changes) },
-                    enabled = isEmailValid,
+                    enabled = canConfirm,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = WearApkMirrorOrange,

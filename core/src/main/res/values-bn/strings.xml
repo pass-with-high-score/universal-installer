@@ -180,4 +180,7 @@
     <string name="setting_pro_banner_desc_active">আমাদের প্রজেক্টে সহায়তা করার জন্য ধন্যবাদ!</string>
     <string name="setting_pro_banner_badge_active">সক্রিয়</string>
     <string name="setting_pro_banner_badge_upgrade">আপগ্রেড</string>
+    <string name="apkmirror_upload_timeout_likely_received">ফাইল পাঠানো শেষ হয়েছে, তবে APKMirror-এর সাড়া দিতে প্রত্যাশার চেয়ে বেশি সময় লেগেছে। আপনার আপলোড সম্ভবত গৃহীত হয়েছে — অনুগ্রহ করে আবার পাঠাবেন না।</string>
+    <string name="apkmirror_err_not_uploadable">APKMirror এই ফাইলগুলোর জন্য আপলোডযোগ্য স্ট্যাটাস ফেরত দেয়নি।</string>
+    <string name="apkmirror_err_upload_failed">আপলোড ব্যর্থ হয়েছে</string>
 </resources>

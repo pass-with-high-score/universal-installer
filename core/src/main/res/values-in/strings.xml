@@ -169,4 +169,7 @@
     <string name="setting_pro_banner_desc_active">Terima kasih telah mendukung proyek kami!</string>
     <string name="setting_pro_banner_badge_active">Aktif</string>
     <string name="setting_pro_banner_badge_upgrade">Tingkatkan</string>
+    <string name="apkmirror_upload_timeout_likely_received">Pengiriman selesai, tetapi APKMirror memerlukan waktu lebih lama untuk merespons. Unggahan Anda kemungkinan sudah diterima — mohon jangan kirim ulang.</string>
+    <string name="apkmirror_err_not_uploadable">APKMirror tidak mengembalikan status dapat diunggah untuk file ini.</string>
+    <string name="apkmirror_err_upload_failed">Unggahan gagal</string>
 </resources>

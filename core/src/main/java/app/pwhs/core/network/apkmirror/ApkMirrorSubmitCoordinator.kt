@@ -2,7 +2,9 @@ package app.pwhs.core.network.apkmirror
 
 import android.content.Context
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
 
 /**
@@ -12,6 +14,12 @@ import kotlinx.coroutines.withContext
  * - [submit] runs both phases back-to-back for 1-tap flows (e.g. Wear OS).
  */
 object ApkMirrorSubmitCoordinator {
+
+    /**
+     * Application-lifetime background scope so uploads initiated on TV / Wear OS are not cancelled
+     * when the user leaves the Manage screen partway through.
+     */
+    val backgroundUploadScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     suspend fun prepareAndCheck(
         context: Context,
@@ -138,6 +146,7 @@ object ApkMirrorSubmitCoordinator {
         email: String,
         changes: String? = null,
         onState: (ApkMirrorSubmitState) -> Unit,
+        context: Context? = null,
     ) {
         try {
             onState(
@@ -169,17 +178,22 @@ object ApkMirrorSubmitCoordinator {
                 onState(
                     ApkMirrorSubmitState.Error(
                         appName = ready.appName,
-                        message = err.message ?: "Upload failed",
+                        message = err.message ?: context?.getString(app.pwhs.core.R.string.apkmirror_err_upload_failed) ?: "Upload failed",
                     )
                 )
                 return
             }
 
             if (finalResult.success) {
+                val localizedMsg = if (finalResult.likelyReceivedOnTimeout && context != null) {
+                    context.getString(app.pwhs.core.R.string.apkmirror_upload_timeout_likely_received)
+                } else {
+                    finalResult.message
+                }
                 onState(
                     ApkMirrorSubmitState.Success(
                         appName = ready.appName,
-                        message = finalResult.message,
+                        message = localizedMsg,
                         link = finalResult.link,
                     )
                 )

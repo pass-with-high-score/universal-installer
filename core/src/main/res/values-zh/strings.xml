@@ -169,4 +169,7 @@
     <string name="setting_pro_banner_desc_active">感谢你支持我们的项目！</string>
     <string name="setting_pro_banner_badge_active">已激活</string>
     <string name="setting_pro_banner_badge_upgrade">升级</string>
+    <string name="apkmirror_upload_timeout_likely_received">文件已发送完成，但 APKMirror 响应时间超出预期。您的上传很可能已被接收，请勿重复提交。</string>
+    <string name="apkmirror_err_not_uploadable">APKMirror 未返回这些文件的可上传状态。</string>
+    <string name="apkmirror_err_upload_failed">上传失败</string>
 </resources>

@@ -169,4 +169,7 @@
     <string name="setting_pro_banner_desc_active">Projemizi desteklediğiniz için teşekkürler!</string>
     <string name="setting_pro_banner_badge_active">Etkin</string>
     <string name="setting_pro_banner_badge_upgrade">Yükselt</string>
+    <string name="apkmirror_upload_timeout_likely_received">Gönderim tamamlandı ancak APKMirror beklenenden uzun sürede yanıt verdi. Yüklemeniz muhtemelen alındı — lütfen tekrar göndermeyin.</string>
+    <string name="apkmirror_err_not_uploadable">APKMirror bu dosyalar için yüklenebilir durumu döndürmedi.</string>
+    <string name="apkmirror_err_upload_failed">Yükleme başarısız</string>
 </resources>

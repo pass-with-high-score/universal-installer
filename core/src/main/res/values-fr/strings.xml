@@ -169,4 +169,7 @@
     <string name="setting_pro_banner_desc_active">Merci de soutenir notre projet !</string>
     <string name="setting_pro_banner_badge_active">Actif</string>
     <string name="setting_pro_banner_badge_upgrade">Mettre à niveau</string>
+    <string name="apkmirror_upload_timeout_likely_received">L\'envoi est terminé, mais APKMirror met plus de temps que prévu à répondre. Votre envoi a probablement été reçu — veuillez ne pas le renvoyer.</string>
+    <string name="apkmirror_err_not_uploadable">APKMirror n\'a pas renvoyé de statut téléversable pour ces fichiers.</string>
+    <string name="apkmirror_err_upload_failed">Échec du téléversement</string>
 </resources>

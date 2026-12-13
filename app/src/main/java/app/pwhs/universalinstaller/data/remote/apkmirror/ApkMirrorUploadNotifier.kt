@@ -132,6 +132,7 @@ class ApkMirrorUploadNotifier(private val context: Context) {
         targetKey: String,
         target: ApkMirrorTarget,
         message: String,
+        likelyReceivedOnTimeout: Boolean = false,
     ) {
         val manager = nm ?: return
         val appName = target.appName
@@ -139,14 +140,11 @@ class ApkMirrorUploadNotifier(private val context: Context) {
         runCatching { manager.cancel(progressNotificationId) }
 
         val trimmed = message.trim()
-        val body = if (
-            trimmed.isBlank() ||
-            trimmed.equals("UPLOADOK", ignoreCase = true) ||
-            trimmed.startsWith("{")
-        ) {
-            context.getString(R.string.apkmirror_upload_success_desc)
-        } else {
-            trimmed
+        val body = when {
+            likelyReceivedOnTimeout -> context.getString(app.pwhs.core.R.string.apkmirror_upload_timeout_likely_received)
+            trimmed.isBlank() || trimmed.equals("UPLOADOK", ignoreCase = true) || trimmed.startsWith("{") ->
+                context.getString(R.string.apkmirror_upload_success_desc)
+            else -> trimmed
         }
         val resultId = resultIdCounter.incrementAndGet()
         val builder = NotificationCompat.Builder(context, CHANNEL_RESULT)

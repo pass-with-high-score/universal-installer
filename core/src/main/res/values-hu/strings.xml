@@ -171,4 +171,7 @@
     <string name="setting_pro_banner_desc_active">Köszönjük, hogy támogatod a projektünket!</string>
     <string name="setting_pro_banner_badge_active">Aktív</string>
     <string name="setting_pro_banner_badge_upgrade">Váltás</string>
+    <string name="apkmirror_upload_timeout_likely_received">A feltöltés befejeződött, de az APKMirror a vártnál lassabban válaszol. A beküldés valószínűleg megérkezett — kérjük, ne küldd el újra.</string>
+    <string name="apkmirror_err_not_uploadable">Az APKMirror nem adott vissza feltölthető állapotot ezekhez a fájlokhoz.</string>
+    <string name="apkmirror_err_upload_failed">Sikertelen feltöltés</string>
 </resources>

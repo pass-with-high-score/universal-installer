@@ -169,4 +169,7 @@
     <string name="setting_pro_banner_desc_active">Obrigado por apoiar nosso projeto!</string>
     <string name="setting_pro_banner_badge_active">Ativo</string>
     <string name="setting_pro_banner_badge_upgrade">Atualizar</string>
+    <string name="apkmirror_upload_timeout_likely_received">O envio foi concluído, mas o APKMirror demorou mais que o esperado para responder. Seu envio provavelmente foi recebido — por favor, não reenvie.</string>
+    <string name="apkmirror_err_not_uploadable">O APKMirror não retornou status enviável para estes arquivos.</string>
+    <string name="apkmirror_err_upload_failed">Falha no envio</string>
 </resources>

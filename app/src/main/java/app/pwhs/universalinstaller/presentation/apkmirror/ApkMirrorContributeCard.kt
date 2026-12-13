@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.pwhs.universalinstaller.BuildConfig
 import app.pwhs.universalinstaller.R
 
 val ApkMirrorBrandOrange = Color(0xFFFF6E00)
@@ -45,6 +46,9 @@ fun ApkMirrorContributeCard(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    if (BuildConfig.APKMIRROR_API_USER.isBlank() || BuildConfig.APKMIRROR_API_PASS.isBlank()) {
+        return
+    }
     val shape = RoundedCornerShape(16.dp)
     Surface(
         modifier = modifier

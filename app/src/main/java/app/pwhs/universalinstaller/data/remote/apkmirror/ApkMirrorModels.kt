@@ -60,4 +60,5 @@ data class ApkMirrorUploadResult(
     val success: Boolean,
     val message: String,
     val link: String? = null,
+    val likelyReceivedOnTimeout: Boolean = false,
 )

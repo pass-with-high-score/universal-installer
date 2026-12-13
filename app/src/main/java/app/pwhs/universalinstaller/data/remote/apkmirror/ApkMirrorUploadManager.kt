@@ -21,7 +21,10 @@ sealed interface ApkMirrorUploadJobState {
         val totalBytes: Long,
     ) : ApkMirrorUploadJobState
 
-    data class Succeeded(val message: String) : ApkMirrorUploadJobState
+    data class Succeeded(
+        val message: String,
+        val likelyReceivedOnTimeout: Boolean = false,
+    ) : ApkMirrorUploadJobState
 
     data class Failed(
         val message: String,
@@ -123,9 +126,18 @@ class ApkMirrorUploadManager(
                     onSuccess = { uploadRes ->
                         if (uploadRes.success) {
                             _uploads.update {
-                                it + (targetKey to ApkMirrorUploadJobState.Succeeded(uploadRes.message))
+                                it + (targetKey to ApkMirrorUploadJobState.Succeeded(
+                                    message = uploadRes.message,
+                                    likelyReceivedOnTimeout = uploadRes.likelyReceivedOnTimeout,
+                                ))
                             }
-                            notifier.notifySuccess(notifId, targetKey, target, uploadRes.message)
+                            notifier.notifySuccess(
+                                progressNotificationId = notifId,
+                                targetKey = targetKey,
+                                target = target,
+                                message = uploadRes.message,
+                                likelyReceivedOnTimeout = uploadRes.likelyReceivedOnTimeout,
+                            )
                         } else {
                             _uploads.update {
                                 it + (targetKey to ApkMirrorUploadJobState.Failed(uploadRes.message, uploadRes.link))

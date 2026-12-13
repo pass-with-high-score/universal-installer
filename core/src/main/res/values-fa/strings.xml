@@ -171,4 +171,7 @@
     <string name="setting_pro_banner_desc_active">از حمایت شما از پروژه ما سپاسگزاریم!</string>
     <string name="setting_pro_banner_badge_active">فعال</string>
     <string name="setting_pro_banner_badge_upgrade">ارتقا</string>
+    <string name="apkmirror_upload_timeout_likely_received">ارسال فایل پایان یافت، اما پاسخ APKMirror بیش از حد معمول طول کشید. احتمالاً فایل دریافت شده است — لطفاً دوباره ارسال نکنید.</string>
+    <string name="apkmirror_err_not_uploadable">APKMirror وضعیت قابل بارگذاری برای این فایل‌ها برنگرداند.</string>
+    <string name="apkmirror_err_upload_failed">بارگذاری ناموفق بود</string>
 </resources>

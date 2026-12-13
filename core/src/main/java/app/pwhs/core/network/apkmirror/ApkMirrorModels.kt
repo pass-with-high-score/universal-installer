@@ -58,6 +58,7 @@ data class ApkMirrorUploadResult(
     val success: Boolean,
     val message: String,
     val link: String? = null,
+    val likelyReceivedOnTimeout: Boolean = false,
 )
 
 /** Shared UI state for one-tap APKMirror submission on TV and Wear OS. */

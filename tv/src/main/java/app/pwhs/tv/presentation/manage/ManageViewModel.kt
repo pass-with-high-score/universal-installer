@@ -319,10 +319,12 @@ class ManageViewModel(application: Application) : AndroidViewModel(application) 
         val ready = _apkMirrorState.value as? ApkMirrorSubmitState.ReadyToSubmit ?: return
         val trimmedName = fullName.trim()
         val trimmedEmail = email.trim()
+        if (trimmedName.isEmpty() || !ApkMirrorService.isValidEmail(trimmedEmail)) return
         val trimmedChanges = changes.trim().ifBlank { null }
 
         apkMirrorJob?.cancel()
-        apkMirrorJob = viewModelScope.launch {
+        // Run in application-lifetime background scope so leaving the screen doesn't cancel the upload
+        apkMirrorJob = ApkMirrorSubmitCoordinator.backgroundUploadScope.launch {
             runCatching {
                 appContext.dataStore.edit { prefs ->
                     prefs[SharedPrefsKeys.APKMIRROR_FULLNAME] = trimmedName
@@ -339,6 +341,7 @@ class ManageViewModel(application: Application) : AndroidViewModel(application) 
                 email = trimmedEmail,
                 changes = trimmedChanges,
                 onState = { _apkMirrorState.value = it },
+                context = appContext,
             )
         }
     }

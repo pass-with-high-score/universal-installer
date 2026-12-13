@@ -92,8 +92,9 @@ fun TvApkMirrorDialog(
 
     val isEmailValid = remember(email) {
         val trimmed = email.trim()
-        trimmed.isEmpty() || Patterns.EMAIL_ADDRESS.matcher(trimmed).matches()
+        trimmed.isNotEmpty() && Patterns.EMAIL_ADDRESS.matcher(trimmed).matches()
     }
+    val canConfirm = fullName.isNotBlank() && isEmailValid
 
     LaunchedEffect(state::class) {
         runCatching {
@@ -360,7 +361,7 @@ fun TvApkMirrorDialog(
                         }
                         Button(
                             onClick = { onConfirmUpload(fullName, email, changes) },
-                            enabled = isEmailValid,
+                            enabled = canConfirm,
                             modifier = Modifier
                                 .weight(1.3f)
                                 .clip(btnShape)

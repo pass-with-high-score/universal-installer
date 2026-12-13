@@ -171,4 +171,7 @@
     <string name="pro_trial_welcome_cta">開始探索</string>
     <string name="pro_benefit_private_support_title">專屬支援</string>
     <string name="pro_benefit_private_support_desc">針對疑難排解、錯誤回報與功能建議提供一對一優先協助</string>
+    <string name="apkmirror_upload_timeout_likely_received">檔案已傳送完成，但 APKMirror 回應時間超出預期。您的上傳很可能已被接收，請勿重複提交。</string>
+    <string name="apkmirror_err_not_uploadable">APKMirror 未傳回這些檔案的可上傳狀態。</string>
+    <string name="apkmirror_err_upload_failed">上傳失敗</string>
 </resources>

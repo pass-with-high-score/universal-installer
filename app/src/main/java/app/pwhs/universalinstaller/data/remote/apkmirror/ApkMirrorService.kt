@@ -19,6 +19,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.net.SocketTimeoutException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.resume
@@ -43,8 +44,9 @@ class ApkMirrorService(
 
     private val client: OkHttpClient = baseClient.newBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(120, TimeUnit.SECONDS)
-        .writeTimeout(180, TimeUnit.SECONDS)
+        .readTimeout(600, TimeUnit.SECONDS)
+        .writeTimeout(600, TimeUnit.SECONDS)
+        .retryOnConnectionFailure(false)
         .addInterceptor { chain ->
             val req = chain.request().newBuilder()
                 .header("User-Agent", userAgent)
@@ -95,6 +97,10 @@ class ApkMirrorService(
     ): Result<ApkMirrorUploadResult> = withContext(Dispatchers.IO) {
         runCatching {
             check(isConfigured()) { "APKMirror API credentials are not configured" }
+            val trimmedName = fullName.trim()
+            val trimmedEmail = email.trim()
+            require(trimmedName.isNotEmpty()) { "Uploader name is required" }
+            require(isValidEmail(trimmedEmail)) { "A valid uploader email address is required" }
             require(apkFiles.isNotEmpty()) { "At least one .apk file is required" }
             require(apkFiles.all { it.exists() && it.extension.equals("apk", ignoreCase = true) }) {
                 "Only .apk files are supported by APKMirror"
@@ -129,28 +135,40 @@ class ApkMirrorService(
                 .build()
 
             val call = client.newCall(req)
-            val (raw, isSuccessful, code) = suspendCancellableCoroutine<Triple<String, Boolean, Int>> { cont ->
-                cont.invokeOnCancellation { call.cancel() }
-                call.enqueue(object : Callback {
-                    override fun onFailure(call: Call, e: IOException) {
-                        if (cont.isActive) cont.resumeWithException(e)
-                    }
-
-                    override fun onResponse(call: Call, response: Response) {
-                        try {
-                            response.use { resp ->
-                                val body = resp.body.string()
-                                if (cont.isActive) {
-                                    cont.resume(Triple(body, resp.isSuccessful, resp.code))
-                                }
-                            }
-                        } catch (t: Throwable) {
-                            if (cont.isActive) cont.resumeWithException(t)
+            try {
+                val (raw, isSuccessful, code) = suspendCancellableCoroutine<Triple<String, Boolean, Int>> { cont ->
+                    cont.invokeOnCancellation { call.cancel() }
+                    call.enqueue(object : Callback {
+                        override fun onFailure(call: Call, e: IOException) {
+                            if (cont.isActive) cont.resumeWithException(e)
                         }
-                    }
-                })
+
+                        override fun onResponse(call: Call, response: Response) {
+                            try {
+                                response.use { resp ->
+                                    val body = resp.body.string()
+                                    if (cont.isActive) {
+                                        cont.resume(Triple(body, resp.isSuccessful, resp.code))
+                                    }
+                                }
+                            } catch (t: Throwable) {
+                                if (cont.isActive) cont.resumeWithException(t)
+                            }
+                        }
+                    })
+                }
+                parseUploadResponse(raw = raw, isSuccessful = isSuccessful, httpCode = code)
+            } catch (e: SocketTimeoutException) {
+                if (totalBytes > 0L && sentCounter.get() >= totalBytes) {
+                    ApkMirrorUploadResult(
+                        success = true,
+                        message = "",
+                        likelyReceivedOnTimeout = true,
+                    )
+                } else {
+                    throw e
+                }
             }
-            parseUploadResponse(raw = raw, isSuccessful = isSuccessful, httpCode = code)
         }
     }
 
@@ -261,13 +279,34 @@ class ApkMirrorService(
             val obj = runCatching { JSONObject(raw) }.getOrNull()
             return if (obj != null) {
                 val ok = obj.optBoolean("success", false)
+                val rawDataStr = obj.optString("data").trim()
                 val dataObj = obj.optJSONObject("data")
+                    ?: rawDataStr.takeIf { it.startsWith("{") }?.let { runCatching { JSONObject(it) }.getOrNull() }
                 val dataMsg = if (dataObj != null) {
-                    dataObj.optString("message")
+                    val primary = dataObj.optString("result")
+                        .ifBlank { dataObj.optString("message") }
                         .ifBlank { dataObj.optString("error") }
-                        .ifBlank { dataObj.optString("result") }
+                    val filesArr = dataObj.optJSONArray("files")
+                    val fileDetails = if (filesArr != null && filesArr.length() > 0) {
+                        buildList {
+                            for (i in 0 until filesArr.length()) {
+                                val fObj = filesArr.optJSONObject(i) ?: continue
+                                val fName = fObj.optString("name").trim()
+                                val fRes = fObj.optString("result").trim()
+                                if (fRes.isNotEmpty() && !fRes.equals("UPLOADOK", ignoreCase = true) && fRes != primary) {
+                                    add(if (fName.isNotEmpty()) "$fName: $fRes" else fRes)
+                                }
+                            }
+                        }
+                    } else emptyList()
+                    when {
+                        primary.isNotBlank() && fileDetails.isNotEmpty() -> "$primary\n${fileDetails.joinToString("\n")}"
+                        primary.isNotBlank() -> primary
+                        fileDetails.isNotEmpty() -> fileDetails.joinToString("\n")
+                        else -> ""
+                    }
                 } else {
-                    obj.optString("data").takeUnless { it.trimStart().startsWith("{") } ?: ""
+                    rawDataStr
                 }
                 val rawMsg = obj.optString("message")
                     .ifBlank { dataMsg }
@@ -287,6 +326,9 @@ class ApkMirrorService(
                 )
             }
         }
+
+        private val EMAIL_REGEX = Regex("""^[^\s@]+@[^\s@]+\.[^\s@]+$""")
+        fun isValidEmail(email: String): Boolean = EMAIL_REGEX.matches(email.trim())
 
         private val HREF_REGEX = Regex("""href\s*=\s*["'](https?://[^"']+)["']""", RegexOption.IGNORE_CASE)
         private val HTML_TAG_REGEX = Regex("""<[^>]+>""")

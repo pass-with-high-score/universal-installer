@@ -196,7 +196,7 @@ fun ApkMirrorSubmitSheet(
                         ApkMirrorSubmitState.Blacklisted(reason = baseCheck.reason, rows = rows)
                     }
 
-                    baseCheck?.isDupeOrSimilar == true -> {
+                    baseCheck?.isDupeOrSimilar == true && uploadableFiles.isEmpty() -> {
                         ApkMirrorSubmitState.AlreadyExists(link = baseCheck.link, rows = rows)
                     }
 
@@ -219,7 +219,7 @@ fun ApkMirrorSubmitSheet(
 
                     else -> {
                         ApkMirrorSubmitState.Error(
-                            message = "APKMirror did not return uploadable status for these files.",
+                            message = context.getString(app.pwhs.core.R.string.apkmirror_err_not_uploadable),
                         )
                     }
                 }
@@ -239,7 +239,13 @@ fun ApkMirrorSubmitSheet(
             totalBytes = trackedJob.totalBytes,
         )
 
-        is ApkMirrorUploadJobState.Succeeded -> ApkMirrorSubmitState.Success(trackedJob.message)
+        is ApkMirrorUploadJobState.Succeeded -> ApkMirrorSubmitState.Success(
+            if (trackedJob.likelyReceivedOnTimeout) {
+                context.getString(app.pwhs.core.R.string.apkmirror_upload_timeout_likely_received)
+            } else {
+                trackedJob.message
+            }
+        )
         is ApkMirrorUploadJobState.Failed -> ApkMirrorSubmitState.Error(trackedJob.message, trackedJob.link)
         null -> localState
     }

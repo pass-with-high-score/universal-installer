@@ -169,4 +169,7 @@
     <string name="setting_pro_banner_desc_active">프로젝트를 후원해 주셔서 감사합니다!</string>
     <string name="setting_pro_banner_badge_active">활성</string>
     <string name="setting_pro_banner_badge_upgrade">업그레이드</string>
+    <string name="apkmirror_upload_timeout_likely_received">전송은 완료되었지만 APKMirror 응답이 예상보다 오래 걸리고 있습니다. 업로드가 접수되었을 가능성이 높으니 다시 전송하지 마세요.</string>
+    <string name="apkmirror_err_not_uploadable">APKMirror에서 이 파일들의 업로드 가능 상태를 반환하지 않았습니다.</string>
+    <string name="apkmirror_err_upload_failed">업로드 실패</string>
 </resources>

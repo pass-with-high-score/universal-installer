@@ -169,4 +169,7 @@
     <string name="setting_pro_banner_desc_active">Спасибо за поддержку нашего проекта!</string>
     <string name="setting_pro_banner_badge_active">Активен</string>
     <string name="setting_pro_banner_badge_upgrade">Улучшить</string>
+    <string name="apkmirror_upload_timeout_likely_received">Отправка завершена, но APKMirror отвечает дольше обычного. Файл, скорее всего, получен — пожалуйста, не отправляйте его повторно.</string>
+    <string name="apkmirror_err_not_uploadable">APKMirror не вернул статус доступности загрузки для этих файлов.</string>
+    <string name="apkmirror_err_upload_failed">Ошибка загрузки</string>
 </resources>

@@ -169,4 +169,7 @@
     <string name="setting_pro_banner_desc_active">Îți mulțumim că ne susții proiectul!</string>
     <string name="setting_pro_banner_badge_active">Activ</string>
     <string name="setting_pro_banner_badge_upgrade">Upgrade</string>
+    <string name="apkmirror_upload_timeout_likely_received">Trimiterea s-a încheiat, dar APKMirror răspunde mai greu decât de obicei. Încărcarea a fost probabil primită — te rugăm să nu o retrimiti.</string>
+    <string name="apkmirror_err_not_uploadable">APKMirror nu a returnat un status de încărcare pentru aceste fișiere.</string>
+    <string name="apkmirror_err_upload_failed">Încărcarea a eșuat</string>
 </resources>

@@ -185,4 +185,7 @@
     <string name="setting_pro_banner_desc_active">Cảm ơn bạn đã đồng hành cùng dự án!</string>
     <string name="setting_pro_banner_badge_active">Đã kích hoạt</string>
     <string name="setting_pro_banner_badge_upgrade">Nâng cấp</string>
+    <string name="apkmirror_upload_timeout_likely_received">Đã gửi xong tệp, nhưng APKMirror phản hồi lâu hơn dự kiến. Tệp của bạn khả năng cao đã được tiếp nhận — vui lòng không gửi lại.</string>
+    <string name="apkmirror_err_not_uploadable">APKMirror không trả về trạng thái có thể tải lên cho các tệp này.</string>
+    <string name="apkmirror_err_upload_failed">Tải lên thất bại</string>
 </resources>
