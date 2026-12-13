@@ -134,7 +134,7 @@
     <string name="pro_benefit_private_support_desc">针对问题排查、漏洞反馈与功能建议提供一对一优先协助</string>
     <string name="pro_plan_yearly_title">1 年订阅</string>
     <string name="pro_plan_yearly_tag">热门</string>
-    <string name="pro_plan_yearly_default">.99 / 年</string>
+    <string name="pro_plan_yearly_default">$1.99 / 年</string>
     <string name="pro_plan_yearly_desc">按年计费，随时可取消</string>
     <string name="pro_plan_lifetime_title">终身版 Pro</string>
     <string name="pro_plan_lifetime_tag">超值推荐</string>

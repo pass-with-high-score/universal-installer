@@ -134,7 +134,7 @@
     <string name="pro_benefit_private_support_desc">Bantuan prioritas langsung 1-lawan-1 untuk pemecahan masalah, laporan bug, dan permintaan fitur</string>
     <string name="pro_plan_yearly_title">Langganan 1 Tahun</string>
     <string name="pro_plan_yearly_tag">Populer</string>
-    <string name="pro_plan_yearly_default">.99 / tahun</string>
+    <string name="pro_plan_yearly_default">$1.99 / tahun</string>
     <string name="pro_plan_yearly_desc">Ditagih tahunan, batalkan kapan saja</string>
     <string name="pro_plan_lifetime_title">Pro Seumur Hidup</string>
     <string name="pro_plan_lifetime_tag">Paling Hemat</string>

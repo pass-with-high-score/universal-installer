@@ -136,7 +136,7 @@
     <string name="pro_benefit_private_support_desc">Közvetlen, elsőbbségi segítségnyújtás hibaelhárításhoz, hibajelentésekhez és funkciókérésekhez</string>
     <string name="pro_plan_yearly_title">1 éves előfizetés</string>
     <string name="pro_plan_yearly_tag">Népszerű</string>
-    <string name="pro_plan_yearly_default">.99 / év</string>
+    <string name="pro_plan_yearly_default">$1.99 / év</string>
     <string name="pro_plan_yearly_desc">Éves számlázás, bármikor lemondható</string>
     <string name="pro_plan_lifetime_title">Örökös Pro</string>
     <string name="pro_plan_lifetime_tag">Legjobb érték</string>

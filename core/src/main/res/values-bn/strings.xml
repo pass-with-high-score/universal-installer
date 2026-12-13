@@ -145,7 +145,7 @@
     <string name="pro_benefit_private_support_desc">সমস্যা সমাধান, বাগ রিপোর্ট ও ফিচার অনুরোধের জন্য সরাসরি 1-অন-1 অগ্রাধিকার সহায়তা</string>
     <string name="pro_plan_yearly_title">1 বছরের সাবস্ক্রিপশন</string>
     <string name="pro_plan_yearly_tag">জনপ্রিয়</string>
-    <string name="pro_plan_yearly_default">.99 / বছর</string>
+    <string name="pro_plan_yearly_default">$1.99 / বছর</string>
     <string name="pro_plan_yearly_desc">বার্ষিক বিলিং, যেকোনো সময় বাতিল করুন</string>
     <string name="pro_plan_lifetime_title">আজীবন Pro</string>
     <string name="pro_plan_lifetime_tag">সেরা মূল্য</string>

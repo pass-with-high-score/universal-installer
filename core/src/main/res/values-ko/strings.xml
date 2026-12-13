@@ -134,7 +134,7 @@
     <string name="pro_benefit_private_support_desc">문제 해결, 버그 제보 및 기능 요청에 대한 1:1 우선 직접 지원</string>
     <string name="pro_plan_yearly_title">1년 구독</string>
     <string name="pro_plan_yearly_tag">인기</string>
-    <string name="pro_plan_yearly_default">.99 / 년</string>
+    <string name="pro_plan_yearly_default">$1.99 / 년</string>
     <string name="pro_plan_yearly_desc">매년 청구, 언제든지 취소 가능</string>
     <string name="pro_plan_lifetime_title">평생 Pro</string>
     <string name="pro_plan_lifetime_tag">최고 가성비</string>

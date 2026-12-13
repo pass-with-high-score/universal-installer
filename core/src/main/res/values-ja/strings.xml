@@ -134,7 +134,7 @@
     <string name="pro_benefit_private_support_desc">トラブルシューティング、バグ報告、機能要望に対する 1対1 の優先サポート</string>
     <string name="pro_plan_yearly_title">1年間サブスクリプション</string>
     <string name="pro_plan_yearly_tag">人気</string>
-    <string name="pro_plan_yearly_default">.99 / 年</string>
+    <string name="pro_plan_yearly_default">$1.99 / 年</string>
     <string name="pro_plan_yearly_desc">年額請求・いつでも解約可能</string>
     <string name="pro_plan_lifetime_title">買い切り Pro</string>
     <string name="pro_plan_lifetime_tag">一番お得</string>

@@ -136,7 +136,7 @@
     <string name="pro_benefit_private_support_desc">پشتیبانی مستقیم ۱ به ۱ با اولویت برای عیب‌یابی، گزارش خطا و درخواست ویژگی</string>
     <string name="pro_plan_yearly_title">اشتراک ۱ ساله</string>
     <string name="pro_plan_yearly_tag">محبوب</string>
-    <string name="pro_plan_yearly_default">.99 / سال</string>
+    <string name="pro_plan_yearly_default">$1.99 / سال</string>
     <string name="pro_plan_yearly_desc">پرداخت سالانه، لغو در هر زمان</string>
     <string name="pro_plan_lifetime_title">Pro مادام‌العمر</string>
     <string name="pro_plan_lifetime_tag">بهترین ارزش</string>

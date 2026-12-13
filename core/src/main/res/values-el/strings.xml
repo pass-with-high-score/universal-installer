@@ -134,7 +134,7 @@
     <string name="pro_benefit_private_support_desc">Άμεση βοήθεια προτεραιότητας 1 προς 1 για αντιμετώπιση προβλημάτων, αναφορές σφαλμάτων και αιτήματα λειτουργιών</string>
     <string name="pro_plan_yearly_title">Ετήσια συνδρομή</string>
     <string name="pro_plan_yearly_tag">Δημοφιλές</string>
-    <string name="pro_plan_yearly_default">.99 / έτος</string>
+    <string name="pro_plan_yearly_default">$1.99 / έτος</string>
     <string name="pro_plan_yearly_desc">Ετήσια χρέωση, ακύρωση ανά πάσα στιγμή</string>
     <string name="pro_plan_lifetime_title">Διά βίου Pro</string>
     <string name="pro_plan_lifetime_tag">Καλύτερη αξία</string>

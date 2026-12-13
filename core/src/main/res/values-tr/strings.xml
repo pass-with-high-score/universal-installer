@@ -134,7 +134,7 @@
     <string name="pro_benefit_private_support_desc">Sorun giderme, hata bildirimleri ve özellik istekleri için doğrudan birebir öncelikli yardım</string>
     <string name="pro_plan_yearly_title">1 Yıllık Abonelik</string>
     <string name="pro_plan_yearly_tag">Popüler</string>
-    <string name="pro_plan_yearly_default">.99 / yıl</string>
+    <string name="pro_plan_yearly_default">$1.99 / yıl</string>
     <string name="pro_plan_yearly_desc">Yıllık faturalandırılır, istediğiniz zaman iptal edin</string>
     <string name="pro_plan_lifetime_title">Ömür Boyu Pro</string>
     <string name="pro_plan_lifetime_tag">En Avantajlı</string>

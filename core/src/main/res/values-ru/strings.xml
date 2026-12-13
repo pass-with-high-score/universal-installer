@@ -134,7 +134,7 @@
     <string name="pro_benefit_private_support_desc">Прямая приоритетная помощь, разбор ошибок и рассмотрение ваших пожеланий</string>
     <string name="pro_plan_yearly_title">Подписка на 1 год</string>
     <string name="pro_plan_yearly_tag">Популярный</string>
-    <string name="pro_plan_yearly_default">.99 / год</string>
+    <string name="pro_plan_yearly_default">$1.99 / год</string>
     <string name="pro_plan_yearly_desc">Оплата раз в год, отмена в любое время</string>
     <string name="pro_plan_lifetime_title">Pro навсегда</string>
     <string name="pro_plan_lifetime_tag">Выгодно</string>
