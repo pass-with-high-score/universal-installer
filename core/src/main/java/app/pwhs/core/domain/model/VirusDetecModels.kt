@@ -239,6 +239,7 @@ data class FalsePositiveRequest(
     val category: String = "",
     @SerialName("source_url") val sourceUrl: String = "",
     @SerialName("install_source") val installSource: String = "",
+    @SerialName("cert_sha256") val certSha256: String = "",
 )
 
 @Serializable
@@ -247,4 +248,12 @@ data class FalsePositiveResponse(
     val message: String = "",
     @SerialName("report_id") val reportId: String = "",
     val sha256: String = "",
+)
+
+@Serializable
+data class ProStatusResponse(
+    @SerialName("is_pro") val isPro: Boolean = false,
+    @SerialName("pro_type") val proType: String = "free",
+    @SerialName("pro_slot_required") val proSlotRequired: Boolean = false,
+    @SerialName("bound_email") val boundEmail: String = "",
 )

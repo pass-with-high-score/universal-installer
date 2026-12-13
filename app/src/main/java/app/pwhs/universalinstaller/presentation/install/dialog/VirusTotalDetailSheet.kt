@@ -457,6 +457,7 @@ fun VirusTotalDetailSheet(
             sha256 = apkInfo.sha256,
             packageName = apkInfo.packageName,
             appName = apkInfo.appName,
+            certSha256 = apkInfo.certSha256,
             isCleanVerdict = isClean && vt.report?.verdict != Verdict.RISKWARE,
             verdictLabel = vt.report?.verdict?.name ?: vt.status.name,
             riskScore = vt.report?.riskScore,

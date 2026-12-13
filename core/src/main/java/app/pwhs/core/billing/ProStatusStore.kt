@@ -27,9 +27,10 @@ object ProStatusStore {
             prefs[SharedPrefsKeys.IS_PLAY_PRO] = isPlayPro
             val isSignedIn = !prefs[SharedPrefsKeys.SYNC_TOKEN].isNullOrBlank()
             val emailPro = prefs[SharedPrefsKeys.IS_EMAIL_PRO] == true
-            effectivePro = if (isSignedIn) emailPro else isPlayPro
+            val slotRequired = prefs[SharedPrefsKeys.PRO_SLOT_REQUIRED] == true
+            effectivePro = if (isSignedIn) emailPro else (isPlayPro && !slotRequired)
             prefs[SharedPrefsKeys.IS_PRO_USER] = effectivePro
-            if (isPlayPro && planType != null) {
+            if (effectivePro && isPlayPro && planType != null) {
                 prefs[SharedPrefsKeys.PRO_PLAN_TYPE] = planType.name
             } else if (!effectivePro) {
                 prefs.remove(SharedPrefsKeys.PRO_PLAN_TYPE)
@@ -50,7 +51,45 @@ object ProStatusStore {
                 ?: (prefs[SharedPrefsKeys.IS_PRO_USER] == true && prefs[SharedPrefsKeys.IS_EMAIL_PRO] != true)
             prefs[SharedPrefsKeys.IS_EMAIL_PRO] = isEmailPro
             val isSignedIn = !prefs[SharedPrefsKeys.SYNC_TOKEN].isNullOrBlank()
-            effectivePro = if (isSignedIn) isEmailPro else playPro
+            val slotRequired = prefs[SharedPrefsKeys.PRO_SLOT_REQUIRED] == true
+            effectivePro = if (isSignedIn) isEmailPro else (playPro && !slotRequired)
+            prefs[SharedPrefsKeys.IS_PRO_USER] = effectivePro
+            if (!effectivePro) {
+                prefs.remove(SharedPrefsKeys.PRO_PLAN_TYPE)
+            }
+        }
+        AnalyticsHelper.updateIsProUser(effectivePro)
+        return effectivePro
+    }
+
+    /**
+     * Reconciles guest-mode Pro status with `/api/v1/billing/pro/status`.
+     * When the backend reports `pro_slot_required = true` (Play purchase is already bound to a
+     * Cloud Sync email account), guest mode drops to Free even if local Play Billing still sees
+     * the purchase, and [boundEmail] is persisted so the UI can guide the user to sign back in.
+     */
+    suspend fun updateBackendProStatus(
+        context: Context,
+        isPro: Boolean,
+        proSlotRequired: Boolean,
+        boundEmail: String?,
+    ): Boolean {
+        var effectivePro = isPro
+        context.dataStore.edit { prefs ->
+            prefs[SharedPrefsKeys.PRO_SLOT_REQUIRED] = proSlotRequired
+            if (!boundEmail.isNullOrBlank()) {
+                prefs[SharedPrefsKeys.PRO_BOUND_OWNER_EMAIL] = boundEmail.trim()
+            } else if (!proSlotRequired) {
+                prefs.remove(SharedPrefsKeys.PRO_BOUND_OWNER_EMAIL)
+            }
+            val isSignedIn = !prefs[SharedPrefsKeys.SYNC_TOKEN].isNullOrBlank()
+            val emailPro = prefs[SharedPrefsKeys.IS_EMAIL_PRO] == true
+            val playPro = prefs[SharedPrefsKeys.IS_PLAY_PRO] == true
+            effectivePro = when {
+                isSignedIn -> emailPro
+                proSlotRequired || !isPro -> false
+                else -> playPro
+            }
             prefs[SharedPrefsKeys.IS_PRO_USER] = effectivePro
             if (!effectivePro) {
                 prefs.remove(SharedPrefsKeys.PRO_PLAN_TYPE)

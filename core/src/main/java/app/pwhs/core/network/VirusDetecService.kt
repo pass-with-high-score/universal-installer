@@ -241,6 +241,7 @@ open class VirusDetecService(
                 if (request.category.isNotBlank()) put("category", request.category)
                 if (request.sourceUrl.isNotBlank()) put("source_url", request.sourceUrl)
                 if (request.installSource.isNotBlank()) put("install_source", request.installSource)
+                if (request.certSha256.isNotBlank()) put("cert_sha256", request.certSha256)
             }
 
             val response = httpHelper.executeWithFallback { url ->
@@ -345,6 +346,28 @@ open class VirusDetecService(
                 extraDeviceSlots = json.optInt("extra_device_slots", 0),
                 maxProDevices = json.optInt("max_pro_devices", 0),
                 shouldConsume = json.optBoolean("should_consume", false),
+            )
+        }
+    }
+
+    open suspend fun getProStatus(
+        language: String = Locale.getDefault().language.ifBlank { "vi" },
+    ): Result<app.pwhs.core.domain.model.ProStatusResponse> = withContext(Dispatchers.IO) {
+        runCatching {
+            val response = httpHelper.executeWithFallback { url ->
+                client.get("$url/api/v1/billing/pro/status") {
+                    httpHelper.attachCommonHeaders(this, language)
+                }
+            }
+            if (!response.status.isSuccess()) {
+                httpHelper.handleApiError(response)
+            }
+            val json = JSONObject(response.bodyAsText())
+            app.pwhs.core.domain.model.ProStatusResponse(
+                isPro = json.optBoolean("is_pro", false),
+                proType = json.optSafeString("pro_type").ifBlank { "free" },
+                proSlotRequired = json.optBoolean("pro_slot_required", false),
+                boundEmail = json.optSafeString("bound_email"),
             )
         }
     }

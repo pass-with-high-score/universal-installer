@@ -252,6 +252,19 @@ class VirusDetecScanner(
         }
 
         try {
+            val isBundleUpload = extractedBaseApk == null && fileName.isBundleFileName()
+            if (!isValidApkOrBundleZip(tempFile, isBundle = isBundleUpload)) {
+                Timber.w("VirusDetecScanner: rejecting corrupted/truncated archive before upload: $fileName (${tempFile.length()} bytes)")
+                send(
+                    ScanStep.Failed(
+                        ScanError.Generic(
+                            provider = providerId,
+                            message = "APK file is corrupted or incomplete",
+                        ),
+                    ),
+                )
+                return@channelFlow
+            }
             send(ScanStep.Uploading(progressPercent = 0, bytesUploaded = 0L, totalBytes = tempFile.length()))
             val ticketRes = service.createUploadTicket(sha256, tempFile.length(), options.preferredLanguage)
             if (ticketRes.isFailure) {
@@ -422,6 +435,20 @@ class VirusDetecScanner(
             f
         }.getOrNull()
     }
+
+    /**
+     * Fast (<5ms, no decompression) ZIP integrity check reading End of Central Directory.
+     * Prevents uploading truncated/corrupted APKs or non-ZIP files renamed to .apk.
+     */
+    private fun isValidApkOrBundleZip(file: File, isBundle: Boolean): Boolean = runCatching {
+        java.util.zip.ZipFile(file).use { zip ->
+            if (isBundle) {
+                zip.entries().asSequence().any { !it.isDirectory && it.name.endsWith(".apk", ignoreCase = true) }
+            } else {
+                zip.getEntry("AndroidManifest.xml") != null
+            }
+        }
+    }.getOrDefault(false)
 
     class ScanErrorException(val error: ScanError) : Exception(error.message, error.cause)
 }

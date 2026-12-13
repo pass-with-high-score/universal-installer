@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,14 +52,16 @@ internal fun ProBoundOtherAccountView(
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val ownerDisplay = ownerMaskedEmail?.takeIf { it.isNotBlank() } ?: "•••"
+    val targetDisplay = currentEmail.ifBlank { android.os.Build.MODEL.ifBlank { "this device" } }
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
+            .statusBarsPadding()
             .navigationBarsPadding()
             .padding(horizontal = 24.dp)
-            .padding(top = 8.dp, bottom = 24.dp),
+            .padding(top = 48.dp, bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
         Surface(
             shape = CircleShape,
@@ -90,7 +94,7 @@ internal fun ProBoundOtherAccountView(
                 text = stringResource(
                     R.string.pro_bound_other_account_desc,
                     ownerDisplay,
-                    currentEmail,
+                    targetDisplay,
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -112,8 +112,10 @@ object SharedPrefsKeys {
     val SYNC_EMAIL = stringPreferencesKey("sync_email")
     /** Last email address that was signed into Cloud Sync on this device (detects account switches). */
     val LAST_SYNC_EMAIL = stringPreferencesKey("last_sync_email")
-    /** Masked email owning this device's Play Pro purchase when signed into a different Free account. */
+    /** Masked email owning this device's Play Pro purchase when signed into a different Free account or signed out with slot required. */
     val PRO_BOUND_OWNER_EMAIL = stringPreferencesKey("pro_bound_owner_email")
+    /** Whether the backend requires an active Cloud Sync Pro slot for this device's Play purchase (blocks guest Play Pro fallback). */
+    val PRO_SLOT_REQUIRED = booleanPreferencesKey("pro_slot_required")
     /** Server-issued 32-byte hex key used for 1-tap AES-256-GCM encryption/decryption. */
     val SYNC_KEY = stringPreferencesKey("sync_key")
     /** Epoch ms timestamp of the last privacy-preserving Play Store certificate contribution batch. */

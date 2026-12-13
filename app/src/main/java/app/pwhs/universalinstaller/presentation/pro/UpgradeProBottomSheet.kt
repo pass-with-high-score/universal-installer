@@ -113,8 +113,10 @@ internal fun ProPaywallFlow(
     val isSignedIn = !storedPrefs?.get(SharedPrefsKeys.SYNC_TOKEN).isNullOrBlank()
     val isPlayPro = storedPrefs?.get(SharedPrefsKeys.IS_PLAY_PRO) == true
     val isEmailPro = storedPrefs?.get(SharedPrefsKeys.IS_EMAIL_PRO) == true
+    val proSlotRequired = storedPrefs?.get(SharedPrefsKeys.PRO_SLOT_REQUIRED) == true
     val proBoundOwnerEmail = storedPrefs?.get(SharedPrefsKeys.PRO_BOUND_OWNER_EMAIL)?.trim()
-    val isPlayProBoundToOtherAccount = isSignedIn && !isEmailPro && (isPlayPro || !proBoundOwnerEmail.isNullOrBlank())
+    val isPlayProBoundToOtherAccount = (isSignedIn && !isEmailPro && (isPlayPro || !proBoundOwnerEmail.isNullOrBlank())) ||
+        (!isSignedIn && proSlotRequired)
 
     var justPurchased by remember { mutableStateOf(false) }
     var selectedPlan by remember { mutableStateOf(ProProductType.LIFETIME) }

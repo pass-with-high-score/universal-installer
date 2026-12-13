@@ -82,6 +82,7 @@ fun ReportFalsePositiveDialog(
     verdictLabel: String? = null,
     riskScore: Int? = null,
     installSource: String? = null,
+    certSha256: String = "",
     virusDetecService: VirusDetecService = koinInject(),
 ) {
     val context = LocalContext.current
@@ -454,6 +455,7 @@ fun ReportFalsePositiveDialog(
                                         category = selectedCategory,
                                         sourceUrl = sourceUrl.trim(),
                                         installSource = resolvedInstallSource,
+                                        certSha256 = certSha256.trim(),
                                     )
                                     virusDetecService.submitFalsePositive(req)
                                         .onSuccess { res ->
