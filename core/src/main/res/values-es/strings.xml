@@ -1,5 +1,5 @@
 <resources>    <string name="onboarding_skip">Saltar</string>
-    <string name="onboarding_next">Próximo</string>
+    <string name="onboarding_next">Siguiente</string>
     <string name="onboarding_get_started">Empezar</string>
     <string name="onboarding_permission_granted">Permiso concedido</string>
     <string name="onboarding_grant_permission">Conceder permiso</string>
