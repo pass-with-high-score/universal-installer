@@ -1,0 +1,5 @@
+• Floating capsule pill navigation rail for smoother D-pad control
+• Multi-threaded downloads (up to 4 streams) & Quick Drop PIN receive
+• Detailed AppShield security scan results & false-positive reporting
+• Custom install source (-i) & Submit to APKMirror support
+• Cloud Sync account switching & Send-to-TV dialog fixes
