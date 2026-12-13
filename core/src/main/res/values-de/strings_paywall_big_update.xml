@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pro_big_benefit_shield_title">Zero-Click AppShield &amp; Verifizierter Signaturschutz</string>
+    <string name="pro_big_benefit_shield_desc">Unbegrenzte Auto-Scans, detaillierte Community-Vertrauensanalyse, Cloud-Scan-Verlauf &amp; Nachahmungswarnungen</string>
+    <string name="pro_big_benefit_quick_drop_title">Quick Drop überall (Bis zu 2 GB)</string>
+    <string name="pro_big_benefit_quick_drop_desc">APKs &amp; große XAPK-Pakete per 6-stelliger PIN zwischen Smartphone, Android TV &amp; Wear OS senden – kein gemeinsames WLAN nötig</string>
+    <string name="pro_big_benefit_cloud_sync_title">Geräteübergreifender Pro-Zugang (Bis zu 5 Geräte)</string>
+    <string name="pro_big_benefit_cloud_sync_desc">Pro über dein E-Mail-Konto auf Smartphone, Android TV, FOSS &amp; Wear OS teilen (3 im Jahresabo, 5 bei Lifetime – jederzeit erweiterbar)</string>
+    <string name="pro_big_benefit_doctor_radar_title">Smarter OEM-Installationsfehler-Doktor</string>
+    <string name="pro_big_benefit_doctor_radar_desc">Maßgeschneiderte 1-Tipp-Lösungen für Installationsfehler bei Samsung OneUI, Xiaomi HyperOS, OPPO ColorOS &amp; Pixel</string>
+    <string name="pro_big_benefit_debloater_support_title">Update-Diff, Split-Debloater &amp; Letzte APKs</string>
+    <string name="pro_big_benefit_debloater_support_desc">Neu hinzugefügte Berechtigungen prüfen, ungenutzte ABIs/Sprachen entfernen, 1-Tipp-Kurzbefehl für Letzte APKs &amp; Prioritäts-Support</string>
+    <string name="pro_plan_lifetime_desc_v2">Einmal zahlen, dauerhaft freischalten • Bis zu 5 Pro-Geräte</string>
+    <string name="pro_plan_yearly_desc_v2">Jährliche Abrechnung, jederzeit kündbar • Bis zu 3 Pro-Geräte</string>
+</resources>

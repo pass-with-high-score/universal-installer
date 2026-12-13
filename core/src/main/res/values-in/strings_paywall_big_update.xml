@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pro_big_benefit_shield_title">AppShield Tanpa Klik &amp; Pelindung Tanda Tangan Terverifikasi</string>
+    <string name="pro_big_benefit_shield_desc">Pemindaian otomatis tanpa batas, rincian kepercayaan komunitas mendalam, riwayat pemindaian cloud &amp; peringatan peniruan</string>
+    <string name="pro_big_benefit_quick_drop_title">Quick Drop di Mana Saja (Hingga 2 GB)</string>
+    <string name="pro_big_benefit_quick_drop_desc">Kirim APK &amp; bundel XAPK besar via PIN 6-digit lintas Ponsel, Android TV &amp; Wear OS — tanpa perlu Wi-Fi yang sama</string>
+    <string name="pro_big_benefit_cloud_sync_title">Akses Pro Multi-Perangkat (Hingga 5 Perangkat)</string>
+    <string name="pro_big_benefit_cloud_sync_desc">Bagikan Pro ke Ponsel, Android TV, FOSS &amp; Wear OS lewat akun email Anda (3 di Tahunan, 5 di Seumur Hidup — dapat ditambah kapan saja)</string>
+    <string name="pro_big_benefit_doctor_radar_title">Dokter Pintar Error Pemasangan OEM</string>
+    <string name="pro_big_benefit_doctor_radar_desc">Perbaikan khusus 1-Ketuk untuk error pemasangan Samsung OneUI, Xiaomi HyperOS, OPPO ColorOS &amp; Pixel</string>
+    <string name="pro_big_benefit_debloater_support_title">Diff Pembaruan, Split Debloater &amp; APK Terbaru</string>
+    <string name="pro_big_benefit_debloater_support_desc">Periksa izin yang baru ditambahkan, hapus ABI/bahasa tak terpakai, pintasan 1-ketuk APK Terbaru &amp; dukungan prioritas</string>
+    <string name="pro_plan_lifetime_desc_v2">Bayar sekali, buka selamanya • Hingga 5 perangkat Pro</string>
+    <string name="pro_plan_yearly_desc_v2">Ditagih tahunan, batalkan kapan saja • Hingga 3 perangkat Pro</string>
+</resources>

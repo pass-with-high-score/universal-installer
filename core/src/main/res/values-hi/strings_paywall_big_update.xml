@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pro_big_benefit_shield_title">ज़ीरो-क्लिक AppShield और सत्यापित सिग्नेचर गार्ड</string>
+    <string name="pro_big_benefit_shield_desc">असीमित ऑटो-स्कैन, गहन कम्युनिटी ट्रस्ट विश्लेषण, क्लाउड स्कैन इतिहास और नकली पहचान अलर्ट</string>
+    <string name="pro_big_benefit_quick_drop_title">कहीं भी Quick Drop (2 GB तक)</string>
+    <string name="pro_big_benefit_quick_drop_desc">फ़ोन, Android TV और Wear OS पर 6-अंकीय PIN से APK फ़ाइलें और बड़े XAPK बंडल भेजें — साझा Wi-Fi की ज़रूरत नहीं</string>
+    <string name="pro_big_benefit_cloud_sync_title">मल्टी-डिवाइस Pro एक्सेस (5 डिवाइस तक)</string>
+    <string name="pro_big_benefit_cloud_sync_desc">अपने ईमेल खाते से फ़ोन, Android TV, FOSS और Wear OS पर Pro साझा करें (वार्षिक में 3, लाइफटाइम में 5 — कभी भी बढ़ाएं)</string>
+    <string name="pro_big_benefit_doctor_radar_title">स्मार्ट OEM इंस्टॉल एरर डॉक्टर</string>
+    <string name="pro_big_benefit_doctor_radar_desc">Samsung OneUI, Xiaomi HyperOS, OPPO ColorOS और Pixel की इंस्टॉल त्रुटियों के लिए 1-टैप सटीक समाधान</string>
+    <string name="pro_big_benefit_debloater_support_title">अपडेट डिफ़, स्प्लिट डीब्लोटर और हाल के APK</string>
+    <string name="pro_big_benefit_debloater_support_desc">नई जोड़ी गई अनुमतियां जांचें, अनुपयोगी ABI/भाषाएं हटाएं, 1-टैप हालिया APK शॉर्टकट और प्राथमिकता सहायता</string>
+    <string name="pro_plan_lifetime_desc_v2">एक बार भुगतान करें, हमेशा के लिए अनलॉक करें • 5 Pro डिवाइस तक</string>
+    <string name="pro_plan_yearly_desc_v2">वार्षिक बिलिंग, कभी भी रद्द करें • 3 Pro डिवाइस तक</string>
+</resources>

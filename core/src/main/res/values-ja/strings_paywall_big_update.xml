@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pro_big_benefit_shield_title">ゼロクリック AppShield ＆ 検証済み署名ガード</string>
+    <string name="pro_big_benefit_shield_desc">無制限の自動スキャン、詳細なコミュニティ信頼度分析、クラウドスキャン履歴＆なりすまし警告</string>
+    <string name="pro_big_benefit_quick_drop_title">どこでも Quick Drop（最大 2 GB）</string>
+    <string name="pro_big_benefit_quick_drop_desc">スマホ、Android TV、Wear OS 間で6桁のPINを使って APK や大容量 XAPK バンドルを送信 — 同一 Wi-Fi 不要</string>
+    <string name="pro_big_benefit_cloud_sync_title">マルチデバイス Pro アクセス（最大5台）</string>
+    <string name="pro_big_benefit_cloud_sync_desc">メールアカウントでスマホ、Android TV、FOSS、Wear OS 間で Pro を共有（年額プランは3台、買い切りプランは5台 — いつでも拡張可能）</string>
+    <string name="pro_big_benefit_doctor_radar_title">スマート OEM インストールエラードクター</string>
+    <string name="pro_big_benefit_doctor_radar_desc">Samsung OneUI、Xiaomi HyperOS、OPPO ColorOS、Pixel のインストールエラーに最適な修正を1タップで適用</string>
+    <string name="pro_big_benefit_debloater_support_title">更新差分、Split Debloater ＆ 最近の APK</string>
+    <string name="pro_big_benefit_debloater_support_desc">追加された権限の確認、不要な ABI・言語の削除、1タップの最近の APK ショートカット＆優先サポート</string>
+    <string name="pro_plan_lifetime_desc_v2">1回のお支払いで永久にアンロック • Pro デバイス最大5台</string>
+    <string name="pro_plan_yearly_desc_v2">年額請求・いつでも解約可能 • Pro デバイス最大3台</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pro_big_benefit_shield_title">জিরো-ক্লিক AppShield ও ভেরিফায়েড সিগনেচার গার্ড</string>
+    <string name="pro_big_benefit_shield_desc">সীমাহীন অটো-স্ক্যান, বিস্তারিত কমিউনিটি ট্রাস্ট বিশ্লেষণ, ক্লাউড স্ক্যান হিস্ট্রি ও ভুয়া পরিচয়ের সতর্কতা</string>
+    <string name="pro_big_benefit_quick_drop_title">যেকোনো জায়গায় Quick Drop (২ জিবি পর্যন্ত)</string>
+    <string name="pro_big_benefit_quick_drop_desc">৬-অঙ্কের পিনের মাধ্যমে ফোন, Android TV ও Wear OS-এ APK এবং বড় XAPK বান্ডেল পাঠান — একই Wi-Fi এর প্রয়োজন নেই</string>
+    <string name="pro_big_benefit_cloud_sync_title">মাল্টি-ডিভাইস Pro অ্যাক্সেস (সর্বোচ্চ ৫টি ডিভাইস)</string>
+    <string name="pro_big_benefit_cloud_sync_desc">আপনার ইমেইল অ্যাকাউন্টের মাধ্যমে ফোন, Android TV, FOSS ও Wear OS-এ Pro শেয়ার করুন (বার্ষিক প্ল্যানে ৩টি, লাইফটাইমে ৫টি — যেকোনো সময় বাড়ানো যাবে)</string>
+    <string name="pro_big_benefit_doctor_radar_title">স্মার্ট OEM ইনস্টল এরর ডক্টর</string>
+    <string name="pro_big_benefit_doctor_radar_desc">Samsung OneUI, Xiaomi HyperOS, OPPO ColorOS এবং Pixel-এর ইনস্টল ত্রুটির জন্য ১-ট্যাপে উপযোগী সমাধান</string>
+    <string name="pro_big_benefit_debloater_support_title">আপডেট ডিফ, স্প্লিট ডিব্লোটার ও সাম্প্রতিক APK</string>
+    <string name="pro_big_benefit_debloater_support_desc">নতুন যুক্ত পারমিশন পরীক্ষা, অব্যবহৃত ABI/ভাষা অপসারণ, ১-ট্যাপ সাম্প্রতিক APK শর্টকাট ও প্রায়োরিটি সাপোর্ট</string>
+    <string name="pro_plan_lifetime_desc_v2">একবার পে করুন, চিরতরে আনলক করুন • সর্বোচ্চ ৫টি Pro ডিভাইস</string>
+    <string name="pro_plan_yearly_desc_v2">বার্ষিক বিলিং, যেকোনো সময় বাতিল করুন • সর্বোচ্চ ৩টি Pro ডিভাইস</string>
+</resources>

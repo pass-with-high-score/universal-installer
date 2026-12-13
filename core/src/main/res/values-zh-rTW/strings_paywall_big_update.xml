@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pro_big_benefit_shield_title">免點選 AppShield 與簽章驗證防護</string>
+    <string name="pro_big_benefit_shield_desc">無限次自動掃描、深入社群信任度分析、雲端掃描紀錄與仿冒警示</string>
+    <string name="pro_big_benefit_quick_drop_title">隨時隨地 Quick Drop（最高 2 GB）</string>
+    <string name="pro_big_benefit_quick_drop_desc">透過 6 位數 PIN 碼在手機、Android TV 與 Wear OS 間傳送 APK 及大型 XAPK 套件 — 無需連接相同 Wi-Fi</string>
+    <string name="pro_big_benefit_cloud_sync_title">多裝置 Pro 授權（最多 5 台裝置）</string>
+    <string name="pro_big_benefit_cloud_sync_desc">透過電子郵件帳號在手機、Android TV、FOSS 與 Wear OS 間共用 Pro（年訂方案 3 台、終身方案 5 台 — 隨時可擴充）</string>
+    <string name="pro_big_benefit_doctor_radar_title">智慧 OEM 安裝錯誤診斷</string>
+    <string name="pro_big_benefit_doctor_radar_desc">一鍵套用專屬修復方案，解決三星 OneUI、小米 HyperOS、OPPO ColorOS 與 Pixel 的安裝錯誤</string>
+    <string name="pro_big_benefit_debloater_support_title">更新差異比對、分割套件精簡與最近的 APK</string>
+    <string name="pro_big_benefit_debloater_support_desc">檢查新增的權限、移除未使用的 ABI 與語言、一鍵開啟最近的 APK 捷徑及享有優先支援</string>
+    <string name="pro_plan_lifetime_desc_v2">一次付費，永久解鎖 • 最多 5 台 Pro 裝置</string>
+    <string name="pro_plan_yearly_desc_v2">按年計費，隨時可取消 • 最多 3 台 Pro 裝置</string>
+</resources>

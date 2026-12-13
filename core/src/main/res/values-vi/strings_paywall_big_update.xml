@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pro_big_benefit_shield_title">AppShield không cần chạm &amp; Bảo vệ chữ ký xác thực</string>
+    <string name="pro_big_benefit_shield_desc">Quét tự động không giới hạn, phân tích độ tin cậy cộng đồng chuyên sâu, lịch sử quét đám mây &amp; cảnh báo giả mạo</string>
+    <string name="pro_big_benefit_quick_drop_title">Quick Drop mọi nơi (Tối đa 2 GB)</string>
+    <string name="pro_big_benefit_quick_drop_desc">Gửi tệp APK &amp; gói XAPK lớn qua mã PIN 6 số giữa Điện thoại, Android TV &amp; Wear OS — không cần chung Wi-Fi</string>
+    <string name="pro_big_benefit_cloud_sync_title">Truy cập Pro đa thiết bị (Tối đa 5 thiết bị)</string>
+    <string name="pro_big_benefit_cloud_sync_desc">Chia sẻ Pro trên Điện thoại, Android TV, FOSS &amp; Wear OS qua tài khoản email (3 cho gói Năm, 5 cho Trọn đời — mở rộng bất cứ lúc nào)</string>
+    <string name="pro_big_benefit_doctor_radar_title">Chẩn đoán lỗi cài đặt OEM thông minh</string>
+    <string name="pro_big_benefit_doctor_radar_desc">Sửa lỗi cài đặt chuyên biệt chỉ với 1 chạm cho Samsung OneUI, Xiaomi HyperOS, OPPO ColorOS &amp; Pixel</string>
+    <string name="pro_big_benefit_debloater_support_title">So sánh cập nhật, Tinh gọn Split &amp; APK gần đây</string>
+    <string name="pro_big_benefit_debloater_support_desc">Kiểm tra quyền mới thêm, loại bỏ ABI/ngôn ngữ không dùng, lối tắt APK gần đây 1 chạm &amp; hỗ trợ ưu tiên</string>
+    <string name="pro_plan_lifetime_desc_v2">Thanh toán một lần, mở khóa trọn đời • Tối đa 5 thiết bị Pro</string>
+    <string name="pro_plan_yearly_desc_v2">Thanh toán hằng năm, hủy bất cứ lúc nào • Tối đa 3 thiết bị Pro</string>
+</resources>

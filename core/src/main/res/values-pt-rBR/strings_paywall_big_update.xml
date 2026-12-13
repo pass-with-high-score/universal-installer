@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pro_big_benefit_shield_title">AppShield sem cliques e Proteção de Assinatura Verificada</string>
+    <string name="pro_big_benefit_shield_desc">Verificações automáticas ilimitadas, análise detalhada de confiança da comunidade, histórico de verificações na nuvem e alertas de falsificação</string>
+    <string name="pro_big_benefit_quick_drop_title">Quick Drop em qualquer lugar (até 2 GB)</string>
+    <string name="pro_big_benefit_quick_drop_desc">Envie APKs e pacotes XAPK grandes via PIN de 6 dígitos entre celular, Android TV e Wear OS — sem precisar do mesmo Wi-Fi</string>
+    <string name="pro_big_benefit_cloud_sync_title">Acesso Pro multidispositivo (até 5 dispositivos)</string>
+    <string name="pro_big_benefit_cloud_sync_desc">Compartilhe o Pro entre celular, Android TV, FOSS e Wear OS pela sua conta de e-mail (3 no Anual, 5 no Vitalício — expansível a qualquer momento)</string>
+    <string name="pro_big_benefit_doctor_radar_title">Diagnóstico inteligente de erros de instalação OEM</string>
+    <string name="pro_big_benefit_doctor_radar_desc">Correções sob medida em 1 toque para erros de instalação no Samsung OneUI, Xiaomi HyperOS, OPPO ColorOS e Pixel</string>
+    <string name="pro_big_benefit_debloater_support_title">Comparador de atualizações, Debloater de splits e APKs recentes</string>
+    <string name="pro_big_benefit_debloater_support_desc">Inspecione novas permissões adicionadas, remova ABIs/idiomas não usados, atalho de 1 toque para APKs recentes e suporte prioritário</string>
+    <string name="pro_plan_lifetime_desc_v2">Pague uma vez, desbloqueie para sempre • Até 5 dispositivos Pro</string>
+    <string name="pro_plan_yearly_desc_v2">Cobrança anual, cancele quando quiser • Até 3 dispositivos Pro</string>
+</resources>

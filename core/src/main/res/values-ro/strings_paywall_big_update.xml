@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pro_big_benefit_shield_title">AppShield fără clic și protecție cu semnătură verificată</string>
+    <string name="pro_big_benefit_shield_desc">Scanări automate nelimitate, analiză detaliată a încrederii comunității, istoric de scanare în cloud și alerte de uzurpare a identității</string>
+    <string name="pro_big_benefit_quick_drop_title">Quick Drop oriunde (până la 2 GB)</string>
+    <string name="pro_big_benefit_quick_drop_desc">Trimite APK-uri și pachete XAPK mari printr-un PIN din 6 cifre între telefon, Android TV și Wear OS — fără Wi-Fi comun necesar</string>
+    <string name="pro_big_benefit_cloud_sync_title">Acces Pro pe mai multe dispozitive (până la 5 dispozitive)</string>
+    <string name="pro_big_benefit_cloud_sync_desc">Partajează Pro pe telefon, Android TV, FOSS și Wear OS prin contul tău de e-mail (3 la abonamentul anual, 5 la cel pe viață — extensibil oricând)</string>
+    <string name="pro_big_benefit_doctor_radar_title">Doctor inteligent pentru erori de instalare OEM</string>
+    <string name="pro_big_benefit_doctor_radar_desc">Remedieri personalizate cu o atingere pentru erorile de instalare pe Samsung OneUI, Xiaomi HyperOS, OPPO ColorOS și Pixel</string>
+    <string name="pro_big_benefit_debloater_support_title">Diferențe la actualizare, Split Debloater și APK-uri recente</string>
+    <string name="pro_big_benefit_debloater_support_desc">Inspectează permisiunile nou adăugate, elimină ABI-urile și limbile neutilizate, scurtătură cu o atingere pentru APK-uri recente și suport prioritar</string>
+    <string name="pro_plan_lifetime_desc_v2">Plătești o singură dată, deblochezi pe viață • Până la 5 dispozitive Pro</string>
+    <string name="pro_plan_yearly_desc_v2">Facturat anual, anulezi oricând • Până la 3 dispozitive Pro</string>
+</resources>

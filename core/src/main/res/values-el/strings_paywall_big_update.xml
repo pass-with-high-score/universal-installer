@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pro_big_benefit_shield_title">AppShield χωρίς κλικ &amp; Προστασία επαληθευμένης υπογραφής</string>
+    <string name="pro_big_benefit_shield_desc">Απεριόριστες αυτόματες σαρώσεις, αναλυτική αξιολόγηση εμπιστοσύνης κοινότητας, ιστορικό σαρώσεων στο cloud &amp; ειδοποιήσεις πλαστοπροσωπίας</string>
+    <string name="pro_big_benefit_quick_drop_title">Quick Drop παντού (Έως 2 GB)</string>
+    <string name="pro_big_benefit_quick_drop_desc">Στείλτε αρχεία APK &amp; μεγάλα πακέτα XAPK μέσω 6-ψήφιου PIN σε Τηλέφωνο, Android TV &amp; Wear OS — χωρίς κοινό Wi-Fi</string>
+    <string name="pro_big_benefit_cloud_sync_title">Πρόσβαση Pro σε πολλές συσκευές (Έως 5 συσκευές)</string>
+    <string name="pro_big_benefit_cloud_sync_desc">Μοιραστείτε το Pro σε Τηλέφωνο, Android TV, FOSS &amp; Wear OS μέσω του λογαριασμού email σας (3 στο Ετήσιο, 5 στο Διά βίου — επεκτάσιμο ανά πάσα στιγμή)</string>
+    <string name="pro_big_benefit_doctor_radar_title">Έξυπνος γιατρός σφαλμάτων εγκατάστασης OEM</string>
+    <string name="pro_big_benefit_doctor_radar_desc">Εξατομικευμένες επιδιορθώσεις με 1 πάτημα για σφάλματα εγκατάστασης σε Samsung OneUI, Xiaomi HyperOS, OPPO ColorOS &amp; Pixel</string>
+    <string name="pro_big_benefit_debloater_support_title">Σύγκριση ενημερώσεων, Split Debloater &amp; Πρόσφατα APK</string>
+    <string name="pro_big_benefit_debloater_support_desc">Ελέγξτε τα νέα δικαιώματα, αφαιρέστε αχρησιμοποίητα ABI/γλώσσες, συντόμευση Πρόσφατων APK με 1 πάτημα &amp; υποστήριξη προτεραιότητας</string>
+    <string name="pro_plan_lifetime_desc_v2">Πληρώστε μία φορά, ξεκλειδώστε για πάντα • Έως 5 συσκευές Pro</string>
+    <string name="pro_plan_yearly_desc_v2">Ετήσια χρέωση, ακύρωση ανά πάσα στιγμή • Έως 3 συσκευές Pro</string>
+</resources>
