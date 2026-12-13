@@ -8,10 +8,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -22,7 +27,11 @@ import app.pwhs.universalinstaller.presentation.manage.GroupBy
 import app.pwhs.universalinstaller.presentation.manage.GroupHeader
 import app.pwhs.universalinstaller.presentation.manage.resolveInstallerInfo
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalFoundationApi::class,
+)
 @Composable
 internal fun AppListLayout(
     filteredApps: List<InstalledApp>,
@@ -39,10 +48,19 @@ internal fun AppListLayout(
     activePackageName: String? = null,
 ) {
     val sideloadLabel = stringResource(R.string.manage_group_other)
+    val pullRefreshState = rememberPullToRefreshState()
     PullToRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
-        modifier = modifier
+        state = pullRefreshState,
+        indicator = {
+            PullToRefreshDefaults.LoadingIndicator(
+                state = pullRefreshState,
+                isRefreshing = isRefreshing,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+        },
+        modifier = modifier,
     ) {
         LazyColumn(
             state = listState,
@@ -51,7 +69,7 @@ internal fun AppListLayout(
             contentPadding = PaddingValues(
                 start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
             item(key = "trial_expired_banner") {
                 app.pwhs.universalinstaller.presentation.pro.components.TrialExpiredBanner()
@@ -64,17 +82,22 @@ internal fun AppListLayout(
                     resolveInstallerInfo(app.installerPackage, app.packageName)
                         ?.displayName ?: sideloadLabel
                 }.toSortedMap()
-                grouped.forEach { (groupName, apps) ->
+                grouped.entries.forEachIndexed { groupIndex, (groupName, apps) ->
+                    if (groupIndex > 0) {
+                        item(key = "spacer:$groupName") {
+                            Spacer(Modifier.height(10.dp))
+                        }
+                    }
                     stickyHeader(key = "h:$groupName") {
                         GroupHeader(
                             title = groupName,
                             count = apps.size,
                         )
                     }
-                    items(
+                    itemsIndexed(
                         items = apps,
-                        key = { it.packageName },
-                    ) { app ->
+                        key = { _, app -> app.packageName },
+                    ) { index, app ->
                         AppCard(
                             app = app,
                             isSelectionMode = isSelectionMode,
@@ -85,14 +108,16 @@ internal fun AppListLayout(
                             onLongClick = { onToggleSelection(app.packageName) },
                             onToggleSelect = { onToggleSelection(app.packageName) },
                             modifier = Modifier.animateItem(),
+                            index = index,
+                            count = apps.size,
                         )
                     }
                 }
             } else {
-                items(
+                itemsIndexed(
                     items = filteredApps,
-                    key = { it.packageName }
-                ) { app ->
+                    key = { _, app -> app.packageName },
+                ) { index, app ->
                     AppCard(
                         app = app,
                         isSelectionMode = isSelectionMode,
@@ -103,6 +128,8 @@ internal fun AppListLayout(
                         onLongClick = { onToggleSelection(app.packageName) },
                         onToggleSelect = { onToggleSelection(app.packageName) },
                         modifier = Modifier.animateItem(),
+                        index = index,
+                        count = filteredApps.size,
                     )
                 }
             }

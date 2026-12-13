@@ -1,4 +1,8 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    androidx.compose.foundation.ExperimentalFoundationApi::class,
+)
 package app.pwhs.universalinstaller.presentation.manage
 
 
@@ -80,11 +84,13 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -156,45 +162,35 @@ internal fun AppCard(
     onToggleSelect: () -> Unit,
     modifier: Modifier = Modifier,
     isActiveDetail: Boolean = false,
+    index: Int = 0,
+    count: Int = 1,
 ) {
     val context = LocalContext.current
+    val selectedState = isSelected || isActiveDetail
 
-    Card(
+    SegmentedListItem(
+        selected = selectedState,
+        onClick = {
+            if (isSelectionMode) onToggleSelect() else onShowActions()
+        },
+        onLongClick = onLongClick,
         modifier = modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .semantics {
-                if (isSelectionMode || isActiveDetail) {
-                    selected = isSelected || isActiveDetail
-                }
-            }
-            .combinedClickable(
-                onClick = {
-                    if (isSelectionMode) onToggleSelect() else onShowActions()
-                },
-                onLongClick = onLongClick,
-            ),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = when {
-                isSelected -> MaterialTheme.colorScheme.primaryContainer
-                isActiveDetail -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                else -> MaterialTheme.colorScheme.surfaceContainerLow
+            .let { if (count == 1 && !selectedState) it.clip(RoundedCornerShape(20.dp)) else it },
+        colors = ListItemDefaults.segmentedColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            selectedContainerColor = if (isSelected) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
             },
         ),
-        // Flat card — no shadow. A thin outline separates each row; a primary border marks
-        // the current selection or active detail item in 2-pane mode.
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(
-            width = if (isSelected || isActiveDetail) 1.5.dp else 1.dp,
-            color = if (isSelected || isActiveDetail) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.outlineVariant,
-        ),
+        shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {

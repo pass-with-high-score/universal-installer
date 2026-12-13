@@ -2,8 +2,6 @@ package app.pwhs.universalinstaller.presentation.setting.installui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,36 +11,24 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.graphicsLayer
-import app.pwhs.core.presentation.adaptive.AdaptiveTwoPane
-import app.pwhs.core.presentation.adaptive.LocalAdaptiveLayoutInfo
-import app.pwhs.core.presentation.adaptive.MaxWidthContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -50,18 +36,26 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.pwhs.core.presentation.adaptive.AdaptiveTwoPane
+import app.pwhs.core.presentation.adaptive.LocalAdaptiveLayoutInfo
+import app.pwhs.core.presentation.adaptive.MaxWidthContainer
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.ExternalOpenMode
 import app.pwhs.universalinstaller.domain.model.InstallUiStyle
 import app.pwhs.universalinstaller.presentation.setting.SettingViewModel
+import app.pwhs.universalinstaller.presentation.setting.components.SettingsCardGroup
+import app.pwhs.universalinstaller.presentation.setting.components.SettingsNavRow
+import app.pwhs.universalinstaller.presentation.setting.components.SettingsSegmentedCard
+import app.pwhs.universalinstaller.presentation.setting.components.SettingsSwitchRow
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -126,16 +120,22 @@ private fun InstallUiContent(
     val cardIsShown = mode == ExternalOpenMode.Dialog
     val adaptiveInfo = LocalAdaptiveLayoutInfo.current
 
-    val optionsItems: LazyListScope.() -> Unit = {
-        item { SectionLabel(stringResource(R.string.setting_external_open_title)) }
+    val context = LocalContext.current
 
-        items(EXTERNAL_OPEN_OPTIONS.size) { index ->
-            val option = EXTERNAL_OPEN_OPTIONS[index]
-            ModeRow(
-                title = stringResource(option.titleRes),
-                description = stringResource(option.descriptionRes),
-                selected = option.mode == mode,
-                onSelect = { if (option.mode != mode) onModeChange(option.mode) },
+    val optionsItems: LazyListScope.() -> Unit = {
+        item {
+            SettingsCardGroup(
+                title = stringResource(R.string.setting_external_open_title),
+                items = EXTERNAL_OPEN_OPTIONS.map { option ->
+                    {
+                        ModeRow(
+                            title = stringResource(option.titleRes),
+                            description = stringResource(option.descriptionRes),
+                            selected = option.mode == mode,
+                            onSelect = { if (option.mode != mode) onModeChange(option.mode) },
+                        )
+                    }
+                },
             )
         }
 
@@ -143,67 +143,55 @@ private fun InstallUiContent(
         // the old contradiction with auto-confirm disappear instead of needing explaining.
         item {
             AnimatedVisibility(visible = cardIsShown) {
-                Column {
-                    SectionLabel(
-                        text = stringResource(R.string.install_ui_card_group),
-                        indented = true,
-                    )
-                    CardPositionPicker(
-                        current = style,
-                        onChange = onStyleChange,
-                    )
-                    SwitchRow(
-                        title = stringResource(R.string.setting_auto_confirm_title),
-                        description = stringResource(R.string.install_ui_auto_confirm_sub),
-                        checked = autoConfirm,
-                        onCheckedChange = onAutoConfirmChange,
-                        indented = true,
-                    )
-                }
+                SettingsCardGroup(
+                    title = stringResource(R.string.install_ui_card_group),
+                    items = listOf(
+                        {
+                            SettingsSegmentedCard {
+                                CardPositionPicker(
+                                    current = style,
+                                    onChange = onStyleChange,
+                                )
+                            }
+                        },
+                        {
+                            SettingsSwitchRow(
+                                title = stringResource(R.string.setting_auto_confirm_title),
+                                subtitle = stringResource(R.string.install_ui_auto_confirm_sub),
+                                checked = autoConfirm,
+                                onCheckedChange = onAutoConfirmChange,
+                            )
+                        },
+                    ),
+                )
             }
         }
 
-        item {
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
-                thickness = 0.5.dp,
-            )
-        }
-
         // Auto-approve section — always visible regardless of mode
-        item { SectionLabel(stringResource(R.string.setting_auto_approve_title)) }
-
         item {
-            SwitchRow(
-                title = stringResource(R.string.setting_auto_approve_title),
-                description = stringResource(R.string.setting_auto_approve_subtitle),
-                checked = autoApprove,
-                onCheckedChange = onAutoApproveChange,
-            )
-        }
-
-        item {
-            AnimatedVisibility(visible = autoApprove) {
-                Column {
-                    val context = LocalContext.current
+            val autoApproveTitle = stringResource(R.string.setting_auto_approve_title)
+            val autoApproveItems = buildList<@Composable () -> Unit> {
+                add {
+                    SettingsSwitchRow(
+                        title = autoApproveTitle,
+                        subtitle = stringResource(R.string.setting_auto_approve_subtitle),
+                        checked = autoApprove,
+                        onCheckedChange = onAutoApproveChange,
+                    )
+                }
+                if (autoApprove) {
                     val subtitle = if (autoApproveCount > 0) {
                         stringResource(R.string.setting_auto_approve_count, autoApproveCount)
                     } else {
                         stringResource(R.string.setting_auto_approve_none)
                     }
-                    ListItem(
-                        headlineContent = { Text(stringResource(R.string.setting_auto_approve_apps_title)) },
-                        supportingContent = { Text(subtitle) },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Rounded.TaskAlt,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                        modifier = Modifier
-                            .padding(horizontal = 24.dp)
-                            .clickable {
+                    add {
+                        SettingsNavRow(
+                            title = stringResource(R.string.setting_auto_approve_apps_title),
+                            subtitle = subtitle,
+                            icon = Icons.Rounded.TaskAlt,
+                            iconTint = MaterialTheme.colorScheme.primary,
+                            onClick = {
                                 context.startActivity(
                                     android.content.Intent(
                                         context,
@@ -211,25 +199,37 @@ private fun InstallUiContent(
                                     )
                                 )
                             },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    )
-                    SwitchRow(
-                        title = stringResource(R.string.setting_auto_approve_block_trackers_title),
-                        description = stringResource(R.string.setting_auto_approve_block_trackers_subtitle),
-                        checked = autoApproveBlockTrackers,
-                        onCheckedChange = onAutoApproveBlockTrackersChange,
-                        indented = true,
-                    )
+                        )
+                    }
+                    add {
+                        SettingsSwitchRow(
+                            title = stringResource(R.string.setting_auto_approve_block_trackers_title),
+                            subtitle = stringResource(R.string.setting_auto_approve_block_trackers_subtitle),
+                            checked = autoApproveBlockTrackers,
+                            onCheckedChange = onAutoApproveBlockTrackersChange,
+                        )
+                    }
                 }
             }
+            SettingsCardGroup(
+                title = autoApproveTitle,
+                items = autoApproveItems,
+            )
         }
 
         item {
-            SwitchRow(
-                title = stringResource(R.string.setting_show_download_tab_title),
-                description = stringResource(R.string.setting_show_download_tab_subtitle),
-                checked = showDownloadTab,
-                onCheckedChange = onShowDownloadTabChange,
+            SettingsCardGroup(
+                title = "",
+                items = listOf(
+                    {
+                        SettingsSwitchRow(
+                            title = stringResource(R.string.setting_show_download_tab_title),
+                            subtitle = stringResource(R.string.setting_show_download_tab_subtitle),
+                            checked = showDownloadTab,
+                            onCheckedChange = onShowDownloadTabChange,
+                        )
+                    },
+                ),
             )
         }
     }
@@ -306,14 +306,15 @@ private fun InstallUiContent(
                 second = {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(top = 8.dp, bottom = 32.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(20.dp),
                         content = optionsItems,
                     )
                 },
             )
         } else {
             MaxWidthContainer(
-                maxWidth = 600.dp,
+                maxWidth = 680.dp,
                 modifier = Modifier
                     .padding(innerPadding)
                     .navigationBarsPadding()
@@ -321,7 +322,8 @@ private fun InstallUiContent(
             ) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 32.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
                     // The answer to "what will this look like", shown rather than named.
                     item { InstallUiPreview(mode = mode, style = style) }
@@ -357,72 +359,39 @@ private val EXTERNAL_OPEN_OPTIONS = listOf(
 )
 
 @Composable
-private fun SectionLabel(text: String, indented: Boolean = false) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(
-            start = if (indented) 40.dp else 24.dp,
-            end = 24.dp,
-            top = 16.dp,
-            bottom = 8.dp,
-        ),
-    )
-}
-
-@Composable
 private fun ModeRow(
     title: String,
     description: String,
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
-            .padding(horizontal = 24.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.Top,
+    SettingsSegmentedCard(
+        selected = selected,
+        onClick = onSelect,
     ) {
-        RadioButton(selected = selected, onClick = null)
-        Spacer(Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 2.dp)
+                .semantics { role = Role.RadioButton },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = selected, onClick = null)
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
-    }
-}
-
-@Composable
-private fun SwitchRow(
-    title: String,
-    description: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    indented: Boolean = false,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
-            .padding(start = if (indented) 40.dp else 24.dp, end = 24.dp, top = 10.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 

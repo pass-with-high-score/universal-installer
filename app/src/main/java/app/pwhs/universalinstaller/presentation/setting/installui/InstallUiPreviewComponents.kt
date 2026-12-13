@@ -138,7 +138,7 @@ internal fun CardPositionPicker(
     onChange: (InstallUiStyle) -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 40.dp, end = 24.dp, top = 4.dp, bottom = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         listOf(

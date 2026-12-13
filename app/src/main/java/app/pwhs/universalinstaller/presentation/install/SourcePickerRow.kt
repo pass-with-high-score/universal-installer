@@ -11,13 +11,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CloudDownload
@@ -27,17 +25,23 @@ import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -125,70 +129,43 @@ internal fun SourcePicker(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SourceTabRow(
     selected: SourceTab,
     onSelect: (SourceTab) -> Unit,
 ) {
+    val options = listOf(
+        Triple(SourceTab.Local, Icons.Rounded.Storage, stringResource(R.string.source_tab_local)),
+        Triple(SourceTab.Download, Icons.Rounded.CloudDownload, stringResource(R.string.source_tab_download)),
+    )
+
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        SourceTabPill(
-            modifier = Modifier.weight(1f),
-            icon = Icons.Rounded.Storage,
-            label = stringResource(R.string.source_tab_local),
-            selected = selected == SourceTab.Local,
-            onClick = { onSelect(SourceTab.Local) },
-        )
-        SourceTabPill(
-            modifier = Modifier.weight(1f),
-            icon = Icons.Rounded.CloudDownload,
-            label = stringResource(R.string.source_tab_download),
-            selected = selected == SourceTab.Download,
-            onClick = { onSelect(SourceTab.Download) },
-        )
-    }
-}
-
-@Composable
-private fun SourceTabPill(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (selected) {
-        FilledTonalButton(
-            onClick = onClick,
-            modifier = modifier.heightIn(min = 52.dp),
-            shape = RoundedCornerShape(26.dp),
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ),
-        ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.size(8.dp))
-            Text(label, style = MaterialTheme.typography.titleMedium)
-        }
-    } else {
-        OutlinedButton(
-            onClick = onClick,
-            modifier = modifier.heightIn(min = 52.dp),
-            shape = RoundedCornerShape(26.dp),
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-        ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.size(8.dp))
-            Text(label, style = MaterialTheme.typography.titleMedium)
+        options.forEachIndexed { index, (tab, icon, label) ->
+            ToggleButton(
+                checked = selected == tab,
+                onCheckedChange = { onSelect(tab) },
+                shapes = when (index) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { role = Role.RadioButton },
+            ) {
+                Icon(icon, contentDescription = null)
+                Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
+                Text(label)
+            }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LocalSourceContent(
     isParsing: Boolean,
@@ -197,6 +174,24 @@ private fun LocalSourceContent(
     onBrowsePackages: () -> Unit,
     onBrowseAll: () -> Unit,
 ) {
+    val actions = listOf(
+        Triple(
+            Icons.Rounded.Search,
+            stringResource(R.string.source_action_find_automatic),
+            stringResource(R.string.source_action_find_automatic_sub) to onFindAutomatic,
+        ),
+        Triple(
+            Icons.Rounded.FolderZip,
+            stringResource(R.string.source_action_browse_packages),
+            stringResource(R.string.source_action_browse_packages_sub) to onBrowsePackages,
+        ),
+        Triple(
+            Icons.Rounded.FolderOpen,
+            stringResource(R.string.source_action_browse_all),
+            stringResource(R.string.source_action_browse_all_sub) to onBrowseAll,
+        ),
+    )
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -233,59 +228,47 @@ private fun LocalSourceContent(
                 }
             }
         }
-        LocalSourceAction(
-            icon = Icons.Rounded.Search,
-            title = stringResource(R.string.source_action_find_automatic),
-            subtitle = stringResource(R.string.source_action_find_automatic_sub),
-            enabled = !isParsing,
-            onClick = onFindAutomatic,
-        )
-        LocalSourceAction(
-            icon = Icons.Rounded.FolderZip,
-            title = stringResource(R.string.source_action_browse_packages),
-            subtitle = stringResource(R.string.source_action_browse_packages_sub),
-            enabled = !isParsing,
-            onClick = onBrowsePackages,
-        )
-        LocalSourceAction(
-            icon = Icons.Rounded.FolderOpen,
-            title = stringResource(R.string.source_action_browse_all),
-            subtitle = stringResource(R.string.source_action_browse_all_sub),
-            enabled = !isParsing,
-            onClick = onBrowseAll,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+            actions.forEachIndexed { index, (icon, title, subtitleAndAction) ->
+                LocalSourceAction(
+                    icon = icon,
+                    title = title,
+                    subtitle = subtitleAndAction.first,
+                    enabled = !isParsing,
+                    index = index,
+                    count = actions.size,
+                    onClick = subtitleAndAction.second,
+                )
+            }
+        }
     }
 }
 
 /**
- * List-style action row: leading icon · title over subtitle · chevron. Left-aligned so the
- * varying label lengths stay visually anchored — earlier center-wrapping looked ragged when
- * subtitles (e.g. the extension list) wrapped to a second line.
+ * List-style action row backed by [SegmentedListItem]: leading icon · title over subtitle · chevron.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LocalSourceAction(
     icon: ImageVector,
     title: String,
     subtitle: String,
     enabled: Boolean,
+    index: Int,
+    count: Int,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(
+    SegmentedListItem(
+        selected = false,
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 64.dp),
         enabled = enabled,
-        shape = RoundedCornerShape(16.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            horizontal = 16.dp, vertical = 12.dp,
-        ),
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
+        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
