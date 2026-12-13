@@ -1,0 +1,3 @@
+• Improved APKMirror submission: require uploader name & valid email before submitting
+• Uploads now continue in the background even if you leave the Manage screen
+• Better multi-file error messages, 10-minute upload timeout & localized timeout notices

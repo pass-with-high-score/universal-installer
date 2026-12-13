@@ -1,0 +1,4 @@
+• Redesigned full-screen Pro Paywall with 3D mascot cards & side-by-side plan comparison
+• Fixed payment button responsiveness & Pro issue dialog spacing
+• Improved APKMirror submission: allow uploading new splits when base APK already exists, better multi-file error messages, 10-minute upload timeout & localized timeout notices
+• Hidden APKMirror card on builds without API credentials
