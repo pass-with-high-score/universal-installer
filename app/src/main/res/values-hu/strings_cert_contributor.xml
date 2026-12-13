@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">Névtelenül beküldi a hivatalos Play Store-alkalmazások SHA-256 aláíró tanúsítvány-hash értékeit hetente egyszer, amikor az AppShield be van kapcsolva, ezzel segítve a közösség védelmét az újracsomagolt kártevők ellen.</string>
+</resources>

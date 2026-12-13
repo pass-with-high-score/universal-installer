@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">AppShield가 활성화되면 주 1회 공식 Play Store 앱의 SHA-256 서명 인증서 해시를 익명으로 기여하여 리패키징된 악성코드로부터 커뮤니티를 보호하는 데 도움을 줍니다.</string>
+</resources>

@@ -407,4 +407,11 @@
     <string name="setting_download_threads_subtitle">URL 다운로드당 최대 병렬 연결 수입니다. 값이 높을수록 대용량 파일이 빨라집니다 (기본값: 4x).</string>
     <string name="setting_telegram_channel_title">Telegram 채널</string>
     <string name="setting_telegram_channel_subtitle">업데이트 및 공지</string>
+    <string name="help_search_placeholder">도움말 주제 검색…</string>
+    <string name="help_search_empty">일치하는 주제를 찾을 수 없습니다</string>
+    <string name="help_footer_title">아직 도움이 필요하신가요?</string>
+    <string name="help_footer_sub">기기 정보를 복사하거나 GitHub에 이슈를 등록하면 더 빠르게 도와드릴 수 있습니다.</string>
+    <string name="help_report_bug">GitHub에 제보</string>
+    <string name="help_copy_device_info">기기 정보 복사</string>
+    <string name="help_device_info_copied">기기 정보가 클립보드에 복사되었습니다</string>
 </resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">Anonimowo przesyła skróty certyfikatów podpisywania SHA-256 oficjalnych aplikacji z Play Store raz w tygodniu, gdy funkcja AppShield jest włączona, pomagając chronić społeczność przed zmodyfikowanym złośliwym oprogramowaniem.</string>
+</resources>

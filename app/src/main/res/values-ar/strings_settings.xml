@@ -407,4 +407,11 @@
     <string name="setting_download_threads_subtitle">الحد الأقصى للاتصالات المتوازية لكل تنزيل عبر الرابط. القيم الأعلى تسرّع تنزيل الملفات الكبيرة (الافتراضي: 4x).</string>
     <string name="setting_telegram_channel_title">قناة Telegram</string>
     <string name="setting_telegram_channel_subtitle">التحديثات والإعلانات</string>
+    <string name="help_search_placeholder">البحث في مواضيع المساعدة…</string>
+    <string name="help_search_empty">لم يتم العثور على مواضيع مطابقة</string>
+    <string name="help_footer_title">هل ما زلت بحاجة إلى مساعدة؟</string>
+    <string name="help_footer_sub">انسخ تفاصيل جهازك أو افتح بلاغاً على GitHub حتى نتمكن من مساعدتك بشكل أسرع.</string>
+    <string name="help_report_bug">الإبلاغ على GitHub</string>
+    <string name="help_copy_device_info">نسخ معلومات الجهاز</string>
+    <string name="help_device_info_copied">تم نسخ معلومات الجهاز إلى الحافظة</string>
 </resources>

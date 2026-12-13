@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">يساهم بشكل مجهول الهوية بتجزئات شهادات توقيع SHA-256 لتطبيقات Play Store الرسمية مرة أسبوعياً عند تفعيل AppShield، مما يساعد في حماية المجتمع من البرامج الضارة المعاد تجميعها.</string>
+</resources>

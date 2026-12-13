@@ -407,4 +407,11 @@
     <string name="setting_download_threads_subtitle">Máximo de conexões paralelas por download de URL. Valores maiores aceleram arquivos grandes (padrão: 4x).</string>
     <string name="setting_telegram_channel_title">Canal do Telegram</string>
     <string name="setting_telegram_channel_subtitle">Atualizações e anúncios</string>
+    <string name="help_search_placeholder">Pesquisar tópicos de ajuda…</string>
+    <string name="help_search_empty">Nenhum tópico correspondente encontrado</string>
+    <string name="help_footer_title">Ainda precisa de ajuda?</string>
+    <string name="help_footer_sub">Copie os detalhes do seu dispositivo ou abra um relato no GitHub para ajudarmos mais rápido.</string>
+    <string name="help_report_bug">Relatar no GitHub</string>
+    <string name="help_copy_device_info">Copiar info do aparelho</string>
+    <string name="help_device_info_copied">Informações do dispositivo copiadas para a área de transferência</string>
 </resources>

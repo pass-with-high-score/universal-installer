@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">AppShield etkinken haftada bir kez resmi Play Store uygulamalarının SHA-256 imza sertifikası karmalarını anonim olarak paylaşarak topluluğu yeniden paketlenmiş zararlı yazılımlara karşı korumaya yardımcı olur.</string>
+</resources>

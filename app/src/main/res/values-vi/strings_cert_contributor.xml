@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">Đóng góp ẩn danh mã băm chứng chỉ ký SHA-256 của các ứng dụng Play Store chính thức mỗi tuần một lần khi bật AppShield, giúp bảo vệ cộng đồng khỏi mã độc đóng gói lại.</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">Contribuisce in modo anonimo gli hash SHA-256 dei certificati di firma delle app ufficiali del Play Store una volta a settimana quando AppShield è attivo, aiutando a proteggere la comunità dal malware riconfezionato.</string>
+</resources>

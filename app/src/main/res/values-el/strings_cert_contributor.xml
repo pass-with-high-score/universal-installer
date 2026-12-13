@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">Συνεισφέρει ανώνυμα τα hashes SHA-256 πιστοποιητικών υπογραφής επίσημων εφαρμογών του Play Store μία φορά την εβδομάδα όταν είναι ενεργό το AppShield, προστατεύοντας την κοινότητα από τροποποιημένο κακόβουλο λογισμικό.</string>
+</resources>

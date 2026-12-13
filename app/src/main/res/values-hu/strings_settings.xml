@@ -392,4 +392,11 @@
     <string name="setting_download_threads_subtitle">Párhuzamos kapcsolatok max. száma URL-letöltésenként. A magasabb érték gyorsítja a nagy fájlokat (alapértelmezett: 4x).</string>
     <string name="setting_telegram_channel_title">Telegram-csatorna</string>
     <string name="setting_telegram_channel_subtitle">Frissítések és közlemények</string>
+    <string name="help_search_placeholder">Keresés a súgótémák között…</string>
+    <string name="help_search_empty">Nem található megfelelő téma</string>
+    <string name="help_footer_title">További segítségre van szükséged?</string>
+    <string name="help_footer_sub">Másold ki az eszközöd adatait vagy nyiss hibajegyet GitHubon a gyorsabb segítségért.</string>
+    <string name="help_report_bug">Jelentés GitHubon</string>
+    <string name="help_copy_device_info">Eszközadatok másolása</string>
+    <string name="help_device_info_copied">Eszközadatok a vágólapra másolva</string>
 </resources>

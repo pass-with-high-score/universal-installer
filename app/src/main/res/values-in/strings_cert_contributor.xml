@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">Menyumbangkan hash sertifikat penandatanganan SHA-256 dari aplikasi Play Store resmi secara anonim seminggu sekali saat AppShield aktif, membantu melindungi komunitas dari malware yang dikemas ulang.</string>
+</resources>

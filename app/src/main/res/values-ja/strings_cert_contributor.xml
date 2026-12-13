@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">AppShield有効時、公式Play StoreアプリのSHA-256署名証明書ハッシュを週1回匿名で送信し、リパッケージされたマルウェアからコミュニティを保護します。</string>
+</resources>

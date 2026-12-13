@@ -407,4 +407,11 @@
     <string name="setting_download_threads_subtitle">Maksimal koneksi paralel per unduhan URL. Nilai lebih tinggi mempercepat file besar (default: 4x).</string>
     <string name="setting_telegram_channel_title">Saluran Telegram</string>
     <string name="setting_telegram_channel_subtitle">Pembaruan &amp; pengumuman</string>
+    <string name="help_search_placeholder">Cari topik bantuan…</string>
+    <string name="help_search_empty">Tidak ada topik yang cocok</string>
+    <string name="help_footer_title">Masih butuh bantuan?</string>
+    <string name="help_footer_sub">Salin info perangkat Anda atau buat laporan di GitHub agar kami bisa membantu lebih cepat.</string>
+    <string name="help_report_bug">Laporkan di GitHub</string>
+    <string name="help_copy_device_info">Salin info perangkat</string>
+    <string name="help_device_info_copied">Info perangkat disalin ke papan klip</string>
 </resources>

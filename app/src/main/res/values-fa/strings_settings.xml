@@ -392,4 +392,11 @@
     <string name="setting_download_threads_subtitle">حداکثر اتصال همزمان برای هر دانلود از لینک. مقادیر بیشتر سرعت فایل‌های حجیم را افزایش می‌دهد (پیش‌فرض: 4x).</string>
     <string name="setting_telegram_channel_title">کانال تلگرام</string>
     <string name="setting_telegram_channel_subtitle">به‌روزرسانی‌ها و اطلاعیه‌ها</string>
+    <string name="help_search_placeholder">جستجوی موضوعات راهنما…</string>
+    <string name="help_search_empty">موضوع مطابقی پیدا نشد</string>
+    <string name="help_footer_title">هنوز به کمک نیاز دارید؟</string>
+    <string name="help_footer_sub">مشخصات دستگاه خود را کپی کنید یا در GitHub گزارش ثبت کنید تا سریع‌تر کمک کنیم.</string>
+    <string name="help_report_bug">گزارش در GitHub</string>
+    <string name="help_copy_device_info">کپی مشخصات دستگاه</string>
+    <string name="help_device_info_copied">مشخصات دستگاه در کلیپ‌بورد کپی شد</string>
 </resources>

@@ -407,4 +407,11 @@
     <string name="setting_download_threads_subtitle">Макс. кількість паралельних підключень на одне завантаження за URL. Пришвидшує великі файли (типово: 4x).</string>
     <string name="setting_telegram_channel_title">Канал Telegram</string>
     <string name="setting_telegram_channel_subtitle">Оновлення та анонси</string>
+    <string name="help_search_placeholder">Пошук тем довідки…</string>
+    <string name="help_search_empty">Відповідних тем не знайдено</string>
+    <string name="help_footer_title">Усе ще потрібна допомога?</string>
+    <string name="help_footer_sub">Скопіюйте дані пристрою або створіть звернення на GitHub, щоб ми допомогли швидше.</string>
+    <string name="help_report_bug">Повідомити на GitHub</string>
+    <string name="help_copy_device_info">Копіювати дані</string>
+    <string name="help_device_info_copied">Дані пристрою скопійовано до буфера обміну</string>
 </resources>

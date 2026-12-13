@@ -407,4 +407,11 @@
     <string name="setting_download_threads_subtitle">URL indirmesi başına maks. paralel bağlantı. Daha yüksek değerler büyük dosyaları hızlandırır (varsayılan: 4x).</string>
     <string name="setting_telegram_channel_title">Telegram Kanalı</string>
     <string name="setting_telegram_channel_subtitle">Güncellemeler ve duyurular</string>
+    <string name="help_search_placeholder">Yardım konularında ara…</string>
+    <string name="help_search_empty">Eşleşen konu bulunamadı</string>
+    <string name="help_footer_title">Hâlâ yardıma mı ihtiyacınız var?</string>
+    <string name="help_footer_sub">Daha hızlı yardımcı olabilmemiz için cihaz bilgilerinizi kopyalayın veya GitHub\'da sorun bildirin.</string>
+    <string name="help_report_bug">GitHub\'da Bildir</string>
+    <string name="help_copy_device_info">Cihaz bilgisini kopyala</string>
+    <string name="help_device_info_copied">Cihaz bilgileri panoya kopyalandı</string>
 </resources>

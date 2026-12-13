@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">启用 AppShield 时，每周匿名贡献一次官方 Play Store 应用的 SHA-256 签名证书哈希，帮助社区防范重新打包的恶意软件。</string>
+</resources>

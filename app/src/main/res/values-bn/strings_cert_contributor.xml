@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">AppShield চালু থাকলে সপ্তাহে একবার অফিসিয়াল Play Store অ্যাপগুলোর SHA-256 সাইনিং সার্টিফিকেট হ্যাশ বেনামে শেয়ার করে, যা রিপ্যাকেজড ম্যালওয়্যার থেকে কমিউনিটিকে সুরক্ষিত রাখতে সাহায্য করে।</string>
+</resources>

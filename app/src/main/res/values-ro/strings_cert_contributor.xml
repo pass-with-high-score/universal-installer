@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">Contribuie anonim cu hash-urile SHA-256 ale certificatelor de semnare pentru aplicațiile oficiale din Play Store o dată pe săptămână când AppShield este activat, ajutând la protejarea comunității împotriva malware-ului reîmpachetat.</string>
+</resources>

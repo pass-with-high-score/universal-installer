@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">Анонімно раз на тиждень надсилає SHA-256 хеші сертифікатів підпису офіційних застосунків із Play Store, коли ввімкнено AppShield, допомагаючи захистити спільноту від перепакованого шкідливого ПЗ.</string>
+</resources>

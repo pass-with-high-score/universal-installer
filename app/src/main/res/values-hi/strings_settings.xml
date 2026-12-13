@@ -407,4 +407,11 @@
     <string name="setting_download_threads_subtitle">प्रति URL डाउनलोड अधिकतम समानांतर कनेक्शन। अधिक मान बड़ी फ़ाइलों को तेज़ करते हैं (डिफ़ॉल्ट: 4x)।</string>
     <string name="setting_telegram_channel_title">Telegram चैनल</string>
     <string name="setting_telegram_channel_subtitle">अपडेट और घोषणाएँ</string>
+    <string name="help_search_placeholder">सहायता विषय खोजें…</string>
+    <string name="help_search_empty">कोई मिलता-जुलता विषय नहीं मिला</string>
+    <string name="help_footer_title">अभी भी मदद चाहिए?</string>
+    <string name="help_footer_sub">अपनी डिवाइस की जानकारी कॉपी करें या GitHub पर इश्यू खोलें ताकि हम जल्दी मदद कर सकें।</string>
+    <string name="help_report_bug">GitHub पर रिपोर्ट करें</string>
+    <string name="help_copy_device_info">डिवाइस जानकारी कॉपी करें</string>
+    <string name="help_device_info_copied">डिवाइस जानकारी क्लिपबोर्ड पर कॉपी हो गई</string>
 </resources>

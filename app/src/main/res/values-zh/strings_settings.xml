@@ -407,4 +407,11 @@
     <string name="setting_download_threads_subtitle">每个 URL 下载的最大并行连接数。数值越高，大文件下载越快（默认：4x）。</string>
     <string name="setting_telegram_channel_title">Telegram 频道</string>
     <string name="setting_telegram_channel_subtitle">更新与公告</string>
+    <string name="help_search_placeholder">搜索帮助主题…</string>
+    <string name="help_search_empty">未找到匹配的主题</string>
+    <string name="help_footer_title">仍需要帮助？</string>
+    <string name="help_footer_sub">复制您的设备信息或在 GitHub 上提交问题，以便我们更快提供帮助。</string>
+    <string name="help_report_bug">在 GitHub 反馈</string>
+    <string name="help_copy_device_info">复制设备信息</string>
+    <string name="help_device_info_copied">设备信息已复制到剪贴板</string>
 </resources>

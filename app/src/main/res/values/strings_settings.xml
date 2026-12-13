@@ -169,6 +169,13 @@
     <string name="help_delete_body">Works for files you pick inside the app. When another app hands the APK over — most file managers do — it usually shares it in a way that gives no permission to delete it, and you will get a message saying so. Deleting it from that file manager is the way around it.</string>
     <string name="help_source_title">Changing the installation source</string>
     <string name="help_source_body">Needs Shizuku, Porter, or Root; on Package Installer the setting is ignored. It changes the installer this app is recorded under, which is what most app-info screens show. It cannot change who started the install, and it does not make the Play Store treat an app as installed from Play.</string>
+    <string name="help_search_placeholder">Search help topics…</string>
+    <string name="help_search_empty">No matching topics found</string>
+    <string name="help_footer_title">Still need help?</string>
+    <string name="help_footer_sub">Copy your device details or open an issue on GitHub so we can help faster.</string>
+    <string name="help_report_bug">Report on GitHub</string>
+    <string name="help_copy_device_info">Copy device info</string>
+    <string name="help_device_info_copied">Device info copied to clipboard</string>
     <string name="setting_section_about">About</string>
     <string name="setting_about_app_name" translatable="false">Universal Installer</string>
     <string name="setting_github_title" translatable="false">GitHub</string>

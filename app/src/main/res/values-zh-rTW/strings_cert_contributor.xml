@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">啟用 AppShield 時，每週會匿名提供一次官方 Play Store 應用程式的 SHA-256 簽章憑證雜湊值，協助保護社群免受重新打包的惡意軟體侵害。</string>
+</resources>

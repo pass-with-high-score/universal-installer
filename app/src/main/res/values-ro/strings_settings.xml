@@ -407,4 +407,11 @@
     <string name="setting_download_threads_subtitle">Număr maxim de conexiuni paralele per descărcare URL. Valori mai mari accelerează fișierele mari (implicit: 4x).</string>
     <string name="setting_telegram_channel_title">Canal Telegram</string>
     <string name="setting_telegram_channel_subtitle">Actualizări și anunțuri</string>
+    <string name="help_search_placeholder">Caută subiecte de ajutor…</string>
+    <string name="help_search_empty">Nu s-au găsit subiecte potrivite</string>
+    <string name="help_footer_title">Încă ai nevoie de ajutor?</string>
+    <string name="help_footer_sub">Copiază detaliile dispozitivului sau deschide o problemă pe GitHub pentru ajutor mai rapid.</string>
+    <string name="help_report_bug">Raportează pe GitHub</string>
+    <string name="help_copy_device_info">Copiază info dispozitiv</string>
+    <string name="help_device_info_copied">Informațiile dispozitivului au fost copiate în clipboard</string>
 </resources>

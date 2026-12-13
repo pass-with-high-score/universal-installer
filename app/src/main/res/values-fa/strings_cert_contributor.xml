@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">هنگام فعال بودن AppShield، هفته‌ای یک‌بار هش‌های گواهی امضای SHA-256 برنامه‌های رسمی Play Store را به‌صورت ناشناس ارسال می‌کند تا از جامعه در برابر بدافزارهای بسته‌بندی‌شده مجدد محافظت شود.</string>
+</resources>

@@ -407,4 +407,11 @@
     <string name="setting_download_threads_subtitle">Μέγιστες παράλληλες συνδέσεις ανά λήψη URL. Υψηλότερες τιμές επιταχύνουν μεγάλα αρχεία (προεπιλογή: 4x).</string>
     <string name="setting_telegram_channel_title">Κανάλι Telegram</string>
     <string name="setting_telegram_channel_subtitle">Ενημερώσεις &amp; ανακοινώσεις</string>
+    <string name="help_search_placeholder">Αναζήτηση θεμάτων βοήθειας…</string>
+    <string name="help_search_empty">Δεν βρέθηκαν σχετικά θέματα</string>
+    <string name="help_footer_title">Χρειάζεστε ακόμη βοήθεια;</string>
+    <string name="help_footer_sub">Αντιγράψτε τα στοιχεία της συσκευής σας ή ανοίξτε ένα θέμα στο GitHub για ταχύτερη βοήθεια.</string>
+    <string name="help_report_bug">Αναφορά στο GitHub</string>
+    <string name="help_copy_device_info">Αντιγραφή στοιχείων</string>
+    <string name="help_device_info_copied">Τα στοιχεία συσκευής αντιγράφηκαν στο πρόχειρο</string>
 </resources>

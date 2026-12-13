@@ -407,4 +407,11 @@
     <string name="setting_download_threads_subtitle">URLダウンロードごとの最大並列接続数。値を大きくすると大容量ファイルが高速化されます（デフォルト: 4x）。</string>
     <string name="setting_telegram_channel_title">Telegram チャンネル</string>
     <string name="setting_telegram_channel_subtitle">アップデートとお知らせ</string>
+    <string name="help_search_placeholder">ヘルプトピックを検索…</string>
+    <string name="help_search_empty">一致するトピックが見つかりません</string>
+    <string name="help_footer_title">まだお困りですか？</string>
+    <string name="help_footer_sub">端末情報をコピーするか、GitHubでIssueを作成すると迅速にサポートできます。</string>
+    <string name="help_report_bug">GitHubで報告</string>
+    <string name="help_copy_device_info">端末情報をコピー</string>
+    <string name="help_device_info_copied">端末情報をクリップボードにコピーしました</string>
 </resources>

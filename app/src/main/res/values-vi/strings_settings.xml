@@ -71,6 +71,13 @@
     <string name="help_delete_body">Có tác dụng với file bạn chọn từ trong ứng dụng. Khi APK do ứng dụng khác chuyển sang — đa số trình quản lý file đều vậy — nó thường chia sẻ theo cách không cho quyền xoá, và bạn sẽ nhận được thông báo. Cách xử lý là xoá trong chính trình quản lý file đó.</string>
     <string name="help_source_title">Đổi nguồn cài đặt</string>
     <string name="help_source_body">Cần Shizuku hoặc Root; với trình cài đặt hệ thống thì tuỳ chọn này bị bỏ qua. Nó đổi trình cài đặt mà ứng dụng được ghi nhận, tức thứ mà đa số màn hình thông tin ứng dụng hiển thị. Nó không đổi được ai là bên khởi tạo lượt cài, và cũng không khiến Play Store coi ứng dụng là được cài từ Play.</string>
+    <string name="help_search_placeholder">Tìm kiếm chủ đề trợ giúp…</string>
+    <string name="help_search_empty">Không tìm thấy chủ đề phù hợp</string>
+    <string name="help_footer_title">Vẫn cần hỗ trợ?</string>
+    <string name="help_footer_sub">Sao chép thông tin thiết bị hoặc mở báo lỗi trên GitHub để được hỗ trợ nhanh hơn.</string>
+    <string name="help_report_bug">Báo lỗi GitHub</string>
+    <string name="help_copy_device_info">Chép info máy</string>
+    <string name="help_device_info_copied">Đã sao chép thông tin thiết bị</string>
     <string name="setting_section_about">Giới thiệu</string>
     <string name="setting_github_subtitle">Mã nguồn &amp; đóng góp</string>
     <string name="setting_telegram_subtitle">Tham gia cộng đồng của chúng tôi</string>

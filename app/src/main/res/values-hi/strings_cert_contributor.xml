@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cert_contributor_privacy_summary">AppShield चालू होने पर सप्ताह में एक बार आधिकारिक Play Store ऐप्स के SHA-256 साइनिंग सर्टिफिकेट हैश गुमनाम रूप से साझा करता है, जिससे समुदाय को रीपैकेज्ड मैलवेयर से बचाने में मदद मिलती है।</string>
+</resources>
