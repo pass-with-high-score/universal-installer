@@ -4,7 +4,9 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +41,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -88,12 +92,11 @@ fun WrappedRecapEntryCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                HexagonalCrestBadge(
-                    icon = Icons.Rounded.AutoAwesome,
-                    rarity = summary.persona.rarity,
-                    unlocked = true,
-                    size = 46.dp,
-                    iconSize = 22.dp,
+                Image(
+                    painter = painterResource(app.pwhs.core.R.drawable.mascot_stats_wrapped),
+                    contentDescription = null,
+                    modifier = Modifier.size(54.dp),
+                    contentScale = ContentScale.Fit,
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -132,6 +135,7 @@ fun StatsSectionCard(
     title: String,
     icon: ImageVector,
     modifier: Modifier = Modifier,
+    @DrawableRes mascotRes: Int? = null,
     trailingHeader: @Composable (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -172,12 +176,21 @@ fun StatsSectionCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = colors.primary,
-                    modifier = Modifier.size(19.dp),
-                )
+                if (mascotRes != null) {
+                    Image(
+                        painter = painterResource(mascotRes),
+                        contentDescription = null,
+                        modifier = Modifier.size(30.dp),
+                        contentScale = ContentScale.Fit,
+                    )
+                } else {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = colors.primary,
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = title,

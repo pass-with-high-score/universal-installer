@@ -76,6 +76,7 @@ fun StorageFormatsCard(
     StatsSectionCard(
         title = stringResource(R.string.stats_section_storage_formats),
         icon = Icons.Rounded.Storage,
+        mascotRes = app.pwhs.core.R.drawable.mascot_stats_storage,
         modifier = modifier,
         trailingHeader = {
             Surface(

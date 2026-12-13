@@ -75,6 +75,7 @@ fun ActivityTimelineCard(
     StatsSectionCard(
         title = stringResource(R.string.stats_section_activity),
         icon = Icons.Rounded.BarChart,
+        mascotRes = app.pwhs.core.R.drawable.mascot_stats_streak,
         modifier = modifier,
         trailingHeader = {
             Row(

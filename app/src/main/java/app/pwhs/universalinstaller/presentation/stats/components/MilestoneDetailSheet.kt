@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -86,29 +87,40 @@ fun MilestoneDetailSheet(
                 .padding(horizontal = 24.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Framed Collectible Crest Window with Radial Aura
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(
-                                if (item.isUnlocked) palette.accent.copy(alpha = 0.24f) else colors.surfaceContainerHighest,
-                                colors.surfaceContainerLow,
-                            ),
-                        ),
-                    )
-                    .padding(vertical = 24.dp),
-                contentAlignment = Alignment.Center,
+            // Framed Collectible Crest Window
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                color = if (item.isUnlocked) palette.containerTint.copy(alpha = 0.45f) else colors.surfaceContainerLow,
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = if (item.isUnlocked) palette.accent.copy(alpha = 0.4f) else colors.outlineVariant.copy(alpha = 0.7f),
+                ),
             ) {
-                HexagonalCrestBadge(
-                    icon = item.id.iconVector(),
-                    rarity = item.id.rarity,
-                    unlocked = item.isUnlocked,
-                    size = 96.dp,
-                    iconSize = 44.dp,
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 24.dp, horizontal = 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (!item.isUnlocked) {
+                        Icon(
+                            imageVector = Icons.Rounded.Lock,
+                            contentDescription = null,
+                            tint = colors.onSurfaceVariant.copy(alpha = 0.6f),
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .size(18.dp),
+                        )
+                    }
+                    HexagonalCrestBadge(
+                        icon = item.id.iconVector(),
+                        rarity = item.id.rarity,
+                        unlocked = item.isUnlocked,
+                        size = 96.dp,
+                        iconSize = 44.dp,
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -227,7 +239,7 @@ fun MilestoneDetailSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }

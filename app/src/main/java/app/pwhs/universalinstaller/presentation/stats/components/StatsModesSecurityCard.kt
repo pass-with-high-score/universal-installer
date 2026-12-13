@@ -59,6 +59,7 @@ fun ModesAndSecurityCard(
     StatsSectionCard(
         title = stringResource(R.string.stats_section_modes_security),
         icon = Icons.Rounded.AdminPanelSettings,
+        mascotRes = app.pwhs.core.R.drawable.mascot_appshield_safe,
         modifier = modifier,
         trailingHeader = if (privilegedPercent > 0) {
             {

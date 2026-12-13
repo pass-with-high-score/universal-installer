@@ -48,6 +48,7 @@ fun TopInstalledAppsCard(
     StatsSectionCard(
         title = stringResource(R.string.stats_section_top_apps),
         icon = Icons.AutoMirrored.Rounded.TrendingUp,
+        mascotRes = app.pwhs.core.R.drawable.mascot_stats_milestone,
         modifier = modifier,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -3,6 +3,7 @@ package app.pwhs.universalinstaller.presentation.stats.components
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -120,7 +121,14 @@ object StatsShareCardRenderer {
         val windowRect = RectF(64f, 260f, width - 64f, 650f)
         val windowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#1E293B") }
         canvas.drawRoundRect(windowRect, 36f, 36f, windowPaint)
-        drawHexagon(canvas, cx = 240f, cy = 455f, radius = 128f, accentInt = accentInt)
+        drawMascot(
+            context = context,
+            canvas = canvas,
+            resId = app.pwhs.core.R.drawable.mascot_stats_wrapped,
+            cx = 240f,
+            cy = 455f,
+            sizePx = 290f,
+        )
 
         val bigStatPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
@@ -231,7 +239,25 @@ object StatsShareCardRenderer {
         val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#0F172A") }
         canvas.drawRoundRect(RectF(18f, 18f, size - 18f, size - 18f), 52f, 52f, bodyPaint)
 
-        drawHexagon(canvas, cx = size / 2f, cy = 340f, radius = 175f, accentInt = accentInt)
+        val mascotRes = when (item.id.category) {
+            app.pwhs.universalinstaller.domain.stats.MilestoneCategory.SECURITY ->
+                if (item.id.rarity == MilestoneRarity.EPIC || item.id.rarity == MilestoneRarity.LEGENDARY) {
+                    app.pwhs.core.R.drawable.mascot_appshield_pro
+                } else {
+                    app.pwhs.core.R.drawable.mascot_appshield_safe
+                }
+            app.pwhs.universalinstaller.domain.stats.MilestoneCategory.STORAGE ->
+                app.pwhs.core.R.drawable.mascot_stats_storage
+            else -> app.pwhs.core.R.drawable.mascot_stats_milestone
+        }
+        drawMascot(
+            context = context,
+            canvas = canvas,
+            resId = mascotRes,
+            cx = size / 2f,
+            cy = 340f,
+            sizePx = 360f,
+        )
 
         val centerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = accentInt
@@ -318,6 +344,22 @@ object StatsShareCardRenderer {
         if (line.isNotEmpty()) {
             canvas.drawText(line, x, y, paint)
         }
+    }
+
+    private fun drawMascot(
+        context: Context,
+        canvas: Canvas,
+        resId: Int,
+        cx: Float,
+        cy: Float,
+        sizePx: Float,
+    ) {
+        val mascot = runCatching { BitmapFactory.decodeResource(context.resources, resId) }.getOrNull() ?: return
+        val half = sizePx / 2f
+        val dst = RectF(cx - half, cy - half, cx + half, cy + half)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        canvas.drawBitmap(mascot, null, dst, paint)
+        mascot.recycle()
     }
 
     private fun rarityColorsInt(rarity: MilestoneRarity): Pair<Int, Int> = when (rarity) {
