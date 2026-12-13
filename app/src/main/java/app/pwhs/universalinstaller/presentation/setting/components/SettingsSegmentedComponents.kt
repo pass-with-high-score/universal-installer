@@ -22,6 +22,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
@@ -84,6 +85,7 @@ fun SettingsNavRow(
     subtitle: String? = null,
     icon: ImageVector? = null,
     painter: Painter? = null,
+    tintPainter: Boolean = true,
     showChevron: Boolean = true,
     onClick: () -> Unit,
 ) {
@@ -106,7 +108,7 @@ fun SettingsNavRow(
             Icon(
                 painter = painter,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (tintPainter) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
                 modifier = Modifier.size(22.dp),
             )
             Spacer(modifier = Modifier.width(16.dp))

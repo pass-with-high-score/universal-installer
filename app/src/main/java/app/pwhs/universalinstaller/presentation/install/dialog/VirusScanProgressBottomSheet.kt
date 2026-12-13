@@ -1,6 +1,7 @@
 package app.pwhs.universalinstaller.presentation.install.dialog
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,12 +39,19 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import app.pwhs.core.data.local.SharedPrefsKeys
+import app.pwhs.core.data.local.dataStore
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -112,46 +120,75 @@ fun VirusScanProgressBottomSheet(
                 .padding(bottom = 24.dp),
         ) {
             // ── Header ──
+            val context = LocalContext.current
+            val primaryScanner by remember(context) {
+                context.dataStore.data.map { SharedPrefsKeys.getPrimaryScannerId(it) }
+            }.collectAsState(initial = "virusdetec")
+            val useVirusTotal = primaryScanner == "virustotal"
+            val brandLogoRes = if (useVirusTotal) {
+                app.pwhs.core.R.drawable.ic_virustotal_logo
+            } else {
+                app.pwhs.core.R.drawable.ic_virusdetec_logo
+            }
+            val brandName = if (useVirusTotal) "VirusTotal" else "AppShield"
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                val (iconBg, iconTint, iconVector) = when {
-                    isClean -> Triple(
-                        extendedColors.success.copy(alpha = 0.14f),
-                        extendedColors.success,
-                        Icons.Rounded.GppGood,
+                if (!useVirusTotal) {
+                    val mascotRes = when {
+                        inProgress -> app.pwhs.core.R.drawable.mascot_appshield_scanning
+                        isClean -> app.pwhs.core.R.drawable.mascot_appshield_safe
+                        vt?.status == VtStatus.MALICIOUS -> app.pwhs.core.R.drawable.mascot_appshield_danger
+                        vt?.status == VtStatus.SUSPICIOUS || isError -> app.pwhs.core.R.drawable.mascot_appshield_warning
+                        vt?.status == VtStatus.NOT_FOUND -> app.pwhs.core.R.drawable.mascot_not_found
+                        else -> app.pwhs.core.R.drawable.mascot_appshield_ready
+                    }
+                    Image(
+                        painter = painterResource(mascotRes),
+                        contentDescription = brandName,
+                        modifier = Modifier.size(52.dp),
                     )
-                    isFlagged -> Triple(
-                        MaterialTheme.colorScheme.errorContainer,
-                        MaterialTheme.colorScheme.error,
-                        Icons.Rounded.Warning,
+                } else if (!isClean && !isFlagged && !isError) {
+                    Image(
+                        painter = painterResource(brandLogoRes),
+                        contentDescription = brandName,
+                        modifier = Modifier.size(44.dp),
                     )
-                    isError -> Triple(
-                        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f),
-                        MaterialTheme.colorScheme.error,
-                        Icons.Rounded.ErrorOutline,
-                    )
-                    else -> Triple(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.colorScheme.primary,
-                        Icons.Rounded.Security,
-                    )
-                }
+                } else {
+                    val (iconBg, iconTint, iconVector) = when {
+                        isClean -> Triple(
+                            extendedColors.success.copy(alpha = 0.14f),
+                            extendedColors.success,
+                            Icons.Rounded.GppGood,
+                        )
+                        isFlagged -> Triple(
+                            MaterialTheme.colorScheme.errorContainer,
+                            MaterialTheme.colorScheme.error,
+                            Icons.Rounded.Warning,
+                        )
+                        else -> Triple(
+                            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f),
+                            MaterialTheme.colorScheme.error,
+                            Icons.Rounded.ErrorOutline,
+                        )
+                    }
 
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(iconBg),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = iconVector,
-                        contentDescription = null,
-                        tint = iconTint,
-                        modifier = Modifier.size(24.dp),
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(iconBg),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = iconVector,
+                            contentDescription = null,
+                            tint = iconTint,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(12.dp))
@@ -162,13 +199,37 @@ fun VirusScanProgressBottomSheet(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
-                    Text(
-                        text = apkInfo.appName.ifBlank { apkInfo.packageName },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Text(
+                            text = apkInfo.appName.ifBlank { apkInfo.packageName },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (isClean || isFlagged || isError) {
+                            Text(
+                                text = "·",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Image(
+                                painter = painterResource(brandLogoRes),
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp),
+                            )
+                            Text(
+                                text = brandName,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                            )
+                        }
+                    }
                 }
 
                 if (inProgress) {

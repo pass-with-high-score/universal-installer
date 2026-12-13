@@ -41,7 +41,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import app.pwhs.core.data.local.SharedPrefsKeys
+import app.pwhs.core.data.local.dataStore
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.core.network.VirusTotalKeyManager
@@ -131,22 +135,29 @@ fun VirusTotalCard(
         },
     ) {
         Column(modifier = Modifier.padding(16.dp).animateContentSize()) {
+            val primaryScanner by remember(context) {
+                context.dataStore.data.map { SharedPrefsKeys.getPrimaryScannerId(it) }
+            }.collectAsState(initial = "virusdetec")
+            val useVirusTotal = primaryScanner == "virustotal"
+            val brandLogoRes = if (useVirusTotal) {
+                app.pwhs.core.R.drawable.ic_virustotal_logo
+            } else {
+                app.pwhs.core.R.drawable.ic_virusdetec_logo
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = when {
-                        isPrecheckClean -> Icons.Rounded.Security
-                        status == VtStatus.CLEAN -> Icons.Rounded.GppGood
-                        status == VtStatus.MALICIOUS -> Icons.Rounded.Dangerous
-                        status == VtStatus.SUSPICIOUS -> Icons.Rounded.Warning
-                        else -> Icons.Rounded.Security
-                    },
+                    painter = painterResource(brandLogoRes),
                     contentDescription = null,
-                    tint = vtColor,
+                    tint = Color.Unspecified,
                     modifier = Modifier.size(22.dp),
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = stringResource(R.string.apk_info_vt_scan_title),
+                    text = if (useVirusTotal) {
+                        stringResource(R.string.setting_scanner_virustotal_title)
+                    } else {
+                        stringResource(R.string.apk_info_vt_scan_title)
+                    },
                     style = MaterialTheme.typography.labelLarge,
                     color = vtColor,
                     modifier = Modifier.weight(1f),

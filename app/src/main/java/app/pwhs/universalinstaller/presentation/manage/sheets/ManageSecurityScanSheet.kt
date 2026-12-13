@@ -2,6 +2,7 @@ package app.pwhs.universalinstaller.presentation.manage.sheets
 
 import android.content.ClipboardManager
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -52,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import app.pwhs.core.domain.model.VtResult
 import app.pwhs.core.domain.model.VtStatus
+import app.pwhs.core.R as CoreR
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.InstalledApp
 import app.pwhs.universalinstaller.presentation.install.components.AppShieldDailyQuotaBadge
@@ -180,12 +183,17 @@ fun ManageSecurityScanSheet(
                             .fillMaxWidth()
                             .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        Image(
+                            painter = painterResource(CoreR.drawable.mascot_appshield_scanning),
+                            contentDescription = null,
+                            modifier = Modifier.size(84.dp),
+                        )
                         CircularProgressIndicator(
-                            modifier = Modifier.size(48.dp),
+                            modifier = Modifier.size(28.dp),
                             color = MaterialTheme.colorScheme.primary,
-                            strokeWidth = 4.dp,
+                            strokeWidth = 3.dp,
                         )
 
                         val stepText = when (status) {
@@ -254,11 +262,10 @@ fun ManageSecurityScanSheet(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Info,
+                                Image(
+                                    painter = painterResource(CoreR.drawable.mascot_not_found),
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(32.dp),
+                                    modifier = Modifier.size(44.dp),
                                 )
                                 Column {
                                     Text(
@@ -287,11 +294,10 @@ fun ManageSecurityScanSheet(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Warning,
+                                Image(
+                                    painter = painterResource(CoreR.drawable.mascot_appshield_warning),
                                     contentDescription = null,
-                                    tint = extendedColors.warning,
-                                    modifier = Modifier.size(32.dp),
+                                    modifier = Modifier.size(44.dp),
                                 )
                                 Column {
                                     Text(
@@ -305,6 +311,36 @@ fun ManageSecurityScanSheet(
                                         text = stringResource(R.string.quota_badge_exhausted, 3, 3),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    VtStatus.TOO_LARGE -> {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = extendedColors.warning.copy(alpha = 0.12f),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            ) {
+                                Image(
+                                    painter = painterResource(CoreR.drawable.mascot_appshield_warning),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(44.dp),
+                                )
+                                Column {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.apk_info_vt_too_large,
+                                            vtResult?.errorMessage.orEmpty(),
+                                        ),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                     )
                                 }
                             }
@@ -442,11 +478,13 @@ private fun ScanResultBanner(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = if (isClean) Icons.Rounded.GppGood else Icons.Rounded.Warning,
+            Image(
+                painter = painterResource(
+                    if (isClean) CoreR.drawable.mascot_appshield_safe
+                    else CoreR.drawable.mascot_appshield_danger,
+                ),
                 contentDescription = null,
-                tint = if (isClean) extendedColors.success else MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(48.dp),
             )
 
             Spacer(modifier = Modifier.width(14.dp))

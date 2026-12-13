@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -126,23 +128,24 @@ fun TvVirusTotalCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (isBusy) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.primary,
+                        Image(
+                            painter = painterResource(app.pwhs.core.R.drawable.mascot_appshield_scanning),
+                            contentDescription = null,
+                            modifier = Modifier.size(30.dp),
                         )
                     } else {
-                        val icon = when {
-                            isClean -> Icons.Rounded.GppGood
-                            isThreat -> Icons.Rounded.Warning
-                            status == VtStatus.NOT_FOUND -> Icons.Rounded.CloudUpload
-                            else -> Icons.Rounded.Security
+                        val mascotRes = when {
+                            isClean -> app.pwhs.core.R.drawable.mascot_appshield_safe
+                            status == VtStatus.MALICIOUS -> app.pwhs.core.R.drawable.mascot_appshield_danger
+                            status == VtStatus.SUSPICIOUS || status == VtStatus.RATE_LIMITED || status == VtStatus.TOO_LARGE ->
+                                app.pwhs.core.R.drawable.mascot_appshield_warning
+                            status == VtStatus.NOT_FOUND -> app.pwhs.core.R.drawable.mascot_not_found
+                            else -> app.pwhs.core.R.drawable.mascot_appshield_ready
                         }
-                        Icon(
-                            imageVector = icon,
+                        Image(
+                            painter = painterResource(mascotRes),
                             contentDescription = null,
-                            tint = iconColor,
-                            modifier = Modifier.size(22.dp),
+                            modifier = Modifier.size(30.dp),
                         )
                     }
 

@@ -1,6 +1,7 @@
 package app.pwhs.universalinstaller.presentation.stats.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -73,21 +75,11 @@ fun MilestoneCelebrationSheet(
                     .padding(horizontal = 24.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = colors.tertiaryContainer,
-                    border = BorderStroke(2.dp, colors.tertiary.copy(alpha = 0.35f)),
-                    modifier = Modifier.size(68.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.EmojiEvents,
-                            contentDescription = null,
-                            tint = colors.tertiary,
-                            modifier = Modifier.size(36.dp),
-                        )
-                    }
-                }
+                Image(
+                    painter = painterResource(app.pwhs.core.R.drawable.mascot_stats_milestone),
+                    contentDescription = null,
+                    modifier = Modifier.size(116.dp),
+                )
 
                 Spacer(Modifier.height(14.dp))
 

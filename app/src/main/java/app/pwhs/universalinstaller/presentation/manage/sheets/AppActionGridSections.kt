@@ -26,6 +26,13 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import app.pwhs.core.data.local.SharedPrefsKeys
+import app.pwhs.core.data.local.dataStore
+import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -165,17 +172,30 @@ internal fun AppUtilityActionsSection(
                 },
             )
         )
-        if (!vtDisabled) add(
-            AppActionItem(
-                icon = Icons.Rounded.Search,
-                iconTint = MaterialTheme.colorScheme.primary,
-                label = stringResource(R.string.manage_action_check_vt),
-                onClick = {
-                    onCheckVirusTotal()
-                    onDismiss()
-                },
+        if (!vtDisabled) {
+            val ctx = LocalContext.current
+            val primaryScanner by remember(ctx) {
+                ctx.dataStore.data.map { SharedPrefsKeys.getPrimaryScannerId(it) }
+            }.collectAsState(initial = "virusdetec")
+            val useVirusTotal = primaryScanner == "virustotal"
+            add(
+                AppActionItem(
+                    icon = Icons.Rounded.Search,
+                    iconTint = MaterialTheme.colorScheme.primary,
+                    logoRes = if (useVirusTotal) {
+                        CoreR.drawable.ic_virustotal_logo
+                    } else {
+                        CoreR.drawable.ic_virusdetec_logo
+                    },
+                    label = stringResource(R.string.manage_action_check_vt),
+                    subtitle = if (useVirusTotal) "VirusTotal" else "AppShield",
+                    onClick = {
+                        onCheckVirusTotal()
+                        onDismiss()
+                    },
+                )
             )
-        )
+        }
         add(
             AppActionItem(
                 icon = Icons.Rounded.WifiTethering,

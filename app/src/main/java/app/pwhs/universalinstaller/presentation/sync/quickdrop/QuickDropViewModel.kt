@@ -1,6 +1,7 @@
 package app.pwhs.universalinstaller.presentation.sync.quickdrop
 
 import android.app.Application
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.text.format.Formatter
@@ -192,6 +193,17 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
                     val expiresSec = created.expiresInSeconds.coerceAtLeast(60)
                     val expiresAtMs = nowMs + expiresSec * 1000L
                     val appName = pkgMeta?.appName ?: displayName
+                    val savedIconPath = withContext(Dispatchers.IO) {
+                        val bmp = pkgMeta?.icon ?: return@withContext ""
+                        runCatching {
+                            val dir = File(appContext.filesDir, "quick_drop_icons").apply { mkdirs() }
+                            val iconFile = File(dir, "${created.dropId}.png")
+                            iconFile.outputStream().use { out ->
+                                bmp.compress(Bitmap.CompressFormat.PNG, 90, out)
+                            }
+                            iconFile.absolutePath
+                        }.getOrDefault("")
+                    }
                     val historyItem = QuickDropHistoryItem(
                         dropId = created.dropId,
                         pinCode = created.pinCode,
@@ -201,6 +213,8 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
                         createdAtEpochMs = nowMs,
                         expiresAtEpochMs = expiresAtMs,
                         remainingSeconds = expiresSec,
+                        packageName = pkgMeta?.packageName.orEmpty(),
+                        iconPath = savedIconPath,
                     )
                     val updatedHistory = QuickDropHistoryStore.record(appContext, historyItem, nowMs)
                     val active = historyItem.toActiveDropUi()
@@ -424,15 +438,19 @@ class QuickDropViewModel(application: Application) : AndroidViewModel(applicatio
                 val nowMs = System.currentTimeMillis()
                 var anyActive = false
                 _uiState.update { state ->
-                    val updatedActive = state.activeDrop?.let { cur ->
-                        val rem = ((cur.expiresAtEpochMs - nowMs) / 1000L).toInt().coerceAtLeast(0)
-                        if (rem > 0) anyActive = true
-                        cur.copy(remainingSeconds = rem)
-                    }
                     val updatedHistory = state.recentDrops.map { item ->
                         val rem = ((item.expiresAtEpochMs - nowMs) / 1000L).toInt().coerceAtLeast(0)
                         if (rem > 0) anyActive = true
                         item.copy(remainingSeconds = rem)
+                    }
+                    val updatedActive = state.activeDrop?.let { cur ->
+                        val rem = ((cur.expiresAtEpochMs - nowMs) / 1000L).toInt().coerceAtLeast(0)
+                        if (rem > 0) {
+                            anyActive = true
+                            cur.copy(remainingSeconds = rem)
+                        } else {
+                            updatedHistory.firstOrNull { !it.isExpired && it.dropId != cur.dropId }?.toActiveDropUi()
+                        }
                     }
                     state.copy(activeDrop = updatedActive, recentDrops = updatedHistory)
                 }

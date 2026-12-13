@@ -1,5 +1,7 @@
 package app.pwhs.universalinstaller.presentation.setting.virustotal
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -41,6 +44,7 @@ internal fun ScannerOptionItem(
     title: String,
     subtitle: String,
     isSelected: Boolean,
+    @DrawableRes logoRes: Int? = null,
     onClick: () -> Unit,
 ) {
     Row(
@@ -57,6 +61,13 @@ internal fun ScannerOptionItem(
             tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(24.dp),
         )
+        if (logoRes != null) {
+            Image(
+                painter = painterResource(logoRes),
+                contentDescription = null,
+                modifier = Modifier.size(28.dp),
+            )
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,

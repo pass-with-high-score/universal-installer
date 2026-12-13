@@ -199,12 +199,14 @@ fun VirusTotalSettingScreen(
                                     )
                                 },
                                 isSelected = uiState.primaryScanner != "virustotal",
+                                logoRes = app.pwhs.core.R.drawable.ic_virusdetec_logo,
                                 onClick = { viewModel.setPrimaryScanner("virusdetec") },
                             )
                             ScannerOptionItem(
                                 title = stringResource(R.string.setting_scanner_virustotal_title),
                                 subtitle = stringResource(R.string.setting_scanner_virustotal_desc),
                                 isSelected = uiState.primaryScanner == "virustotal",
+                                logoRes = app.pwhs.core.R.drawable.ic_virustotal_logo,
                                 onClick = { viewModel.setPrimaryScanner("virustotal") },
                             )
                         }

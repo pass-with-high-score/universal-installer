@@ -1,7 +1,14 @@
 package app.pwhs.universalinstaller.presentation.sync.quickdrop
 
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.text.format.Formatter
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.core.graphics.drawable.toBitmap
+import java.io.File
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -56,6 +63,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -161,34 +169,15 @@ fun QuickDropRadarStage(
                         ) {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
-                                Surface(
-                                    onClick = onPickPackage,
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    modifier = Modifier.size(124.dp),
-                                ) {
-                                    Column(
-                                        modifier = Modifier.fillMaxSize(),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.Center,
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.CloudUpload,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(40.dp),
-                                        )
-                                        Spacer(Modifier.height(4.dp))
-                                        Text(
-                                            text = stringResource(R.string.quick_drop_radar_portal_cta),
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        )
-                                    }
-                                }
+                                Image(
+                                    painter = painterResource(app.pwhs.core.R.drawable.mascot_quick_drop),
+                                    contentDescription = stringResource(R.string.quick_drop_radar_portal_cta),
+                                    modifier = Modifier
+                                        .size(152.dp)
+                                        .clickable(onClick = onPickPackage),
+                                )
                                 Text(
                                     text = stringResource(R.string.quick_drop_hero_subtitle),
                                     style = MaterialTheme.typography.bodySmall,
@@ -429,6 +418,18 @@ private fun QuickDropActiveTicketCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                val appIconBitmap = remember(activeDrop.dropId, activeDrop.iconPath, activeDrop.packageName) {
+                    val fromFile = activeDrop.iconPath.takeIf { it.isNotBlank() }?.let { path ->
+                        val f = File(path)
+                        if (f.exists()) runCatching { BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull()
+                        else null
+                    }
+                    fromFile ?: activeDrop.packageName.takeIf { it.isNotBlank() }?.let { pkg ->
+                        runCatching {
+                            context.packageManager.getApplicationIcon(pkg).toBitmap(128, 128).asImageBitmap()
+                        }.getOrNull()
+                    }
+                }
                 Box(
                     modifier = Modifier
                         .size(42.dp)
@@ -436,12 +437,21 @@ private fun QuickDropActiveTicketCard(
                         .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Inventory2,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp),
-                    )
+                    if (appIconBitmap != null) {
+                        Image(
+                            bitmap = appIconBitmap,
+                            contentDescription = activeDrop.appName,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Rounded.Inventory2,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(

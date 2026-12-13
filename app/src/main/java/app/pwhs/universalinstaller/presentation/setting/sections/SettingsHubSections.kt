@@ -24,6 +24,12 @@ import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import app.pwhs.core.data.local.SharedPrefsKeys
+import app.pwhs.core.data.local.dataStore
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import app.pwhs.universalinstaller.R
@@ -201,10 +207,19 @@ internal fun LazyListScope.SettingsHubSections(
             }
             if (matchesQuery(q, listOf(shieldTitle, shieldSub, "appshield virustotal virusdetec scan malware advanced api key"))) {
                 add {
+                    val primaryScanner by remember(context) {
+                        context.dataStore.data.map { SharedPrefsKeys.getPrimaryScannerId(it) }
+                    }.collectAsState(initial = "virusdetec")
+                    val logoRes = if (primaryScanner == "virustotal") {
+                        app.pwhs.core.R.drawable.ic_virustotal_logo
+                    } else {
+                        app.pwhs.core.R.drawable.ic_virusdetec_logo
+                    }
                     SettingsNavRow(
                         title = shieldTitle,
                         subtitle = shieldSub,
-                        painter = painterResource(R.drawable.ic_appshield),
+                        painter = painterResource(logoRes),
+                        tintPainter = false,
                         onClick = { context.startActivity(Intent(context, VirusTotalSettingActivity::class.java)) },
                     )
                 }

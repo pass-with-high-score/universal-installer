@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <!-- VirusTotal brand blue rounded square -->
+    <path
+        android:fillColor="#FF394EFF"
+        android:pathData="M122.88,0 L389.12,0 A122.88,122.88 0 0,1 512,122.88 L512,389.12 A122.88,122.88 0 0,1 389.12,512 L122.88,512 A122.88,122.88 0 0,1 0,389.12 L0,122.88 A122.88,122.88 0 0,1 122.88,0 Z" />
+
+    <!-- Iconic VirusTotal geometric chevron mark -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M116,136H396V376H116L228,256L116,136ZM182,172L260,256L182,340H360V172H182Z" />
+</vector>

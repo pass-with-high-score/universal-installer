@@ -40,6 +40,8 @@ data class ActiveDropUi(
     val fileSize: Long,
     val expiresAtEpochMs: Long,
     val remainingSeconds: Int,
+    val packageName: String = "",
+    val iconPath: String = "",
 )
 
 data class QuickDropHistoryItem(
@@ -51,6 +53,8 @@ data class QuickDropHistoryItem(
     val createdAtEpochMs: Long,
     val expiresAtEpochMs: Long,
     val remainingSeconds: Int,
+    val packageName: String = "",
+    val iconPath: String = "",
 ) {
     val isExpired: Boolean
         get() = remainingSeconds <= 0
@@ -63,6 +67,8 @@ data class QuickDropHistoryItem(
         fileSize = fileSize,
         expiresAtEpochMs = expiresAtEpochMs,
         remainingSeconds = remainingSeconds,
+        packageName = packageName,
+        iconPath = iconPath,
     )
 }
 

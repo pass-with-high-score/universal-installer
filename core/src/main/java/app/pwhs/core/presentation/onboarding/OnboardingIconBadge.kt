@@ -16,6 +16,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,6 +39,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import app.pwhs.core.R
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
@@ -101,6 +104,55 @@ internal fun AnimatedOnboardingBadge(
     val primaryColor = MaterialTheme.colorScheme.primary
     val primaryContainer = MaterialTheme.colorScheme.primaryContainer
     val onPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer
+
+    val illustrationRes = when (page.badgeType) {
+        OnboardingBadgeType.INSTALL -> R.drawable.onboarding_install
+        OnboardingBadgeType.DEVICES -> R.drawable.onboarding_devices
+        OnboardingBadgeType.ANALYTICS -> R.drawable.onboarding_analytics
+        OnboardingBadgeType.PERMISSION -> if (hasPermission) R.drawable.mascot_success else R.drawable.mascot_appshield_ready
+        else -> null
+    }
+
+    if (illustrationRes != null) {
+        Box(
+            modifier = modifier
+                .size(180.dp)
+                .graphicsLayer {
+                    rotationY = tiltRotationY
+                    rotationZ = tiltRotationZ
+                    scaleX = badgeScale
+                    scaleY = badgeScale
+                    cameraDistance = 14f * density.density
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(156.dp)
+                    .graphicsLayer {
+                        scaleX = auraScale
+                        scaleY = auraScale
+                        alpha = auraAlpha * 0.7f
+                    }
+                    .background(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                primaryColor.copy(alpha = 0.28f),
+                                primaryContainer.copy(alpha = 0.14f),
+                                Color.Transparent,
+                            ),
+                        ),
+                        shape = CircleShape,
+                    ),
+            )
+            Image(
+                painter = painterResource(illustrationRes),
+                contentDescription = page.title,
+                modifier = Modifier.size(168.dp),
+            )
+        }
+        return
+    }
 
     Box(
         modifier = modifier

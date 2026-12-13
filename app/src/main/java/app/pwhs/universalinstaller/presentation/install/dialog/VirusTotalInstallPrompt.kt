@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -135,11 +137,10 @@ fun VirusTotalInstallPrompt(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Security,
+                            Image(
+                                painter = painterResource(app.pwhs.core.R.drawable.mascot_appshield_scanning),
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(28.dp),
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
@@ -282,6 +283,7 @@ fun VirusTotalInstallPrompt(
             currentStatus == VtStatus.NOT_FOUND -> {
                 SecurityStatusCard(
                     icon = Icons.Rounded.Security,
+                    mascotOverride = app.pwhs.core.R.drawable.mascot_not_found,
                     title = stringResource(R.string.apk_info_vt_btn_upload_and_scan),
                     subtitle = stringResource(R.string.apk_info_vt_desc_not_found),
                     accentColor = MaterialTheme.colorScheme.primary,
@@ -446,6 +448,7 @@ private fun SecurityStatusCard(
     containerColor: Color,
     @Suppress("UNUSED_PARAMETER") borderColor: Color,
     trailingActionIcon: ImageVector? = null,
+    mascotOverride: Int? = null,
     onClick: () -> Unit,
 ) {
     Surface(
@@ -460,7 +463,20 @@ private fun SecurityStatusCard(
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(icon, null, tint = accentColor, modifier = Modifier.size(20.dp))
+            val mascotRes = mascotOverride ?: when (icon) {
+                Icons.Rounded.GppGood -> app.pwhs.core.R.drawable.mascot_appshield_safe
+                Icons.Rounded.Warning -> if (accentColor == MaterialTheme.colorScheme.error) {
+                    app.pwhs.core.R.drawable.mascot_appshield_danger
+                } else {
+                    app.pwhs.core.R.drawable.mascot_appshield_warning
+                }
+                else -> app.pwhs.core.R.drawable.mascot_appshield_ready
+            }
+            Image(
+                painter = painterResource(mascotRes),
+                contentDescription = null,
+                modifier = Modifier.size(34.dp),
+            )
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(

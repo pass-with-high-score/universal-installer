@@ -72,7 +72,9 @@ internal object QuickDropHistoryStore {
                     .put("appName", item.appName)
                     .put("fileSize", item.fileSize)
                     .put("createdAtEpochMs", item.createdAtEpochMs)
-                    .put("expiresAtEpochMs", item.expiresAtEpochMs),
+                    .put("expiresAtEpochMs", item.expiresAtEpochMs)
+                    .put("packageName", item.packageName)
+                    .put("iconPath", item.iconPath),
             )
         }
         return arr.toString()
@@ -100,6 +102,8 @@ internal object QuickDropHistoryStore {
                             createdAtEpochMs = obj.optLong("createdAtEpochMs", 0L),
                             expiresAtEpochMs = expiresAt,
                             remainingSeconds = remaining,
+                            packageName = obj.optString("packageName"),
+                            iconPath = obj.optString("iconPath"),
                         ),
                     )
                 }

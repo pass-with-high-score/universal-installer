@@ -1,0 +1,73 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <!-- Rounded square background with orange gradient (#FB923C -> #EA580C) -->
+    <path android:pathData="M122.88,0 L389.12,0 A122.88,122.88 0 0,1 512,122.88 L512,389.12 A122.88,122.88 0 0,1 389.12,512 L122.88,512 A122.88,122.88 0 0,1 0,389.12 L0,122.88 A122.88,122.88 0 0,1 122.88,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="512"
+                android:endY="512"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="#FFFB923C"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFEA580C"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle top white sheen -->
+    <path android:pathData="M122.88,0 L389.12,0 A122.88,122.88 0 0,1 512,122.88 L512,389.12 A122.88,122.88 0 0,1 389.12,512 L122.88,512 A122.88,122.88 0 0,1 0,389.12 L0,122.88 A122.88,122.88 0 0,1 122.88,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="0"
+                android:endY="256"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="#24FFFFFF"
+                    android:offset="0.0" />
+                <item
+                    android:color="#00FFFFFF"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Peeking Android head aligned with upper-right shield shoulder -->
+    <group
+        android:pivotX="72"
+        android:pivotY="72"
+        android:rotation="22"
+        android:scaleX="0.92"
+        android:scaleY="0.92"
+        android:translateX="274"
+        android:translateY="44">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M24,88C24,62.6 39.2,40.9 61.2,31.3L51.8,14.9C50.4,12.5 51.2,9.4 53.6,8C56,6.6 59.1,7.4 60.5,9.8L70.3,26.9C76.5,24.9 83.1,23.8 90,23.8C96.9,23.8 103.5,24.9 109.7,26.9L119.5,9.8C120.9,7.4 124,6.6 126.4,8C128.8,9.4 129.6,12.5 128.2,14.9L118.8,31.3C140.8,40.9 156,62.6 156,88H24ZM66,64C70.4,64 74,60.4 74,56C74,51.6 70.4,48 66,48C61.6,48 58,51.6 58,56C58,60.4 61.6,64 66,64ZM114,64C118.4,64 122,60.4 122,56C122,51.6 118.4,48 114,48C109.6,48 106,51.6 106,56C106,60.4 109.6,64 114,64Z" />
+    </group>
+
+    <!-- Bold rounded Material 3 security shield -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M246,108C252.2,105.4 259.8,105.4 266,108L374,152C382.5,155.5 388,163.8 388,173V248C388,327.5 335.4,391.2 262.6,413.2C258.3,414.5 253.7,414.5 249.4,413.2C176.6,391.2 124,327.5 124,248V173C124,163.8 129.5,155.5 138,152L246,108Z" />
+
+    <!-- Checkmark cutout matching shield center gradient -->
+    <path
+        android:pathData="M196,266L238,308L322,222"
+        android:strokeColor="#FFF17322"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="34" />
+</vector>

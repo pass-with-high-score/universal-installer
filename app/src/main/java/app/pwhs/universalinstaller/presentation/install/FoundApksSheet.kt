@@ -4,6 +4,7 @@ import android.text.format.Formatter
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,6 +72,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.input.ImeAction
@@ -171,15 +173,25 @@ private fun ResultsBody(
 ) {
     val context = LocalContext.current
     if (files.isEmpty()) {
-        Text(
-            text = stringResource(R.string.find_auto_empty),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Column(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(vertical = 32.dp),
-            textAlign = TextAlign.Center,
-        )
+                .padding(vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Image(
+                painter = painterResource(app.pwhs.core.R.drawable.mascot_not_found),
+                contentDescription = null,
+                modifier = Modifier.size(116.dp),
+            )
+            Text(
+                text = stringResource(R.string.find_auto_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
         return
     }
 
@@ -314,16 +326,26 @@ private fun ResultsBody(
 
         if (filteredFiles.isEmpty() && (searchQuery.isNotBlank() || activeFilter != FoundApkFilter.All)) {
             // No matches — show empty state.
-            Text(
-                text = if (searchQuery.isNotBlank()) stringResource(R.string.find_auto_no_match, searchQuery)
-                       else stringResource(R.string.find_auto_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 32.dp),
-                textAlign = TextAlign.Center,
-            )
+                    .padding(vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Image(
+                    painter = painterResource(app.pwhs.core.R.drawable.mascot_not_found),
+                    contentDescription = null,
+                    modifier = Modifier.size(112.dp),
+                )
+                Text(
+                    text = if (searchQuery.isNotBlank()) stringResource(R.string.find_auto_no_match, searchQuery)
+                    else stringResource(R.string.find_auto_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
         } else {
             // Consume unconsumed upward overscroll/flings at the bottom of the list so they do not
             // propagate into ModalBottomSheet's draggable container and cause rapid window shaking.

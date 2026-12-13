@@ -35,7 +35,7 @@ class VirusDetecScannerTest {
         assertTrue(scanner.capabilities.supportsHashLookup)
         assertTrue(scanner.capabilities.supportsBinaryUpload)
         assertTrue(scanner.capabilities.requiresNetwork)
-        assertEquals(300L * 1024 * 1024, scanner.capabilities.maxFileSizeBytes)
+        assertEquals(650L * 1024 * 1024, scanner.capabilities.maxFileSizeBytes)
     }
 
     @Test
@@ -49,7 +49,7 @@ class VirusDetecScannerTest {
         val scanner = VirusDetecScanner()
         val metadata = ScanApkMetadata(
             sha256 = "test_large_sha256",
-            fileSizeBytes = 350L * 1024 * 1024, // 350MB > 300MB
+            fileSizeBytes = 700L * 1024 * 1024, // 700MB > 650MB
         )
 
         val steps = scanner.scanApk(context, fakeUri, "large.apk", metadata).toList()
@@ -60,8 +60,8 @@ class VirusDetecScannerTest {
         assertTrue(failed.error is ScanError.FileTooLarge)
         val fileTooLarge = failed.error as ScanError.FileTooLarge
         assertEquals(ScannerProviderId.VIRUSDETEC, fileTooLarge.provider)
-        assertEquals(350L * 1024 * 1024, fileTooLarge.fileSizeBytes)
-        assertEquals(300L * 1024 * 1024, fileTooLarge.maxSizeBytes)
+        assertEquals(700L * 1024 * 1024, fileTooLarge.fileSizeBytes)
+        assertEquals(650L * 1024 * 1024, fileTooLarge.maxSizeBytes)
         assertTrue(fileTooLarge.isEligibleForFallback())
     }
 

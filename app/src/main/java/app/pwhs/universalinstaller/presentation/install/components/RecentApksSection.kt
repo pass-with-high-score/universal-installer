@@ -1,7 +1,11 @@
 package app.pwhs.universalinstaller.presentation.install.components
 
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
 import android.os.Build
+import java.io.File
+import java.util.Locale
+import java.util.zip.ZipFile
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -106,7 +110,9 @@ fun RecentApksSection(
                     cached
                 } else {
                     val pm = context.packageManager
-                    files.map { file -> loadApkVisual(pm, file) }
+                    val cacheDir = context.cacheDir
+                    val cachedByFile = cached.associateBy { it.file }
+                    files.map { file -> cachedByFile[file] ?: loadApkVisual(pm, cacheDir, file) }
                 }
             }
         } else {
@@ -257,22 +263,35 @@ fun RecentApksSection(
     }
 }
 
-private fun loadApkVisual(pm: PackageManager, file: FoundPackageFile): RecentApkUiItem {
+private fun loadApkVisual(
+    pm: PackageManager,
+    cacheDir: File,
+    file: FoundPackageFile,
+): RecentApkUiItem {
     val fallbackLabel = file.name.substringBeforeLast('.')
-    if (file.extension != "apk") {
-        return RecentApkUiItem(file = file, label = fallbackLabel, icon = null)
+    if (file.extension == "apk") {
+        return readSingleApkVisual(pm, file, file.path, fallbackLabel)
     }
+    return readBundleVisual(pm, cacheDir, file, fallbackLabel)
+}
+
+private fun readSingleApkVisual(
+    pm: PackageManager,
+    file: FoundPackageFile,
+    apkPath: String,
+    fallbackLabel: String,
+): RecentApkUiItem {
     val pkgInfo = runCatching {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            pm.getPackageArchiveInfo(file.path, PackageManager.PackageInfoFlags.of(0L))
+            pm.getPackageArchiveInfo(apkPath, PackageManager.PackageInfoFlags.of(0L))
         } else {
-            @Suppress("DEPRECATION") pm.getPackageArchiveInfo(file.path, 0)
+            @Suppress("DEPRECATION") pm.getPackageArchiveInfo(apkPath, 0)
         }
     }.getOrNull()
 
     val appInfo = pkgInfo?.applicationInfo?.apply {
-        sourceDir = file.path
-        publicSourceDir = file.path
+        sourceDir = apkPath
+        publicSourceDir = apkPath
     }
     val label = appInfo?.let { runCatching { it.loadLabel(pm).toString() }.getOrNull() }
         ?.takeIf { it.isNotBlank() }
@@ -281,4 +300,51 @@ private fun loadApkVisual(pm: PackageManager, file: FoundPackageFile): RecentApk
         runCatching { it.loadIcon(pm).toBitmap(128, 128).asImageBitmap() }.getOrNull()
     }
     return RecentApkUiItem(file = file, label = label, icon = icon)
+}
+
+private fun readBundleVisual(
+    pm: PackageManager,
+    cacheDir: File,
+    file: FoundPackageFile,
+    fallbackLabel: String,
+): RecentApkUiItem {
+    return runCatching {
+        ZipFile(file.path).use { zip ->
+            val entries = zip.entries().asSequence().filterNot { it.isDirectory }.toList()
+
+            // Fast path: XAPK / APKM often ships a root icon.png directly in the archive.
+            val iconEntry = entries.firstOrNull {
+                val lower = it.name.substringAfterLast('/').lowercase(Locale.US)
+                lower == "icon.png" || lower == "icon.webp"
+            }
+            val fastIcon = iconEntry?.let { entry ->
+                runCatching {
+                    zip.getInputStream(entry).use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+                }.getOrNull()
+            }
+            if (fastIcon != null) {
+                return@use RecentApkUiItem(file = file, label = fallbackLabel, icon = fastIcon)
+            }
+
+            // Extract base.apk (or first non-split APK) to a temporary file and read via PackageManager.
+            val baseEntry = entries.firstOrNull {
+                it.name.substringAfterLast('/').equals("base.apk", ignoreCase = true)
+            } ?: entries.firstOrNull {
+                val lower = it.name.substringAfterLast('/').lowercase(Locale.US)
+                lower.endsWith(".apk") && !lower.startsWith("split_") && !lower.startsWith("config.")
+            } ?: return@use RecentApkUiItem(file = file, label = fallbackLabel, icon = null)
+
+            val tempApk = File(cacheDir, "recent_icon_${System.nanoTime()}.apk")
+            try {
+                zip.getInputStream(baseEntry).use { input ->
+                    tempApk.outputStream().use { output -> input.copyTo(output, bufferSize = 64 * 1024) }
+                }
+                readSingleApkVisual(pm, file, tempApk.absolutePath, fallbackLabel)
+            } finally {
+                runCatching { tempApk.delete() }
+            }
+        }
+    }.getOrElse {
+        RecentApkUiItem(file = file, label = fallbackLabel, icon = null)
+    }
 }
