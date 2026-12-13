@@ -1,0 +1,5 @@
+• Shizuku & Root install engine selector with custom install source (-i)
+• Quick Drop PIN receive & direct URL download with clipboard paste
+• APK extraction/backup & richer APK info on watch
+• Submit to APKMirror with uploader info
+• Redesigned Settings rows with leading icons

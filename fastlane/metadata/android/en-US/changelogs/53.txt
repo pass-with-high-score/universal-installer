@@ -1,0 +1,6 @@
+• Quick Drop: share APKs across devices with a 6-digit PIN & auto-expiring drops
+• Cloud Sync: 1-tap Email OTP sync for stats, settings & Pro slots
+• AppShield 650 MB scans, base.apk bundle scan, signature badges & Smart Error Doctor
+• APK Inspector, smart filters, debloat export & backup retention in Manage
+• Submit APKs to APKMirror directly from the app
+• New 3D AppShield Knight mascots across Home, Stats, Onboarding & redesigned Help screen
