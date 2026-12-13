@@ -1,20 +1,31 @@
 package app.pwhs.universalinstaller.presentation.manage
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.outlined.Android
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.rounded.SearchOff
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +46,7 @@ import app.pwhs.universalinstaller.presentation.manage.ManageUiState
 import app.pwhs.universalinstaller.presentation.manage.UninstallSortBy
 import app.pwhs.universalinstaller.presentation.manage.appFilterLabel
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun ManageScreenContent(
     uiState: ManageUiState,
@@ -75,21 +87,39 @@ internal fun ManageScreenContent(
         )
 
         if (!uiState.isSelectionMode) {
-            Row(
+            val entries = AppFilter.entries
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                AppFilter.entries.forEach { filter ->
+                entries.forEachIndexed { index, filter ->
                     val selected = filter in uiState.appFilter
-                    FilterChip(
-                        selected = selected,
-                        onClick = { onToggleAppFilter(filter) },
-                        label = { Text(stringResource(appFilterLabel(filter))) },
-                        colors = FilterChipDefaults.filterChipColors(),
-                    )
+                    val (checkedIcon, uncheckedIcon) = when (filter) {
+                        AppFilter.User -> Icons.Filled.Person to Icons.Outlined.Person
+                        AppFilter.System -> Icons.Filled.Android to Icons.Outlined.Android
+                        AppFilter.Disabled -> Icons.Filled.VisibilityOff to Icons.Outlined.VisibilityOff
+                        AppFilter.Blocked -> Icons.Filled.Block to Icons.Outlined.Block
+                    }
+                    ToggleButton(
+                        checked = selected,
+                        onCheckedChange = { onToggleAppFilter(filter) },
+                        shapes = when (index) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        },
+                    ) {
+                        Icon(
+                            imageVector = if (selected) checkedIcon else uncheckedIcon,
+                            contentDescription = null,
+                            modifier = Modifier.size(ToggleButtonDefaults.IconSize),
+                        )
+                        Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
+                        Text(stringResource(appFilterLabel(filter)))
+                    }
                 }
             }
 

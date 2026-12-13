@@ -15,10 +15,10 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarDefaults
+import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.NavigationRailItem
@@ -95,10 +95,10 @@ fun UpdaterBottomBar(
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
-    val itemColors = NavigationBarItemDefaults.colors(
+    val itemColors = ShortNavigationBarItemDefaults.colors(
         selectedIconColor = colors.onPrimaryContainer,
-        selectedTextColor = colors.primary,
-        indicatorColor = colors.primaryContainer,
+        selectedTextColorTopIconPosition = colors.primary,
+        selectedIndicatorColor = colors.primaryContainer,
         unselectedIconColor = colors.onSurfaceVariant,
         unselectedTextColor = colors.onSurfaceVariant,
     )
@@ -135,10 +135,14 @@ fun UpdaterBottomBar(
         }
     }
 
-    NavigationBar {
+    val isAmoled = colors.background == Color.Black && colors.surface == Color.Black
+
+    ShortNavigationBar(
+        containerColor = if (isAmoled) Color.Black else ShortNavigationBarDefaults.containerColor,
+    ) {
         destinations.forEach { destination ->
             val isSelected = destination == UpdaterBottomNavDestination.UPDATES
-            NavigationBarItem(
+            ShortNavigationBarItem(
                 selected = isSelected,
                 colors = itemColors,
                 onClick = {

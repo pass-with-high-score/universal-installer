@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -47,6 +48,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -110,15 +112,11 @@ internal fun FoundApksSheet(
     if (scanState is ScanState.Idle) return
     val context = LocalContext.current
     val activity = context as? android.app.Activity
-    val isProtected = scanState is ScanState.Scanning || scanState is ScanState.Ready
+    val isScanning = scanState is ScanState.Scanning
     val sheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true,
         confirmValueChange = { targetValue ->
-            if (targetValue == SheetValue.Hidden) {
-                !isProtected
-            } else {
-                true
-            }
+            if (targetValue == SheetValue.Hidden) !isScanning else true
         },
     )
 
@@ -130,6 +128,9 @@ internal fun FoundApksSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        properties = ModalBottomSheetDefaults.properties(
+            shouldDismissOnBackPress = !isScanning,
+        ),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
         // Intentionally no horizontal padding on the outer Column — each body applies its
@@ -275,7 +276,7 @@ private fun ResultsBody(
                 }
             },
             singleLine = true,
-            shape = RoundedCornerShape(16.dp),
+            shape = CircleShape,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,

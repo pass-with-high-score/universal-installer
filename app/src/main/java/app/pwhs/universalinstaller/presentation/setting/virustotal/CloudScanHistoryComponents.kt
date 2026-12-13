@@ -48,27 +48,18 @@ import app.pwhs.core.domain.model.ScanHistoryItem
 import app.pwhs.core.domain.model.SignatureStatus
 import app.pwhs.core.domain.model.Verdict
 import app.pwhs.universalinstaller.R
+import app.pwhs.universalinstaller.presentation.setting.components.SettingsSegmentedCard
 import app.pwhs.universalinstaller.ui.theme.LocalExtendedColors
 
 @Composable
 internal fun CloudScanHistorySettingCard(
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick),
-    ) {
+    SettingsSegmentedCard(onClick = onClick) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -76,14 +67,14 @@ internal fun CloudScanHistorySettingCard(
                 imageVector = Icons.Rounded.History,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier.size(24.dp),
             )
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = stringResource(R.string.cloud_scan_history_title),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
                     )
                     Spacer(Modifier.width(8.dp))
                     Surface(
@@ -110,6 +101,7 @@ internal fun CloudScanHistorySettingCard(
                 imageVector = Icons.Rounded.ChevronRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
             )
         }
     }

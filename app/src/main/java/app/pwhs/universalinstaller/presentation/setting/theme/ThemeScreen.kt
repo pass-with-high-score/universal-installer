@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,18 +34,22 @@ import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.SettingsBrightness
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -69,6 +74,7 @@ import app.pwhs.core.ui.theme.getPresetColorScheme
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.setting.SettingViewModel
 import app.pwhs.universalinstaller.presentation.setting.components.SettingsCardGroup
+import app.pwhs.universalinstaller.presentation.setting.components.SettingsSegmentedCard
 import app.pwhs.universalinstaller.presentation.setting.components.SettingsSwitchRow
 import org.koin.androidx.compose.koinViewModel
 
@@ -94,7 +100,7 @@ fun ThemeScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ThemeUi(
     modifier: Modifier = Modifier,
@@ -162,9 +168,15 @@ private fun ThemeUi(
                         title = stringResource(R.string.theme_mode_title),
                         items = listOf(
                             {
-                                Column(modifier = Modifier.padding(16.dp)) {
-                                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                                        ThemeMode.entries.forEachIndexed { index, mode ->
+                                SettingsSegmentedCard {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 4.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                                    ) {
+                                        val entries = ThemeMode.entries
+                                        entries.forEachIndexed { index, mode ->
                                             val labelRes = when (mode) {
                                                 ThemeMode.System -> R.string.theme_mode_system
                                                 ThemeMode.Light -> R.string.theme_mode_light
@@ -175,16 +187,24 @@ private fun ThemeUi(
                                                 ThemeMode.Light -> Icons.Rounded.LightMode
                                                 ThemeMode.Dark -> Icons.Rounded.DarkMode
                                             }
-                                            SegmentedButton(
-                                                selected = themeMode == mode,
-                                                onClick = { onThemeChanged(mode) },
-                                                shape = SegmentedButtonDefaults.itemShape(
-                                                    index = index,
-                                                    count = ThemeMode.entries.size,
+                                            ToggleButton(
+                                                checked = themeMode == mode,
+                                                onCheckedChange = { onThemeChanged(mode) },
+                                                colors = ToggleButtonDefaults.colors(
+                                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                                                 ),
+                                                shapes = when (index) {
+                                                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                                                    entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                                                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                                                },
                                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
-                                                icon = {},
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .semantics { role = Role.RadioButton },
                                             ) {
+                                                Icon(icon, contentDescription = null)
+                                                Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
                                                 Text(
                                                     text = stringResource(labelRes),
                                                     style = MaterialTheme.typography.labelLarge,
@@ -227,32 +247,32 @@ private fun ThemeUi(
                                 )
                             },
                             {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 16.dp)
-                                        .alpha(if (dynamicColor) 0.4f else 1f),
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.theme_preset_subtitle),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                    )
-                                    Spacer(modifier = Modifier.height(14.dp))
-                                    LazyRow(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        contentPadding = PaddingValues(horizontal = 16.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                SettingsSegmentedCard {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 4.dp)
+                                            .alpha(if (dynamicColor) 0.4f else 1f),
                                     ) {
-                                        items(AppThemePreset.entries) { preset ->
-                                            ThemeColorSwatch(
-                                                preset = preset,
-                                                isDark = effectiveDark,
-                                                selected = themePreset == preset && !dynamicColor,
-                                                enabled = !dynamicColor,
-                                                onClick = { onThemePresetChanged(preset) },
-                                            )
+                                        Text(
+                                            text = stringResource(R.string.theme_preset_subtitle),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        Spacer(modifier = Modifier.height(14.dp))
+                                        LazyRow(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        ) {
+                                            items(AppThemePreset.entries) { preset ->
+                                                ThemeColorSwatch(
+                                                    preset = preset,
+                                                    isDark = effectiveDark,
+                                                    selected = themePreset == preset && !dynamicColor,
+                                                    enabled = !dynamicColor,
+                                                    onClick = { onThemePresetChanged(preset) },
+                                                )
+                                            }
                                         }
                                     }
                                 }
