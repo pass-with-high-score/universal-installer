@@ -179,6 +179,9 @@ jobs:
       #
       # Only build tasks for modules that have actual version bumps in this release.
       - name: Build release APK & AAB
+        env:
+          APKMIRROR_API_USER: ${{ secrets.APKMIRROR_API_USER }}
+          APKMIRROR_API_PASS: ${{ secrets.APKMIRROR_API_PASS }}
         run: |
           GRADLE_TASKS=""
           if [ "$APP_CHANGED" = "true" ]; then
