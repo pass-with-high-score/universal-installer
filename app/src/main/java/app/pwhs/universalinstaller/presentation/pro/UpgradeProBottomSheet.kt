@@ -1,14 +1,26 @@
 package app.pwhs.universalinstaller.presentation.pro
 
 import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -39,25 +51,47 @@ import app.pwhs.universalinstaller.presentation.setting.backup.CloudSyncActivity
 private const val SUPPORT_COMMUNITY_URL = "https://t.me/blockads_android_chat"
 private const val GOOGLE_PLAY_SUBS_URL = "https://play.google.com/store/account/subscriptions"
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpgradeProBottomSheet(
     billingManager: BillingManager,
     onDismissRequest: () -> Unit,
     source: String = "unknown",
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
+    Dialog(
         onDismissRequest = onDismissRequest,
-        sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surface,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
     ) {
-        ProPaywallFlow(
-            billingManager = billingManager,
-            onDismissRequest = onDismissRequest,
-            source = source,
-        )
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                ProPaywallFlow(
+                    billingManager = billingManager,
+                    onDismissRequest = onDismissRequest,
+                    source = source,
+                )
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .statusBarsPadding()
+                        .padding(top = 12.dp, end = 16.dp),
+                ) {
+                    IconButton(onClick = onDismissRequest) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -69,7 +103,7 @@ internal fun ProPaywallFlow(
 ) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
-    val activity = context as? Activity
+    val activity = remember(context) { context.findActivity() }
 
     val proEntitlement by billingManager.proEntitlement.collectAsState()
     val yearlyPrice by billingManager.yearlyPrice.collectAsState()
@@ -210,6 +244,15 @@ internal fun ProPaywallFlow(
             },
         )
     }
+}
+
+private fun Context.findActivity(): Activity? {
+    var ctx: Context? = this
+    while (ctx is ContextWrapper) {
+        if (ctx is Activity) return ctx
+        ctx = ctx.baseContext
+    }
+    return null
 }
 
 private enum class SheetContentState {

@@ -1,45 +1,42 @@
 package app.pwhs.universalinstaller.presentation.pro.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoFixHigh
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Devices
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.WorkspacePremium
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -47,7 +44,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
@@ -55,6 +54,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.core.R
 import app.pwhs.core.billing.BillingManager
@@ -93,41 +93,62 @@ fun PaywallContent(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp)
-            .padding(bottom = 28.dp)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        // AppShield Knight Pro Mascot Header
-        Image(
-            painter = painterResource(app.pwhs.core.R.drawable.mascot_appshield_pro),
-            contentDescription = null,
-            modifier = Modifier.size(108.dp),
-        )
+    Column(modifier = modifier.fillMaxSize()) {
+        // Scrollable Upper 75%: Hero Glow + 5 Illustrated 3D Mascot Feature Cards
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .statusBarsPadding()
+                .padding(horizontal = 22.dp)
+                .padding(top = 16.dp, bottom = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+        // Soft radial hero glow behind mascot
+        Box(
+            modifier = Modifier
+                .size(132.dp)
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.28f),
+                            Color.Transparent,
+                        ),
+                    ),
+                    shape = CircleShape,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painter = painterResource(app.pwhs.core.R.drawable.mascot_appshield_pro),
+                contentDescription = null,
+                modifier = Modifier.size(104.dp),
+                contentScale = ContentScale.Fit,
+            )
+        }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
         Text(
             text = stringResource(R.string.pro_upgrade_sheet_title),
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.ExtraBold,
             color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
         )
 
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
             text = stringResource(R.string.pro_upgrade_sheet_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
 
         if (trialExpiresAtMillis != null) {
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             val remaining = app.pwhs.universalinstaller.presentation.setting.components.formatTrialRemaining(trialExpiresAtMillis)
             Surface(
                 shape = RoundedCornerShape(50),
@@ -138,56 +159,65 @@ fun PaywallContent(
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onTertiaryContainer,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-        // Benefits Card
-        Card(
+        // Illustrated 3D Mascot Feature List (frameless, rich visual hierarchy)
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PaywallMascotBenefitRow(
+                mascotRes = app.pwhs.core.R.drawable.mascot_appshield_safe,
+                title = stringResource(R.string.pro_big_benefit_shield_title),
+                desc = stringResource(R.string.pro_big_benefit_shield_desc),
+            )
+            PaywallMascotBenefitRow(
+                mascotRes = app.pwhs.core.R.drawable.mascot_quick_drop,
+                title = stringResource(R.string.pro_big_benefit_quick_drop_title),
+                desc = stringResource(R.string.pro_big_benefit_quick_drop_desc),
+            )
+            PaywallMascotBenefitRow(
+                mascotRes = app.pwhs.core.R.drawable.mascot_cloud_sync,
+                title = stringResource(R.string.pro_big_benefit_cloud_sync_title),
+                desc = stringResource(R.string.pro_big_benefit_cloud_sync_desc),
+            )
+            PaywallMascotBenefitRow(
+                mascotRes = app.pwhs.core.R.drawable.mascot_doctor,
+                title = stringResource(R.string.pro_big_benefit_doctor_radar_title),
+                desc = stringResource(R.string.pro_big_benefit_doctor_radar_desc),
+            )
+            PaywallMascotBenefitRow(
+                mascotRes = app.pwhs.core.R.drawable.mascot_stats_storage,
+                title = stringResource(R.string.pro_big_benefit_debloater_support_title),
+                desc = stringResource(R.string.pro_big_benefit_debloater_support_desc),
+            )
+        }
+        }
+
+        // Compact Pinned Bottom Dock (~25% height): 2 Side-by-Side Plans + CTA + 1-line Footer
+        Surface(
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 3.dp,
+            shadowElevation = 8.dp,
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp)
+                    .padding(top = 10.dp, bottom = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                PaywallBenefitRow(
-                    icon = Icons.Rounded.Shield,
-                    title = stringResource(R.string.pro_big_benefit_shield_title),
-                    desc = stringResource(R.string.pro_big_benefit_shield_desc),
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                    modifier = Modifier.padding(bottom = 10.dp),
                 )
-                PaywallBenefitRow(
-                    icon = Icons.Rounded.Bolt,
-                    title = stringResource(R.string.pro_big_benefit_quick_drop_title),
-                    desc = stringResource(R.string.pro_big_benefit_quick_drop_desc),
-                )
-                PaywallBenefitRow(
-                    icon = Icons.Rounded.Devices,
-                    title = stringResource(R.string.pro_big_benefit_cloud_sync_title),
-                    desc = stringResource(R.string.pro_big_benefit_cloud_sync_desc),
-                )
-                PaywallBenefitRow(
-                    icon = Icons.Rounded.AutoFixHigh,
-                    title = stringResource(R.string.pro_big_benefit_doctor_radar_title),
-                    desc = stringResource(R.string.pro_big_benefit_doctor_radar_desc),
-                )
-                PaywallBenefitRow(
-                    icon = Icons.Rounded.Favorite,
-                    title = stringResource(R.string.pro_big_benefit_debloater_support_title),
-                    desc = stringResource(R.string.pro_big_benefit_debloater_support_desc),
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
 
         if (!isBillingAvailable) {
             Surface(
@@ -203,35 +233,43 @@ fun PaywallContent(
                 )
             }
         } else {
-            // Plan Options (only show plans available in the user's region)
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+            // Side-by-Side Plan Cards (Duolingo / Flighty style)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (hasLifetime || !hasYearly) {
-                    PaywallPlanCard(
+                    SideBySidePlanCard(
                         title = stringResource(R.string.pro_plan_lifetime_title),
                         tag = stringResource(R.string.pro_plan_lifetime_tag),
                         price = lifetimePrice ?: stringResource(R.string.pro_plan_lifetime_default),
                         subtitle = stringResource(R.string.pro_plan_lifetime_desc_v2),
                         isSelected = selectedPlan == ProProductType.LIFETIME,
                         onClick = { onPlanSelected(ProProductType.LIFETIME) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
                     )
                 }
 
                 if (hasYearly || !hasLifetime) {
-                    PaywallPlanCard(
+                    SideBySidePlanCard(
                         title = stringResource(R.string.pro_plan_yearly_title),
                         tag = stringResource(R.string.pro_plan_yearly_tag),
                         price = yearlyPrice ?: stringResource(R.string.pro_plan_yearly_default),
                         subtitle = stringResource(R.string.pro_plan_yearly_desc_v2),
                         isSelected = selectedPlan == ProProductType.YEARLY,
                         onClick = { onPlanSelected(ProProductType.YEARLY) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             Button(
                 onClick = onPurchase,
@@ -260,44 +298,35 @@ fun PaywallContent(
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Restore Purchases Action
-            TextButton(
-                onClick = onRestore,
-                enabled = !isProcessing && !isRestoring,
-            ) {
-                if (isRestoring) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        strokeWidth = 2.dp,
-                    )
-                    Spacer(Modifier.width(8.dp))
-                } else {
-                    Icon(
-                        imageVector = Icons.Rounded.Restore,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                }
-                Text(
-                    text = stringResource(R.string.pro_restore_btn),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Terms of Service and Privacy Policy Links
+            // Single-line compact footer: Restore · Terms · Privacy
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (isRestoring) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(14.dp),
+                        strokeWidth = 2.dp,
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.pro_restore_btn),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .clickable(enabled = !isProcessing) { onRestore() }
+                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                    )
+                }
+                FooterDot()
                 Text(
                     text = stringResource(AppR.string.setting_terms_title),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier
@@ -305,15 +334,10 @@ fun PaywallContent(
                         .clickable { uriHandler.openUriSafely(context, TERMS_URL) }
                         .padding(horizontal = 6.dp, vertical = 4.dp),
                 )
-                Text(
-                    text = "•",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                    modifier = Modifier.padding(horizontal = 2.dp),
-                )
+                FooterDot()
                 Text(
                     text = stringResource(AppR.string.setting_privacy_title),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier
@@ -323,148 +347,162 @@ fun PaywallContent(
                 )
             }
         }
+            }
+        }
     }
 }
 
 @Composable
-private fun PaywallBenefitRow(
-    icon: ImageVector,
+private fun FooterDot() {
+    Text(
+        text = "•",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+        modifier = Modifier.padding(horizontal = 2.dp),
+    )
+}
+
+@Composable
+private fun PaywallMascotBenefitRow(
+    @DrawableRes mascotRes: Int,
     title: String,
     desc: String,
 ) {
-    Row(
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
     ) {
-        Box(
+        Row(
             modifier = Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
-            contentAlignment = Alignment.Center,
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = icon,
+            Image(
+                painter = painterResource(mascotRes),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(48.dp),
+                contentScale = ContentScale.Fit,
             )
-        }
-        Spacer(modifier = Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = desc,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = desc,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PaywallPlanCard(
+private fun SideBySidePlanCard(
     title: String,
     tag: String?,
     price: String,
     subtitle: String?,
     isSelected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val borderColor by animateColorAsState(
         if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
         label = "planBorderColor",
     )
     val bgColor by animateColorAsState(
-        if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+        if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.32f)
         else MaterialTheme.colorScheme.surfaceContainerLow,
         label = "planBgColor",
     )
 
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = bgColor),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = BorderStroke(if (isSelected) 2.dp else 1.dp, borderColor),
     ) {
-        Row(
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .fillMaxSize()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            // Radio indicator
-            Box(
-                modifier = Modifier
-                    .size(20.dp)
-                    .clip(CircleShape)
-                    .border(
-                        width = if (isSelected) 6.dp else 2.dp,
-                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                        shape = CircleShape,
-                    ),
-            )
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.Center,
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    if (tag != null) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
-                        ) {
-                            Text(
-                                text = tag,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            )
-                        }
+                if (tag != null) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+                    ) {
+                        Text(
+                            text = tag,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
                     }
+                } else {
+                    Spacer(Modifier.width(1.dp))
                 }
-                if (subtitle != null) {
-                    Spacer(modifier = Modifier.height(3.dp))
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                if (isSelected) {
+                    Icon(
+                        imageVector = Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            Text(
-                text = price,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.End,
-            )
+            Column {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = price,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (subtitle != null) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }
