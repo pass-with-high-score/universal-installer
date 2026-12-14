@@ -146,12 +146,13 @@ object VirusTotalKeyManager {
         if (userKey.isBlank()) {
             return VtResult(status = VtStatus.NO_API_KEY)
         }
-        return executeUploadAndPollWithSingleKey(userKey, service, file, onUploadProgress, onQueued, onPollProgress)
+        return executeUploadAndPollWithSingleKey(userKey, service, sha256, file, onUploadProgress, onQueued, onPollProgress)
     }
 
     private suspend fun executeUploadAndPollWithSingleKey(
         apiKey: String,
         service: VirusTotalService,
+        sha256: String,
         file: File,
         onUploadProgress: (Int) -> Unit,
         onQueued: (String) -> Unit,
@@ -167,7 +168,7 @@ object VirusTotalKeyManager {
             }
         }
         onQueued(analysisId)
-        return service.pollAnalysis(apiKey, analysisId) { status ->
+        return service.pollAnalysis(apiKey, analysisId, sha256) { status ->
             onPollProgress(status, analysisId)
         }
     }

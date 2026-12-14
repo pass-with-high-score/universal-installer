@@ -154,6 +154,7 @@ open class VirusTotalService(
     open suspend fun pollAnalysis(
         apiKey: String,
         analysisId: String,
+        sha256: String = "",
         onStatusChange: suspend (VtStatus) -> Unit = {},
     ): VtResult = withContext(Dispatchers.IO) {
         var attempt = 0
@@ -195,6 +196,19 @@ open class VirusTotalService(
             }
 
             if (result.status !in POLL_CONTINUE_STATES) return@withContext result
+
+            // VirusTotal v3 quirk: /analyses/{id} can stay "queued" even after /files/{sha256}
+            // already has the completed report. Check /files/{sha256} every 2nd poll to finish fast.
+            if (sha256.isNotBlank() && attempt >= 2 && attempt % 2 == 0) {
+                val fileCheck = runCatching { checkFile(apiKey, sha256) }.getOrNull()
+                if (fileCheck != null &&
+                    (fileCheck.status == VtStatus.CLEAN ||
+                        fileCheck.status == VtStatus.MALICIOUS ||
+                        fileCheck.status == VtStatus.SUSPICIOUS)
+                ) {
+                    return@withContext fileCheck.copy(analysisId = analysisId)
+                }
+            }
         }
         VtResult(
             status = VtStatus.ERROR,

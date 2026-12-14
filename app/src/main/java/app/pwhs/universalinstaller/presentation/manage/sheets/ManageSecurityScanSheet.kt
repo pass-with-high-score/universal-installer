@@ -143,9 +143,16 @@ fun ManageSecurityScanSheet(
 
                 Spacer(modifier = Modifier.width(14.dp))
 
+                val isVirusTotalResult = vtResult?.report == null && vtResult?.engineResults?.isNotEmpty() == true
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.security_detail_sheet_title),
+                        text = stringResource(
+                            if (isVirusTotalResult) {
+                                R.string.setting_scanner_virustotal_title
+                            } else {
+                                R.string.security_detail_sheet_title
+                            },
+                        ),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,

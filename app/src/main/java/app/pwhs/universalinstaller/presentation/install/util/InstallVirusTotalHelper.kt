@@ -110,10 +110,12 @@ object InstallVirusTotalHelper {
                         is VirusTotalScanner.ScanErrorException -> err.error
                         else -> null
                     }
-                    val surfaceable = scanError is ScanError.RateLimited ||
-                        scanError is ScanError.NoApiKey ||
-                        scanError is ScanError.InvalidApiKey
-                    sha256 to if (surfaceable) scanError?.toVtResult(sha256) else null
+                    val errorResult = scanError?.toVtResult(sha256)
+                        ?: VtResult(
+                            status = VtStatus.ERROR,
+                            errorMessage = err?.message.orEmpty(),
+                        )
+                    sha256 to errorResult
                 }
             }
         } catch (e: CancellationException) {
