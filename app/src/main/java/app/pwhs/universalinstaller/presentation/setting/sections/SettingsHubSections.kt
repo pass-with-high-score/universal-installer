@@ -175,7 +175,7 @@ internal fun LazyListScope.SettingsHubSections(
     }
 
     // ── 3. Security, Sync & Backup ───────────────────────────────
-    item(key = "hub_security_data") {
+    item(key = "hub_security") {
         val securityTitle = stringResource(R.string.setting_security_screen_title)
         val securitySub = stringResource(R.string.setting_security_entry_subtitle)
         val shieldTitle = stringResource(R.string.setting_advanced_security_title)
@@ -184,18 +184,6 @@ internal fun LazyListScope.SettingsHubSections(
         } else {
             stringResource(R.string.setting_advanced_security_desc_enabled)
         }
-        val syncTitle = stringResource(R.string.setting_sync_control_panel)
-        val syncSub = stringResource(R.string.sync_hero_subtitle)
-        val syncServerTitle = stringResource(R.string.sync_server_settings)
-        val syncServerSub = "${stringResource(R.string.sync_port)}: ${uiState.syncOptions.serverPort} • " +
-            if (uiState.syncOptions.requirePin) stringResource(R.string.sync_require_pin)
-            else stringResource(R.string.sync_require_pin_off)
-        val cloudSyncTitle = stringResource(R.string.cloud_vault_setting_title)
-        val cloudSyncSub = stringResource(R.string.cloud_vault_setting_subtitle)
-        val exportTitle = stringResource(R.string.setting_backup_export_title)
-        val exportSub = stringResource(R.string.setting_backup_export_subtitle)
-        val restoreTitle = stringResource(R.string.setting_backup_restore_title)
-        val restoreSub = stringResource(R.string.setting_backup_restore_subtitle)
 
         val rows = buildList<@Composable () -> Unit> {
             if (matchesQuery(q, listOf(securityTitle, securitySub, "security lock pin biometric fingerprint blacklist parental"))) {
@@ -227,6 +215,23 @@ internal fun LazyListScope.SettingsHubSections(
                     )
                 }
             }
+        }
+        SettingsCardGroup(
+            title = stringResource(R.string.setting_section_security),
+            items = rows,
+        )
+    }
+
+    // ── 3b. Sync & Share ─────────────────────────────────────────
+    item(key = "hub_sync_share") {
+        val syncTitle = stringResource(R.string.setting_sync_control_panel)
+        val syncSub = stringResource(R.string.sync_hero_subtitle)
+        val syncServerTitle = stringResource(R.string.sync_server_settings)
+        val syncServerSub = "${stringResource(R.string.sync_port)}: ${uiState.syncOptions.serverPort} • " +
+            if (uiState.syncOptions.requirePin) stringResource(R.string.sync_require_pin)
+            else stringResource(R.string.sync_require_pin_off)
+
+        val rows = buildList<@Composable () -> Unit> {
             if (matchesQuery(q, listOf(syncTitle, syncSub, "sync wifi share"))) {
                 add {
                     SettingsNavRow(
@@ -247,6 +252,37 @@ internal fun LazyListScope.SettingsHubSections(
                     )
                 }
             }
+            if (showApkMirrorHistory) {
+                val apkMirrorTitle = stringResource(app.pwhs.core.R.string.apkmirror_history_title)
+                val apkMirrorSub = stringResource(app.pwhs.core.R.string.apkmirror_history_subtitle)
+                if (matchesQuery(q, listOf(apkMirrorTitle, apkMirrorSub, "apkmirror upload history submissions"))) {
+                    add {
+                        SettingsNavRow(
+                            title = apkMirrorTitle,
+                            subtitle = apkMirrorSub,
+                            icon = Icons.Rounded.History,
+                            onClick = onApkMirrorHistoryClick,
+                        )
+                    }
+                }
+            }
+        }
+        SettingsCardGroup(
+            title = stringResource(R.string.setting_section_sync),
+            items = rows,
+        )
+    }
+
+    // ── 3c. Backup & Restore ─────────────────────────────────────
+    item(key = "hub_backup_restore") {
+        val cloudSyncTitle = stringResource(R.string.cloud_vault_setting_title)
+        val cloudSyncSub = stringResource(R.string.cloud_vault_setting_subtitle)
+        val exportTitle = stringResource(R.string.setting_backup_export_title)
+        val exportSub = stringResource(R.string.setting_backup_export_subtitle)
+        val restoreTitle = stringResource(R.string.setting_backup_restore_title)
+        val restoreSub = stringResource(R.string.setting_backup_restore_subtitle)
+
+        val rows = buildList<@Composable () -> Unit> {
             if (matchesQuery(q, listOf(cloudSyncTitle, cloudSyncSub, "cloud vault backup sync e2ee tv pair"))) {
                 add {
                     SettingsNavRow(
@@ -277,23 +313,9 @@ internal fun LazyListScope.SettingsHubSections(
                     )
                 }
             }
-            if (showApkMirrorHistory) {
-                val apkMirrorTitle = stringResource(app.pwhs.core.R.string.apkmirror_history_title)
-                val apkMirrorSub = stringResource(app.pwhs.core.R.string.apkmirror_history_subtitle)
-                if (matchesQuery(q, listOf(apkMirrorTitle, apkMirrorSub, "apkmirror upload history submissions"))) {
-                    add {
-                        SettingsNavRow(
-                            title = apkMirrorTitle,
-                            subtitle = apkMirrorSub,
-                            icon = Icons.Rounded.History,
-                            onClick = onApkMirrorHistoryClick,
-                        )
-                    }
-                }
-            }
         }
         SettingsCardGroup(
-            title = stringResource(R.string.setting_section_security),
+            title = stringResource(R.string.setting_section_backup),
             items = rows,
         )
     }

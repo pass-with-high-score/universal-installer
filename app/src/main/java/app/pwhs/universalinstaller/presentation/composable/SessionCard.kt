@@ -1,11 +1,15 @@
 package app.pwhs.universalinstaller.presentation.composable
 
+import android.content.ClipData
+import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,41 +18,60 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SupportAgent
 import androidx.compose.material.icons.rounded.Terminal
-import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import app.pwhs.core.data.local.dataStore
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
 import android.graphics.BitmapFactory
 import app.pwhs.universalinstaller.domain.model.SessionData
 import app.pwhs.universalinstaller.domain.model.SessionProgress
+import app.pwhs.universalinstaller.presentation.install.DialogTarget
+import app.pwhs.universalinstaller.presentation.install.dialog.InstallSupportBottomSheet
+import kotlinx.coroutines.launch
 import java.io.File
 
 @Composable
@@ -65,6 +88,19 @@ fun SessionCard(
     onFallbackInstall: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    val copiedToast = stringResource(R.string.dialog_failed_copied)
+    var showSupportSheet by remember { mutableStateOf(false) }
+    val prefs by context.dataStore.data.collectAsState(initial = null)
+    val isUsingSystemInstaller = prefs?.let {
+        it[app.pwhs.universalinstaller.presentation.setting.PreferencesKeys.USE_SHIZUKU] != true &&
+            it[app.pwhs.universalinstaller.presentation.setting.PreferencesKeys.USE_ROOT] != true &&
+            it[app.pwhs.universalinstaller.presentation.setting.PreferencesKeys.USE_DHIZUKU] != true &&
+            it[app.pwhs.universalinstaller.presentation.setting.PreferencesKeys.USE_CUSTOM_AUTHORIZER] != true &&
+            it[app.pwhs.universalinstaller.presentation.setting.PreferencesKeys.USE_MICROG] != true
+    } ?: true
+    val effectiveFallbackInstall = onFallbackInstall?.takeIf { !isUsingSystemInstaller }
     val errorText = sessionData.error.resolve(context)
     val hasError = errorText.isNotEmpty()
     val progress = sessionProgress?.let {
@@ -84,21 +120,37 @@ fun SessionCard(
 
     val containerColor by animateColorAsState(
         targetValue = when {
-            hasError -> MaterialTheme.colorScheme.errorContainer
-            isComplete -> MaterialTheme.colorScheme.tertiaryContainer
+            isComplete -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f)
             else -> MaterialTheme.colorScheme.surfaceContainerLow
         },
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "cardColor"
     )
 
-    ElevatedCard(
+    val borderColor by animateColorAsState(
+        targetValue = when {
+            hasError -> MaterialTheme.colorScheme.error.copy(alpha = 0.4f)
+            isComplete -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)
+            else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+        },
+        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        label = "cardBorderColor"
+    )
+
+    Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.elevatedCardColors(containerColor = containerColor),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = BorderStroke(1.dp, borderColor),
         shape = MaterialTheme.shapes.large,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(
+                start = 16.dp,
+                end = 16.dp,
+                top = 16.dp,
+                bottom = if (hasError) 8.dp else 16.dp,
+            )
         ) {
             // Header row: icon + name + action button (non-error)
             Row(
@@ -153,23 +205,58 @@ fun SessionCard(
                 }
             }
 
-            // Error section — full width below header
+            // Error section — highlighted box + actions + Need help?
             if (hasError) {
                 val parts = errorText.split("\n", limit = 2)
                 Spacer(Modifier.height(12.dp))
-                Text(
-                    text = parts[0],
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.error,
-                )
-                if (parts.size > 1) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = parts[1],
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.3f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 40.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(
+                                text = parts[0],
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            if (parts.size > 1 && parts[1].isNotBlank()) {
+                                Text(
+                                    text = parts[1],
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    val clip = ClipData.newPlainText("install-error", errorText)
+                                    clipboard.setClipEntry(ClipEntry(clip))
+                                    Toast.makeText(context, copiedToast, Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(2.dp)
+                                .size(34.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.ContentCopy,
+                                contentDescription = stringResource(R.string.dialog_failed_copy_error),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
                 }
                 if (onOpenShizuku != null && app.pwhs.universalinstaller.presentation.install.InstallErrorHelper.shouldSuggestShizuku(errorText)) {
                     Spacer(Modifier.height(10.dp))
@@ -191,14 +278,17 @@ fun SessionCard(
                         )
                     }
                 }
-                if (onFallbackInstall != null) {
+                if (effectiveFallbackInstall != null) {
                     Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = onFallbackInstall,
+                    FilledTonalButton(
+                        onClick = effectiveFallbackInstall,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                     ) {
-                        Text(stringResource(R.string.dialog_failed_fallback_install, "Install via System Installer"))
+                        Text(
+                            text = stringResource(R.string.dialog_failed_fallback_install, "Install via System Installer"),
+                            fontWeight = FontWeight.SemiBold,
+                        )
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -211,11 +301,11 @@ fun SessionCard(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                         ),
                         border = BorderStroke(
                             width = 1.dp,
-                            color = MaterialTheme.colorScheme.error.copy(alpha = 0.35f),
+                            color = MaterialTheme.colorScheme.outlineVariant,
                         ),
                     ) {
                         Icon(
@@ -251,6 +341,23 @@ fun SessionCard(
                         )
                     }
                 }
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    TextButton(onClick = { showSupportSheet = true }) {
+                        Icon(
+                            imageVector = Icons.Rounded.SupportAgent,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.dialog_failed_get_support),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
             }
 
             // Progress bar
@@ -277,6 +384,24 @@ fun SessionCard(
                 )
             }
         }
+    }
+
+    if (showSupportSheet) {
+        InstallSupportBottomSheet(
+            target = DialogTarget(
+                sessionId = sessionData.id,
+                appName = sessionData.appName.ifBlank { sessionData.name },
+                packageName = sessionData.packageName,
+                iconPath = sessionData.iconPath,
+                apkUri = sessionData.originalUri ?: sessionData.uris.firstOrNull(),
+            ),
+            errorMessage = errorText,
+            onDismiss = { showSupportSheet = false },
+            onRetryInstall = {
+                showSupportSheet = false
+                onRetry()
+            },
+        )
     }
 }
 

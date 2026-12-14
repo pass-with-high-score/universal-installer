@@ -203,7 +203,16 @@ class InstallViewModel(
     fun dialogStartLoading() = dialogDelegate.startLoading()
     fun dialogShowPrepare() = dialogDelegate.showPrepare()
     fun dialogShowMenu(initialTab: Int = 0) = dialogDelegate.showMenu(initialTab)
-    fun dialogBackToPrepare() = dialogDelegate.backToPrepare()
+    fun dialogBackToPrepare() {
+        val target = dialogDelegate.dialogTarget.value
+        if (target != null) {
+            viewModelScope.launch { controllers.activeController().cancel(target.sessionId, appScope) }
+            sessionDataRepository.removeSessionData(target.sessionId)
+            dialogDelegate.clearTarget()
+            parseDelegate.restoreLastParsedIfEmpty()
+        }
+        dialogDelegate.backToPrepare()
+    }
     fun dialogStartInstalling() = dialogDelegate.startInstalling()
     fun dialogInstallSuccess() = dialogDelegate.installSuccess()
     fun dialogInstallFailed(error: String) = dialogDelegate.installFailed(error)

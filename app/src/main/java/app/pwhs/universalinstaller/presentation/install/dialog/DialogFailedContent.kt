@@ -4,7 +4,9 @@ import android.content.ClipData
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,9 +17,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Refresh
@@ -27,9 +31,13 @@ import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,6 +51,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -76,29 +86,83 @@ fun DialogFailedContent(
     val copiedToast = stringResource(R.string.dialog_failed_copied)
     var showSupportSheet by remember { mutableStateOf(false) }
 
+    val secondaryAction = when {
+        uiStyle == InstallUiStyle.Dialog && onOpenAdvanced != null ->
+            Triple(Icons.Rounded.Settings, stringResource(R.string.action_open_advanced_settings), onOpenAdvanced)
+        uiStyle == InstallUiStyle.Sheet && onOpenDetails != null ->
+            Triple(Icons.Rounded.Info, stringResource(R.string.dialog_menu_details), onOpenDetails)
+        else -> null
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(24.dp),
+            .padding(horizontal = 20.dp, vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(
-            imageVector = Icons.Rounded.ErrorOutline,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(56.dp),
-        )
+        // Top Header: Centered Error Mascot + Top-Right Icon Actions (Change Engine & Advanced Settings)
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Image(
+                painter = painterResource(app.pwhs.core.R.drawable.mascot_install_failed),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .size(96.dp)
+                    .align(Alignment.Center),
+            )
 
-        Spacer(modifier = Modifier.height(16.dp))
+            if (onChangeEngine != null || secondaryAction != null) {
+                Row(
+                    modifier = Modifier.align(Alignment.TopEnd),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (onChangeEngine != null) {
+                        FilledTonalIconButton(
+                            onClick = onChangeEngine,
+                            modifier = Modifier.size(36.dp),
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Tune,
+                                contentDescription = stringResource(R.string.action_change_installer_engine),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                    if (secondaryAction != null) {
+                        FilledTonalIconButton(
+                            onClick = secondaryAction.third,
+                            modifier = Modifier.size(36.dp),
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = secondaryAction.first,
+                                contentDescription = secondaryAction.second,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         Text(
             text = stringResource(R.string.dialog_failed_title),
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
             textAlign = TextAlign.Center,
         )
 
         if (target != null && target.appName.isNotBlank()) {
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = target.appName,
                 style = MaterialTheme.typography.bodyMedium,
@@ -108,101 +172,68 @@ fun DialogFailedContent(
             )
         }
 
+        // Highlighted Error Message Box with inline Copy action
         if (errorMessage.isNotBlank()) {
-            Spacer(modifier = Modifier.height(16.dp))
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 200.dp)
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                Text(
-                    text = errorMessage,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Spacer(modifier = Modifier.height(14.dp))
+            val lines = remember(errorMessage) { errorMessage.trim().lines() }
+            val headline = lines.firstOrNull().orEmpty()
+            val detail = lines.drop(1).joinToString("\n").trim()
 
-            Spacer(modifier = Modifier.height(8.dp))
-            TextButton(
-                onClick = {
-                    scope.launch {
-                        val clip = ClipData.newPlainText("install-error", errorMessage)
-                        clipboard.setClipEntry(ClipEntry(clip))
-                        Toast.makeText(context, copiedToast, Toast.LENGTH_SHORT).show()
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 180.dp)
+                            .verticalScroll(rememberScrollState())
+                            .padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 42.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            text = headline,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                        if (detail.isNotBlank()) {
+                            Text(
+                                text = detail,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f),
+                            )
+                        }
                     }
-                },
-            ) {
-                Text(stringResource(R.string.dialog_failed_copy_error))
+
+                    IconButton(
+                        onClick = {
+                            scope.launch {
+                                val clip = ClipData.newPlainText("install-error", errorMessage)
+                                clipboard.setClipEntry(ClipEntry(clip))
+                                Toast.makeText(context, copiedToast, Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(4.dp)
+                            .size(34.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.ContentCopy,
+                            contentDescription = stringResource(R.string.dialog_failed_copy_error),
+                            tint = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.75f),
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Action: Change installer engine via bottomsheet
-        if (onChangeEngine != null) {
-            FilledTonalButton(
-                onClick = onChangeEngine,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Tune,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.action_change_installer_engine),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-
-        // Action: Advanced Settings (for Dialog) or App Details (for Sheet)
-        if (uiStyle == InstallUiStyle.Dialog && onOpenAdvanced != null) {
-            OutlinedButton(
-                onClick = onOpenAdvanced,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Settings,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.action_open_advanced_settings),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-        } else if (uiStyle == InstallUiStyle.Sheet && onOpenDetails != null) {
-            OutlinedButton(
-                onClick = onOpenDetails,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Info,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.dialog_menu_details),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-        }
+        Spacer(modifier = Modifier.height(16.dp))
 
         if (InstallErrorHelper.shouldSuggestShizuku(errorMessage)) {
             FilledTonalButton(
@@ -228,50 +259,36 @@ fun DialogFailedContent(
         }
 
         if (onFallbackInstall != null) {
-            Button(
+            FilledTonalButton(
                 onClick = onFallbackInstall,
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
             ) {
-                Text(stringResource(R.string.dialog_failed_fallback_install, "Install via System Installer"))
+                Text(
+                    text = stringResource(R.string.dialog_failed_fallback_install, "Install via System Installer"),
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
         }
-
-        // Action: Get Support
-        OutlinedButton(
-            onClick = { showSupportSheet = true },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.SupportAgent,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.dialog_failed_get_support),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-        Spacer(modifier = Modifier.height(8.dp))
 
         if (onRetry != null) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 OutlinedButton(
                     onClick = onClose,
                     modifier = Modifier.weight(1f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Text(stringResource(R.string.dialog_failed_close))
                 }
                 Button(
                     onClick = onRetry,
                     modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
@@ -286,9 +303,25 @@ fun DialogFailedContent(
             Button(
                 onClick = onClose,
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
             ) {
                 Text(stringResource(R.string.dialog_failed_close))
             }
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        TextButton(onClick = { showSupportSheet = true }) {
+            Icon(
+                imageVector = Icons.Rounded.SupportAgent,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = stringResource(R.string.dialog_failed_get_support),
+                style = MaterialTheme.typography.labelMedium,
+            )
         }
     }
 
