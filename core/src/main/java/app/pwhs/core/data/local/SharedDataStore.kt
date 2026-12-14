@@ -116,6 +116,10 @@ object SharedPrefsKeys {
     val PRO_BOUND_OWNER_EMAIL = stringPreferencesKey("pro_bound_owner_email")
     /** Whether the backend requires an active Cloud Sync Pro slot for this device's Play purchase (blocks guest Play Pro fallback). */
     val PRO_SLOT_REQUIRED = booleanPreferencesKey("pro_slot_required")
+    /** Next epoch ms timestamp when the "Link email to protect Pro" reminder may be shown. */
+    val PRO_LINK_EMAIL_NEXT_PROMPT_AT = longPreferencesKey("pro_link_email_next_prompt_at")
+    /** Number of times the user dismissed the "Link email" reminder (powers 2d -> 4d -> 8d... backoff). */
+    val PRO_LINK_EMAIL_DISMISS_COUNT = intPreferencesKey("pro_link_email_dismiss_count")
     /** Server-issued 32-byte hex key used for 1-tap AES-256-GCM encryption/decryption. */
     val SYNC_KEY = stringPreferencesKey("sync_key")
     /** Epoch ms timestamp of the last privacy-preserving Play Store certificate contribution batch. */

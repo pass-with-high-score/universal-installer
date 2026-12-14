@@ -329,4 +329,8 @@
     <string name="cloud_sync_device_connected_toast">Đã kết nối thiết bị: %1$s</string>
     <string name="pro_manage_cloud_sync_btn">Quản lý Cloud Sync &amp; Thiết bị</string>
     <string name="cloud_sync_err_pro_required">Tính năng này yêu cầu tài khoản Pro đang hoạt động.</string>
+    <string name="pro_link_email_reminder_title">Liên kết email để bảo vệ gói Pro</string>
+    <string name="pro_link_email_reminder_desc">Đăng nhập email trong Đồng bộ đám mây để sao lưu cài đặt và dùng Universal Installer Pro trên tối đa 5 thiết bị (Điện thoại, TV, Wear OS).</string>
+    <string name="pro_link_email_reminder_action">Liên kết email</string>
+    <string name="pro_link_email_reminder_later">Để sau</string>
 </resources>

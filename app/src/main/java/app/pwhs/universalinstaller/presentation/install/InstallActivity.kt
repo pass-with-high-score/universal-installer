@@ -141,6 +141,17 @@ class InstallActivity : BaseActivity() {
                 )
             }
             var unlockedMilestone by remember { mutableStateOf<MilestoneId?>(null) }
+            var showProLinkEmailReminder by remember { mutableStateOf(false) }
+
+            LaunchedEffect(Unit) {
+                if (app.pwhs.universalinstaller.BuildConfig.FLAVOR != "play") return@LaunchedEffect
+                delay(1_200L)
+                if (celebrationTier == null && !showAntiSplitPrompt &&
+                    app.pwhs.universalinstaller.presentation.pro.components.ProLinkEmailReminderHelper.shouldShow(this@InstallActivity)
+                ) {
+                    showProLinkEmailReminder = true
+                }
+            }
 
             LaunchedEffect(isStoreUser) {
                 if (!isStoreUser) return@LaunchedEffect
@@ -257,6 +268,28 @@ class InstallActivity : BaseActivity() {
                 AntiSplitPromptDialog(
                     onDismiss = { showAntiSplitPrompt = false },
                     onDownload = { AntiSplitBridge.openDownloadPage(this@InstallActivity) },
+                )
+            }
+            if (showProLinkEmailReminder) {
+                app.pwhs.universalinstaller.presentation.pro.components.ProLinkEmailReminderDialog(
+                    onLinkEmail = {
+                        showProLinkEmailReminder = false
+                        lifecycleScope.launch {
+                            app.pwhs.universalinstaller.presentation.pro.components.ProLinkEmailReminderHelper.recordDismissed(this@InstallActivity)
+                        }
+                        startActivity(
+                            Intent(
+                                this@InstallActivity,
+                                app.pwhs.universalinstaller.presentation.setting.backup.CloudSyncActivity::class.java,
+                            ),
+                        )
+                    },
+                    onDismiss = {
+                        showProLinkEmailReminder = false
+                        lifecycleScope.launch {
+                            app.pwhs.universalinstaller.presentation.pro.components.ProLinkEmailReminderHelper.recordDismissed(this@InstallActivity)
+                        }
+                    },
                 )
             }
         }
