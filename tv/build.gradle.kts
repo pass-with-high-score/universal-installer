@@ -60,8 +60,8 @@ android {
         applicationId = "app.pwhs.universalinstaller"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 2042
-        versionName = "2.2.3"
+        versionCode = 2043
+        versionName = "2.2.4"
 
         buildConfigField("String", "APKMIRROR_API_USER", "\"${secretProp("APKMIRROR_API_USER")}\"")
         buildConfigField("String", "APKMIRROR_API_PASS", "\"${secretProp("APKMIRROR_API_PASS")}\"")

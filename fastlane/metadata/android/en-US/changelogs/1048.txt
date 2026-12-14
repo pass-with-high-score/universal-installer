@@ -1,0 +1,1 @@
+- Improved Quick Drop PIN interface and multi-language support on Wear OS

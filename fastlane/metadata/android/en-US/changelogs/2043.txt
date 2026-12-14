@@ -1,0 +1,2 @@
+- Streamlined background update checks by removing unused Community Update Radar code
+- Improved Quick Drop and Cloud Sync pairing interface on Android TV

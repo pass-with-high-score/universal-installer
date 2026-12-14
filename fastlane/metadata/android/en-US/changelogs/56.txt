@@ -1,0 +1,3 @@
+- Streamlined App Updates by removing the unused Community Update Radar card
+- Hid the Stats tab by default on the open-source build (can still be re-enabled in Settings → Manage visible tabs)
+- Removed leftover Pro badges on builds without Google Play Billing
