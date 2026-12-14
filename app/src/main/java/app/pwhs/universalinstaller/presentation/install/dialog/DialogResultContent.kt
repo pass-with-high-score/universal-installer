@@ -47,13 +47,15 @@ fun DialogResultContent(
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // ── Icon ──
-        Icon(
-            imageVector = if (isSuccess) Icons.Rounded.CheckCircle else Icons.Rounded.Error,
+        // ── Mascot ──
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(
+                if (isSuccess) app.pwhs.core.R.drawable.mascot_success
+                else app.pwhs.core.R.drawable.mascot_install_failed
+            ),
             contentDescription = null,
-            modifier = Modifier.size(56.dp),
-            tint = if (isSuccess) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.error,
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+            modifier = Modifier.size(96.dp),
         )
 
         Spacer(modifier = Modifier.height(16.dp))

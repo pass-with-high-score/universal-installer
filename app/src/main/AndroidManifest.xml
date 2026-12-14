@@ -422,7 +422,21 @@
             android:name=".presentation.install.controller.MicroGInstallActivity"
             android:excludeFromRecents="true"
             android:exported="false"
+            android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Isolate Ackpine's install confirmation activities from the main app task so confirming
+             an external DialogInstallActivity install never pulls InstallActivity from background. -->
+        <activity
+            android:name="ru.solrudev.ackpine.impl.installer.activity.SessionBasedInstallConfirmationActivity"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            tools:node="merge" />
+        <activity
+            android:name="ru.solrudev.ackpine.impl.installer.activity.IntentBasedInstallActivity"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            tools:node="merge" />
         <activity
             android:name=".presentation.setting.autoapprove.AutoApproveActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
