@@ -172,4 +172,14 @@
     <string name="apkmirror_upload_timeout_likely_received">전송은 완료되었지만 APKMirror 응답이 예상보다 오래 걸리고 있습니다. 업로드가 접수되었을 가능성이 높으니 다시 전송하지 마세요.</string>
     <string name="apkmirror_err_not_uploadable">APKMirror에서 이 파일들의 업로드 가능 상태를 반환하지 않았습니다.</string>
     <string name="apkmirror_err_upload_failed">업로드 실패</string>
+    <string name="apkmirror_already_submitted">이 APK는 이미 APKMirror에 제출되었습니다. 검수 대기 중이니 다시 제출하지 마세요.</string>
+    <string name="apkmirror_history_title">APKMirror 제출 기록</string>
+    <string name="apkmirror_history_subtitle">업로드의 검수 및 게시 상태 확인</string>
+    <string name="apkmirror_history_refresh">상태 새로고침</string>
+    <string name="apkmirror_history_empty">아직 APKMirror 제출 기록이 없습니다</string>
+    <string name="apkmirror_history_view_on_site">APKMirror에서 보기</string>
+    <string name="apkmirror_status_published">게시됨</string>
+    <string name="apkmirror_status_pending">검수 대기 중</string>
+    <string name="apkmirror_status_likely_received">접수됨으로 추정</string>
+    <string name="apkmirror_status_rejected">거부됨</string>
 </resources>

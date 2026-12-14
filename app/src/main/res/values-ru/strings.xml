@@ -271,4 +271,8 @@
     <string name="sig_cert_issuer">Издатель</string>
     <string name="sig_cert_algorithm">Алгоритм</string>
     <string name="sig_cert_validity">Действителен</string>
+    <string name="pro_link_email_reminder_title">Привяжите e-mail для защиты Pro</string>
+    <string name="pro_link_email_reminder_desc">Войдите по e-mail в Cloud Sync, чтобы сохранять резервные копии настроек и использовать Universal Installer Pro на 5 устройствах (телефон, ТВ, Wear OS).</string>
+    <string name="pro_link_email_reminder_action">Привязать e-mail</string>
+    <string name="pro_link_email_reminder_later">Позже</string>
 </resources>

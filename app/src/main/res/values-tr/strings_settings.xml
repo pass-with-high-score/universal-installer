@@ -388,6 +388,7 @@
     <string name="quota_badge_remaining">Ücretsiz AppShield: Bugün %1$d/%2$d kaldı</string>
     <string name="quota_badge_exhausted">Bugün %1$d/%2$d ücretsiz AppShield taraması kullanıldı</string>
     <string name="quota_unlock_sheet_title">AppShield Tarama Kotası</string>
+    <string name="quota_unlock_use_appshield_btn">Bunun yerine AppShield kullan</string>
     <string name="quota_unlock_vt_key_title">Kişisel VirusTotal API Anahtarı</string>
     <string name="quota_unlock_vt_key_desc">Sınırsız yedek taramalar için virustotal.com adresinden ücretsiz bir API anahtarı (64 onaltılık karakter) girin.</string>
     <string name="quota_unlock_key_label">API Anahtarı (64 karakter)</string>

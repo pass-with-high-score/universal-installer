@@ -174,4 +174,14 @@
     <string name="apkmirror_upload_timeout_likely_received">ارسال فایل پایان یافت، اما پاسخ APKMirror بیش از حد معمول طول کشید. احتمالاً فایل دریافت شده است — لطفاً دوباره ارسال نکنید.</string>
     <string name="apkmirror_err_not_uploadable">APKMirror وضعیت قابل بارگذاری برای این فایل‌ها برنگرداند.</string>
     <string name="apkmirror_err_upload_failed">بارگذاری ناموفق بود</string>
+    <string name="apkmirror_already_submitted">شما قبلاً این APK را به APKMirror ارسال کرده‌اید. در انتظار بررسی است — لطفاً دوباره ارسال نکنید.</string>
+    <string name="apkmirror_history_title">ارسال‌های APKMirror</string>
+    <string name="apkmirror_history_subtitle">پیگیری وضعیت بررسی و انتشار آپلودهای شما</string>
+    <string name="apkmirror_history_refresh">به‌روزرسانی وضعیت</string>
+    <string name="apkmirror_history_empty">هنوز ارسالی به APKMirror ثبت نشده است</string>
+    <string name="apkmirror_history_view_on_site">مشاهده در APKMirror</string>
+    <string name="apkmirror_status_published">منتشر شد</string>
+    <string name="apkmirror_status_pending">در انتظار بررسی</string>
+    <string name="apkmirror_status_likely_received">احتمالاً دریافت شده</string>
+    <string name="apkmirror_status_rejected">پذیرفته نشد</string>
 </resources>

@@ -270,4 +270,8 @@
     <string name="sig_cert_issuer">簽發者</string>
     <string name="sig_cert_algorithm">演算法</string>
     <string name="sig_cert_validity">有效期限</string>
+    <string name="pro_link_email_reminder_title">綁定電子郵件以保護 Pro 權益</string>
+    <string name="pro_link_email_reminder_desc">在雲端同步中使用電子郵件登入即可備份設定，並在最多 5 台裝置（手機、電視、Wear OS）上使用 Universal Installer Pro。</string>
+    <string name="pro_link_email_reminder_action">綁定電子郵件</string>
+    <string name="pro_link_email_reminder_later">稍後</string>
 </resources>

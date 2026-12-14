@@ -388,6 +388,7 @@
     <string name="quota_badge_remaining">無料 AppShield: 本日残り %1$d/%2$d 回</string>
     <string name="quota_badge_exhausted">本日の無料 AppShield スキャン %1$d/%2$d 回使用済み</string>
     <string name="quota_unlock_sheet_title">AppShield スキャン利用枠</string>
+    <string name="quota_unlock_use_appshield_btn">代わりに AppShield を使用</string>
     <string name="quota_unlock_vt_key_title">個人用 VirusTotal API キー</string>
     <string name="quota_unlock_vt_key_desc">virustotal.com の無料 API キー（64桁の16進数）を入力すると、バックアップスキャンが無制限になります。</string>
     <string name="quota_unlock_key_label">API キー (64文字)</string>

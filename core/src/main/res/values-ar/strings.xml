@@ -172,4 +172,14 @@
     <string name="apkmirror_upload_timeout_likely_received">اكتمل إرسال الملف، لكن استغرق APKMirror وقتاً أطول من المتوقع للرد. من المحتمل أن يكون قد تم استلامه — يُرجى عدم إعادة الإرسال.</string>
     <string name="apkmirror_err_not_uploadable">لم يُرجِع APKMirror حالة قابلة للرفع لهذه الملفات.</string>
     <string name="apkmirror_err_upload_failed">فشل الرفع</string>
+    <string name="apkmirror_already_submitted">لقد أرسلت ملف APK هذا بالفعل إلى APKMirror. إنه بانتظار المراجعة — يرجى عدم إرساله مرة أخرى.</string>
+    <string name="apkmirror_history_title">سجل إرسال APKMirror</string>
+    <string name="apkmirror_history_subtitle">تتبع حالة المراجعة والنشر لملفاتك المرسلة</string>
+    <string name="apkmirror_history_refresh">تحديث الحالة</string>
+    <string name="apkmirror_history_empty">لا توجد إرسالات إلى APKMirror بعد</string>
+    <string name="apkmirror_history_view_on_site">عرض على APKMirror</string>
+    <string name="apkmirror_status_published">تم النشر</string>
+    <string name="apkmirror_status_pending">بانتظار المراجعة</string>
+    <string name="apkmirror_status_likely_received">من المرجح أنه تم الاستلام</string>
+    <string name="apkmirror_status_rejected">غير مقبول</string>
 </resources>

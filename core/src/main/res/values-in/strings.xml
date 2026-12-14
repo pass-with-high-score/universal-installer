@@ -172,4 +172,14 @@
     <string name="apkmirror_upload_timeout_likely_received">Pengiriman selesai, tetapi APKMirror memerlukan waktu lebih lama untuk merespons. Unggahan Anda kemungkinan sudah diterima — mohon jangan kirim ulang.</string>
     <string name="apkmirror_err_not_uploadable">APKMirror tidak mengembalikan status dapat diunggah untuk file ini.</string>
     <string name="apkmirror_err_upload_failed">Unggahan gagal</string>
+    <string name="apkmirror_already_submitted">Anda sudah mengirimkan APK ini ke APKMirror. Sedang menunggu moderasi — mohon jangan kirim ulang.</string>
+    <string name="apkmirror_history_title">Kiriman APKMirror</string>
+    <string name="apkmirror_history_subtitle">Pantau status moderasi &amp; publikasi unggahan Anda</string>
+    <string name="apkmirror_history_refresh">Perbarui status</string>
+    <string name="apkmirror_history_empty">Belum ada kiriman APKMirror</string>
+    <string name="apkmirror_history_view_on_site">Lihat di APKMirror</string>
+    <string name="apkmirror_status_published">Diterbitkan</string>
+    <string name="apkmirror_status_pending">Menunggu moderasi</string>
+    <string name="apkmirror_status_likely_received">Kemungkinan diterima</string>
+    <string name="apkmirror_status_rejected">Tidak diterima</string>
 </resources>

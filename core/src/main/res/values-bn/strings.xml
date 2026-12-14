@@ -183,4 +183,14 @@
     <string name="apkmirror_upload_timeout_likely_received">ফাইল পাঠানো শেষ হয়েছে, তবে APKMirror-এর সাড়া দিতে প্রত্যাশার চেয়ে বেশি সময় লেগেছে। আপনার আপলোড সম্ভবত গৃহীত হয়েছে — অনুগ্রহ করে আবার পাঠাবেন না।</string>
     <string name="apkmirror_err_not_uploadable">APKMirror এই ফাইলগুলোর জন্য আপলোডযোগ্য স্ট্যাটাস ফেরত দেয়নি।</string>
     <string name="apkmirror_err_upload_failed">আপলোড ব্যর্থ হয়েছে</string>
+    <string name="apkmirror_already_submitted">আপনি ইতিমধ্যেই এই APK-টি APKMirror-এ জমা দিয়েছেন। এটি পর্যালোচনার অপেক্ষায় আছে — অনুগ্রহ করে পুনরায় জমা দেবেন না।</string>
+    <string name="apkmirror_history_title">APKMirror জমা দেওয়া তালিকা</string>
+    <string name="apkmirror_history_subtitle">আপনার আপলোডের পর্যালোচনা ও প্রকাশের অবস্থা দেখুন</string>
+    <string name="apkmirror_history_refresh">অবস্থা রিফ্রেশ করুন</string>
+    <string name="apkmirror_history_empty">এখনও কোনো APKMirror জমা নেই</string>
+    <string name="apkmirror_history_view_on_site">APKMirror-এ দেখুন</string>
+    <string name="apkmirror_status_published">প্রকাশিত</string>
+    <string name="apkmirror_status_pending">পর্যালোচনার অপেক্ষায়</string>
+    <string name="apkmirror_status_likely_received">সম্ভবত গৃহীত হয়েছে</string>
+    <string name="apkmirror_status_rejected">গৃহীত হয়নি</string>
 </resources>

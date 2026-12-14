@@ -271,4 +271,8 @@
     <string name="sig_cert_issuer">المُصدر</string>
     <string name="sig_cert_algorithm">الخوارزمية</string>
     <string name="sig_cert_validity">صالح</string>
+    <string name="pro_link_email_reminder_title">اربط البريد الإلكتروني لحماية Pro</string>
+    <string name="pro_link_email_reminder_desc">سجّل الدخول ببريدك الإلكتروني في المزامنة السحابية لنسخ إعداداتك احتياطيًا واستخدام Universal Installer Pro على ما يصل إلى 5 أجهزة (الهاتف، TV، Wear OS).</string>
+    <string name="pro_link_email_reminder_action">ربط البريد الإلكتروني</string>
+    <string name="pro_link_email_reminder_later">لاحقًا</string>
 </resources>

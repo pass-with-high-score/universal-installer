@@ -270,4 +270,8 @@
     <string name="sig_cert_issuer">Kibocsátó</string>
     <string name="sig_cert_algorithm">Algoritmus</string>
     <string name="sig_cert_validity">Érvényes</string>
+    <string name="pro_link_email_reminder_title">E-mail összekapcsolása a Pro védelméhez</string>
+    <string name="pro_link_email_reminder_desc">Jelentkezz be az e-mail-címeddel a Cloud Sync szolgáltatásba a beállítások mentéséhez és a Universal Installer Pro használatához akár 5 eszközön (Telefon, TV, Wear OS).</string>
+    <string name="pro_link_email_reminder_action">E-mail összekapcsolása</string>
+    <string name="pro_link_email_reminder_later">Később</string>
 </resources>

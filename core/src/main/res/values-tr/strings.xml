@@ -172,4 +172,14 @@
     <string name="apkmirror_upload_timeout_likely_received">Gönderim tamamlandı ancak APKMirror beklenenden uzun sürede yanıt verdi. Yüklemeniz muhtemelen alındı — lütfen tekrar göndermeyin.</string>
     <string name="apkmirror_err_not_uploadable">APKMirror bu dosyalar için yüklenebilir durumu döndürmedi.</string>
     <string name="apkmirror_err_upload_failed">Yükleme başarısız</string>
+    <string name="apkmirror_already_submitted">Bu APK\'yi zaten APKMirror\'a gönderdiniz. İnceleme bekliyor — lütfen tekrar göndermeyin.</string>
+    <string name="apkmirror_history_title">APKMirror Gönderimleri</string>
+    <string name="apkmirror_history_subtitle">Yüklemelerinizin inceleme ve yayın durumunu takip edin</string>
+    <string name="apkmirror_history_refresh">Durumu yenile</string>
+    <string name="apkmirror_history_empty">Henüz APKMirror gönderimi yok</string>
+    <string name="apkmirror_history_view_on_site">APKMirror\'da görüntüle</string>
+    <string name="apkmirror_status_published">Yayınlandı</string>
+    <string name="apkmirror_status_pending">İnceleme bekliyor</string>
+    <string name="apkmirror_status_likely_received">Muhtemelen alındı</string>
+    <string name="apkmirror_status_rejected">Kabul edilmedi</string>
 </resources>

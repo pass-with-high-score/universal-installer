@@ -172,4 +172,14 @@
     <string name="apkmirror_upload_timeout_likely_received">Der Upload wurde abgeschlossen, aber APKMirror braucht länger als erwartet für die Antwort. Deine Einsendung ist wahrscheinlich angekommen — bitte nicht erneut senden.</string>
     <string name="apkmirror_err_not_uploadable">APKMirror hat für diese Dateien keinen hochladbaren Status zurückgegeben.</string>
     <string name="apkmirror_err_upload_failed">Upload fehlgeschlagen</string>
+    <string name="apkmirror_already_submitted">Du hast diese APK bereits bei APKMirror eingereicht. Sie wartet auf Prüfung — bitte nicht erneut senden.</string>
+    <string name="apkmirror_history_title">APKMirror-Einreichungen</string>
+    <string name="apkmirror_history_subtitle">Prüfungs- &amp; Veröffentlichungsstatus deiner Uploads verfolgen</string>
+    <string name="apkmirror_history_refresh">Status aktualisieren</string>
+    <string name="apkmirror_history_empty">Noch keine APKMirror-Einreichungen</string>
+    <string name="apkmirror_history_view_on_site">Auf APKMirror ansehen</string>
+    <string name="apkmirror_status_published">Veröffentlicht</string>
+    <string name="apkmirror_status_pending">Wartet auf Prüfung</string>
+    <string name="apkmirror_status_likely_received">Wahrscheinlich eingegangen</string>
+    <string name="apkmirror_status_rejected">Nicht akzeptiert</string>
 </resources>

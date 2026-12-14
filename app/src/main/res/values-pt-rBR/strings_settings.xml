@@ -388,6 +388,7 @@
     <string name="quota_badge_remaining">AppShield gratuito: restam %1$d/%2$d hoje</string>
     <string name="quota_badge_exhausted">Usadas %1$d/%2$d verificações gratuitas do AppShield hoje</string>
     <string name="quota_unlock_sheet_title">Cota de verificação do AppShield</string>
+    <string name="quota_unlock_use_appshield_btn">Usar o AppShield em vez disso</string>
     <string name="quota_unlock_vt_key_title">Chave de API pessoal do VirusTotal</string>
     <string name="quota_unlock_vt_key_desc">Insira uma chave de API gratuita do virustotal.com (64 caracteres hexadecimais) para verificações reserva ilimitadas.</string>
     <string name="quota_unlock_key_label">Chave de API (64 caracteres)</string>

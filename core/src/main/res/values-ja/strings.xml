@@ -172,4 +172,14 @@
     <string name="apkmirror_upload_timeout_likely_received">送信は完了しましたが、APKMirrorの応答に時間がかかっています。アップロードは受け付けられた可能性が高いため、再送信しないでください。</string>
     <string name="apkmirror_err_not_uploadable">APKMirror はこれらのファイルのアップロード可能ステータスを返しませんでした。</string>
     <string name="apkmirror_err_upload_failed">アップロードに失敗しました</string>
+    <string name="apkmirror_already_submitted">この APK はすでに APKMirror に送信済みです。審査待ちのため、再送信しないでください。</string>
+    <string name="apkmirror_history_title">APKMirror 送信履歴</string>
+    <string name="apkmirror_history_subtitle">アップロードの審査・公開状況を確認</string>
+    <string name="apkmirror_history_refresh">ステータスを更新</string>
+    <string name="apkmirror_history_empty">APKMirror への送信履歴はまだありません</string>
+    <string name="apkmirror_history_view_on_site">APKMirror で見る</string>
+    <string name="apkmirror_status_published">公開済み</string>
+    <string name="apkmirror_status_pending">審査待ち</string>
+    <string name="apkmirror_status_likely_received">受信済みの可能性あり</string>
+    <string name="apkmirror_status_rejected">却下</string>
 </resources>

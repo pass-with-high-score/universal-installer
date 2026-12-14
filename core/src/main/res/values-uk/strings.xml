@@ -172,4 +172,14 @@
     <string name="apkmirror_upload_timeout_likely_received">Надсилання завершено, але APKMirror відповідає довше, ніж очікувалося. Файл, імовірно, отримано — будь ласка, не надсилайте повторно.</string>
     <string name="apkmirror_err_not_uploadable">APKMirror не повернув статус можливості завантаження для цих файлів.</string>
     <string name="apkmirror_err_upload_failed">Помилка завантаження</string>
+    <string name="apkmirror_already_submitted">Ви вже надіслали цей APK на APKMirror. Він очікує модерації — будь ласка</string>
+    <string name="apkmirror_history_title">Надсилання на APKMirror</string>
+    <string name="apkmirror_history_subtitle">Відстежуйте статус модерації та публікації ваших завантажень</string>
+    <string name="apkmirror_history_refresh">Оновити статус</string>
+    <string name="apkmirror_history_empty">Надсилань на APKMirror ще немає</string>
+    <string name="apkmirror_history_view_on_site">Переглянути на APKMirror</string>
+    <string name="apkmirror_status_published">Опубліковано</string>
+    <string name="apkmirror_status_pending">Очікує модерації</string>
+    <string name="apkmirror_status_likely_received">Імовірно отримано</string>
+    <string name="apkmirror_status_rejected">Не прийнято</string>
 </resources>

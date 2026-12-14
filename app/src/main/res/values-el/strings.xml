@@ -271,4 +271,8 @@
     <string name="sig_cert_issuer">Εκδότης</string>
     <string name="sig_cert_algorithm">Αλγόριθμος</string>
     <string name="sig_cert_validity">Έγκυρο</string>
+    <string name="pro_link_email_reminder_title">Συνδέστε email για προστασία του Pro</string>
+    <string name="pro_link_email_reminder_desc">Συνδεθείτε με το email σας στο Cloud Sync για αντίγραφα ασφαλείας των ρυθμίσεων και χρήση του Universal Installer Pro σε έως 5 συσκευές (Τηλέφωνο, TV, Wear OS).</string>
+    <string name="pro_link_email_reminder_action">Σύνδεση email</string>
+    <string name="pro_link_email_reminder_later">Αργότερα</string>
 </resources>

@@ -174,4 +174,14 @@
     <string name="apkmirror_upload_timeout_likely_received">檔案已傳送完成，但 APKMirror 回應時間超出預期。您的上傳很可能已被接收，請勿重複提交。</string>
     <string name="apkmirror_err_not_uploadable">APKMirror 未傳回這些檔案的可上傳狀態。</string>
     <string name="apkmirror_err_upload_failed">上傳失敗</string>
+    <string name="apkmirror_already_submitted">您已向 APKMirror 提交過此 APK。正在等待審核，請勿重複提交。</string>
+    <string name="apkmirror_history_title">APKMirror 提交紀錄</string>
+    <string name="apkmirror_history_subtitle">追蹤您上傳檔案的審核與發佈狀態</string>
+    <string name="apkmirror_history_refresh">重新整理狀態</string>
+    <string name="apkmirror_history_empty">尚無 APKMirror 提交紀錄</string>
+    <string name="apkmirror_history_view_on_site">在 APKMirror 上檢視</string>
+    <string name="apkmirror_status_published">已發佈</string>
+    <string name="apkmirror_status_pending">等待審核</string>
+    <string name="apkmirror_status_likely_received">可能已收到</string>
+    <string name="apkmirror_status_rejected">未通過</string>
 </resources>

@@ -388,6 +388,7 @@
     <string name="quota_badge_remaining">Δωρεάν AppShield: απομένουν %1$d/%2$d σήμερα</string>
     <string name="quota_badge_exhausted">Χρησιμοποιήθηκαν %1$d/%2$d δωρεάν σαρώσεις AppShield σήμερα</string>
     <string name="quota_unlock_sheet_title">Όριο σαρώσεων AppShield</string>
+    <string name="quota_unlock_use_appshield_btn">Χρήση του AppShield αντ\' αυτού</string>
     <string name="quota_unlock_vt_key_title">Προσωπικό κλειδί API VirusTotal</string>
     <string name="quota_unlock_vt_key_desc">Εισαγάγετε ένα δωρεάν κλειδί API από το virustotal.com (64 δεκαεξαδικοί χαρακτήρες) για απεριόριστες εφεδρικές σαρώσεις.</string>
     <string name="quota_unlock_key_label">Κλειδί API (64 χαρακτήρες)</string>

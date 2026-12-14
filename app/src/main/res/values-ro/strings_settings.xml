@@ -388,6 +388,7 @@
     <string name="quota_badge_remaining">AppShield gratuit: %1$d/%2$d rămase azi</string>
     <string name="quota_badge_exhausted">%1$d/%2$d scanări AppShield gratuite folosite azi</string>
     <string name="quota_unlock_sheet_title">Cotă de scanare AppShield</string>
+    <string name="quota_unlock_use_appshield_btn">Folosește AppShield în schimb</string>
     <string name="quota_unlock_vt_key_title">Cheie API VirusTotal personală</string>
     <string name="quota_unlock_vt_key_desc">Introdu o cheie API gratuită de pe virustotal.com (64 caractere hex) pentru scanări de rezervă nelimitate.</string>
     <string name="quota_unlock_key_label">Cheie API (64 caractere)</string>

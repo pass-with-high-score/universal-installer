@@ -172,4 +172,14 @@
     <string name="apkmirror_upload_timeout_likely_received">O envio foi concluído, mas o APKMirror demorou mais que o esperado para responder. Seu envio provavelmente foi recebido — por favor, não reenvie.</string>
     <string name="apkmirror_err_not_uploadable">O APKMirror não retornou status enviável para estes arquivos.</string>
     <string name="apkmirror_err_upload_failed">Falha no envio</string>
+    <string name="apkmirror_already_submitted">Você já enviou este APK para o APKMirror. Ele está aguardando moderação — por favor</string>
+    <string name="apkmirror_history_title">Envios ao APKMirror</string>
+    <string name="apkmirror_history_subtitle">Acompanhe o status de moderação e publicação dos seus envios</string>
+    <string name="apkmirror_history_refresh">Atualizar status</string>
+    <string name="apkmirror_history_empty">Nenhum envio ao APKMirror ainda</string>
+    <string name="apkmirror_history_view_on_site">Ver no APKMirror</string>
+    <string name="apkmirror_status_published">Publicado</string>
+    <string name="apkmirror_status_pending">Aguardando moderação</string>
+    <string name="apkmirror_status_likely_received">Provavelmente recebido</string>
+    <string name="apkmirror_status_rejected">Não aceito</string>
 </resources>

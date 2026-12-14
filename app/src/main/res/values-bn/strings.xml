@@ -270,4 +270,8 @@
     <string name="sig_cert_issuer">ইস্যুকারী</string>
     <string name="sig_cert_algorithm">অ্যালগরিদম</string>
     <string name="sig_cert_validity">বৈধতা</string>
+    <string name="pro_link_email_reminder_title">আপনার Pro সুরক্ষিত রাখতে ইমেইল লিংক করুন</string>
+    <string name="pro_link_email_reminder_desc">আপনার সেটিংস ব্যাকআপ রাখতে এবং সর্বোচ্চ ৫টি ডিভাইসে (ফোন, TV, Wear OS) Universal Installer Pro ব্যবহার করতে Cloud Sync-এ আপনার ইমেইল দিয়ে সাইন ইন করুন।</string>
+    <string name="pro_link_email_reminder_action">ইমেইল লিংক করুন</string>
+    <string name="pro_link_email_reminder_later">পরে</string>
 </resources>

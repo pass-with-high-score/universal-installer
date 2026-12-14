@@ -373,6 +373,7 @@
     <string name="quota_badge_remaining">Ingyenes AppShield: %1$d/%2$d maradt mára</string>
     <string name="quota_badge_exhausted">Ma felhasználva: %1$d/%2$d ingyenes AppShield vizsgálat</string>
     <string name="quota_unlock_sheet_title">AppShield vizsgálati kvóta</string>
+    <string name="quota_unlock_use_appshield_btn">AppShield használata inkább</string>
     <string name="quota_unlock_vt_key_title">Saját VirusTotal API-kulcs</string>
     <string name="quota_unlock_vt_key_desc">Adj meg egy ingyenes API-kulcsot a virustotal.com oldalról (64 hex karakter) a korlátlan tartalék vizsgálatokhoz.</string>
     <string name="quota_unlock_key_label">API-kulcs (64 karakter)</string>

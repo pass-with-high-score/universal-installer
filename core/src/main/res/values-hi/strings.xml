@@ -172,4 +172,14 @@
     <string name="apkmirror_upload_timeout_likely_received">फ़ाइल भेजना पूरा हो गया है, लेकिन APKMirror से जवाब आने में अधिक समय लगा। आपका अपलोड संभवतः प्राप्त हो गया है — कृपया दोबारा न भेजें।</string>
     <string name="apkmirror_err_not_uploadable">APKMirror ने इन फ़ाइलों के लिए अपलोड योग्य स्थिति वापस नहीं की।</string>
     <string name="apkmirror_err_upload_failed">अपलोड विफल रहा</string>
+    <string name="apkmirror_already_submitted">आप यह APK पहले ही APKMirror पर सबमिट कर चुके हैं। यह मॉडरेशन की प्रतीक्षा में है — कृपया इसे दोबारा न भेजें।</string>
+    <string name="apkmirror_history_title">APKMirror सबमिशन</string>
+    <string name="apkmirror_history_subtitle">अपने अपलोड की मॉडरेशन और प्रकाशन स्थिति ट्रैक करें</string>
+    <string name="apkmirror_history_refresh">स्थिति रीफ़्रेश करें</string>
+    <string name="apkmirror_history_empty">अभी तक कोई APKMirror सबमिशन नहीं</string>
+    <string name="apkmirror_history_view_on_site">APKMirror पर देखें</string>
+    <string name="apkmirror_status_published">प्रकाशित</string>
+    <string name="apkmirror_status_pending">मॉडरेशन की प्रतीक्षा में</string>
+    <string name="apkmirror_status_likely_received">संभवतः प्राप्त हुआ</string>
+    <string name="apkmirror_status_rejected">अस्वीकृत</string>
 </resources>

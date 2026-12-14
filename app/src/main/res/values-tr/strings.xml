@@ -271,4 +271,8 @@
     <string name="sig_cert_issuer">Veren</string>
     <string name="sig_cert_algorithm">Algoritma</string>
     <string name="sig_cert_validity">Geçerlilik</string>
+    <string name="pro_link_email_reminder_title">Pro\'yu Korumak İçin E-posta Bağla</string>
+    <string name="pro_link_email_reminder_desc">Ayarlarınızı yedeklemek ve Universal Installer Pro\'yu en fazla 5 cihazda (Telefon, TV, Wear OS) kullanmak için Cloud Sync\'te e-postanızla oturum açın.</string>
+    <string name="pro_link_email_reminder_action">E-posta Bağla</string>
+    <string name="pro_link_email_reminder_later">Sonra</string>
 </resources>

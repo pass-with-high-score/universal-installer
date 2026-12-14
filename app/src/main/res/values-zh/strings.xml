@@ -271,4 +271,8 @@
     <string name="sig_cert_issuer">签发者</string>
     <string name="sig_cert_algorithm">算法</string>
     <string name="sig_cert_validity">有效期</string>
+    <string name="pro_link_email_reminder_title">绑定邮箱以保护 Pro 权益</string>
+    <string name="pro_link_email_reminder_desc">在云同步中使用邮箱登录即可备份设置，并在最多 5 台设备（手机、电视、Wear OS）上使用 Universal Installer Pro。</string>
+    <string name="pro_link_email_reminder_action">绑定邮箱</string>
+    <string name="pro_link_email_reminder_later">稍后</string>
 </resources>

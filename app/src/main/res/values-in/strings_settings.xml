@@ -388,6 +388,7 @@
     <string name="quota_badge_remaining">AppShield Gratis: tersisa %1$d/%2$d hari ini</string>
     <string name="quota_badge_exhausted">Terpakai %1$d/%2$d pemindaian AppShield gratis hari ini</string>
     <string name="quota_unlock_sheet_title">Kuota Pemindaian AppShield</string>
+    <string name="quota_unlock_use_appshield_btn">Gunakan AppShield saja</string>
     <string name="quota_unlock_vt_key_title">Kunci API VirusTotal Pribadi</string>
     <string name="quota_unlock_vt_key_desc">Masukkan kunci API gratis dari virustotal.com (64 karakter heksadesimal) untuk pemindaian cadangan tanpa batas.</string>
     <string name="quota_unlock_key_label">Kunci API (64 karakter)</string>

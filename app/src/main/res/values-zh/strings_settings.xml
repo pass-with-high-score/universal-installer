@@ -388,6 +388,7 @@
     <string name="quota_badge_remaining">免费 AppShield：今日剩余 %1$d/%2$d 次</string>
     <string name="quota_badge_exhausted">今日已使用 %1$d/%2$d 次免费 AppShield 扫描</string>
     <string name="quota_unlock_sheet_title">AppShield 扫描额度</string>
+    <string name="quota_unlock_use_appshield_btn">改用 AppShield</string>
     <string name="quota_unlock_vt_key_title">个人 VirusTotal API 密钥</string>
     <string name="quota_unlock_vt_key_desc">输入来自 virustotal.com 的免费 API 密钥（64 位十六进制字符）以获得无限次备用扫描。</string>
     <string name="quota_unlock_key_label">API 密钥（64 个字符）</string>

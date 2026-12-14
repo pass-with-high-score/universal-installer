@@ -388,6 +388,7 @@
     <string name="quota_badge_remaining">AppShield المجاني: متبقٍ %1$d/%2$d اليوم</string>
     <string name="quota_badge_exhausted">تم استخدام %1$d/%2$d فحوصات AppShield المجانية اليوم</string>
     <string name="quota_unlock_sheet_title">حصة فحص AppShield</string>
+    <string name="quota_unlock_use_appshield_btn">استخدام AppShield بدلاً من ذلك</string>
     <string name="quota_unlock_vt_key_title">مفتاح VirusTotal API الشخصي</string>
     <string name="quota_unlock_vt_key_desc">أدخل مفتاح API مجانياً من virustotal.com (64 حرفاً ست عشرياً) لفحص احتياطي غير محدود.</string>
     <string name="quota_unlock_key_label">مفتاح API (64 حرفاً)</string>

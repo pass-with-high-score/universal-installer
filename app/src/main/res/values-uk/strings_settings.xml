@@ -388,6 +388,7 @@
     <string name="quota_badge_remaining">Безкоштовний AppShield: залишилось %1$d/%2$d</string>
     <string name="quota_badge_exhausted">Використано %1$d/%2$d безкоштовних перевірок AppShield сьогодні</string>
     <string name="quota_unlock_sheet_title">Ліміт перевірок AppShield</string>
+    <string name="quota_unlock_use_appshield_btn">Використати AppShield натомість</string>
     <string name="quota_unlock_vt_key_title">Особистий API-ключ VirusTotal</string>
     <string name="quota_unlock_vt_key_desc">Введіть безкоштовний API-ключ із virustotal.com (64 hex-символи) для необмежених резервних перевірок.</string>
     <string name="quota_unlock_key_label">API-ключ (64 символи)</string>

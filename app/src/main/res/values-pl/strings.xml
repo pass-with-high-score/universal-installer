@@ -270,4 +270,8 @@
     <string name="sig_cert_issuer">Wystawca</string>
     <string name="sig_cert_algorithm">Algorytm</string>
     <string name="sig_cert_validity">Ważność</string>
+    <string name="pro_link_email_reminder_title">Połącz e-mail, aby chronić Pro</string>
+    <string name="pro_link_email_reminder_desc">Zaloguj się przez e-mail w Cloud Sync, aby tworzyć kopie zapasowe ustawień i używać Universal Installer Pro na maksymalnie 5 urządzeniach (Telefon, TV, Wear OS).</string>
+    <string name="pro_link_email_reminder_action">Połącz e-mail</string>
+    <string name="pro_link_email_reminder_later">Później</string>
 </resources>

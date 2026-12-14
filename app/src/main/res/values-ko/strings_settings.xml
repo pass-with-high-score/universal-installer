@@ -388,6 +388,7 @@
     <string name="quota_badge_remaining">무료 AppShield: 오늘 %1$d/%2$d회 남음</string>
     <string name="quota_badge_exhausted">오늘 무료 AppShield 검사 %1$d/%2$d회 사용함</string>
     <string name="quota_unlock_sheet_title">AppShield 검사 할당량</string>
+    <string name="quota_unlock_use_appshield_btn">대신 AppShield 사용</string>
     <string name="quota_unlock_vt_key_title">개인 VirusTotal API 키</string>
     <string name="quota_unlock_vt_key_desc">무제한 백업 검사를 위해 virustotal.com에서 발급받은 무료 API 키(16진수 64자)를 입력하세요.</string>
     <string name="quota_unlock_key_label">API 키 (64자)</string>

@@ -374,6 +374,7 @@
     <string name="quota_badge_remaining">ফ্রি AppShield: আজ %1$d/%2$dটি বাকি</string>
     <string name="quota_badge_exhausted">আজ %1$d/%2$dটি ফ্রি AppShield স্ক্যান ব্যবহৃত হয়েছে</string>
     <string name="quota_unlock_sheet_title">AppShield স্ক্যান কোটা</string>
+    <string name="quota_unlock_use_appshield_btn">পরিবর্তে AppShield ব্যবহার করুন</string>
     <string name="quota_unlock_vt_key_title">ব্যক্তিগত VirusTotal API কী</string>
     <string name="quota_unlock_vt_key_desc">সীমাহীন ব্যাকআপ স্ক্যানের জন্য virustotal.com থেকে একটি ফ্রি API কী (64টি হেক্স অক্ষর) দিন।</string>
     <string name="quota_unlock_key_label">API কী (64টি অক্ষর)</string>

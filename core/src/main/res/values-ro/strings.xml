@@ -172,4 +172,14 @@
     <string name="apkmirror_upload_timeout_likely_received">Trimiterea s-a încheiat, dar APKMirror răspunde mai greu decât de obicei. Încărcarea a fost probabil primită — te rugăm să nu o retrimiti.</string>
     <string name="apkmirror_err_not_uploadable">APKMirror nu a returnat un status de încărcare pentru aceste fișiere.</string>
     <string name="apkmirror_err_upload_failed">Încărcarea a eșuat</string>
+    <string name="apkmirror_already_submitted">Ai trimis deja acest APK către APKMirror. Așteaptă moderarea — te rugăm să nu îl trimiți din nou.</string>
+    <string name="apkmirror_history_title">Trimiteri APKMirror</string>
+    <string name="apkmirror_history_subtitle">Urmărește starea de moderare și publicare a încărcărilor tale</string>
+    <string name="apkmirror_history_refresh">Actualizează starea</string>
+    <string name="apkmirror_history_empty">Nicio trimitere APKMirror încă</string>
+    <string name="apkmirror_history_view_on_site">Vezi pe APKMirror</string>
+    <string name="apkmirror_status_published">Publicat</string>
+    <string name="apkmirror_status_pending">În așteptarea moderării</string>
+    <string name="apkmirror_status_likely_received">Probabil primit</string>
+    <string name="apkmirror_status_rejected">Neacceptat</string>
 </resources>

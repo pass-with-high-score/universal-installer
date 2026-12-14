@@ -271,4 +271,8 @@
     <string name="sig_cert_issuer">Penerbit</string>
     <string name="sig_cert_algorithm">Algoritme</string>
     <string name="sig_cert_validity">Berlaku</string>
+    <string name="pro_link_email_reminder_title">Tautkan Email untuk Melindungi Pro</string>
+    <string name="pro_link_email_reminder_desc">Masuk dengan email Anda di Cloud Sync untuk mencadangkan pengaturan dan menggunakan Universal Installer Pro hingga di 5 perangkat (Ponsel, TV, Wear OS).</string>
+    <string name="pro_link_email_reminder_action">Tautkan Email</string>
+    <string name="pro_link_email_reminder_later">Nanti</string>
 </resources>

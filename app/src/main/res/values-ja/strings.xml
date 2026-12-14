@@ -271,4 +271,8 @@
     <string name="sig_cert_issuer">発行者</string>
     <string name="sig_cert_algorithm">アルゴリズム</string>
     <string name="sig_cert_validity">有効期間</string>
+    <string name="pro_link_email_reminder_title">メールを連携して Pro を保護</string>
+    <string name="pro_link_email_reminder_desc">Cloud Sync にメールでサインインすると、設定をバックアップし、最大 5 台のデバイス（スマートフォン、TV、Wear OS）で Universal Installer Pro を利用できます。</string>
+    <string name="pro_link_email_reminder_action">メールを連携</string>
+    <string name="pro_link_email_reminder_later">後で</string>
 </resources>

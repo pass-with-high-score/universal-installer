@@ -271,4 +271,8 @@
     <string name="sig_cert_issuer">발급자</string>
     <string name="sig_cert_algorithm">알고리즘</string>
     <string name="sig_cert_validity">유효 기간</string>
+    <string name="pro_link_email_reminder_title">이메일을 연결해 Pro 보호하기</string>
+    <string name="pro_link_email_reminder_desc">Cloud Sync에서 이메일로 로그인하여 설정을 백업하고 최대 5대 기기(휴대전화, TV, Wear OS)에서 Universal Installer Pro를 사용하세요.</string>
+    <string name="pro_link_email_reminder_action">이메일 연결</string>
+    <string name="pro_link_email_reminder_later">나중에</string>
 </resources>

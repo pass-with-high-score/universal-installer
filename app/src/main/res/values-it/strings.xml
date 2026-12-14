@@ -271,4 +271,8 @@
     <string name="sig_cert_issuer">Emittente</string>
     <string name="sig_cert_algorithm">Algoritmo</string>
     <string name="sig_cert_validity">Valido</string>
+    <string name="pro_link_email_reminder_title">Collega l\'email per proteggere Pro</string>
+    <string name="pro_link_email_reminder_desc">Accedi con la tua email in Cloud Sync per salvare le impostazioni e usare Universal Installer Pro fino a 5 dispositivi (Telefono, TV, Wear OS).</string>
+    <string name="pro_link_email_reminder_action">Collega email</string>
+    <string name="pro_link_email_reminder_later">Più tardi</string>
 </resources>

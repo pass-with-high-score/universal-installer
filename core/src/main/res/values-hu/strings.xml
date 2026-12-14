@@ -174,4 +174,14 @@
     <string name="apkmirror_upload_timeout_likely_received">A feltöltés befejeződött, de az APKMirror a vártnál lassabban válaszol. A beküldés valószínűleg megérkezett — kérjük, ne küldd el újra.</string>
     <string name="apkmirror_err_not_uploadable">Az APKMirror nem adott vissza feltölthető állapotot ezekhez a fájlokhoz.</string>
     <string name="apkmirror_err_upload_failed">Sikertelen feltöltés</string>
+    <string name="apkmirror_already_submitted">Ezt az APK-t már beküldted az APKMirrorra. Moderálásra vár — kérjük</string>
+    <string name="apkmirror_history_title">APKMirror beküldések</string>
+    <string name="apkmirror_history_subtitle">Feltöltéseid moderálási és közzétételi állapotának követése</string>
+    <string name="apkmirror_history_refresh">Állapot frissítése</string>
+    <string name="apkmirror_history_empty">Még nincsenek APKMirror beküldések</string>
+    <string name="apkmirror_history_view_on_site">Megtekintés az APKMirroron</string>
+    <string name="apkmirror_status_published">Közzétéve</string>
+    <string name="apkmirror_status_pending">Moderálásra vár</string>
+    <string name="apkmirror_status_likely_received">Valószínűleg megérkezett</string>
+    <string name="apkmirror_status_rejected">Elutasítva</string>
 </resources>

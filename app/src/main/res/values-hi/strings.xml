@@ -271,4 +271,8 @@
     <string name="sig_cert_issuer">जारीकर्ता</string>
     <string name="sig_cert_algorithm">एल्गोरिदम</string>
     <string name="sig_cert_validity">वैध</string>
+    <string name="pro_link_email_reminder_title">अपने Pro की सुरक्षा के लिए ईमेल लिंक करें</string>
+    <string name="pro_link_email_reminder_desc">अपनी सेटिंग्स का बैकअप लेने और अधिकतम 5 डिवाइस (फ़ोन, TV, Wear OS) पर Universal Installer Pro उपयोग करने के लिए Cloud Sync में अपने ईमेल से साइन इन करें।</string>
+    <string name="pro_link_email_reminder_action">ईमेल लिंक करें</string>
+    <string name="pro_link_email_reminder_later">बाद में</string>
 </resources>

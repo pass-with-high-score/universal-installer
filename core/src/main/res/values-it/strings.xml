@@ -172,4 +172,14 @@
     <string name="apkmirror_upload_timeout_likely_received">L\'invio è terminato, ma APKMirror sta impiegando più tempo del previsto a rispondere. L\'upload è probabilmente stato ricevuto — non inviarlo di nuovo.</string>
     <string name="apkmirror_err_not_uploadable">APKMirror non ha restituito uno stato caricabile per questi file.</string>
     <string name="apkmirror_err_upload_failed">Caricamento non riuscito</string>
+    <string name="apkmirror_already_submitted">Hai già inviato questo APK ad APKMirror. È in attesa di moderazione — per favore non inviarlo di nuovo.</string>
+    <string name="apkmirror_history_title">Invii APKMirror</string>
+    <string name="apkmirror_history_subtitle">Monitora lo stato di moderazione e pubblicazione dei tuoi caricamenti</string>
+    <string name="apkmirror_history_refresh">Aggiorna stato</string>
+    <string name="apkmirror_history_empty">Nessun invio ad APKMirror ancora</string>
+    <string name="apkmirror_history_view_on_site">Vedi su APKMirror</string>
+    <string name="apkmirror_status_published">Pubblicato</string>
+    <string name="apkmirror_status_pending">In attesa di moderazione</string>
+    <string name="apkmirror_status_likely_received">Probabilmente ricevuto</string>
+    <string name="apkmirror_status_rejected">Non accettato</string>
 </resources>

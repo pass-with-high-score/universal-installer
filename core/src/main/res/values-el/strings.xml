@@ -172,4 +172,14 @@
     <string name="apkmirror_upload_timeout_likely_received">Η αποστολή ολοκληρώθηκε, αλλά το APKMirror άργησε να απαντήσει. Η υποβολή σας πιθανότατα ελήφθη — μην την ξαναστείλετε.</string>
     <string name="apkmirror_err_not_uploadable">Το APKMirror δεν επέστρεψε κατάσταση δυνατότητας μεταφόρτωσης για αυτά τα αρχεία.</string>
     <string name="apkmirror_err_upload_failed">Η μεταφόρτωση απέτυχε</string>
+    <string name="apkmirror_already_submitted">Έχετε ήδη υποβάλει αυτό το APK στο APKMirror. Αναμένει έλεγχο — παρακαλούμε μην το υποβάλετε ξανά.</string>
+    <string name="apkmirror_history_title">Υποβολές APKMirror</string>
+    <string name="apkmirror_history_subtitle">Παρακολουθήστε την κατάσταση ελέγχου &amp; δημοσίευσης των μεταφορτώσεών σας</string>
+    <string name="apkmirror_history_refresh">Ανανέωση κατάστασης</string>
+    <string name="apkmirror_history_empty">Δεν υπάρχουν ακόμη υποβολές στο APKMirror</string>
+    <string name="apkmirror_history_view_on_site">Προβολή στο APKMirror</string>
+    <string name="apkmirror_status_published">Δημοσιεύθηκε</string>
+    <string name="apkmirror_status_pending">Σε αναμονή ελέγχου</string>
+    <string name="apkmirror_status_likely_received">Πιθανώς ελήφθη</string>
+    <string name="apkmirror_status_rejected">Δεν έγινε αποδεκτό</string>
 </resources>

@@ -373,6 +373,7 @@
     <string name="quota_badge_remaining">AppShield رایگان: %1$d/%2$d باقی‌مانده امروز</string>
     <string name="quota_badge_exhausted">%1$d/%2$d اسکن رایگان AppShield امروز مصرف شده</string>
     <string name="quota_unlock_sheet_title">سهمیه اسکن AppShield</string>
+    <string name="quota_unlock_use_appshield_btn">استفاده از AppShield به جای آن</string>
     <string name="quota_unlock_vt_key_title">کلید API شخصی VirusTotal</string>
     <string name="quota_unlock_vt_key_desc">یک کلید API رایگان از virustotal.com (۶۴ کاراکتر هگزادسیمال) برای اسکن پشتیبان نامحدود وارد کنید.</string>
     <string name="quota_unlock_key_label">کلید API (۶۴ کاراکتر)</string>
