@@ -350,7 +350,7 @@
     <string name="setting_security_protection_off">安全性掃描已完全停用</string>
     <string name="setting_primary_scanner_header">主要掃描器</string>
     <string name="setting_scanner_appshield_title">AppShield（內建 • 建議使用）</string>
-    <string name="setting_scanner_appshield_desc">內建雲端掃描引擎（每日 3 次免費掃描，Pro 版享無限次）。</string>
+    <string name="setting_scanner_appshield_desc">內建雲端掃描引擎（每日 %1$d 次免費掃描，Pro 版享無限次）。</string>
     <string name="setting_scanner_appshield_desc_opensource">內建雲端掃描引擎（每日 %1$d 次免費掃描）。</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">使用您的個人 API 金鑰，透過超過 70 種國際防毒引擎交叉比對。</string>

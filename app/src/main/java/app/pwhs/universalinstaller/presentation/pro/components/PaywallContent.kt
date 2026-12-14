@@ -102,17 +102,17 @@ fun PaywallContent(
                 .verticalScroll(rememberScrollState())
                 .statusBarsPadding()
                 .padding(horizontal = 22.dp)
-                .padding(top = 16.dp, bottom = 16.dp),
+                .padding(top = 4.dp, bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
         // Soft radial hero glow behind mascot
         Box(
             modifier = Modifier
-                .size(132.dp)
+                .size(116.dp)
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.28f),
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
                             Color.Transparent,
                         ),
                     ),
@@ -123,7 +123,7 @@ fun PaywallContent(
             Image(
                 painter = painterResource(app.pwhs.core.R.drawable.mascot_appshield_pro),
                 contentDescription = null,
-                modifier = Modifier.size(104.dp),
+                modifier = Modifier.size(96.dp),
                 contentScale = ContentScale.Fit,
             )
         }
@@ -199,25 +199,23 @@ fun PaywallContent(
         }
         }
 
-        // Compact Pinned Bottom Dock (~25% height): 2 Side-by-Side Plans + CTA + 1-line Footer
+        // Compact Pinned Bottom Dock: clean surface + edge-to-edge divider (no peach tonal tint or nav-bar shadow)
         Surface(
             color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 3.dp,
-            shadowElevation = 8.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 20.dp)
-                    .padding(top = 10.dp, bottom = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-                    modifier = Modifier.padding(bottom = 10.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
                 )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 20.dp)
+                        .padding(top = 12.dp, bottom = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
 
         if (!isBillingAvailable) {
             Surface(
@@ -347,6 +345,7 @@ fun PaywallContent(
                 )
             }
         }
+                }
             }
         }
     }
@@ -498,7 +497,7 @@ private fun SideBySidePlanCard(
                         text = subtitle,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
+                        maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

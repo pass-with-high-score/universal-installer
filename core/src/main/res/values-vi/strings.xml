@@ -188,4 +188,14 @@
     <string name="apkmirror_upload_timeout_likely_received">Đã gửi xong tệp, nhưng APKMirror phản hồi lâu hơn dự kiến. Tệp của bạn khả năng cao đã được tiếp nhận — vui lòng không gửi lại.</string>
     <string name="apkmirror_err_not_uploadable">APKMirror không trả về trạng thái có thể tải lên cho các tệp này.</string>
     <string name="apkmirror_err_upload_failed">Tải lên thất bại</string>
+    <string name="apkmirror_already_submitted">Bạn đã gửi APK này lên APKMirror rồi. Tệp đang chờ kiểm duyệt — vui lòng không gửi lại.</string>
+    <string name="apkmirror_history_title">Lịch sử gửi APKMirror</string>
+    <string name="apkmirror_history_subtitle">Theo dõi trạng thái kiểm duyệt &amp; xuất bản</string>
+    <string name="apkmirror_history_refresh">Cập nhật trạng thái</string>
+    <string name="apkmirror_history_empty">Chưa có tệp nào được gửi lên APKMirror</string>
+    <string name="apkmirror_history_view_on_site">Xem trên APKMirror</string>
+    <string name="apkmirror_status_published">Đã xuất bản</string>
+    <string name="apkmirror_status_pending">Chờ kiểm duyệt</string>
+    <string name="apkmirror_status_likely_received">Có thể đã nhận</string>
+    <string name="apkmirror_status_rejected">Không được duyệt</string>
 </resources>

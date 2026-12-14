@@ -365,7 +365,7 @@
     <string name="setting_security_protection_off">Проверка безопасности полностью отключена</string>
     <string name="setting_primary_scanner_header">Основной сканер</string>
     <string name="setting_scanner_appshield_title">AppShield (Встроенный • Рекомендуется)</string>
-    <string name="setting_scanner_appshield_desc">Встроенный облачный сканер (3 бесплатные проверки в день, безлимит с Pro).</string>
+    <string name="setting_scanner_appshield_desc">Встроенный облачный сканер (%1$d бесплатные проверки в день, безлимит с Pro).</string>
     <string name="setting_scanner_appshield_desc_opensource">Встроенный облачный сканер (%1$d бесплатных проверок в день).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">Проверка по 70+ антивирусам с вашим личным API-ключом.</string>

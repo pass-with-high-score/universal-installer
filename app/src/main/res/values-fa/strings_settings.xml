@@ -350,7 +350,7 @@
     <string name="setting_security_protection_off">اسکن امنیتی کاملاً غیرفعال است</string>
     <string name="setting_primary_scanner_header">اسکنر اصلی</string>
     <string name="setting_scanner_appshield_title">AppShield (داخلی • پیشنهادی)</string>
-    <string name="setting_scanner_appshield_desc">موتور اسکن ابری داخلی (۳ اسکن رایگان روزانه، نامحدود با Pro).</string>
+    <string name="setting_scanner_appshield_desc">موتور اسکن ابری داخلی (%1$d اسکن رایگان روزانه، نامحدود با Pro).</string>
     <string name="setting_scanner_appshield_desc_opensource">موتور اسکن ابری داخلی (%1$d اسکن رایگان روزانه).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">بررسی هم‌زمان با بیش از ۷۰ موتور آنتی‌ویروس بین‌المللی با کلید API شخصی شما.</string>

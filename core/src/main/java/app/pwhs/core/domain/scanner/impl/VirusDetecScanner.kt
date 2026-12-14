@@ -104,11 +104,12 @@ class VirusDetecScanner(
         }
         VirusTotalQuotaStore.syncWithServer(service)
         if (!isBuiltInQuotaAvailable(context, sha256)) {
+            val limit = VirusTotalKeyManager.getAppShieldDailyLimit()
             return@withContext Result.failure(
                 ScanErrorException(
                     ScanError.RateLimited(
                         provider = providerId,
-                        message = "Daily free AppShield scan limit reached (3/3)",
+                        message = "Daily free AppShield scan limit reached ($limit/$limit)",
                     )
                 )
             )

@@ -120,6 +120,10 @@ object SharedPrefsKeys {
     val PRO_LINK_EMAIL_NEXT_PROMPT_AT = longPreferencesKey("pro_link_email_next_prompt_at")
     /** Number of times the user dismissed the "Link email" reminder (powers 2d -> 4d -> 8d... backoff). */
     val PRO_LINK_EMAIL_DISMISS_COUNT = intPreferencesKey("pro_link_email_dismiss_count")
+    /** Newline-delimited lowercase MD5 hashes of APKs already submitted to APKMirror (prevents duplicate spam). */
+    val APKMIRROR_SUBMITTED_MD5_HISTORY = stringPreferencesKey("apkmirror_submitted_md5_history")
+    /** JSON array of structured APKMirror submission records for tracking moderation/publish status & Cloud Sync. */
+    val APKMIRROR_SUBMITTED_RECORDS = stringPreferencesKey("apkmirror_submitted_records")
     /** Server-issued 32-byte hex key used for 1-tap AES-256-GCM encryption/decryption. */
     val SYNC_KEY = stringPreferencesKey("sync_key")
     /** Epoch ms timestamp of the last privacy-preserving Play Store certificate contribution batch. */

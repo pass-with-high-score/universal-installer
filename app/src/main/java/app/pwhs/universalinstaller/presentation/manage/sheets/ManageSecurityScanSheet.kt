@@ -41,6 +41,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import app.pwhs.core.network.VirusTotalKeyManager
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -314,8 +316,11 @@ fun ManageSecurityScanSheet(
                                         color = extendedColors.warning,
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
+                                    val dailyLimit = remember {
+                                        VirusTotalKeyManager.getAppShieldDailyLimit()
+                                    }
                                     Text(
-                                        text = stringResource(R.string.quota_badge_exhausted, 3, 3),
+                                        text = stringResource(R.string.quota_badge_exhausted, dailyLimit, dailyLimit),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )

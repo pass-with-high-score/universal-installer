@@ -108,6 +108,7 @@ object InstallVirusTotalHelper {
                     val scanError = when (err) {
                         is VirusDetecScanner.ScanErrorException -> err.error
                         is VirusTotalScanner.ScanErrorException -> err.error
+                        is SecurityScannerOrchestrator.NoConfiguredScannerException -> err.error
                         else -> null
                     }
                     val errorResult = scanError?.toVtResult(sha256)

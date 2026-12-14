@@ -365,7 +365,7 @@
     <string name="setting_security_protection_off">보안 검사가 완전히 비활성화됨</string>
     <string name="setting_primary_scanner_header">기본 스캐너</string>
     <string name="setting_scanner_appshield_title">AppShield (내장 • 권장)</string>
-    <string name="setting_scanner_appshield_desc">내장 클라우드 검사 엔진 (매일 무료 3회, Pro 시 무제한).</string>
+    <string name="setting_scanner_appshield_desc">내장 클라우드 검사 엔진 (매일 무료 %1$d회, Pro 시 무제한).</string>
     <string name="setting_scanner_appshield_desc_opensource">내장 클라우드 스캔 엔진 (하루 %1$d회 무료 검사).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">개인 API 키를 사용하여 70개 이상의 글로벌 백신 엔진으로 교차 검사합니다.</string>

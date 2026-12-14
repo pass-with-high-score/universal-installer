@@ -365,7 +365,7 @@
     <string name="setting_security_protection_off">Перевірку безпеки повністю вимкнено</string>
     <string name="setting_primary_scanner_header">Основний сканер</string>
     <string name="setting_scanner_appshield_title">AppShield (Вбудований • Рекомендовано)</string>
-    <string name="setting_scanner_appshield_desc">Вбудований хмарний сканер (3 безкоштовні перевірки на день, безліміт із Pro).</string>
+    <string name="setting_scanner_appshield_desc">Вбудований хмарний сканер (%1$d безкоштовні перевірки на день, безліміт із Pro).</string>
     <string name="setting_scanner_appshield_desc_opensource">Вбудований хмарний сканер (%1$d безкоштовні перевірки на день).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">Перевірка за понад 70 антивірусними рушіями з використанням вашого API-ключа.</string>

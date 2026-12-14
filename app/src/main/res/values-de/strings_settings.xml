@@ -365,7 +365,7 @@
     <string name="setting_security_protection_off">Sicherheitsscan ist vollständig deaktiviert</string>
     <string name="setting_primary_scanner_header">Primärer Scanner</string>
     <string name="setting_scanner_appshield_title">AppShield (Integriert • Empfohlen)</string>
-    <string name="setting_scanner_appshield_desc">Integrierte Cloud-Scan-Engine (3 kostenlose Scans täglich, unbegrenzt mit Pro).</string>
+    <string name="setting_scanner_appshield_desc">Integrierte Cloud-Scan-Engine (%1$d kostenlose Scans täglich, unbegrenzt mit Pro).</string>
     <string name="setting_scanner_appshield_desc_opensource">Integrierte Cloud-Scan-Engine (%1$d kostenlose Scans täglich).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">Abgleich mit über 70 internationalen Antivirus-Engines über deinen persönlichen API-Schlüssel.</string>

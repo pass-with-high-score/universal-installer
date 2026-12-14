@@ -202,6 +202,8 @@ private fun SettingUi(
     var showInstallPrioritySheet by rememberSaveable { mutableStateOf(false) }
     var showSyncOptionsSheet by rememberSaveable { mutableStateOf(false) }
     var showUpgradeProSheet by rememberSaveable { mutableStateOf(false) }
+    var showApkMirrorHistorySheet by rememberSaveable { mutableStateOf(false) }
+    val apkMirrorService: app.pwhs.universalinstaller.data.remote.apkmirror.ApkMirrorService = koinInject()
     var showManageVisibleTabsSheet by rememberSaveable { mutableStateOf(false) }
     val billingManager: BillingManager = koinInject()
     val isProUser by billingManager.isProUser.collectAsState()
@@ -387,6 +389,8 @@ private fun SettingUi(
                     onExportClick = { backupViewModel.showExportSheet(true) },
                     onRestoreClick = { openRestorePicker?.invoke() },
                     onCloudSyncClick = { backupViewModel.showCloudSyncSheet(true) },
+                    showApkMirrorHistory = apkMirrorService.isConfigured(),
+                    onApkMirrorHistoryClick = { showApkMirrorHistorySheet = true },
                     onReplayTutorial = onReplayTutorial,
                 )
 
@@ -406,6 +410,13 @@ private fun SettingUi(
         } // end of Column
         } // end of MaxWidthContainer
     } // end of Scaffold
+
+    if (showApkMirrorHistorySheet) {
+        app.pwhs.universalinstaller.presentation.apkmirror.ApkMirrorHistorySheet(
+            onDismiss = { showApkMirrorHistorySheet = false },
+            service = apkMirrorService,
+        )
+    }
 
     SettingSheetsHost(
         backupViewModel = backupViewModel,

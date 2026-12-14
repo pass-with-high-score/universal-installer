@@ -365,7 +365,7 @@
     <string name="setting_security_protection_off">安全扫描已完全停用</string>
     <string name="setting_primary_scanner_header">主扫描引擎</string>
     <string name="setting_scanner_appshield_title">AppShield（内置 • 推荐）</string>
-    <string name="setting_scanner_appshield_desc">内置云端扫描引擎（每日 3 次免费扫描，Pro 用户无限次）。</string>
+    <string name="setting_scanner_appshield_desc">内置云端扫描引擎（每日 %1$d 次免费扫描，Pro 用户无限次）。</string>
     <string name="setting_scanner_appshield_desc_opensource">内置云端扫描引擎（每日 %1$d 次免费扫描）。</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">使用你的个人 API 密钥，通过 70 余个国际杀毒引擎进行交叉检测。</string>

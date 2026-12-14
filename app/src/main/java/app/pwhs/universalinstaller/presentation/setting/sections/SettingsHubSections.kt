@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Palette
@@ -63,6 +64,8 @@ internal fun LazyListScope.SettingsHubSections(
     onExportClick: () -> Unit,
     onRestoreClick: () -> Unit,
     onCloudSyncClick: () -> Unit = {},
+    showApkMirrorHistory: Boolean = false,
+    onApkMirrorHistoryClick: () -> Unit = {},
     onReplayTutorial: () -> Unit,
 ) {
     // ── 1. Interface & Personalization ───────────────────────────
@@ -272,6 +275,20 @@ internal fun LazyListScope.SettingsHubSections(
                         icon = Icons.Rounded.FileDownload,
                         onClick = onRestoreClick,
                     )
+                }
+            }
+            if (showApkMirrorHistory) {
+                val apkMirrorTitle = stringResource(app.pwhs.core.R.string.apkmirror_history_title)
+                val apkMirrorSub = stringResource(app.pwhs.core.R.string.apkmirror_history_subtitle)
+                if (matchesQuery(q, listOf(apkMirrorTitle, apkMirrorSub, "apkmirror upload history submissions"))) {
+                    add {
+                        SettingsNavRow(
+                            title = apkMirrorTitle,
+                            subtitle = apkMirrorSub,
+                            icon = Icons.Rounded.History,
+                            onClick = onApkMirrorHistoryClick,
+                        )
+                    }
                 }
             }
         }

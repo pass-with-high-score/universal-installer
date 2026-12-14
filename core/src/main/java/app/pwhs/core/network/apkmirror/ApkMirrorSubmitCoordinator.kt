@@ -49,6 +49,15 @@ object ApkMirrorSubmitCoordinator {
                     )
                 }
             }
+            if (ApkMirrorSubmissionHistory.isAllSubmitted(context, hashed.map { it.md5 })) {
+                onState(
+                    ApkMirrorSubmitState.NotUploadable(
+                        appName = target.appName,
+                        reason = context.getString(app.pwhs.core.R.string.apkmirror_already_submitted),
+                    )
+                )
+                return null
+            }
             val totalBytes = hashed.sumOf { it.sizeBytes }
             onState(
                 ApkMirrorSubmitState.Checking(
@@ -83,9 +92,11 @@ object ApkMirrorSubmitCoordinator {
                 return null
             }
 
-            val uploadableFiles = hashed.filter { fileWithHash ->
+            val uploadablePairs = hashed.filter { fileWithHash ->
                 itemsByMd5[fileWithHash.md5]?.uploadable == true
-            }.map { it.file }
+            }
+            val uploadableFiles = uploadablePairs.map { it.file }
+            val uploadableMd5s = uploadablePairs.map { it.md5 }
 
             if (uploadableFiles.isEmpty()) {
                 val dupeItem = baseItem?.takeIf { it.isDupeOrSimilar }
@@ -117,6 +128,7 @@ object ApkMirrorSubmitCoordinator {
                 fileCount = uploadableFiles.size,
                 totalBytes = uploadTotalBytes,
                 uploadableFiles = uploadableFiles,
+                uploadableMd5s = uploadableMd5s,
                 tempDir = bundle.tempDir,
             )
             handedOff = true
@@ -185,6 +197,15 @@ object ApkMirrorSubmitCoordinator {
             }
 
             if (finalResult.success) {
+                if (context != null) {
+                    ApkMirrorSubmissionHistory.recordSubmitted(
+                        context = context,
+                        md5s = ready.uploadableMd5s,
+                        appName = ready.appName,
+                        likelyReceivedOnTimeout = finalResult.likelyReceivedOnTimeout,
+                        link = finalResult.link,
+                    )
+                }
                 val localizedMsg = if (finalResult.likelyReceivedOnTimeout && context != null) {
                     context.getString(app.pwhs.core.R.string.apkmirror_upload_timeout_likely_received)
                 } else {

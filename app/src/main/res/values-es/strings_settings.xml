@@ -365,7 +365,7 @@
     <string name="setting_security_protection_off">El análisis de seguridad está completamente desactivado</string>
     <string name="setting_primary_scanner_header">Escáner principal</string>
     <string name="setting_scanner_appshield_title">AppShield (Integrado • Recomendado)</string>
-    <string name="setting_scanner_appshield_desc">Motor de análisis en la nube integrado (3 análisis diarios gratis, ilimitados con Pro).</string>
+    <string name="setting_scanner_appshield_desc">Motor de análisis en la nube integrado (%1$d análisis diarios gratis, ilimitados con Pro).</string>
     <string name="setting_scanner_appshield_desc_opensource">Motor de análisis en la nube integrado (%1$d análisis gratis al día).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">Compara con más de 70 motores antivirus internacionales usando tu clave de API personal.</string>

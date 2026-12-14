@@ -365,7 +365,7 @@
     <string name="setting_security_protection_off">सुरक्षा स्कैनिंग पूरी तरह से बंद है</string>
     <string name="setting_primary_scanner_header">प्राथमिक स्कैनर</string>
     <string name="setting_scanner_appshield_title">AppShield (बिल्ट-इन • अनुशंसित)</string>
-    <string name="setting_scanner_appshield_desc">बिल्ट-इन क्लाउड स्कैनिंग इंजन (प्रतिदिन 3 निःशुल्क स्कैन, Pro के साथ असीमित)।</string>
+    <string name="setting_scanner_appshield_desc">बिल्ट-इन क्लाउड स्कैनिंग इंजन (प्रतिदिन %1$d निःशुल्क स्कैन, Pro के साथ असीमित)।</string>
     <string name="setting_scanner_appshield_desc_opensource">इनबिल्ट क्लाउड स्कैनिंग इंजन (प्रतिदिन %1$d मुफ्त स्कैन)।</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">अपनी व्यक्तिगत API कुंजी का उपयोग करके 70+ अंतरराष्ट्रीय एंटीवायरस इंजन से जांच करें।</string>

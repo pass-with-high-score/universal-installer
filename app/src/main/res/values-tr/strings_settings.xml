@@ -365,7 +365,7 @@
     <string name="setting_security_protection_off">Güvenlik taraması tamamen devre dışı</string>
     <string name="setting_primary_scanner_header">Birincil Tarayıcı</string>
     <string name="setting_scanner_appshield_title">AppShield (Yerleşik • Önerilen)</string>
-    <string name="setting_scanner_appshield_desc">Yerleşik bulut tarama motoru (günde 3 ücretsiz tarama, Pro ile sınırsız).</string>
+    <string name="setting_scanner_appshield_desc">Yerleşik bulut tarama motoru (günde %1$d ücretsiz tarama, Pro ile sınırsız).</string>
     <string name="setting_scanner_appshield_desc_opensource">Yerleşik bulut tarama motoru (günde %1$d ücretsiz tarama).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">Kişisel API anahtarınızı kullanarak 70\'ten fazla uluslararası antivirüs motoruyla çapraz kontrol yapın.</string>

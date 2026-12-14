@@ -365,7 +365,7 @@
     <string name="setting_security_protection_off">A verificação de segurança está totalmente desativada</string>
     <string name="setting_primary_scanner_header">Verificador principal</string>
     <string name="setting_scanner_appshield_title">AppShield (Integrado • Recomendado)</string>
-    <string name="setting_scanner_appshield_desc">Mecanismo integrado de verificação na nuvem (3 verificações diárias gratuitas, ilimitadas com Pro).</string>
+    <string name="setting_scanner_appshield_desc">Mecanismo integrado de verificação na nuvem (%1$d verificações diárias gratuitas, ilimitadas com Pro).</string>
     <string name="setting_scanner_appshield_desc_opensource">Mecanismo integrado de verificação na nuvem (%1$d verificações grátis por dia).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">Compare com mais de 70 mecanismos antivírus internacionais usando sua chave de API pessoal.</string>

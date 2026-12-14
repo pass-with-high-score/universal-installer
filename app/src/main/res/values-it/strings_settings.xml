@@ -365,7 +365,7 @@
     <string name="setting_security_protection_off">La scansione di sicurezza è completamente disattivata</string>
     <string name="setting_primary_scanner_header">Scanner principale</string>
     <string name="setting_scanner_appshield_title">AppShield (Integrato • Consigliato)</string>
-    <string name="setting_scanner_appshield_desc">Motore di scansione cloud integrato (3 scansioni gratuite al giorno, illimitate con Pro).</string>
+    <string name="setting_scanner_appshield_desc">Motore di scansione cloud integrato (%1$d scansioni gratuite al giorno, illimitate con Pro).</string>
     <string name="setting_scanner_appshield_desc_opensource">Motore di scansione cloud integrato (%1$d scansioni gratuite al giorno).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">Controllo incrociato con oltre 70 motori antivirus internazionali usando la tua chiave API personale.</string>

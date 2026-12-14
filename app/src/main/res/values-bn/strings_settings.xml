@@ -351,7 +351,7 @@
     <string name="setting_security_protection_off">নিরাপত্তা স্ক্যানিং সম্পূর্ণরূপে নিষ্ক্রিয় আছে</string>
     <string name="setting_primary_scanner_header">প্রাথমিক স্ক্যানার</string>
     <string name="setting_scanner_appshield_title">AppShield (বিল্ট-ইন • সুপারিশকৃত)</string>
-    <string name="setting_scanner_appshield_desc">বিল্ট-ইন ক্লাউড স্ক্যানিং ইঞ্জিন (দৈনিক 3টি ফ্রি স্ক্যান, Pro-তে সীমাহীন)।</string>
+    <string name="setting_scanner_appshield_desc">বিল্ট-ইন ক্লাউড স্ক্যানিং ইঞ্জিন (দৈনিক %1$dটি ফ্রি স্ক্যান, Pro-তে সীমাহীন)।</string>
     <string name="setting_scanner_appshield_desc_opensource">বিল্ট-ইন ক্লাউড স্ক্যানিং ইঞ্জিন (দিনে %1$dটি ফ্রি স্ক্যান)।</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">আপনার ব্যক্তিগত API কী ব্যবহার করে 70+ আন্তর্জাতিক অ্যান্টিভাইরাস ইঞ্জিনের সাথে যাচাই করুন।</string>

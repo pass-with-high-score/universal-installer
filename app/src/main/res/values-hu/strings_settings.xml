@@ -350,7 +350,7 @@
     <string name="setting_security_protection_off">A biztonsági vizsgálat teljesen ki van kapcsolva</string>
     <string name="setting_primary_scanner_header">Elsődleges vizsgáló</string>
     <string name="setting_scanner_appshield_title">AppShield (Beépített • Ajánlott)</string>
-    <string name="setting_scanner_appshield_desc">Beépített felhőalapú vizsgálómotor (napi 3 ingyenes vizsgálat, Pro verzióval korlátlan).</string>
+    <string name="setting_scanner_appshield_desc">Beépített felhőalapú vizsgálómotor (napi %1$d ingyenes vizsgálat, Pro verzióval korlátlan).</string>
     <string name="setting_scanner_appshield_desc_opensource">Beépített felhőalapú vizsgálómotor (napi %1$d ingyenes vizsgálat).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">Ellenőrzés 70+ nemzetközi víruskeresővel a saját API-kulcsod használatával.</string>

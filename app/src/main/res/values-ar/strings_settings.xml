@@ -365,7 +365,7 @@
     <string name="setting_security_protection_off">الفحص الأمني معطّل بالكامل</string>
     <string name="setting_primary_scanner_header">الماسح الأساسي</string>
     <string name="setting_scanner_appshield_title">AppShield (مدمج • موصى به)</string>
-    <string name="setting_scanner_appshield_desc">محرك فحص سحابي مدمج (3 فحوصات مجانية يومياً، غير محدود مع Pro).</string>
+    <string name="setting_scanner_appshield_desc">محرك فحص سحابي مدمج (%1$d فحوصات مجانية يومياً، غير محدود مع Pro).</string>
     <string name="setting_scanner_appshield_desc_opensource">محرك فحص سحابي مدمج (%1$d فحوصات مجانية يوميًا).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">فحص متقاطع عبر أكثر من 70 محرك مكافحة فيروسات عالمي باستخدام مفتاح API الشخصي.</string>

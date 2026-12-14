@@ -365,7 +365,7 @@
     <string name="setting_security_protection_off">セキュリティスキャンは完全に無効です</string>
     <string name="setting_primary_scanner_header">プライマリスキャナー</string>
     <string name="setting_scanner_appshield_title">AppShield (内蔵 • 推奨)</string>
-    <string name="setting_scanner_appshield_desc">内蔵のクラウドスキャンエンジン（1日3回まで無料、Pro で無制限）。</string>
+    <string name="setting_scanner_appshield_desc">内蔵のクラウドスキャンエンジン（1日%1$d回まで無料、Pro で無制限）。</string>
     <string name="setting_scanner_appshield_desc_opensource">内蔵クラウドスキャンエンジン（1日 %1$d 回まで無料）。</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">個人の API キーを使って 70 以上のウイルス対策エンジンで照合します。</string>

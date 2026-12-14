@@ -365,7 +365,7 @@
     <string name="setting_security_protection_off">Pemindaian keamanan dinonaktifkan sepenuhnya</string>
     <string name="setting_primary_scanner_header">Pemindai Utama</string>
     <string name="setting_scanner_appshield_title">AppShield (Bawaan • Disarankan)</string>
-    <string name="setting_scanner_appshield_desc">Mesin pemindaian cloud bawaan (3 pemindaian gratis harian, tanpa batas dengan Pro).</string>
+    <string name="setting_scanner_appshield_desc">Mesin pemindaian cloud bawaan (%1$d pemindaian gratis harian, tanpa batas dengan Pro).</string>
     <string name="setting_scanner_appshield_desc_opensource">Mesin pemindaian cloud bawaan (%1$d pemindaian gratis per hari).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">Periksa silang dengan 70+ mesin antivirus internasional menggunakan kunci API pribadi Anda.</string>

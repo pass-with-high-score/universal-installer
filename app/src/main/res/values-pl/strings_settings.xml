@@ -350,7 +350,7 @@
     <string name="setting_security_protection_off">Skanowanie bezpieczeństwa jest całkowicie wyłączone</string>
     <string name="setting_primary_scanner_header">Główny skaner</string>
     <string name="setting_scanner_appshield_title">AppShield (Wbudowany • Zalecany)</string>
-    <string name="setting_scanner_appshield_desc">Wbudowany silnik skanowania w chmurze (3 darmowe skany dziennie, bez limitu z Pro).</string>
+    <string name="setting_scanner_appshield_desc">Wbudowany silnik skanowania w chmurze (%1$d darmowe skany dziennie, bez limitu z Pro).</string>
     <string name="setting_scanner_appshield_desc_opensource">Wbudowany silnik skanowania w chmurze (%1$d bezpłatne skanowania dziennie).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">Weryfikacja w ponad 70 silnikach antywirusowych z użyciem własnego klucza API.</string>

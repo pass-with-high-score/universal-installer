@@ -126,6 +126,11 @@ data class AppSettingsBackupDto(
     val manageSortDirection: String? = null,
     val manageGroupBy: String? = null,
     val manageAppFilter: Set<String>? = null,
+
+    // APKMirror Contributor & Submission History
+    val apkMirrorFullName: String? = null,
+    val apkMirrorEmail: String? = null,
+    val apkMirrorSubmissionsJson: String? = null,
 )
 
 @Serializable

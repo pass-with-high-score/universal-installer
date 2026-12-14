@@ -95,6 +95,8 @@ class ApkMirrorUploadManager(
         fullName: String,
         email: String,
         changes: String?,
+        uploadableMd5s: List<String> = emptyList(),
+        context: android.content.Context? = null,
     ) {
         val targetKey = targetKey(target)
         val appName = target.appName
@@ -125,6 +127,18 @@ class ApkMirrorUploadManager(
                 result.fold(
                     onSuccess = { uploadRes ->
                         if (uploadRes.success) {
+                            if (context != null && uploadableMd5s.isNotEmpty()) {
+                                val pkgName = (target as? ApkMirrorTarget.InstalledAppTarget)?.packageName.orEmpty()
+                                app.pwhs.core.network.apkmirror.ApkMirrorSubmissionHistory.recordSubmitted(
+                                    context = context.applicationContext,
+                                    md5s = uploadableMd5s,
+                                    appName = target.appName,
+                                    packageName = pkgName,
+                                    versionName = target.versionName,
+                                    likelyReceivedOnTimeout = uploadRes.likelyReceivedOnTimeout,
+                                    link = uploadRes.link,
+                                )
+                            }
                             _uploads.update {
                                 it + (targetKey to ApkMirrorUploadJobState.Succeeded(
                                     message = uploadRes.message,

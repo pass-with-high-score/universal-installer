@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -112,6 +114,7 @@ fun ApkMirrorSubmitSheet(
     var fullName by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var changes by remember { mutableStateOf("") }
+    var showHistorySheet by remember { mutableStateOf(false) }
 
     // Prefill contributor name & email from DataStore.
     LaunchedEffect(Unit) {
@@ -175,6 +178,15 @@ fun ApkMirrorSubmitSheet(
             ownedTempDir = null
             localState = ApkMirrorSubmitState.Error(
                 message = err.message ?: "Failed to hash APK files",
+            )
+            return@LaunchedEffect
+        }
+
+        if (app.pwhs.core.network.apkmirror.ApkMirrorSubmissionHistory.isAllSubmitted(context, hashedFiles.map { it.md5 })) {
+            ApkMirrorPackager.cleanup(ownedTempDir)
+            ownedTempDir = null
+            localState = ApkMirrorSubmitState.Success(
+                message = context.getString(app.pwhs.core.R.string.apkmirror_already_submitted),
             )
             return@LaunchedEffect
         }
@@ -281,6 +293,10 @@ fun ApkMirrorSubmitSheet(
                 fullName = fullName.trim(),
                 email = email.trim(),
                 changes = changes.trim().ifBlank { null },
+                uploadableMd5s = ready.rows
+                    .filter { it.checkItem?.uploadable == true }
+                    .map { it.fileWithHash.md5 },
+                context = context.applicationContext,
             )
         }
     }
@@ -300,7 +316,20 @@ fun ApkMirrorSubmitSheet(
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 24.dp),
         ) {
-            ApkMirrorSheetHeader(target = target)
+            androidx.compose.foundation.layout.Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                androidx.compose.foundation.layout.Box(modifier = Modifier.weight(1f)) {
+                    ApkMirrorSheetHeader(target = target)
+                }
+                androidx.compose.material3.IconButton(onClick = { showHistorySheet = true }) {
+                    androidx.compose.material3.Icon(
+                        imageVector = Icons.Rounded.History,
+                        contentDescription = androidx.compose.ui.res.stringResource(app.pwhs.core.R.string.apkmirror_history_title),
+                    )
+                }
+            }
             Spacer(Modifier.height(16.dp))
 
             when (val state = effectiveState) {
@@ -382,5 +411,12 @@ fun ApkMirrorSubmitSheet(
                 }
             }
         }
+    }
+
+    if (showHistorySheet) {
+        ApkMirrorHistorySheet(
+            onDismiss = { showHistorySheet = false },
+            service = service,
+        )
     }
 }

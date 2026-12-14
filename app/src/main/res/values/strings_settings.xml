@@ -376,7 +376,7 @@
     <string name="setting_security_protection_off">Security scanning is completely disabled</string>
     <string name="setting_primary_scanner_header">Primary Scanner</string>
     <string name="setting_scanner_appshield_title">AppShield (Built-in • Recommended)</string>
-    <string name="setting_scanner_appshield_desc">Built-in cloud scanning engine (3 free daily scans, unlimited with Pro).</string>
+    <string name="setting_scanner_appshield_desc">Built-in cloud scanning engine (%1$d free daily scans, unlimited with Pro).</string>
     <string name="setting_scanner_appshield_desc_opensource">Built-in cloud scanning engine (%1$d free daily scans).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">Cross-check against 70+ international antivirus engines using your personal API key.</string>
@@ -399,6 +399,7 @@
     <string name="quota_badge_remaining">Free AppShield: %1$d/%2$d left today</string>
     <string name="quota_badge_exhausted">Used %1$d/%2$d free AppShield scans today</string>
     <string name="quota_unlock_sheet_title">AppShield Scan Quota</string>
+    <string name="quota_unlock_use_appshield_btn">Use AppShield Instead</string>
     <string name="quota_unlock_vt_key_title">Personal VirusTotal API Key</string>
     <string name="quota_unlock_vt_key_desc">Enter a free API key from virustotal.com (64 hex characters) for unlimited backup scans.</string>
     <string name="quota_unlock_key_label">API Key (64 characters)</string>

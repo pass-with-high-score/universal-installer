@@ -365,7 +365,7 @@
     <string name="setting_security_protection_off">Scanarea de securitate este complet dezactivată</string>
     <string name="setting_primary_scanner_header">Scaner principal</string>
     <string name="setting_scanner_appshield_title">AppShield (Integrat • Recomandat)</string>
-    <string name="setting_scanner_appshield_desc">Motor de scanare în cloud integrat (3 scanări gratuite zilnic, nelimitat cu Pro).</string>
+    <string name="setting_scanner_appshield_desc">Motor de scanare în cloud integrat (%1$d scanări gratuite zilnic, nelimitat cu Pro).</string>
     <string name="setting_scanner_appshield_desc_opensource">Motor integrat de scanare în cloud (%1$d scanări gratuite pe zi).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">Verificare încrucișată cu peste 70 de motoare antivirus internaționale folosind cheia ta API personală.</string>

@@ -365,7 +365,7 @@
     <string name="setting_security_protection_off">Η σάρωση ασφαλείας είναι πλήρως απενεργοποιημένη</string>
     <string name="setting_primary_scanner_header">Κύριος σαρωτής</string>
     <string name="setting_scanner_appshield_title">AppShield (Ενσωματωμένο • Προτείνεται)</string>
-    <string name="setting_scanner_appshield_desc">Ενσωματωμένη μηχανή σάρωσης cloud (3 δωρεάν σαρώσεις ημερησίως, απεριόριστες με Pro).</string>
+    <string name="setting_scanner_appshield_desc">Ενσωματωμένη μηχανή σάρωσης cloud (%1$d δωρεάν σαρώσεις ημερησίως, απεριόριστες με Pro).</string>
     <string name="setting_scanner_appshield_desc_opensource">Ενσωματωμένη μηχανή ελέγχου cloud (%1$d δωρεάν έλεγχοι ημερησίως).</string>
     <string name="setting_scanner_virustotal_title">VirusTotal</string>
     <string name="setting_scanner_virustotal_desc">Διασταύρωση με 70+ διεθνείς μηχανές antivirus χρησιμοποιώντας το προσωπικό σας κλειδί API.</string>

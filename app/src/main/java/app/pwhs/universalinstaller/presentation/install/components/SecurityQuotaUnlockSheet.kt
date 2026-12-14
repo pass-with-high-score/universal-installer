@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -22,6 +24,7 @@ import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -74,6 +77,10 @@ fun SecurityQuotaUnlockSheet(
 
     val prefs by context.dataStore.data.collectAsState(initial = null)
     val savedKey = prefs?.get(SharedPrefsKeys.VIRUSTOTAL_API_KEY).orEmpty()
+    val primaryScanner = prefs?.get(SharedPrefsKeys.SECURITY_PRIMARY_SCANNER) ?: "virusdetec"
+    val quotaFlow = remember(context) { app.pwhs.core.network.VirusTotalKeyManager.observeQuotaStatus(context) }
+    val quota by quotaFlow.collectAsState(initial = app.pwhs.core.network.VtQuotaStatus())
+    val canSwitchToAppShield = primaryScanner == "virustotal" && (quota.isUnlimited || quota.remainingToday > 0)
     var keyInput by remember(savedKey) { mutableStateOf(savedKey) }
     val trimmed = keyInput.trim()
     val isValidLength = trimmed.isEmpty() || trimmed.length == 64
@@ -111,6 +118,32 @@ fun SecurityQuotaUnlockSheet(
                     )
                 }
                 AppShieldDailyQuotaBadge()
+                if (canSwitchToAppShield) {
+                    FilledTonalButton(
+                        onClick = {
+                            scope.launch {
+                                context.dataStore.edit {
+                                    it[SharedPrefsKeys.SECURITY_PRIMARY_SCANNER] = "virusdetec"
+                                }
+                                onDismiss()
+                                onKeySaved()
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                    ) {
+                        Image(
+                            painter = painterResource(app.pwhs.core.R.drawable.ic_virusdetec_logo),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.quota_unlock_use_appshield_btn),
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
                 SecurityQuotaExhaustedSection(
                     onAddKey = { isEnteringKey = true },
                     onGetKey = { uriHandler.openUri(VT_API_KEY_GUIDE_URL) },

@@ -79,6 +79,7 @@ sealed interface ApkMirrorSubmitState {
         val fileCount: Int,
         val totalBytes: Long,
         val uploadableFiles: List<File>,
+        val uploadableMd5s: List<String> = emptyList(),
         val tempDir: File? = null,
     ) : ApkMirrorSubmitState
 
