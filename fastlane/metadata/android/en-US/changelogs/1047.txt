@@ -1,0 +1,2 @@
+- Added APKMirror duplicate-submission protection and submission history tracking
+- Updated shared core libraries with networking and stability improvements

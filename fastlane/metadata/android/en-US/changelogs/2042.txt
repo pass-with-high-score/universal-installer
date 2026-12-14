@@ -1,0 +1,4 @@
+- Added APKMirror duplicate-submission protection and submission history tracking
+- Fixed VirusTotal scan hangs with faster polling and clearer error handling
+- Added corrupted APK validation before security scan upload
+- Improved Cloud Sync Pro session status handling on account unlink

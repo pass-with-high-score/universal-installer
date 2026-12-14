@@ -1,0 +1,6 @@
+- Redesigned install success & failure screens with mascots and clearer error cards
+- Fixed dialog installs pulling the main app to the foreground
+- Added APKMirror submission history with duplicate checks & Cloud Sync
+- Fixed VirusTotal scan hangs, faster polling, and polished AppShield & Paywall UI
+- Split Settings into Security, Sync & Share, and Backup & Restore
+- Added corrupted APK pre-check and Pro email-linking reminders
