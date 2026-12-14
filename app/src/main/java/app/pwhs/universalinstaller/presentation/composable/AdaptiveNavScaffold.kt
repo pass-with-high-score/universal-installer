@@ -132,7 +132,8 @@ private fun AppNavigationRail(
     val hiddenTabs by produceState(initialValue = HiddenTabsCache.current, context) {
         runCatching {
             context.dataStore.data.collect { prefs ->
-                val tabs = prefs[app.pwhs.universalinstaller.presentation.setting.PreferencesKeys.HIDDEN_BOTTOM_TABS] ?: emptySet()
+                val tabs = prefs[app.pwhs.universalinstaller.presentation.setting.PreferencesKeys.HIDDEN_BOTTOM_TABS]
+                    ?: HiddenTabsCache.defaultHiddenTabs
                 HiddenTabsCache.current = tabs
                 value = tabs
             }

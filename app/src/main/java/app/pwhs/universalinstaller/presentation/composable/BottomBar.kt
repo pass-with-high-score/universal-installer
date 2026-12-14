@@ -38,8 +38,11 @@ import app.pwhs.universalinstaller.presentation.stats.StatsActivity
 import app.pwhs.universalinstaller.util.extension.disableSceneTransition
 
 internal object HiddenTabsCache {
+    val defaultHiddenTabs: Set<String> =
+        if (BuildConfig.FLAVOR == "opensource") setOf(BottomBarItem.Stats.name) else emptySet()
+
     @Volatile
-    var current: Set<String> = emptySet()
+    var current: Set<String> = defaultHiddenTabs
 }
 
 enum class BottomBarItem(
@@ -124,7 +127,8 @@ fun BottomBar(
     val hiddenTabs by produceState(initialValue = HiddenTabsCache.current, context) {
         runCatching {
             context.dataStore.data.collect { prefs ->
-                val tabs = prefs[app.pwhs.universalinstaller.presentation.setting.PreferencesKeys.HIDDEN_BOTTOM_TABS] ?: emptySet()
+                val tabs = prefs[app.pwhs.universalinstaller.presentation.setting.PreferencesKeys.HIDDEN_BOTTOM_TABS]
+                    ?: HiddenTabsCache.defaultHiddenTabs
                 HiddenTabsCache.current = tabs
                 value = tabs
             }

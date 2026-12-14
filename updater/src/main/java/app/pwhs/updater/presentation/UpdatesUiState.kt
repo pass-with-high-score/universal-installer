@@ -1,8 +1,6 @@
 package app.pwhs.updater.presentation
 
 import app.pwhs.updater.domain.model.TrackedApp
-import app.pwhs.updater.domain.radar.CommunityRadarAppUpdate
-import app.pwhs.updater.domain.radar.CommunityRadarLimits
 
 enum class AppSortOption {
     NAME_ASC,
@@ -59,13 +57,6 @@ data class UpdatesUiState(
     val isLoadingInstalledApps: Boolean = false,
     val checkingPackageNames: Set<String> = emptySet(),
     val checkingProgress: Pair<Int, Int>? = null,
-    val radarUpdates: List<CommunityRadarAppUpdate> = emptyList(),
-    val isScanningRadar: Boolean = false,
-    val hasScannedRadar: Boolean = false,
-    val totalSideloadedCount: Int = 0,
-    val checkedSideloadedCount: Int = 0,
-    val hasRadarProAccess: Boolean = false,
-    val radarTierMaxApps: Int = CommunityRadarLimits.FREE_MAX_APPS,
 ) {
     val downloadingPackage: String?
         get() = downloadProgressMap.keys.firstOrNull()

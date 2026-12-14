@@ -7,19 +7,16 @@ import androidx.lifecycle.viewModelScope
 import app.pwhs.core.R
 import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
-import app.pwhs.updater.data.local.UpdaterDatabase
 import app.pwhs.updater.data.remote.AppDownloader
 import app.pwhs.updater.data.repo.AppUpdateRepository
 import app.pwhs.updater.domain.backup.TrackedAppsBackupHelper
 import app.pwhs.updater.domain.model.TrackedApp
 import app.pwhs.updater.domain.provider.GitHubReleaseProvider
 import app.pwhs.updater.domain.provider.UpdateSourceProvider
-import app.pwhs.updater.domain.radar.CommunityUpdateRadarUseCase
 import app.pwhs.updater.domain.seed.DefaultAppSeeder
 import app.pwhs.updater.domain.usecase.AddTrackedAppUseCase
 import app.pwhs.updater.presentation.util.InstalledAppsLoader
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,10 +33,6 @@ class UpdatesViewModel(
     private val downloader: AppDownloader,
     private val context: Context,
     private val providers: List<UpdateSourceProvider> = listOf(GitHubReleaseProvider()),
-    private val radarUseCase: CommunityUpdateRadarUseCase = CommunityUpdateRadarUseCase(
-        context = context,
-        trackedAppDao = UpdaterDatabase.getInstance(context).trackedAppDao(),
-    ),
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(UpdatesUiState())
@@ -57,14 +50,10 @@ class UpdatesViewModel(
         tokenResolver = ::getTokenForUrl,
     )
 
-    private var radarScanJob: Job? = null
-    private var hasTriggeredInitialProRadarScan = false
-
     init {
         loadTrackedApps()
-        observePreferencesAndEntitlement()
+        observePreferences()
         seedDefaultApps()
-        refreshRadarLocalState()
     }
 
     private fun loadTrackedApps() {
@@ -77,7 +66,6 @@ class UpdatesViewModel(
                     }
                     state.copy(trackedApps = apps, selectedAppForDetail = updatedDetail, isLoading = false)
                 }
-                refreshRadarLocalState()
             }
         }
     }
@@ -85,50 +73,6 @@ class UpdatesViewModel(
     fun refreshInstalledVersions() {
         viewModelScope.launch {
             repository.syncInstalledVersions()
-            refreshRadarLocalState()
-        }
-    }
-
-    private fun refreshRadarLocalState() {
-        viewModelScope.launch {
-            runCatching { radarUseCase.inspectLocalState() }
-                .onSuccess { summary ->
-                    _uiState.update { state ->
-                        state.copy(
-                            totalSideloadedCount = summary.totalSideloadedCount,
-                            hasRadarProAccess = summary.hasProOrTrialAccess,
-                            radarTierMaxApps = summary.maxAllowedForTier,
-                        )
-                    }
-                    if (summary.hasProOrTrialAccess && !hasTriggeredInitialProRadarScan && summary.totalSideloadedCount > 0) {
-                        hasTriggeredInitialProRadarScan = true
-                        scanCommunityRadar()
-                    }
-                }
-        }
-    }
-
-    fun scanCommunityRadar() {
-        if (radarScanJob?.isActive == true) return
-        radarScanJob = viewModelScope.launch {
-            _uiState.update { it.copy(isScanningRadar = true) }
-            try {
-                val summary = radarUseCase.scanSideloadedApps()
-                _uiState.update { state ->
-                    state.copy(
-                        radarUpdates = summary.updates,
-                        checkedSideloadedCount = summary.checkedCount,
-                        totalSideloadedCount = summary.totalSideloadedCount,
-                        hasRadarProAccess = summary.hasProOrTrialAccess,
-                        radarTierMaxApps = summary.maxAllowedForTier,
-                        hasScannedRadar = true,
-                        isScanningRadar = false,
-                    )
-                }
-            } catch (e: Exception) {
-                Timber.d(e, "Community radar scan failed silently")
-                _uiState.update { it.copy(isScanningRadar = false, hasScannedRadar = true) }
-            }
         }
     }
 
@@ -156,26 +100,18 @@ class UpdatesViewModel(
         }
     }
 
-    private fun observePreferencesAndEntitlement() {
+    private fun observePreferences() {
         viewModelScope.launch {
             context.dataStore.data.collect { prefs ->
                 val gh = prefs[SharedPrefsKeys.GITHUB_PAT_TOKEN].orEmpty()
                 val gl = prefs[SharedPrefsKeys.GITLAB_PAT_TOKEN].orEmpty()
                 val cb = prefs[SharedPrefsKeys.CODEBERG_PAT_TOKEN].orEmpty()
-                val hasPro = CommunityUpdateRadarUseCase.hasProOrTrialAccess(prefs)
-                val tierMax = CommunityUpdateRadarUseCase.resolveTierMaxApps(hasPro)
                 _uiState.update {
                     it.copy(
                         githubToken = gh,
                         gitlabToken = gl,
                         codebergToken = cb,
-                        hasRadarProAccess = hasPro,
-                        radarTierMaxApps = tierMax,
                     )
-                }
-                if (hasPro && !hasTriggeredInitialProRadarScan && _uiState.value.totalSideloadedCount > 0) {
-                    hasTriggeredInitialProRadarScan = true
-                    scanCommunityRadar()
                 }
             }
         }
@@ -266,9 +202,6 @@ class UpdatesViewModel(
 
     fun checkAllUpdates() {
         if (_uiState.value.isChecking) return
-        if (_uiState.value.hasRadarProAccess) {
-            scanCommunityRadar()
-        }
         viewModelScope.launch {
             val apps = _uiState.value.trackedApps
             if (apps.isEmpty()) return@launch

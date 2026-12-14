@@ -24,8 +24,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.edit
 import app.pwhs.core.data.local.dataStore
+import app.pwhs.core.telemetry.Telemetry
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.composable.BottomBarItem
+import app.pwhs.universalinstaller.presentation.composable.HiddenTabsCache
 import app.pwhs.universalinstaller.presentation.setting.PreferencesKeys
 import kotlinx.coroutines.launch
 
@@ -38,10 +40,10 @@ fun ManageVisibleTabsBottomSheet(
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    val hiddenTabs by produceState(initialValue = app.pwhs.universalinstaller.presentation.composable.HiddenTabsCache.current, context) {
+    val hiddenTabs by produceState(initialValue = HiddenTabsCache.current, context) {
         context.dataStore.data.collect { prefs ->
-            val tabs = prefs[PreferencesKeys.HIDDEN_BOTTOM_TABS] ?: emptySet()
-            app.pwhs.universalinstaller.presentation.composable.HiddenTabsCache.current = tabs
+            val tabs = prefs[PreferencesKeys.HIDDEN_BOTTOM_TABS] ?: HiddenTabsCache.defaultHiddenTabs
+            HiddenTabsCache.current = tabs
             value = tabs
         }
     }
@@ -93,11 +95,17 @@ fun ManageVisibleTabsBottomSheet(
                                 if (!tab.isAlwaysVisible) {
                                     scope.launch {
                                         context.dataStore.edit { prefs ->
-                                            val current = prefs[PreferencesKeys.HIDDEN_BOTTOM_TABS] ?: emptySet()
+                                            val current = prefs[PreferencesKeys.HIDDEN_BOTTOM_TABS]
+                                                ?: HiddenTabsCache.defaultHiddenTabs
                                             val updated = if (checked) current - tab.name else current + tab.name
-                                            app.pwhs.universalinstaller.presentation.composable.HiddenTabsCache.current = updated
+                                            HiddenTabsCache.current = updated
                                             prefs[PreferencesKeys.HIDDEN_BOTTOM_TABS] = updated
                                         }
+                                        Telemetry.event(
+                                            "visible_tab_toggled",
+                                            "tab_name" to tab.name.lowercase(),
+                                            "enabled" to checked,
+                                        )
                                     }
                                 }
                             },

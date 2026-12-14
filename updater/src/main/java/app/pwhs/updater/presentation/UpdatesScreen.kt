@@ -59,7 +59,6 @@ import app.pwhs.core.presentation.adaptive.MaxWidthContainer
 import app.pwhs.core.ui.component.EmptyStateView
 import app.pwhs.core.ui.theme.Spacing
 import app.pwhs.updater.domain.model.TrackedApp
-import app.pwhs.updater.presentation.component.CommunityRadarSection
 import app.pwhs.updater.presentation.component.TrackedAppCard
 import app.pwhs.updater.presentation.component.UpdaterSearchBar
 import app.pwhs.updater.presentation.component.UpdatesFilterBar
@@ -221,13 +220,9 @@ fun UpdatesScreen(
                             onCategorySelected = viewModel::onCategorySelected,
                         )
 
-                        val showRadar = uiState.searchQuery.isBlank() &&
-                            (uiState.selectedCategory == null || uiState.selectedCategory == UpdatesUiState.CATEGORY_UPDATES) &&
-                            (uiState.totalSideloadedCount > 0 || uiState.radarUpdates.isNotEmpty() || uiState.isScanningRadar)
-
                         if (uiState.isLoading) {
                             UpdatesSkeleton()
-                        } else if (uiState.trackedApps.isEmpty() && !showRadar) {
+                        } else if (uiState.trackedApps.isEmpty()) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -243,7 +238,7 @@ fun UpdatesScreen(
                                     illustrationRes = app.pwhs.core.R.drawable.mascot_updates,
                                 )
                             }
-                        } else if (uiState.trackedApps.isNotEmpty() && uiState.filteredApps.isEmpty() && !showRadar) {
+                        } else if (uiState.filteredApps.isEmpty()) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -271,54 +266,28 @@ fun UpdatesScreen(
                                 ),
                                 verticalArrangement = Arrangement.spacedBy(Spacing.M),
                             ) {
-                                if (showRadar) {
-                                    item(key = "__community_radar_section__") {
-                                        CommunityRadarSection(
-                                            updates = uiState.radarUpdates,
-                                            totalSideloadedCount = uiState.totalSideloadedCount,
-                                            checkedSideloadedCount = uiState.checkedSideloadedCount,
-                                            isScanning = uiState.isScanningRadar,
-                                            hasScanned = uiState.hasScannedRadar,
-                                            hasProAccess = uiState.hasRadarProAccess,
-                                            onScanClick = { viewModel.scanCommunityRadar() },
-                                        )
-                                    }
-                                }
-
-                                if (uiState.trackedApps.isEmpty()) {
-                                    item(key = "__empty_tracked_apps__") {
-                                        EmptyStateView(
-                                            icon = Icons.Rounded.CloudDownload,
-                                            title = stringResource(R.string.updates_no_apps_title),
-                                            subtitle = stringResource(R.string.updates_no_apps_subtitle),
-                                            actionLabel = stringResource(R.string.updates_track_first_app),
-                                            onAction = onNavigateToAddApp,
-                                        )
-                                    }
-                                } else {
-                                    items(
-                                        items = uiState.filteredApps,
-                                        key = { it.packageName },
-                                    ) { app ->
-                                        TrackedAppCard(
-                                            app = app,
-                                            downloadInfo = uiState.downloadProgressMap[app.packageName],
-                                            isChecking = uiState.checkingPackageNames.contains(app.packageName),
-                                            isSelected = useTwoPane && uiState.selectedAppForDetail?.packageName == app.packageName,
-                                            onClick = { viewModel.selectAppForDetail(app) },
-                                            onUpdateClick = {
-                                                if (app.availableAssets.size > 1) {
-                                                    appForFilePicker = app
-                                                } else {
-                                                    viewModel.downloadAndInstall(context, app)
-                                                }
-                                            },
-                                            onCancelDownloadClick = { viewModel.cancelDownload(app.packageName) },
-                                            onCheckClick = { viewModel.checkSingleUpdate(app.packageName) },
-                                            onDeleteClick = { viewModel.removeTrackedApp(app.packageName) },
-                                            onEditCategoryClick = { appToEditCategory = app },
-                                        )
-                                    }
+                                items(
+                                    items = uiState.filteredApps,
+                                    key = { it.packageName },
+                                ) { app ->
+                                    TrackedAppCard(
+                                        app = app,
+                                        downloadInfo = uiState.downloadProgressMap[app.packageName],
+                                        isChecking = uiState.checkingPackageNames.contains(app.packageName),
+                                        isSelected = useTwoPane && uiState.selectedAppForDetail?.packageName == app.packageName,
+                                        onClick = { viewModel.selectAppForDetail(app) },
+                                        onUpdateClick = {
+                                            if (app.availableAssets.size > 1) {
+                                                appForFilePicker = app
+                                            } else {
+                                                viewModel.downloadAndInstall(context, app)
+                                            }
+                                        },
+                                        onCancelDownloadClick = { viewModel.cancelDownload(app.packageName) },
+                                        onCheckClick = { viewModel.checkSingleUpdate(app.packageName) },
+                                        onDeleteClick = { viewModel.removeTrackedApp(app.packageName) },
+                                        onEditCategoryClick = { appToEditCategory = app },
+                                    )
                                 }
                             }
                         }

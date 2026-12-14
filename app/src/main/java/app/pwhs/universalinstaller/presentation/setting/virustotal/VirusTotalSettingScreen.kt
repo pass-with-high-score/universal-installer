@@ -383,6 +383,7 @@ fun VirusTotalSettingScreen(
                 if (isBillingAvailable || isProOrTrial) {
                     item {
                         CloudScanHistorySettingCard(
+                            showProBadge = isBillingAvailable,
                             onClick = {
                                 if (isProOrTrial) {
                                     showCloudHistorySheet = true
