@@ -1,0 +1,12 @@
+<resources>
+    <string name="wear_quick_drop_btn">کد PIN Quick Drop</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">پین ۶ رقمی را وارد کنید</string>
+    <string name="wear_quick_drop_go">دریافت</string>
+    <string name="wear_quick_drop_checking">در حال بررسی…</string>
+    <string name="wear_quick_drop_downloading">در حال دانلود %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">دانلود APK</string>
+    <string name="wear_quick_drop_clear">پاک کردن</string>
+    <string name="wear_quick_drop_done">در صف ذخیره شد</string>
+    <string name="wear_quick_drop_error">کد PIN نامعتبر یا منقضی شده</string>
+</resources>

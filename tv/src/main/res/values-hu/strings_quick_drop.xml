@@ -1,0 +1,37 @@
+<resources>
+    <string name="tv_quick_drop_card_title">Quick Drop (6 jegyű kód)</string>
+    <string name="tv_quick_drop_card_subtitle">Adj meg egy 6 jegyű PIN-t a telefonodról — bármely hálózaton működik</string>
+    <string name="tv_quick_drop_dialog_title">Quick Drop fogadás</string>
+    <string name="tv_quick_drop_dialog_desc">Használd a TV-távirányító számgombjait vagy a képernyőn lévő számbillentyűzetet a 6 jegyű PIN megadásához.</string>
+    <string name="tv_quick_drop_resolve_btn">Kód ellenőrzése</string>
+    <string name="tv_quick_drop_resolving">Kód ellenőrzése…</string>
+    <string name="tv_quick_drop_download_install_btn">Letöltés és telepítés</string>
+    <string name="tv_quick_drop_downloading">Letöltés… %1$d%%</string>
+    <string name="tv_quick_drop_clear">Törlés</string>
+    <string name="tv_quick_drop_backspace">Törl.</string>
+    <string name="tv_quick_drop_change_pin">PIN módosítása</string>
+    <string name="tv_quick_drop_badge_verified">Ellenőrzött hivatalos aláírás</string>
+    <string name="tv_quick_drop_badge_unofficial">Módosított / nem hivatalos aláírás</string>
+    <string name="tv_quick_drop_badge_impersonation">Kritikus figyelmeztetés: Hamisított aláírás!</string>
+    <string name="tv_quick_drop_badge_safe">AppShield: Biztonságos</string>
+    <string name="tv_quick_drop_badge_risk">AppShield: Kockázat észlelve</string>
+    <string name="tv_cloud_pair_card_title">Cloud Sync összekapcsolása (8 karakteres kód)</string>
+    <string name="tv_cloud_pair_card_subtitle">Jelentkezz be e-maillel vagy párosítsd a telefonoddal a Cloud Sync-hez</string>
+    <string name="tv_cloud_pair_card_linked_subtitle">Összekapcsolva a Cloud Sync-kel • Koppints a kezeléshez vagy újrapárosításhoz</string>
+    <string name="tv_cloud_pair_dialog_title">Cloud Sync összekapcsolása</string>
+    <string name="tv_cloud_pair_dialog_desc">A telefonodon nyisd meg a Beállítások → Cloud Sync → 8 karakteres párosítási kód létrehozása menüt, majd írd be alább.</string>
+    <string name="tv_cloud_pair_placeholder">ABCD1234</string>
+    <string name="tv_cloud_pair_claim_btn">TV összekapcsolása</string>
+    <string name="tv_cloud_pair_claiming">Eszköz összekapcsolása…</string>
+    <string name="tv_cloud_pair_unlink_btn">Eszköz leválasztása</string>
+    <string name="tv_cloud_pair_linked_badge">Cloud Sync aktív</string>
+    <string name="tv_cloud_pair_success">Android TV összekapcsolva a Cloud Sync-kel!</string>
+    <string name="tv_cloud_pair_unlinked">Cloud Sync leválasztva ezen a TV-n</string>
+    <string name="tv_cloud_mode_email">E-mail + OTP</string>
+    <string name="tv_cloud_mode_code">8 karakteres kód</string>
+    <string name="tv_cloud_email_placeholder">you@example.com</string>
+    <string name="tv_cloud_otp_placeholder">6 jegyű kód</string>
+    <string name="tv_cloud_send_otp_btn">Kód küldése</string>
+    <string name="tv_cloud_verify_otp_btn">Ellenőrzés és bejelentkezés</string>
+    <string name="tv_cloud_email_otp_sent">6 jegyű kód elküldve ide: %1$s</string>
+</resources>

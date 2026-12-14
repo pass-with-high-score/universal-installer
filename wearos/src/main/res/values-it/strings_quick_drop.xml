@@ -1,0 +1,12 @@
+<resources>
+    <string name="wear_quick_drop_btn">PIN Quick Drop</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">Inserisci PIN a 6 cifre</string>
+    <string name="wear_quick_drop_go">Recupera</string>
+    <string name="wear_quick_drop_checking">Verifica…</string>
+    <string name="wear_quick_drop_downloading">Download %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">Scarica APK</string>
+    <string name="wear_quick_drop_clear">Cancella</string>
+    <string name="wear_quick_drop_done">Salvato in coda</string>
+    <string name="wear_quick_drop_error">PIN non valido o scaduto</string>
+</resources>

@@ -1,0 +1,37 @@
+<resources>
+    <string name="tv_quick_drop_card_title">Quick Drop (رمز من 6 أرقام)</string>
+    <string name="tv_quick_drop_card_subtitle">أدخل رمز PIN من 6 أرقام من هاتفك — يعمل عبر أي شبكة</string>
+    <string name="tv_quick_drop_dialog_title">استلام Quick Drop</string>
+    <string name="tv_quick_drop_dialog_desc">استخدم أزرار الأرقام في جهاز التحكم أو لوحة الأرقام على الشاشة لإدخال رمز PIN من 6 أرقام.</string>
+    <string name="tv_quick_drop_resolve_btn">التحقق من الرمز</string>
+    <string name="tv_quick_drop_resolving">جارٍ التحقق من الرمز…</string>
+    <string name="tv_quick_drop_download_install_btn">تنزيل وتثبيت</string>
+    <string name="tv_quick_drop_downloading">جارٍ التنزيل… %1$d%%</string>
+    <string name="tv_quick_drop_clear">مسح</string>
+    <string name="tv_quick_drop_backspace">حذف</string>
+    <string name="tv_quick_drop_change_pin">تغيير الرمز</string>
+    <string name="tv_quick_drop_badge_verified">توقيع رسمي موثّق</string>
+    <string name="tv_quick_drop_badge_unofficial">توقيع معدّل / غير رسمي</string>
+    <string name="tv_quick_drop_badge_impersonation">تحذير خطير: توقيع منتحَل!</string>
+    <string name="tv_quick_drop_badge_safe">AppShield: آمن</string>
+    <string name="tv_quick_drop_badge_risk">AppShield: تم اكتشاف خطر</string>
+    <string name="tv_cloud_pair_card_title">ربط Cloud Sync (رمز من 8 أحرف)</string>
+    <string name="tv_cloud_pair_card_subtitle">سجّل الدخول بالبريد الإلكتروني أو اربط بهاتفك لـ Cloud Sync</string>
+    <string name="tv_cloud_pair_card_linked_subtitle">مرتبط بـ Cloud Sync • اضغط للإدارة أو إعادة الربط</string>
+    <string name="tv_cloud_pair_dialog_title">ربط Cloud Sync</string>
+    <string name="tv_cloud_pair_dialog_desc">على هاتفك، افتح الإعدادات ← Cloud Sync ← إنشاء رمز إقران من 8 أحرف، ثم أدخله أدناه.</string>
+    <string name="tv_cloud_pair_placeholder">ABCD1234</string>
+    <string name="tv_cloud_pair_claim_btn">ربط التلفاز الآن</string>
+    <string name="tv_cloud_pair_claiming">جارٍ ربط الجهاز…</string>
+    <string name="tv_cloud_pair_unlink_btn">إلغاء ربط الجهاز</string>
+    <string name="tv_cloud_pair_linked_badge">Cloud Sync نشط</string>
+    <string name="tv_cloud_pair_success">تم ربط Android TV بـ Cloud Sync!</string>
+    <string name="tv_cloud_pair_unlinked">تم إلغاء ربط Cloud Sync على هذا التلفاز</string>
+    <string name="tv_cloud_mode_email">البريد الإلكتروني + OTP</string>
+    <string name="tv_cloud_mode_code">رمز من 8 أحرف</string>
+    <string name="tv_cloud_email_placeholder">you@example.com</string>
+    <string name="tv_cloud_otp_placeholder">رمز من 6 أرقام</string>
+    <string name="tv_cloud_send_otp_btn">إرسال الرمز</string>
+    <string name="tv_cloud_verify_otp_btn">التحقق وتسجيل الدخول</string>
+    <string name="tv_cloud_email_otp_sent">تم إرسال رمز من 6 أرقام إلى %1$s</string>
+</resources>

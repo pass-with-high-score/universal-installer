@@ -1,0 +1,12 @@
+<resources>
+    <string name="wear_quick_drop_btn">PIN Quick Drop</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">Masukkan PIN 6 digit</string>
+    <string name="wear_quick_drop_go">Ambil</string>
+    <string name="wear_quick_drop_checking">Memeriksa…</string>
+    <string name="wear_quick_drop_downloading">Mengunduh %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">Unduh APK</string>
+    <string name="wear_quick_drop_clear">Hapus</string>
+    <string name="wear_quick_drop_done">Disimpan ke antrean</string>
+    <string name="wear_quick_drop_error">PIN tidak valid atau kedaluwarsa</string>
+</resources>

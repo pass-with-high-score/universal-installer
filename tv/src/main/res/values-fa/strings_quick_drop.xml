@@ -1,0 +1,37 @@
+<resources>
+    <string name="tv_quick_drop_card_title">Quick Drop (کد ۶ رقمی)</string>
+    <string name="tv_quick_drop_card_subtitle">پین ۶ رقمی را از گوشی خود وارد کنید — در هر شبکه‌ای کار می‌کند</string>
+    <string name="tv_quick_drop_dialog_title">دریافت Quick Drop</string>
+    <string name="tv_quick_drop_dialog_desc">از دکمه‌های عددی کنترل تلویزیون یا صفحه‌کلید روی صفحه برای وارد کردن پین ۶ رقمی استفاده کنید.</string>
+    <string name="tv_quick_drop_resolve_btn">بررسی کد</string>
+    <string name="tv_quick_drop_resolving">در حال بررسی کد…</string>
+    <string name="tv_quick_drop_download_install_btn">دانلود و نصب</string>
+    <string name="tv_quick_drop_downloading">در حال دانلود… %1$d%%</string>
+    <string name="tv_quick_drop_clear">پاک کردن</string>
+    <string name="tv_quick_drop_backspace">حذف</string>
+    <string name="tv_quick_drop_change_pin">تغییر پین</string>
+    <string name="tv_quick_drop_badge_verified">امضای رسمی تاییدشده</string>
+    <string name="tv_quick_drop_badge_unofficial">امضای دستکاری‌شده / غیررسمی</string>
+    <string name="tv_quick_drop_badge_impersonation">هشدار بحرانی: امضای جعلی!</string>
+    <string name="tv_quick_drop_badge_safe">AppShield: امن</string>
+    <string name="tv_quick_drop_badge_risk">AppShield: خطر شناسایی شد</string>
+    <string name="tv_cloud_pair_card_title">اتصال Cloud Sync (کد ۸ کاراکتری)</string>
+    <string name="tv_cloud_pair_card_subtitle">با ایمیل وارد شوید یا با گوشی خود برای Cloud Sync جفت کنید</string>
+    <string name="tv_cloud_pair_card_linked_subtitle">متصل به Cloud Sync • برای مدیریت یا اتصال مجدد ضربه بزنید</string>
+    <string name="tv_cloud_pair_dialog_title">اتصال Cloud Sync</string>
+    <string name="tv_cloud_pair_dialog_desc">در گوشی خود، تنظیمات ← Cloud Sync ← ایجاد کد ۸ کاراکتری را باز کرده و در زیر وارد کنید.</string>
+    <string name="tv_cloud_pair_placeholder">ABCD1234</string>
+    <string name="tv_cloud_pair_claim_btn">اتصال تلویزیون</string>
+    <string name="tv_cloud_pair_claiming">در حال اتصال دستگاه…</string>
+    <string name="tv_cloud_pair_unlink_btn">قطع اتصال دستگاه</string>
+    <string name="tv_cloud_pair_linked_badge">Cloud Sync فعال</string>
+    <string name="tv_cloud_pair_success">Android TV به Cloud Sync متصل شد!</string>
+    <string name="tv_cloud_pair_unlinked">اتصال Cloud Sync در این تلویزیون قطع شد</string>
+    <string name="tv_cloud_mode_email">ایمیل + OTP</string>
+    <string name="tv_cloud_mode_code">کد ۸ کاراکتری</string>
+    <string name="tv_cloud_email_placeholder">you@example.com</string>
+    <string name="tv_cloud_otp_placeholder">کد ۶ رقمی</string>
+    <string name="tv_cloud_send_otp_btn">ارسال کد</string>
+    <string name="tv_cloud_verify_otp_btn">تایید و ورود</string>
+    <string name="tv_cloud_email_otp_sent">کد ۶ رقمی به %1$s ارسال شد</string>
+</resources>

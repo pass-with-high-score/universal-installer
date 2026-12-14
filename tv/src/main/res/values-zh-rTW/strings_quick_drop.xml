@@ -1,0 +1,37 @@
+<resources>
+    <string name="tv_quick_drop_card_title">Quick Drop（6 位數代碼）</string>
+    <string name="tv_quick_drop_card_subtitle">輸入手機上的 6 位數 PIN 碼 — 跨網路即可傳輸</string>
+    <string name="tv_quick_drop_dialog_title">Quick Drop 接收</string>
+    <string name="tv_quick_drop_dialog_desc">使用電視遙控器數字鍵或螢幕數字鍵盤輸入 6 位數 PIN 碼。</string>
+    <string name="tv_quick_drop_resolve_btn">檢查代碼</string>
+    <string name="tv_quick_drop_resolving">正在檢查代碼…</string>
+    <string name="tv_quick_drop_download_install_btn">下載並安裝</string>
+    <string name="tv_quick_drop_downloading">正在下載… %1$d%%</string>
+    <string name="tv_quick_drop_clear">清除</string>
+    <string name="tv_quick_drop_backspace">刪除</string>
+    <string name="tv_quick_drop_change_pin">變更 PIN 碼</string>
+    <string name="tv_quick_drop_badge_verified">已驗證官方簽章</string>
+    <string name="tv_quick_drop_badge_unofficial">已修改 / 非官方簽章</string>
+    <string name="tv_quick_drop_badge_impersonation">嚴重警告：偽造簽章！</string>
+    <string name="tv_quick_drop_badge_safe">AppShield：安全</string>
+    <string name="tv_quick_drop_badge_risk">AppShield：偵測到風險</string>
+    <string name="tv_cloud_pair_card_title">連結 Cloud Sync（8 字元代碼）</string>
+    <string name="tv_cloud_pair_card_subtitle">使用電子郵件登入或與手機配對以啟用 Cloud Sync</string>
+    <string name="tv_cloud_pair_card_linked_subtitle">已連結 Cloud Sync • 點選以管理或重新配對</string>
+    <string name="tv_cloud_pair_dialog_title">連結 Cloud Sync</string>
+    <string name="tv_cloud_pair_dialog_desc">在手機上開啟「設定 → Cloud Sync → 產生 8 字元配對代碼」，然後在下方輸入。</string>
+    <string name="tv_cloud_pair_placeholder">ABCD1234</string>
+    <string name="tv_cloud_pair_claim_btn">立即連結電視</string>
+    <string name="tv_cloud_pair_claiming">正在連結裝置…</string>
+    <string name="tv_cloud_pair_unlink_btn">取消連結裝置</string>
+    <string name="tv_cloud_pair_linked_badge">Cloud Sync 已啟用</string>
+    <string name="tv_cloud_pair_success">Android TV 已連結至 Cloud Sync！</string>
+    <string name="tv_cloud_pair_unlinked">已取消此電視的 Cloud Sync 連結</string>
+    <string name="tv_cloud_mode_email">電子郵件 + OTP</string>
+    <string name="tv_cloud_mode_code">8 字元代碼</string>
+    <string name="tv_cloud_email_placeholder">you@example.com</string>
+    <string name="tv_cloud_otp_placeholder">6 位數代碼</string>
+    <string name="tv_cloud_send_otp_btn">傳送代碼</string>
+    <string name="tv_cloud_verify_otp_btn">驗證並登入</string>
+    <string name="tv_cloud_email_otp_sent">已將 6 位數代碼傳送至 %1$s</string>
+</resources>

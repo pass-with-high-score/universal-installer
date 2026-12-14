@@ -1,0 +1,12 @@
+<resources>
+    <string name="wear_quick_drop_btn">Quick Drop PIN</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">6자리 PIN 입력</string>
+    <string name="wear_quick_drop_go">가져오기</string>
+    <string name="wear_quick_drop_checking">확인 중…</string>
+    <string name="wear_quick_drop_downloading">다운로드 중 %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">APK 다운로드</string>
+    <string name="wear_quick_drop_clear">지우기</string>
+    <string name="wear_quick_drop_done">대기열에 저장됨</string>
+    <string name="wear_quick_drop_error">유효하지 않거나 만료된 PIN</string>
+</resources>

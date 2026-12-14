@@ -1,0 +1,37 @@
+<resources>
+    <string name="tv_quick_drop_card_title">Quick Drop (৬-অঙ্কের কোড)</string>
+    <string name="tv_quick_drop_card_subtitle">আপনার ফোন থেকে ৬-অঙ্কের পিন লিখুন — যেকোনো নেটওয়ার্কে কাজ করে</string>
+    <string name="tv_quick_drop_dialog_title">Quick Drop গ্রহণ</string>
+    <string name="tv_quick_drop_dialog_desc">৬-অঙ্কের পিন লিখতে আপনার টিভি রিমোটের নম্বর কী বা স্ক্রিনের নামপ্যাড ব্যবহার করুন।</string>
+    <string name="tv_quick_drop_resolve_btn">কোড যাচাই করুন</string>
+    <string name="tv_quick_drop_resolving">কোড যাচাই হচ্ছে…</string>
+    <string name="tv_quick_drop_download_install_btn">ডাউনলোড ও ইনস্টল</string>
+    <string name="tv_quick_drop_downloading">ডাউনলোড হচ্ছে… %1$d%%</string>
+    <string name="tv_quick_drop_clear">মুছুন</string>
+    <string name="tv_quick_drop_backspace">মুছুন</string>
+    <string name="tv_quick_drop_change_pin">পিন পরিবর্তন করুন</string>
+    <string name="tv_quick_drop_badge_verified">যাচাইকৃত অফিসিয়াল স্বাক্ষর</string>
+    <string name="tv_quick_drop_badge_unofficial">পরিবর্তিত / অনানুষ্ঠানিক স্বাক্ষর</string>
+    <string name="tv_quick_drop_badge_impersonation">গুরুতর সতর্কতা: ভুয়া স্বাক্ষর!</string>
+    <string name="tv_quick_drop_badge_safe">AppShield: নিরাপদ</string>
+    <string name="tv_quick_drop_badge_risk">AppShield: ঝুঁকি শনাক্ত হয়েছে</string>
+    <string name="tv_cloud_pair_card_title">Cloud Sync লিঙ্ক (৮-অক্ষরের কোড)</string>
+    <string name="tv_cloud_pair_card_subtitle">Cloud Sync-এর জন্য ইমেল দিয়ে সাইন ইন করুন বা ফোনের সাথে পেয়ার করুন</string>
+    <string name="tv_cloud_pair_card_linked_subtitle">Cloud Sync-এ লিঙ্ক করা আছে • পরিচালনা বা পুনরায় পেয়ার করতে ট্যাপ করুন</string>
+    <string name="tv_cloud_pair_dialog_title">Cloud Sync লিঙ্ক করুন</string>
+    <string name="tv_cloud_pair_dialog_desc">আপনার ফোনে সেটিংস → Cloud Sync → ৮-অক্ষরের পেয়ারিং কোড তৈরি করুন, তারপর নিচে লিখুন।</string>
+    <string name="tv_cloud_pair_placeholder">ABCD1234</string>
+    <string name="tv_cloud_pair_claim_btn">এখনই টিভি লিঙ্ক করুন</string>
+    <string name="tv_cloud_pair_claiming">ডিভাইস লিঙ্ক হচ্ছে…</string>
+    <string name="tv_cloud_pair_unlink_btn">ডিভাইস আনলিঙ্ক করুন</string>
+    <string name="tv_cloud_pair_linked_badge">Cloud Sync সক্রিয়</string>
+    <string name="tv_cloud_pair_success">Android TV Cloud Sync-এর সাথে লিঙ্ক হয়েছে!</string>
+    <string name="tv_cloud_pair_unlinked">এই টিভিতে Cloud Sync আনলিঙ্ক করা হয়েছে</string>
+    <string name="tv_cloud_mode_email">ইমেল + OTP</string>
+    <string name="tv_cloud_mode_code">৮-অক্ষরের কোড</string>
+    <string name="tv_cloud_email_placeholder">you@example.com</string>
+    <string name="tv_cloud_otp_placeholder">৬-অঙ্কের কোড</string>
+    <string name="tv_cloud_send_otp_btn">কোড পাঠান</string>
+    <string name="tv_cloud_verify_otp_btn">যাচাই ও সাইন ইন</string>
+    <string name="tv_cloud_email_otp_sent">%1$s-এ ৬-অঙ্কের কোড পাঠানো হয়েছে</string>
+</resources>

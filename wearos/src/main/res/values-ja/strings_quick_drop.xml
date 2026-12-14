@@ -1,0 +1,12 @@
+<resources>
+    <string name="wear_quick_drop_btn">Quick Drop PIN</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">6桁のPINを入力</string>
+    <string name="wear_quick_drop_go">取得</string>
+    <string name="wear_quick_drop_checking">確認中…</string>
+    <string name="wear_quick_drop_downloading">ダウンロード中 %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">APKをダウンロード</string>
+    <string name="wear_quick_drop_clear">クリア</string>
+    <string name="wear_quick_drop_done">キューに保存しました</string>
+    <string name="wear_quick_drop_error">無効または期限切れのPINです</string>
+</resources>

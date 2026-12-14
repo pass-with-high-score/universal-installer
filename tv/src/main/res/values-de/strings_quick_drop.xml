@@ -1,0 +1,37 @@
+<resources>
+    <string name="tv_quick_drop_card_title">Quick Drop (6-stelliger Code)</string>
+    <string name="tv_quick_drop_card_subtitle">6-stellige PIN vom Smartphone eingeben — funktioniert in jedem Netzwerk</string>
+    <string name="tv_quick_drop_dialog_title">Quick Drop empfangen</string>
+    <string name="tv_quick_drop_dialog_desc">Verwenden Sie die Zifferntasten der TV-Fernbedienung oder das Bildschirm-Tastenfeld für die 6-stellige PIN.</string>
+    <string name="tv_quick_drop_resolve_btn">Code prüfen</string>
+    <string name="tv_quick_drop_resolving">Code wird geprüft…</string>
+    <string name="tv_quick_drop_download_install_btn">Herunterladen &amp; installieren</string>
+    <string name="tv_quick_drop_downloading">Wird heruntergeladen… %1$d%%</string>
+    <string name="tv_quick_drop_clear">Löschen</string>
+    <string name="tv_quick_drop_backspace">Entf</string>
+    <string name="tv_quick_drop_change_pin">PIN ändern</string>
+    <string name="tv_quick_drop_badge_verified">Verifizierte offizielle Signatur</string>
+    <string name="tv_quick_drop_badge_unofficial">Modifizierte / inoffizielle Signatur</string>
+    <string name="tv_quick_drop_badge_impersonation">Kritische Warnung: Gefälschte Signatur!</string>
+    <string name="tv_quick_drop_badge_safe">AppShield: Sicher</string>
+    <string name="tv_quick_drop_badge_risk">AppShield: Risiko erkannt</string>
+    <string name="tv_cloud_pair_card_title">Cloud Sync verbinden (8-stelliger Code)</string>
+    <string name="tv_cloud_pair_card_subtitle">Per E-Mail anmelden oder mit dem Smartphone für Cloud Sync koppeln</string>
+    <string name="tv_cloud_pair_card_linked_subtitle">Mit Cloud Sync verbunden • Zum Verwalten oder erneuten Koppeln tippen</string>
+    <string name="tv_cloud_pair_dialog_title">Cloud Sync verbinden</string>
+    <string name="tv_cloud_pair_dialog_desc">Öffnen Sie auf dem Smartphone Einstellungen → Cloud Sync → 8-stelligen Kopplungscode erzeugen und geben Sie ihn unten ein.</string>
+    <string name="tv_cloud_pair_placeholder">ABCD1234</string>
+    <string name="tv_cloud_pair_claim_btn">TV jetzt verbinden</string>
+    <string name="tv_cloud_pair_claiming">Gerät wird verbunden…</string>
+    <string name="tv_cloud_pair_unlink_btn">Gerät trennen</string>
+    <string name="tv_cloud_pair_linked_badge">Cloud Sync aktiv</string>
+    <string name="tv_cloud_pair_success">Android TV mit Cloud Sync verbunden!</string>
+    <string name="tv_cloud_pair_unlinked">Cloud Sync auf diesem TV getrennt</string>
+    <string name="tv_cloud_mode_email">E-Mail + OTP</string>
+    <string name="tv_cloud_mode_code">8-stelliger Code</string>
+    <string name="tv_cloud_email_placeholder">you@example.com</string>
+    <string name="tv_cloud_otp_placeholder">6-stelliger Code</string>
+    <string name="tv_cloud_send_otp_btn">Code senden</string>
+    <string name="tv_cloud_verify_otp_btn">Bestätigen &amp; anmelden</string>
+    <string name="tv_cloud_email_otp_sent">6-stelliger Code an %1$s gesendet</string>
+</resources>

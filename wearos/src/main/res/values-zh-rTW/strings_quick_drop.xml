@@ -1,0 +1,12 @@
+<resources>
+    <string name="wear_quick_drop_btn">Quick Drop PIN 碼</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">輸入 6 位數 PIN 碼</string>
+    <string name="wear_quick_drop_go">取得</string>
+    <string name="wear_quick_drop_checking">正在檢查…</string>
+    <string name="wear_quick_drop_downloading">正在下載 %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">下載 APK</string>
+    <string name="wear_quick_drop_clear">清除</string>
+    <string name="wear_quick_drop_done">已儲存至佇列</string>
+    <string name="wear_quick_drop_error">PIN 碼無效或已過期</string>
+</resources>

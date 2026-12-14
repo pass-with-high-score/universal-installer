@@ -1,0 +1,12 @@
+<resources>
+    <string name="wear_quick_drop_btn">Quick Drop PIN</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">6 haneli PIN girin</string>
+    <string name="wear_quick_drop_go">Al</string>
+    <string name="wear_quick_drop_checking">Kontrol ediliyor…</string>
+    <string name="wear_quick_drop_downloading">İndiriliyor %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">APK İndir</string>
+    <string name="wear_quick_drop_clear">Temizle</string>
+    <string name="wear_quick_drop_done">Kuyruğa kaydedildi</string>
+    <string name="wear_quick_drop_error">Geçersiz veya süresi dolmuş PIN</string>
+</resources>

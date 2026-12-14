@@ -1,0 +1,12 @@
+<resources>
+    <string name="wear_quick_drop_btn">رمز Quick Drop</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">أدخل رمز PIN من 6 أرقام</string>
+    <string name="wear_quick_drop_go">جلب</string>
+    <string name="wear_quick_drop_checking">جارٍ التحقق…</string>
+    <string name="wear_quick_drop_downloading">جارٍ التنزيل %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">تنزيل APK</string>
+    <string name="wear_quick_drop_clear">مسح</string>
+    <string name="wear_quick_drop_done">تم الحفظ في قائمة الانتظار</string>
+    <string name="wear_quick_drop_error">رمز PIN غير صالح أو منتهي الصلاحية</string>
+</resources>

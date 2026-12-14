@@ -1,0 +1,37 @@
+<resources>
+    <string name="tv_quick_drop_card_title">Quick Drop (6 Haneli Kod)</string>
+    <string name="tv_quick_drop_card_subtitle">Telefonunuzdan 6 haneli bir PIN girin — her ağda çalışır</string>
+    <string name="tv_quick_drop_dialog_title">Quick Drop Al</string>
+    <string name="tv_quick_drop_dialog_desc">6 haneli PIN kodunu girmek için TV kumandasının rakam tuşlarını veya ekran klavyesini kullanın.</string>
+    <string name="tv_quick_drop_resolve_btn">Kodu Kontrol Et</string>
+    <string name="tv_quick_drop_resolving">Kod kontrol ediliyor…</string>
+    <string name="tv_quick_drop_download_install_btn">İndir ve Yükle</string>
+    <string name="tv_quick_drop_downloading">İndiriliyor… %1$d%%</string>
+    <string name="tv_quick_drop_clear">Temizle</string>
+    <string name="tv_quick_drop_backspace">Sil</string>
+    <string name="tv_quick_drop_change_pin">PIN Değiştir</string>
+    <string name="tv_quick_drop_badge_verified">Doğrulanmış Resmi İmza</string>
+    <string name="tv_quick_drop_badge_unofficial">Değiştirilmiş / Resmi Olmayan İmza</string>
+    <string name="tv_quick_drop_badge_impersonation">Kritik Uyarı: Taklit İmza!</string>
+    <string name="tv_quick_drop_badge_safe">AppShield: Güvenli</string>
+    <string name="tv_quick_drop_badge_risk">AppShield: Risk Tespit Edildi</string>
+    <string name="tv_cloud_pair_card_title">Cloud Sync Bağla (8 Karakterli Kod)</string>
+    <string name="tv_cloud_pair_card_subtitle">Cloud Sync için e-posta ile giriş yapın veya telefonunuzla eşleştirin</string>
+    <string name="tv_cloud_pair_card_linked_subtitle">Cloud Sync ile bağlı • Yönetmek veya yeniden eşleştirmek için dokunun</string>
+    <string name="tv_cloud_pair_dialog_title">Cloud Sync Bağla</string>
+    <string name="tv_cloud_pair_dialog_desc">Telefonunuzda Ayarlar → Cloud Sync → 8 Karakterli Eşleştirme Kodu Oluştur yolunu açıp aşağıya girin.</string>
+    <string name="tv_cloud_pair_placeholder">ABCD1234</string>
+    <string name="tv_cloud_pair_claim_btn">TV\'yi Şimdi Bağla</string>
+    <string name="tv_cloud_pair_claiming">Cihaz bağlanıyor…</string>
+    <string name="tv_cloud_pair_unlink_btn">Cihaz Bağlantısını Kaldır</string>
+    <string name="tv_cloud_pair_linked_badge">Cloud Sync Aktif</string>
+    <string name="tv_cloud_pair_success">Android TV, Cloud Sync ile bağlandı!</string>
+    <string name="tv_cloud_pair_unlinked">Bu TV\'de Cloud Sync bağlantısı kaldırıldı</string>
+    <string name="tv_cloud_mode_email">E-posta + OTP</string>
+    <string name="tv_cloud_mode_code">8 Karakterli Kod</string>
+    <string name="tv_cloud_email_placeholder">you@example.com</string>
+    <string name="tv_cloud_otp_placeholder">6 haneli kod</string>
+    <string name="tv_cloud_send_otp_btn">Kod Gönder</string>
+    <string name="tv_cloud_verify_otp_btn">Doğrula ve Giriş Yap</string>
+    <string name="tv_cloud_email_otp_sent">6 haneli kod %1$s adresine gönderildi</string>
+</resources>

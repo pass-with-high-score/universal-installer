@@ -1,0 +1,37 @@
+<resources>
+    <string name="tv_quick_drop_card_title">Quick Drop（6桁コード）</string>
+    <string name="tv_quick_drop_card_subtitle">スマホの6桁PINを入力 — どのネットワークでも利用可能</string>
+    <string name="tv_quick_drop_dialog_title">Quick Drop 受信</string>
+    <string name="tv_quick_drop_dialog_desc">テレビリモコンの数字ボタンまたは画面上のテンキーで6桁のPINを入力してください。</string>
+    <string name="tv_quick_drop_resolve_btn">コードを確認</string>
+    <string name="tv_quick_drop_resolving">コードを確認中…</string>
+    <string name="tv_quick_drop_download_install_btn">ダウンロードしてインストール</string>
+    <string name="tv_quick_drop_downloading">ダウンロード中… %1$d%%</string>
+    <string name="tv_quick_drop_clear">クリア</string>
+    <string name="tv_quick_drop_backspace">削除</string>
+    <string name="tv_quick_drop_change_pin">PINを変更</string>
+    <string name="tv_quick_drop_badge_verified">公式署名を確認済み</string>
+    <string name="tv_quick_drop_badge_unofficial">改変・非公式の署名</string>
+    <string name="tv_quick_drop_badge_impersonation">重大な警告：なりすまし署名です！</string>
+    <string name="tv_quick_drop_badge_safe">AppShield：安全</string>
+    <string name="tv_quick_drop_badge_risk">AppShield：リスクを検出</string>
+    <string name="tv_cloud_pair_card_title">Cloud Sync を連携（8文字コード）</string>
+    <string name="tv_cloud_pair_card_subtitle">メールでサインインするかスマホとペアリングして Cloud Sync を利用</string>
+    <string name="tv_cloud_pair_card_linked_subtitle">Cloud Sync と連携済み • タップして管理または再ペアリング</string>
+    <string name="tv_cloud_pair_dialog_title">Cloud Sync を連携</string>
+    <string name="tv_cloud_pair_dialog_desc">スマホで「設定 → Cloud Sync → 8文字ペアリングコードを生成」を開き、下に入力してください。</string>
+    <string name="tv_cloud_pair_placeholder">ABCD1234</string>
+    <string name="tv_cloud_pair_claim_btn">今すぐTVを連携</string>
+    <string name="tv_cloud_pair_claiming">デバイスを連携中…</string>
+    <string name="tv_cloud_pair_unlink_btn">デバイスの連携を解除</string>
+    <string name="tv_cloud_pair_linked_badge">Cloud Sync 有効</string>
+    <string name="tv_cloud_pair_success">Android TV を Cloud Sync に連携しました！</string>
+    <string name="tv_cloud_pair_unlinked">このTVの Cloud Sync 連携を解除しました</string>
+    <string name="tv_cloud_mode_email">メール + OTP</string>
+    <string name="tv_cloud_mode_code">8文字コード</string>
+    <string name="tv_cloud_email_placeholder">you@example.com</string>
+    <string name="tv_cloud_otp_placeholder">6桁コード</string>
+    <string name="tv_cloud_send_otp_btn">コードを送信</string>
+    <string name="tv_cloud_verify_otp_btn">確認してサインイン</string>
+    <string name="tv_cloud_email_otp_sent">%1$s に6桁コードを送信しました</string>
+</resources>

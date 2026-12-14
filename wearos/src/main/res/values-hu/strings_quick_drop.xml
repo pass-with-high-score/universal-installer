@@ -1,0 +1,12 @@
+<resources>
+    <string name="wear_quick_drop_btn">Quick Drop PIN</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">Add meg a 6 jegyű PIN-t</string>
+    <string name="wear_quick_drop_go">Lekérés</string>
+    <string name="wear_quick_drop_checking">Ellenőrzés…</string>
+    <string name="wear_quick_drop_downloading">Letöltés %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">APK letöltése</string>
+    <string name="wear_quick_drop_clear">Törlés</string>
+    <string name="wear_quick_drop_done">Sorba mentve</string>
+    <string name="wear_quick_drop_error">Érvénytelen vagy lejárt PIN</string>
+</resources>

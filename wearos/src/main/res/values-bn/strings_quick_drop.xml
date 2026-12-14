@@ -1,0 +1,12 @@
+<resources>
+    <string name="wear_quick_drop_btn">Quick Drop পিন</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">৬-অঙ্কের পিন লিখুন</string>
+    <string name="wear_quick_drop_go">আনুন</string>
+    <string name="wear_quick_drop_checking">যাচাই হচ্ছে…</string>
+    <string name="wear_quick_drop_downloading">ডাউনলোড হচ্ছে %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">APK ডাউনলোড</string>
+    <string name="wear_quick_drop_clear">মুছুন</string>
+    <string name="wear_quick_drop_done">সারিতে সংরক্ষিত</string>
+    <string name="wear_quick_drop_error">অবৈধ বা মেয়াদোত্তীর্ণ পিন</string>
+</resources>

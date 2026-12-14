@@ -1,0 +1,12 @@
+<resources>
+    <string name="wear_quick_drop_btn">Quick Drop पिन</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">6-अंकों का पिन दर्ज करें</string>
+    <string name="wear_quick_drop_go">लाएँ</string>
+    <string name="wear_quick_drop_checking">जाँच हो रही है…</string>
+    <string name="wear_quick_drop_downloading">डाउनलोड हो रहा है %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">APK डाउनलोड करें</string>
+    <string name="wear_quick_drop_clear">साफ़ करें</string>
+    <string name="wear_quick_drop_done">कतार में सहेजा गया</string>
+    <string name="wear_quick_drop_error">अमान्य या समय-सीमा समाप्त पिन</string>
+</resources>

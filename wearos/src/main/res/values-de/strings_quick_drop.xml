@@ -1,0 +1,12 @@
+<resources>
+    <string name="wear_quick_drop_btn">Quick Drop-PIN</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">6-stellige PIN eingeben</string>
+    <string name="wear_quick_drop_go">Abrufen</string>
+    <string name="wear_quick_drop_checking">Wird geprüft…</string>
+    <string name="wear_quick_drop_downloading">Wird heruntergeladen %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">APK herunterladen</string>
+    <string name="wear_quick_drop_clear">Löschen</string>
+    <string name="wear_quick_drop_done">In Warteschlange gespeichert</string>
+    <string name="wear_quick_drop_error">Ungültige oder abgelaufene PIN</string>
+</resources>

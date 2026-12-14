@@ -1,0 +1,12 @@
+<resources>
+    <string name="wear_quick_drop_btn">PIN Quick Drop</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">Εισαγάγετε 6ψήφιο PIN</string>
+    <string name="wear_quick_drop_go">Ανάκτηση</string>
+    <string name="wear_quick_drop_checking">Έλεγχος…</string>
+    <string name="wear_quick_drop_downloading">Λήψη %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">Λήψη APK</string>
+    <string name="wear_quick_drop_clear">Εκκαθάριση</string>
+    <string name="wear_quick_drop_done">Αποθηκεύτηκε στην ουρά</string>
+    <string name="wear_quick_drop_error">Μη έγκυρο ή ληγμένο PIN</string>
+</resources>

@@ -1,0 +1,12 @@
+<resources>
+    <string name="wear_quick_drop_btn">PIN Quick Drop</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">Introdu PIN-ul din 6 cifre</string>
+    <string name="wear_quick_drop_go">Preia</string>
+    <string name="wear_quick_drop_checking">Se verifică…</string>
+    <string name="wear_quick_drop_downloading">Se descarcă %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">Descarcă APK</string>
+    <string name="wear_quick_drop_clear">Șterge</string>
+    <string name="wear_quick_drop_done">Salvat în coadă</string>
+    <string name="wear_quick_drop_error">PIN invalid sau expirat</string>
+</resources>

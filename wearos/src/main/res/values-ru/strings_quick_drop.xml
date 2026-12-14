@@ -1,0 +1,12 @@
+<resources>
+    <string name="wear_quick_drop_btn">PIN Quick Drop</string>
+    <string name="wear_quick_drop_title">Quick Drop</string>
+    <string name="wear_quick_drop_hint">Введите 6-значный PIN</string>
+    <string name="wear_quick_drop_go">Получить</string>
+    <string name="wear_quick_drop_checking">Проверка…</string>
+    <string name="wear_quick_drop_downloading">Загрузка %1$d%%</string>
+    <string name="wear_quick_drop_download_btn">Скачать APK</string>
+    <string name="wear_quick_drop_clear">Очистить</string>
+    <string name="wear_quick_drop_done">Сохранено в очередь</string>
+    <string name="wear_quick_drop_error">Неверный или просроченный PIN</string>
+</resources>

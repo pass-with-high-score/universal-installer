@@ -1,0 +1,37 @@
+<resources>
+    <string name="tv_quick_drop_card_title">Quick Drop (Kode 6 Digit)</string>
+    <string name="tv_quick_drop_card_subtitle">Masukkan PIN 6 digit dari ponsel Anda — berfungsi di jaringan apa pun</string>
+    <string name="tv_quick_drop_dialog_title">Terima Quick Drop</string>
+    <string name="tv_quick_drop_dialog_desc">Gunakan tombol angka remote TV atau papan angka di layar untuk memasukkan PIN 6 digit.</string>
+    <string name="tv_quick_drop_resolve_btn">Periksa Kode</string>
+    <string name="tv_quick_drop_resolving">Memeriksa kode…</string>
+    <string name="tv_quick_drop_download_install_btn">Unduh &amp; Pasang</string>
+    <string name="tv_quick_drop_downloading">Mengunduh… %1$d%%</string>
+    <string name="tv_quick_drop_clear">Hapus</string>
+    <string name="tv_quick_drop_backspace">Hps</string>
+    <string name="tv_quick_drop_change_pin">Ganti PIN</string>
+    <string name="tv_quick_drop_badge_verified">Tanda Tangan Resmi Terverifikasi</string>
+    <string name="tv_quick_drop_badge_unofficial">Tanda Tangan Dimodifikasi / Tidak Resmi</string>
+    <string name="tv_quick_drop_badge_impersonation">Peringatan Kritis: Tanda Tangan Palsu!</string>
+    <string name="tv_quick_drop_badge_safe">AppShield: Aman</string>
+    <string name="tv_quick_drop_badge_risk">AppShield: Risiko Terdeteksi</string>
+    <string name="tv_cloud_pair_card_title">Tautkan Cloud Sync (Kode 8 Karakter)</string>
+    <string name="tv_cloud_pair_card_subtitle">Masuk dengan email atau pasangkan dengan ponsel untuk Cloud Sync</string>
+    <string name="tv_cloud_pair_card_linked_subtitle">Tertaut ke Cloud Sync • Ketuk untuk mengelola atau memasangkan ulang</string>
+    <string name="tv_cloud_pair_dialog_title">Tautkan Cloud Sync</string>
+    <string name="tv_cloud_pair_dialog_desc">Di ponsel Anda, buka Pengaturan → Cloud Sync → Buat Kode Pemasangan 8 Karakter, lalu masukkan di bawah.</string>
+    <string name="tv_cloud_pair_placeholder">ABCD1234</string>
+    <string name="tv_cloud_pair_claim_btn">Tautkan TV Sekarang</string>
+    <string name="tv_cloud_pair_claiming">Menautkan perangkat…</string>
+    <string name="tv_cloud_pair_unlink_btn">Putuskan Tautan Perangkat</string>
+    <string name="tv_cloud_pair_linked_badge">Cloud Sync Aktif</string>
+    <string name="tv_cloud_pair_success">Android TV berhasil ditautkan ke Cloud Sync!</string>
+    <string name="tv_cloud_pair_unlinked">Cloud Sync diputuskan pada TV ini</string>
+    <string name="tv_cloud_mode_email">Email + OTP</string>
+    <string name="tv_cloud_mode_code">Kode 8 Karakter</string>
+    <string name="tv_cloud_email_placeholder">you@example.com</string>
+    <string name="tv_cloud_otp_placeholder">Kode 6 digit</string>
+    <string name="tv_cloud_send_otp_btn">Kirim Kode</string>
+    <string name="tv_cloud_verify_otp_btn">Verifikasi &amp; Masuk</string>
+    <string name="tv_cloud_email_otp_sent">Kode 6 digit dikirim ke %1$s</string>
+</resources>
