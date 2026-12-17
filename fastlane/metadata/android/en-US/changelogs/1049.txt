@@ -1,0 +1,2 @@
+• Fixed UI edge clipping on round and square watch faces across Home, Manage, Detail, and Settings screens
+• Localized Quick Drop error messages on Wear OS

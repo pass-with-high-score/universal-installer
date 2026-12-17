@@ -1,0 +1,3 @@
+• Improved Pro checkout reliability by fetching product details on demand when Google Play Billing is still initializing
+• Fixed duplicate onboarding completion tracking and normalized file type detection for browser-renamed downloads
+• Reduced background diagnostics overhead by throttling install backend health checks
