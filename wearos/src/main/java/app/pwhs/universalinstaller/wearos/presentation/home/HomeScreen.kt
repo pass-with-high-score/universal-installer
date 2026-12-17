@@ -1,6 +1,7 @@
 package app.pwhs.universalinstaller.wearos.presentation.home
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -11,6 +12,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
@@ -170,7 +173,11 @@ fun HomeScreenContent(
                         )
                     },
                     label = {
-                        Text(text = stringResource(R.string.wear_quick_drop_btn), maxLines = 1)
+                        Text(
+                            text = stringResource(R.string.wear_quick_drop_btn),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     },
                 )
             }
@@ -189,7 +196,11 @@ fun HomeScreenContent(
                         )
                     },
                     label = {
-                        Text(text = stringResource(R.string.wear_url_download_btn), maxLines = 1)
+                        Text(
+                            text = stringResource(R.string.wear_url_download_btn),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     },
                 )
             }
@@ -219,8 +230,10 @@ fun HomeScreenContent(
                     if (isLoading) {
                         Text(
                             text = stringResource(R.string.loading),
+                            textAlign = TextAlign.Center,
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .padding(horizontal = 12.dp)
                                 .transformedHeight(this, spec),
                         )
                     } else {

@@ -121,6 +121,7 @@ fun InstallEngineScreenContent(
                 )
             }
 
+            val showRootOption = rootAvailable || rootActive
             item {
                 val shizukuSummary = when (shizukuStatus) {
                     WearShizuku.Status.Ready -> stringResource(
@@ -131,6 +132,7 @@ fun InstallEngineScreenContent(
                     WearShizuku.Status.Unsupported -> stringResource(R.string.settings_shizuku_unsupported)
                     WearShizuku.Status.Missing -> stringResource(R.string.settings_shizuku_missing)
                 }
+                val isLastItem = !showRootOption && !showParams
                 RadioButton(
                     selected = shizukuActive,
                     onSelect = onSelectShizuku,
@@ -138,13 +140,22 @@ fun InstallEngineScreenContent(
                     secondaryLabel = { Text(shizukuSummary) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .transformedHeight(this, spec),
+                        .transformedHeight(this, spec)
+                        .then(
+                            if (isLastItem) {
+                                Modifier.minimumVerticalContentPadding(
+                                    top = 0.dp,
+                                    bottom = ButtonDefaults.minimumVerticalListContentPadding,
+                                )
+                            } else Modifier
+                        ),
                     transformation = SurfaceTransformation(spec),
                 )
             }
 
-            if (rootAvailable || rootActive) {
+            if (showRootOption) {
                 item {
+                    val isLastItem = !showParams
                     RadioButton(
                         selected = rootActive,
                         onSelect = onSelectRoot,
@@ -158,7 +169,15 @@ fun InstallEngineScreenContent(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .transformedHeight(this, spec),
+                            .transformedHeight(this, spec)
+                            .then(
+                                if (isLastItem) {
+                                    Modifier.minimumVerticalContentPadding(
+                                        top = 0.dp,
+                                        bottom = ButtonDefaults.minimumVerticalListContentPadding,
+                                    )
+                                } else Modifier
+                            ),
                         transformation = SurfaceTransformation(spec),
                     )
                 }

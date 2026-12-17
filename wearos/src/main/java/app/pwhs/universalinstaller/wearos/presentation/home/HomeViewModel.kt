@@ -5,9 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.pwhs.core.network.DownloadResult
 import app.pwhs.core.network.NetworkApkDownloader
+import app.pwhs.core.network.VirusDetecApiException
 import app.pwhs.core.util.StorageStats
 import app.pwhs.core.util.StorageUtil
 import app.pwhs.core.util.TransferFormatter
+import app.pwhs.universalinstaller.wearos.R
 import app.pwhs.universalinstaller.wearos.data.WearApkInfo
 import app.pwhs.universalinstaller.wearos.data.WearApkRepository
 import app.pwhs.universalinstaller.wearos.data.WearReceiveProgress
@@ -71,7 +73,7 @@ class HomeViewModel(
                     _quickDropState.value = WearQuickDropState(resolved = resolved)
                 }
                 .onFailure { err ->
-                    _quickDropState.value = WearQuickDropState(error = err.message ?: "Invalid or expired PIN")
+                    _quickDropState.value = WearQuickDropState(error = formatQuickDropError(err))
                 }
         }
     }
@@ -201,8 +203,41 @@ class HomeViewModel(
         _quickDropState.value = WearQuickDropState()
     }
 
+    private fun formatQuickDropError(err: Throwable): String {
+        val fallbackPinError = context.getString(R.string.wear_quick_drop_error)
+        if (err is VirusDetecApiException) {
+            val code = (err.errorCode ?: err.message).orEmpty().trim().uppercase()
+            return when {
+                err.httpCode == 404 || err.httpCode == 410 ||
+                    code in setOf(
+                        "DROP_NOT_FOUND",
+                        "DROP_EXPIRED",
+                        "DROP_INVALID_PIN",
+                        "INVALID_PIN",
+                        "DROP_ALREADY_CLAIMED",
+                        "DROP_GONE",
+                    ) -> fallbackPinError
+                err.httpCode == 429 || code == "RATE_LIMITED" -> "Too many attempts"
+                err.message.isNullOrBlank() ||
+                    RAW_ERROR_CODE_REGEX.matches(err.message.orEmpty().trim()) ||
+                    err.message.orEmpty().startsWith("Request failed with HTTP") -> fallbackPinError
+                else -> err.message!!
+            }
+        }
+        val msg = err.message?.trim().orEmpty()
+        return when {
+            msg.isEmpty() || RAW_ERROR_CODE_REGEX.matches(msg) -> fallbackPinError
+            err is java.io.IOException -> context.getString(R.string.receive_failed)
+            else -> msg
+        }
+    }
+
     private suspend fun refreshStorage() {
         _queueBytes.value = repository.queueBytes()
         _storage.value = StorageUtil.getStorageStats()
+    }
+
+    companion object {
+        private val RAW_ERROR_CODE_REGEX = Regex("^[A-Z0-9_]+$")
     }
 }

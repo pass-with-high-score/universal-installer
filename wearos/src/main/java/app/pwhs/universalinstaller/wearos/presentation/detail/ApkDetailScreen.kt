@@ -3,9 +3,9 @@ package app.pwhs.universalinstaller.wearos.presentation.detail
 import android.content.Intent
 import android.provider.Settings
 import app.pwhs.core.util.PermissionSettingsHelper
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,6 +32,8 @@ import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.Card
+import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.ListHeader
@@ -210,17 +212,34 @@ private fun ApkDetailContent(
             }
 
             if (apkInfo != null) {
+                val hasPermissions = apkInfo.permissions.isNotEmpty()
                 item {
                     WearApkInfoCard(
                         info = apkInfo,
-                        modifier = Modifier.transformedHeight(this, spec),
+                        modifier = Modifier
+                            .transformedHeight(this, spec)
+                            .then(
+                                if (!hasPermissions) {
+                                    Modifier.minimumVerticalContentPadding(
+                                        top = 0.dp,
+                                        bottom = CardDefaults.minimumVerticalListContentPadding,
+                                    )
+                                } else Modifier
+                            ),
+                        transformation = SurfaceTransformation(spec),
                     )
                 }
-                if (apkInfo.permissions.isNotEmpty()) {
+                if (hasPermissions) {
                     item {
                         WearApkPermissionsCard(
                             permissions = apkInfo.permissions,
-                            modifier = Modifier.transformedHeight(this, spec),
+                            modifier = Modifier
+                                .transformedHeight(this, spec)
+                                .minimumVerticalContentPadding(
+                                    top = 0.dp,
+                                    bottom = CardDefaults.minimumVerticalListContentPadding,
+                                ),
+                            transformation = SurfaceTransformation(spec),
                         )
                     }
                 }
@@ -230,75 +249,97 @@ private fun ApkDetailContent(
 }
 
 @Composable
-private fun WearApkInfoCard(info: WearApkInfo, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(16.dp),
-            )
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+private fun WearApkInfoCard(
+    info: WearApkInfo,
+    modifier: Modifier = Modifier,
+    transformation: SurfaceTransformation? = null,
+) {
+    Card(
+        onClick = {},
+        enabled = false,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        transformation = transformation,
     ) {
-        Text(
-            text = stringResource(R.string.detail_section_info),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        InfoLine(stringResource(R.string.detail_version_code), info.versionCode.toString())
-        if (info.minSdk > 0) {
-            InfoLine(stringResource(R.string.detail_min_sdk), "API ${info.minSdk}")
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.detail_section_info),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            InfoLine(stringResource(R.string.detail_version_code), info.versionCode.toString())
+            if (info.minSdk > 0) {
+                InfoLine(stringResource(R.string.detail_min_sdk), "API ${info.minSdk}")
+            }
+            if (info.targetSdk > 0) {
+                InfoLine(stringResource(R.string.detail_target_sdk), "API ${info.targetSdk}")
+            }
+            InfoLine(
+                stringResource(R.string.detail_format),
+                stringResource(if (info.isBundle) R.string.detail_format_bundle else R.string.detail_format_apk),
+            )
+            InfoLine(
+                stringResource(R.string.detail_target_device),
+                stringResource(if (info.declaresWatchFeature) R.string.detail_device_watch else R.string.badge_phone_app),
+            )
         }
-        if (info.targetSdk > 0) {
-            InfoLine(stringResource(R.string.detail_target_sdk), "API ${info.targetSdk}")
-        }
-        InfoLine(
-            stringResource(R.string.detail_format),
-            stringResource(if (info.isBundle) R.string.detail_format_bundle else R.string.detail_format_apk),
-        )
-        InfoLine(
-            stringResource(R.string.detail_target_device),
-            stringResource(if (info.declaresWatchFeature) R.string.detail_device_watch else R.string.badge_phone_app),
-        )
     }
 }
 
 @Composable
-private fun WearApkPermissionsCard(permissions: List<String>, modifier: Modifier = Modifier) {
+private fun WearApkPermissionsCard(
+    permissions: List<String>,
+    modifier: Modifier = Modifier,
+    transformation: SurfaceTransformation? = null,
+) {
     val shown = permissions.take(8)
     val remaining = (permissions.size - shown.size).coerceAtLeast(0)
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(16.dp),
-            )
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+    Card(
+        onClick = {},
+        enabled = false,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        transformation = transformation,
     ) {
-        Text(
-            text = stringResource(R.string.detail_permissions_count, permissions.size),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        shown.forEach { perm ->
-            val shortName = perm.substringAfterLast('.')
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
             Text(
-                text = "• $shortName",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (remaining > 0) {
-            Text(
-                text = stringResource(R.string.detail_permissions_more, remaining),
-                style = MaterialTheme.typography.labelSmall,
+                text = stringResource(R.string.detail_permissions_count, permissions.size),
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
+            shown.forEach { perm ->
+                val shortName = perm.substringAfterLast('.')
+                Text(
+                    text = "• $shortName",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (remaining > 0) {
+                Text(
+                    text = stringResource(R.string.detail_permissions_more, remaining),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }
@@ -307,7 +348,7 @@ private fun WearApkPermissionsCard(permissions: List<String>, modifier: Modifier
 private fun InfoLine(label: String, value: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -315,6 +356,8 @@ private fun InfoLine(label: String, value: String) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
         Text(
             text = value,
