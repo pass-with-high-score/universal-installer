@@ -126,6 +126,8 @@ fun OnboardingScreen(
     }
     val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState(pageCount = { pages.size })
+    val onboardingStartTime = remember { System.currentTimeMillis() }
+    var isCompleting by remember { mutableStateOf(false) }
 
     var analyticsEnabled by remember { mutableStateOf(true) }
 
@@ -335,9 +337,16 @@ fun OnboardingScreen(
                     }
                 } else {
                     Button(
+                        enabled = !isCompleting,
                         onClick = {
+                            if (isCompleting) return@Button
+                            isCompleting = true
                             scope.launch {
-                                AnalyticsHelper.logOnboardingComplete(stepCount = pages.size)
+                                val durationSec = ((System.currentTimeMillis() - onboardingStartTime) / 1000L).coerceAtLeast(0L)
+                                AnalyticsHelper.logOnboardingComplete(
+                                    stepCount = pages.size,
+                                    durationSec = durationSec,
+                                )
                                 context.dataStore.edit {
                                     it[SharedPrefsKeys.ONBOARDING_COMPLETED] = true
                                 }

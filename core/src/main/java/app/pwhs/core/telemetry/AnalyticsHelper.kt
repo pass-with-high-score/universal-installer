@@ -16,14 +16,14 @@ object AnalyticsHelper {
     fun logOnboardingPageView(pageIndex: Int) {
         Telemetry.event(
             TelemetryEvents.EVENT_ONBOARDING_PAGE_VIEW,
-            TelemetryEvents.PARAM_PAGE_INDEX to pageIndex
+            TelemetryEvents.PARAM_PAGE_INDEX to pageIndex.toString()
         )
     }
 
     fun logOnboardingSkipped(pageIndex: Int? = null) {
         val params = mutableMapOf<String, Any?>()
         if (pageIndex != null) {
-            params[TelemetryEvents.PARAM_PAGE_INDEX] = pageIndex
+            params[TelemetryEvents.PARAM_PAGE_INDEX] = pageIndex.toString()
         }
         Telemetry.event(TelemetryEvents.EVENT_ONBOARDING_SKIPPED, params)
     }
@@ -315,7 +315,7 @@ object AnalyticsHelper {
     fun logPurchaseFailed(productId: String, errorCode: Int, errorMessage: String?) {
         val params = mutableMapOf<String, Any?>(
             TelemetryEvents.PARAM_PRODUCT_ID to productId,
-            TelemetryEvents.PARAM_ERROR_CODE to errorCode
+            TelemetryEvents.PARAM_ERROR_CODE to TelemetryFormatters.formatBillingErrorCode(errorCode)
         )
         if (!errorMessage.isNullOrBlank()) {
             params[TelemetryEvents.PARAM_ERROR_MESSAGE] = errorMessage.take(50)
@@ -489,5 +489,5 @@ object AnalyticsHelper {
     }
 
     private fun String.normalizeFileType(): String =
-        substringAfterLast('.', "").lowercase(Locale.ROOT).ifEmpty { lowercase(Locale.ROOT) }
+        TelemetryFormatters.normalizeFileType(this)
 }

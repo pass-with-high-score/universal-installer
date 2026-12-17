@@ -151,7 +151,7 @@ class InstallParseDelegate(
                     app.pwhs.core.telemetry.TelemetryEvents.PARSE_CORRUPTED
                 }
                 app.pwhs.core.telemetry.AnalyticsHelper.logPackageParseResult(
-                    fileType = fileName.substringAfterLast('.', ""),
+                    fileType = fileName,
                     status = status,
                     hasObb = result.obbEntries.isNotEmpty(),
                     targetSdk = result.info.targetSdkVersion

@@ -25,6 +25,8 @@ import timber.log.Timber
  */
 object BackendSelfHeal {
 
+    private const val REPORT_COOLDOWN_MS = 24L * 60L * 60L * 1000L
+
     @Volatile
     private var done: Boolean = false
 
@@ -39,6 +41,8 @@ object BackendSelfHeal {
             return
         }
 
+        val probes = mutableListOf<Pair<String, Boolean>>()
+
         val useRoot = prefs[PreferencesKeys.USE_ROOT] ?: false
         if (useRoot) {
             val state = try {
@@ -50,7 +54,7 @@ object BackendSelfHeal {
             val healthy = state != RootState.UNAVAILABLE &&
                 state != RootState.NOT_ROOTED &&
                 state != RootState.DENIED
-            reportHealth("root", healthy)
+            probes += "root" to healthy
             if (!healthy) {
                 Timber.i("BackendSelfHeal: USE_ROOT on but root not currently ready ($state) — keeping pref, runtime will fall back if needed")
             }
@@ -59,11 +63,29 @@ object BackendSelfHeal {
         val useShizuku = prefs[PreferencesKeys.USE_SHIZUKU] ?: false
         if (useShizuku) {
             val healthy = awaitShizukuReady(application)
-            reportHealth("shizuku", healthy)
+            probes += "shizuku" to healthy
             if (!healthy) {
                 Timber.i("BackendSelfHeal: USE_SHIZUKU on but Shizuku not ready within probe window — keeping pref, runtime will fall back if needed")
             }
         }
+
+        if (probes.isEmpty()) return
+
+        val signature = probes.joinToString(",") { (method, healthy) -> "$method:$healthy" }
+        val now = System.currentTimeMillis()
+        val lastReportedAt = prefs[PreferencesKeys.BACKEND_HEALTH_LAST_REPORTED_AT] ?: 0L
+        val lastSignature = prefs[PreferencesKeys.BACKEND_HEALTH_LAST_SIGNATURE]
+        if (signature == lastSignature && now - lastReportedAt < REPORT_COOLDOWN_MS) {
+            return
+        }
+
+        probes.forEach { (method, healthy) -> reportHealth(method, healthy) }
+        runCatching {
+            application.dataStore.edit {
+                it[PreferencesKeys.BACKEND_HEALTH_LAST_REPORTED_AT] = now
+                it[PreferencesKeys.BACKEND_HEALTH_LAST_SIGNATURE] = signature
+            }
+        }.onFailure { Timber.w(it, "BackendSelfHeal: failed to persist report timestamp") }
     }
 
     /**

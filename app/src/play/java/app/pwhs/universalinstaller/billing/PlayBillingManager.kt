@@ -280,54 +280,60 @@ private class PlayBillingManager(
         onResult: ((BillingPurchaseResult) -> Unit)?
     ) {
         pendingPurchaseCallback = onResult
-
-        val details = when (productType) {
-            ProProductType.YEARLY -> subscriptionDetails
-            ProProductType.LIFETIME -> lifetimeDetails
+        val details = if (productType == ProProductType.YEARLY) subscriptionDetails else lifetimeDetails
+        if (details != null) {
+            launchFlowWithDetails(activity, productType, details, onResult)
+            return
         }
-
-        if (details == null) {
-            Timber.w("PlayBillingManager: Details for $productType not loaded yet")
-            queryProductDetails()
-            onResult?.invoke(
-                BillingPurchaseResult.Error(
-                    BillingClient.BillingResponseCode.ITEM_UNAVAILABLE,
-                    "Product details not loaded yet"
-                )
-            )
+        if (!billingClient.isReady) {
+            Timber.w("PlayBillingManager: Billing client not ready for $productType; reconnecting")
+            startConnection()
+            onResult?.invoke(BillingPurchaseResult.Error(BillingClient.BillingResponseCode.SERVICE_DISCONNECTED, "Billing service not ready"))
             pendingPurchaseCallback = null
             return
         }
-
-        val productDetailsParamsList = when (productType) {
-            ProProductType.YEARLY -> {
-                val offerToken = details.subscriptionOfferDetails?.firstOrNull()?.offerToken.orEmpty()
-                listOf(
-                    BillingFlowParams.ProductDetailsParams.newBuilder()
-                        .setProductDetails(details)
-                        .setOfferToken(offerToken)
-                        .build()
-                )
-            }
-            ProProductType.LIFETIME -> {
-                listOf(
-                    BillingFlowParams.ProductDetailsParams.newBuilder()
-                        .setProductDetails(details)
-                        .build()
-                )
+        // On-demand fetch before failing so tapping Buy right after opening the sheet doesn't hit false ITEM_UNAVAILABLE.
+        val (productId, billingType) = if (productType == ProProductType.YEARLY) {
+            SUBSCRIPTION_PRODUCT_ID to BillingClient.ProductType.SUBS
+        } else {
+            LIFETIME_PRODUCT_ID to BillingClient.ProductType.INAPP
+        }
+        billingClient.queryProductDetailsAsync(buildProductParams(productId, billingType)) { result, res ->
+            val fetched = if (result.responseCode == BillingClient.BillingResponseCode.OK) res.productDetailsList.firstOrNull() else null
+            activity.runOnUiThread {
+                if (fetched != null) {
+                    if (productType == ProProductType.YEARLY) {
+                        subscriptionDetails = fetched
+                        _yearlyPrice.value = fetched.subscriptionOfferDetails?.firstOrNull()?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice
+                    } else {
+                        lifetimeDetails = fetched
+                        _lifetimePrice.value = fetched.oneTimePurchaseOfferDetails?.formattedPrice
+                    }
+                    launchFlowWithDetails(activity, productType, fetched, onResult)
+                } else {
+                    val code = if (result.responseCode == BillingClient.BillingResponseCode.OK) BillingClient.BillingResponseCode.ITEM_UNAVAILABLE else result.responseCode
+                    Timber.w("PlayBillingManager: On-demand query failed for $productType ($code): ${result.debugMessage}")
+                    onResult?.invoke(BillingPurchaseResult.Error(code, result.debugMessage.ifBlank { "Product details unavailable" }))
+                    pendingPurchaseCallback = null
+                }
             }
         }
+    }
 
-        val flowParams = BillingFlowParams.newBuilder()
-            .setProductDetailsParamsList(productDetailsParamsList)
+    private fun launchFlowWithDetails(
+        activity: Activity,
+        productType: ProProductType,
+        details: ProductDetails,
+        onResult: ((BillingPurchaseResult) -> Unit)?
+    ) {
+        val productDetailsParams = BillingFlowParams.ProductDetailsParams.newBuilder()
+            .setProductDetails(details)
+            .apply { if (productType == ProProductType.YEARLY) setOfferToken(details.subscriptionOfferDetails?.firstOrNull()?.offerToken.orEmpty()) }
             .build()
-
-        val response = billingClient.launchBillingFlow(activity, flowParams)
+        val response = billingClient.launchBillingFlow(activity, BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(productDetailsParams)).build())
         if (response.responseCode != BillingClient.BillingResponseCode.OK) {
             Timber.e("PlayBillingManager: launchBillingFlow failed: ${response.debugMessage}")
-            onResult?.invoke(
-                BillingPurchaseResult.Error(response.responseCode, response.debugMessage)
-            )
+            onResult?.invoke(BillingPurchaseResult.Error(response.responseCode, response.debugMessage))
             pendingPurchaseCallback = null
         }
     }

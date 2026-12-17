@@ -188,4 +188,8 @@ object PreferencesKeys {
 
     // Quick Drop local upload history (JSON array of recent drops)
     val QUICK_DROP_HISTORY = stringPreferencesKey("quick_drop_history")
+
+    // BackendSelfHeal telemetry throttle (at most once per 24h unless health state changes)
+    val BACKEND_HEALTH_LAST_REPORTED_AT = longPreferencesKey("backend_health_last_reported_at")
+    val BACKEND_HEALTH_LAST_SIGNATURE = stringPreferencesKey("backend_health_last_signature")
 }

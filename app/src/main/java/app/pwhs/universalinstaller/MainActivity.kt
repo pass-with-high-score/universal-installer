@@ -130,8 +130,6 @@ class MainActivity : ComponentActivity() {
                 mutableStateOf(if (showOnboarding) AppRoute.Onboarding else AppRoute.Main)
             }
 
-            var onboardingStartTime by rememberSaveable { mutableLongStateOf(System.currentTimeMillis()) }
-
             UniversalInstallerTheme(
                 darkTheme = darkTheme,
                 dynamicColor = themeState.dynamicColor,
@@ -156,8 +154,6 @@ class MainActivity : ComponentActivity() {
 
                         OnboardingScreen(
                             onFinish = {
-                                val durationSec = (System.currentTimeMillis() - onboardingStartTime) / 1000L
-                                app.pwhs.core.telemetry.AnalyticsHelper.logOnboardingComplete(durationSec = durationSec)
                                 val showPaywall = BuildConfig.FLAVOR == "play" &&
                                     app.pwhs.core.network.VirusTotalKeyManager.isOnboardingPaywallEnabled() &&
                                     isBillingAvailable &&
