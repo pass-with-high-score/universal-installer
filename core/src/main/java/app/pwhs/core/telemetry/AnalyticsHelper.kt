@@ -273,6 +273,12 @@ object AnalyticsHelper {
         )
     }
 
+    fun logInAppUpdateAction(action: String, mode: String? = null) {
+        val params = mutableMapOf<String, Any?>(TelemetryEvents.PARAM_ACTION to action)
+        if (!mode.isNullOrBlank()) params[TelemetryEvents.PARAM_STATUS] = mode
+        Telemetry.event(TelemetryEvents.EVENT_IN_APP_UPDATE_ACTION, params)
+    }
+
     // ── Giai đoạn 5: Chuyển đổi & Đơn hàng (Monetization) ─────────────────
     fun logPaywallViewed(source: String) {
         Telemetry.event(

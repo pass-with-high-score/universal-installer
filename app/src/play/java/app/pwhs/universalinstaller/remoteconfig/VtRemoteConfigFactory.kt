@@ -43,6 +43,10 @@ private class FirebaseVtRemoteConfigSource(isDebug: Boolean) : VtRemoteConfigSou
                     VirusTotalKeyManager.RC_KEY_REVIEW_CUSTOM_UI_ENABLED to true,
                     VirusTotalKeyManager.RC_KEY_REVIEW_DIALOG_TRIGGER_ENABLED to true,
                     VirusTotalKeyManager.RC_KEY_ONBOARDING_PAYWALL_ENABLED to true,
+                    VirusTotalKeyManager.RC_KEY_IN_APP_UPDATE_ENABLED to true,
+                    VirusTotalKeyManager.RC_KEY_IN_APP_UPDATE_MODE to "flexible",
+                    VirusTotalKeyManager.RC_KEY_IN_APP_UPDATE_MIN_STALENESS_DAYS_IMMEDIATE to 14L,
+                    VirusTotalKeyManager.RC_KEY_IN_APP_UPDATE_COOLDOWN_DAYS to 3L,
                 )
             )
             rc.fetchAndActivate().addOnCompleteListener { task ->
@@ -140,5 +144,32 @@ private class FirebaseVtRemoteConfigSource(isDebug: Boolean) : VtRemoteConfigSou
         return runCatching {
             remoteConfig?.getBoolean(VirusTotalKeyManager.RC_KEY_ONBOARDING_PAYWALL_ENABLED) ?: true
         }.getOrDefault(true)
+    }
+
+    override fun isInAppUpdateEnabled(): Boolean {
+        return runCatching {
+            remoteConfig?.getBoolean(VirusTotalKeyManager.RC_KEY_IN_APP_UPDATE_ENABLED) ?: true
+        }.getOrDefault(true)
+    }
+
+    override fun getInAppUpdateMode(): String {
+        return runCatching {
+            remoteConfig?.getString(VirusTotalKeyManager.RC_KEY_IN_APP_UPDATE_MODE)
+                ?.trim()?.lowercase()?.ifEmpty { "flexible" } ?: "flexible"
+        }.getOrDefault("flexible")
+    }
+
+    override fun getInAppUpdateMinStalenessDaysImmediate(): Int {
+        return runCatching {
+            remoteConfig?.getLong(VirusTotalKeyManager.RC_KEY_IN_APP_UPDATE_MIN_STALENESS_DAYS_IMMEDIATE)
+                ?.toInt()?.coerceAtLeast(0) ?: 14
+        }.getOrDefault(14)
+    }
+
+    override fun getInAppUpdateCooldownDays(): Int {
+        return runCatching {
+            remoteConfig?.getLong(VirusTotalKeyManager.RC_KEY_IN_APP_UPDATE_COOLDOWN_DAYS)
+                ?.toInt()?.coerceAtLeast(0) ?: 3
+        }.getOrDefault(3)
     }
 }

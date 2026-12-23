@@ -308,4 +308,10 @@
     <string name="pro_link_email_reminder_desc">Sign in with your email in Cloud Sync to back up your settings and use Universal Installer Pro across up to 5 devices (Phone, TV, Wear OS).</string>
     <string name="pro_link_email_reminder_action">Link Email</string>
     <string name="pro_link_email_reminder_later">Later</string>
+
+    <!-- Play In-App Update -->
+    <string name="in_app_update_ready_title">Update ready to install</string>
+    <string name="in_app_update_ready_desc">A new version of Universal Installer has been downloaded. Restart the app to finish updating.</string>
+    <string name="in_app_update_ready_restart">Restart</string>
+    <string name="in_app_update_ready_later">Later</string>
 </resources>

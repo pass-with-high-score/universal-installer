@@ -117,6 +117,7 @@ object TelemetryEvents {
     const val EVENT_IN_APP_REVIEW_REQUESTED = "in_app_review_requested"
     const val EVENT_IN_APP_REVIEW_DISMISSED = "in_app_review_dismissed"
     const val EVENT_MANUAL_RATE_CLICKED = "manual_rate_clicked"
+    const val EVENT_IN_APP_UPDATE_ACTION = "in_app_update_action"
 
     const val PARAM_TRIGGER_REASON = "trigger_reason"
     const val PARAM_TOTAL_SUCCESSFUL_INSTALLS = "total_successful_installs"

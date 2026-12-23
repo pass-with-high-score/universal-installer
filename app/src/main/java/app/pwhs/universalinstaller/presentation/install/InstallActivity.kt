@@ -30,6 +30,7 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,7 +43,11 @@ import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.bridge.AntiSplitBridge
 import app.pwhs.universalinstaller.presentation.composable.AntiSplitPromptDialog
 import app.pwhs.universalinstaller.presentation.install.components.DefaultInstallerPromptCard
+import app.pwhs.universalinstaller.presentation.install.components.InAppUpdateReadyCard
 import app.pwhs.universalinstaller.presentation.install.controller.RootState
+import app.pwhs.universalinstaller.update.InAppUpdateManager
+import app.pwhs.universalinstaller.update.InAppUpdateState
+import app.pwhs.universalinstaller.update.createInAppUpdateManager
 import app.pwhs.universalinstaller.presentation.setting.SettingViewModel
 import app.pwhs.universalinstaller.presentation.setting.ShizukuState
 import kotlinx.coroutines.delay
@@ -53,6 +58,16 @@ class InstallActivity : BaseActivity() {
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { /* granted or not — uninstall flow works either way, notifications just won't show */ }
+
+    private val inAppUpdateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        lifecycleScope.launch {
+            inAppUpdateManager.onActivityResult(result.resultCode)
+        }
+    }
+
+    private lateinit var inAppUpdateManager: InAppUpdateManager
 
     private var showAntiSplitPrompt by mutableStateOf(false)
 
@@ -115,9 +130,14 @@ class InstallActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        inAppUpdateManager = createInAppUpdateManager(this)
+        lifecycleScope.launch {
+            inAppUpdateManager.checkForUpdate(inAppUpdateLauncher)
+        }
         maybeRequestNotificationPermission()
         observeReviewOpportunities()
         setContentWithTheme {
+            val inAppUpdateState by inAppUpdateManager.state.collectAsState()
             var showProLinkEmailReminder by remember { mutableStateOf(false) }
 
             LaunchedEffect(Unit) {
@@ -137,7 +157,8 @@ class InstallActivity : BaseActivity() {
                         onMergeSplits = { uri -> requestMergeExternalFile(uri) },
                     )
                     DefaultInstallerPromptCard(
-                        visible = showDefaultInstallerPrompt,
+                        visible = showDefaultInstallerPrompt &&
+                            inAppUpdateState != InAppUpdateState.Downloaded,
                         onSetDefaultClick = {
                             showDefaultInstallerPrompt = false
                             lifecycleScope.launch {
@@ -158,6 +179,12 @@ class InstallActivity : BaseActivity() {
                                 }
                             }
                         },
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                    InAppUpdateReadyCard(
+                        visible = inAppUpdateState == InAppUpdateState.Downloaded,
+                        onRestartClick = { inAppUpdateManager.completeUpdate() },
+                        onDismissClick = { inAppUpdateManager.dismissDownloadedPrompt() },
                         modifier = Modifier.align(Alignment.BottomCenter),
                     )
                 }
@@ -264,6 +291,16 @@ class InstallActivity : BaseActivity() {
             triggerReason = triggerReason,
             totalSuccessfulInstalls = installs,
         )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        inAppUpdateManager.onResume(inAppUpdateLauncher)
+    }
+
+    override fun onDestroy() {
+        inAppUpdateManager.dispose()
+        super.onDestroy()
     }
 
     private companion object {

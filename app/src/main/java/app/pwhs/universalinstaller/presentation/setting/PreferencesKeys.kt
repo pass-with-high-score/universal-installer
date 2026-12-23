@@ -192,4 +192,7 @@ object PreferencesKeys {
     // BackendSelfHeal telemetry throttle (at most once per 24h unless health state changes)
     val BACKEND_HEALTH_LAST_REPORTED_AT = longPreferencesKey("backend_health_last_reported_at")
     val BACKEND_HEALTH_LAST_SIGNATURE = stringPreferencesKey("backend_health_last_signature")
+
+    // Play In-App Update flexible prompt dismissal timestamp (for cooldown gating)
+    val IN_APP_UPDATE_LAST_DISMISSED_AT = longPreferencesKey("in_app_update_last_dismissed_at")
 }

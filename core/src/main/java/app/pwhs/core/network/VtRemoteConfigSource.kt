@@ -25,6 +25,10 @@ interface VtRemoteConfigSource {
     fun isReviewCustomUiEnabled(): Boolean = true
     fun isReviewDialogTriggerEnabled(): Boolean = true
     fun isOnboardingPaywallEnabled(): Boolean = false
+    fun isInAppUpdateEnabled(): Boolean = false
+    fun getInAppUpdateMode(): String = "flexible"
+    fun getInAppUpdateMinStalenessDaysImmediate(): Int = 14
+    fun getInAppUpdateCooldownDays(): Int = 3
 }
 
 object NoOpVtRemoteConfigSource : VtRemoteConfigSource {
@@ -40,4 +44,8 @@ object NoOpVtRemoteConfigSource : VtRemoteConfigSource {
     override fun isReviewCustomUiEnabled(): Boolean = false
     override fun isReviewDialogTriggerEnabled(): Boolean = false
     override fun isOnboardingPaywallEnabled(): Boolean = false
+    override fun isInAppUpdateEnabled(): Boolean = false
+    override fun getInAppUpdateMode(): String = "flexible"
+    override fun getInAppUpdateMinStalenessDaysImmediate(): Int = 14
+    override fun getInAppUpdateCooldownDays(): Int = 3
 }

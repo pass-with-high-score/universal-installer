@@ -259,9 +259,10 @@ dependencies {
     "playImplementation"(libs.firebase.crashlytics)
     "playImplementation"(libs.firebase.config)
 
-    // Play In-App Review, `play` flavor only for the same reason as Firebase: it is a closed
-    // Play Services library, and `opensource` ships none. See docs/REVIEW.md.
+    // Play In-App Review & In-App Update, `play` flavor only for the same reason as Firebase:
+    // closed Play Services libraries, and `opensource` ships none. See docs/REVIEW.md.
     "playImplementation"(libs.play.review.ktx)
+    "playImplementation"(libs.play.app.update.ktx)
     "playImplementation"(libs.play.billing)
 
     implementation(libs.nanohttpd)

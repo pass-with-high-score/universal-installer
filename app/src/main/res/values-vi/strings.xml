@@ -333,4 +333,8 @@
     <string name="pro_link_email_reminder_desc">Đăng nhập email trong Đồng bộ đám mây để sao lưu cài đặt và dùng Universal Installer Pro trên tối đa 5 thiết bị (Điện thoại, TV, Wear OS).</string>
     <string name="pro_link_email_reminder_action">Liên kết email</string>
     <string name="pro_link_email_reminder_later">Để sau</string>
+    <string name="in_app_update_ready_title">Bản cập nhật đã sẵn sàng</string>
+    <string name="in_app_update_ready_desc">Phiên bản mới của Universal Installer đã tải xong. Khởi động lại ứng dụng để hoàn tất cập nhật.</string>
+    <string name="in_app_update_ready_restart">Khởi động lại</string>
+    <string name="in_app_update_ready_later">Để sau</string>
 </resources>
