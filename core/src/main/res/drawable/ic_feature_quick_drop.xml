@@ -1,0 +1,73 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Frameless soft orange organic halo -->
+    <path
+        android:fillColor="#20F97316"
+        android:pathData="M61,14 C87,13 108,33 107,59 C106,85 84,106 58,105 C32,104 12,85 13,59 C14,34 35,15 61,14 Z" />
+
+    <!-- Dashed trajectory / motion trail -->
+    <path
+        android:pathData="M18,93 C28,90 36,82 40,73"
+        android:strokeColor="#99FB923C"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.5" />
+    <path
+        android:pathData="M14,76 L26,69"
+        android:strokeColor="#66FB923C"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.5" />
+    <path
+        android:pathData="M34,99 L44,91"
+        android:strokeColor="#66FB923C"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.5" />
+
+    <!-- Floating accent sparkle -->
+    <path
+        android:fillColor="#FFFB923C"
+        android:pathData="M29,31 C29.7,34.5 31,35.8 34.5,36.5 C31,37.2 29.7,38.5 29,42 C28.3,38.5 27,37.2 23.5,36.5 C27,35.8 28.3,34.5 29,31 Z" />
+    <path
+        android:fillColor="#FFFDBA74"
+        android:pathData="M91,86 A3.8,3.8 0 1,1 90.99,86 Z" />
+
+    <!-- Lower wing shadow / depth -->
+    <path
+        android:fillColor="#FFC2410C"
+        android:pathData="M56,64 L54,88 C53.9,89.8 56.1,90.7 57.3,89.4 L67,78 L56,64 Z" />
+
+    <!-- Main dart upper & lower 2-tone wings -->
+    <path android:pathData="M96.5,24.5 C98.5,23.8 100.4,25.7 99.7,27.7 L75.6,92.8 C74.7,95.2 71.3,95.3 70.3,92.9 L57.8,63.2 L28.1,50.7 C25.7,49.7 25.8,46.3 28.2,45.4 L96.5,24.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="92"
+                android:endY="86"
+                android:startX="32"
+                android:startY="28"
+                android:type="linear">
+                <item
+                    android:color="#FFFB923C"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFEA580C"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft sunlit upper wing highlight -->
+    <path
+        android:fillColor="#4DFFF7ED"
+        android:pathData="M96.5,24.5 C97.7,24.1 98.9,24.7 99.4,25.8 L57.8,63.2 L28.1,50.7 C25.7,49.7 25.8,46.3 28.2,45.4 L96.5,24.5 Z" />
+
+    <!-- Crisp fold line -->
+    <path
+        android:pathData="M92,31 L57.8,63.2"
+        android:strokeColor="#FFFFF7ED"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.2" />
+</vector>

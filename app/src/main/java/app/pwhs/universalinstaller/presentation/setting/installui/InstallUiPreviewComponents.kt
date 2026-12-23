@@ -167,6 +167,7 @@ private fun PositionThumbnail(
         Surface(
             modifier = Modifier
                 .size(width = 84.dp, height = 112.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surfaceVariant,

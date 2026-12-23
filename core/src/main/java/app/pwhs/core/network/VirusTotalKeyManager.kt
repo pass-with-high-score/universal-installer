@@ -18,8 +18,6 @@ object VirusTotalKeyManager {
     const val RC_KEY_APPSHIELD_DAILY_LIMIT = "appshield_daily_free_limit"
     const val RC_KEY_NEW_USER_PRO_TRIAL_ENABLED = "new_user_pro_trial_enabled"
     const val RC_KEY_NEW_USER_PRO_TRIAL_DAYS = "new_user_pro_trial_days"
-    const val RC_KEY_MILESTONE_PRO_TRIAL_ENABLED = "milestone_pro_trial_enabled"
-    const val RC_KEY_MILESTONE_PRO_TRIAL_HOURS = "milestone_pro_trial_hours"
     const val RC_KEY_REVIEW_MIN_AGE_DAYS = "review_min_age_days"
     const val RC_KEY_REVIEW_MIN_INSTALLS_APK = "review_min_installs_apk"
     const val RC_KEY_REVIEW_MIN_INSTALLS_COMPLEX = "review_min_installs_complex"
@@ -33,8 +31,6 @@ object VirusTotalKeyManager {
 
     fun isNewUserProTrialEnabled(): Boolean = remoteSource.isNewUserProTrialEnabled()
     fun getNewUserProTrialDays(): Int = remoteSource.getNewUserProTrialDays()
-    fun isMilestoneProTrialEnabled(): Boolean = remoteSource.isMilestoneProTrialEnabled()
-    fun getMilestoneProTrialHours(): Int = remoteSource.getMilestoneProTrialHours()
     fun getAppShieldDailyLimit(): Int = remoteSource.getDailyLimit().takeIf { it > 0 } ?: DEFAULT_APPSHIELD_DAILY_LIMIT
     fun getReviewMinAgeDays(): Int = remoteSource.getReviewMinAgeDays()
     fun getReviewMinInstallsApk(): Int = remoteSource.getReviewMinInstallsApk()

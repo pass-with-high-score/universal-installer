@@ -17,8 +17,6 @@ interface VtRemoteConfigSource {
     fun getDailyLimit(): Int
     fun isNewUserProTrialEnabled(): Boolean = true
     fun getNewUserProTrialDays(): Int = 3
-    fun isMilestoneProTrialEnabled(): Boolean = true
-    fun getMilestoneProTrialHours(): Int = 24
     fun getReviewMinAgeDays(): Int = 0
     fun getReviewMinInstallsApk(): Int = 2
     fun getReviewMinInstallsComplex(): Int = 1
@@ -34,8 +32,6 @@ object NoOpVtRemoteConfigSource : VtRemoteConfigSource {
     override fun getDailyLimit(): Int = 0
     override fun isNewUserProTrialEnabled(): Boolean = false
     override fun getNewUserProTrialDays(): Int = 0
-    override fun isMilestoneProTrialEnabled(): Boolean = false
-    override fun getMilestoneProTrialHours(): Int = 0
     override fun getReviewMinAgeDays(): Int = 0
     override fun getReviewMinInstallsApk(): Int = 2
     override fun getReviewMinInstallsComplex(): Int = 1

@@ -1,0 +1,66 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Frameless soft emerald halo -->
+    <path
+        android:fillColor="#1E10B981"
+        android:pathData="M60,12 A48,48 0 1,1 59.99,12 Z" />
+
+    <!-- Subtle inner ring -->
+    <path
+        android:pathData="M60,21 A39,39 0 1,1 59.99,21 Z"
+        android:strokeColor="#3810B981"
+        android:strokeWidth="2.5" />
+
+    <!-- Floating celebratory sparkles & dots -->
+    <path
+        android:fillColor="#FF10B981"
+        android:pathData="M21,29 C21.8,33.5 23.2,34.9 27.7,35.7 C23.2,36.5 21.8,37.9 21,42.4 C20.2,37.9 18.8,36.5 14.3,35.7 C18.8,34.9 20.2,33.5 21,29 Z" />
+    <path
+        android:fillColor="#FF34D399"
+        android:pathData="M100,26 A4.5,4.5 0 1,1 99.99,26 Z" />
+    <path
+        android:fillColor="#FF6EE7B7"
+        android:pathData="M98,84 C98.6,87.2 99.6,88.2 102.8,88.8 C99.6,89.4 98.6,90.4 98,93.6 C97.4,90.4 96.4,89.4 93.2,88.8 C96.4,88.2 97.4,87.2 98,84 Z" />
+    <path
+        android:fillColor="#FF34D399"
+        android:pathData="M24,84 A3.5,3.5 0 1,1 23.99,84 Z" />
+
+    <!-- Dimensional emerald medallion -->
+    <path android:pathData="M60,26 A34,34 0 1,1 59.99,26 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="90"
+                android:endY="90"
+                android:startX="30"
+                android:startY="30"
+                android:type="linear">
+                <item
+                    android:color="#FF34D399"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF059669"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft top highlight arc inside medallion -->
+    <path
+        android:pathData="M36,46 A28,28 0 0,1 80,38"
+        android:strokeColor="#40FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="4" />
+
+    <!-- Bold white rounded checkmark (optically centered) -->
+    <path
+        android:pathData="M43,60.5 L54.5,71.5 L77.5,47.5"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="9" />
+</vector>

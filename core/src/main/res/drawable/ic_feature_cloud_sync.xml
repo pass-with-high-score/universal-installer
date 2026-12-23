@@ -1,0 +1,58 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Frameless soft orange organic halo -->
+    <path
+        android:fillColor="#1FF97316"
+        android:pathData="M60,14 A46,46 0 1,1 59.99,14 Z" />
+
+    <!-- Floating accent sparkles -->
+    <path
+        android:fillColor="#FFFB923C"
+        android:pathData="M95,27 C95.6,30.5 96.8,31.7 100.3,32.3 C96.8,32.9 95.6,34.1 95,37.6 C94.4,34.1 93.2,32.9 89.7,32.3 C93.2,31.7 94.4,30.5 95,27 Z" />
+    <path
+        android:fillColor="#FFFDBA74"
+        android:pathData="M24,36 A3.4,3.4 0 1,1 23.99,36 Z" />
+
+    <!-- Soft back cloud silhouette tucked cleanly behind upper-right hump -->
+    <path
+        android:fillColor="#66FDBA74"
+        android:pathData="M56,66 H89 C95.6,66 101,60.8 101,54.4 C101,48.8 96.9,44.1 91.4,43 C89.7,35.3 82.8,29.5 74.6,29.5 C65.3,29.5 57.8,36.8 57.4,45.9 C51.8,46.7 47.6,51.3 47.6,56.9 C47.6,62 51.4,66 56,66 Z" />
+
+    <!-- Main warm-tinted cloud with crisp orange border -->
+    <path
+        android:fillColor="#FFFFF7ED"
+        android:pathData="M30,86 H82 C91.4,86 99,78.5 99,69.3 C99,61.1 93.1,54.3 85.2,52.8 C82.6,41.2 72.3,32.6 59.9,32.6 C46,32.6 34.7,43.5 34.2,57.3 C25.7,58.5 19.2,65.8 19.2,74.6 C19.2,81.1 24.4,86 30,86 Z"
+        android:strokeColor="#FFFB923C"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.2" />
+
+    <!-- Bold brand-orange dual circular sync arrows (crisp V heads at 40dp) -->
+    <path
+        android:pathData="M45.5,62.5 A13.5,13.5 0 0,1 67,55.5"
+        android:strokeColor="#FFEA580C"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.6" />
+    <path
+        android:pathData="M62,48.5 L68.5,56.5 L59.5,59.5"
+        android:strokeColor="#FFEA580C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.2" />
+
+    <path
+        android:pathData="M71.5,67.5 A13.5,13.5 0 0,1 50,74.5"
+        android:strokeColor="#FFFB923C"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.6" />
+    <path
+        android:pathData="M55,81.5 L48.5,73.5 L57.5,70.5"
+        android:strokeColor="#FFFB923C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.2" />
+</vector>

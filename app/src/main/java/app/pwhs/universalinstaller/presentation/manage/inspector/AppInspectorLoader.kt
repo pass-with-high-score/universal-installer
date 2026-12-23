@@ -117,7 +117,15 @@ object AppInspectorLoader {
 
         val certs = extractCertificates(pkgInfo, installer == OfficialCertContributor.PLAY_STORE_INSTALLER)
         val manifestData = parseManifestMetadata(context, packageName)
-        val components = collectComponents(pm, packageName, pkgInfo, manifestData.bootReceivers)
+        val components = collectComponents(context, pm, packageName, pkgInfo, manifestData.bootReceivers)
+        val manifestFlags = ManifestSecurityFlags(
+            isDebuggable = (appInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0,
+            allowBackup = (appInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP) != 0,
+            usesCleartextTraffic = (appInfo.flags and ApplicationInfo.FLAG_USES_CLEARTEXT_TRAFFIC) != 0,
+            isTestOnly = (appInfo.flags and ApplicationInfo.FLAG_TEST_ONLY) != 0,
+            hasNetworkSecurityConfig = manifestData.hasNetworkSecurityConfig,
+            extractNativeLibs = (appInfo.flags and ApplicationInfo.FLAG_EXTRACT_NATIVE_LIBS) != 0,
+        )
 
         AppInspectorUiState(
             isLoading = false,
@@ -126,6 +134,7 @@ object AppInspectorLoader {
             certificates = certs,
             components = components,
             deepLinks = manifestData.deepLinks,
+            manifestFlags = manifestFlags,
         )
     }
 
@@ -160,7 +169,7 @@ object AppInspectorLoader {
         return result
     }
 
-    private fun classifySplit(name: String): SplitCategory {
+    internal fun classifySplit(name: String): SplitCategory {
         val lower = name.lowercase(Locale.US)
         return when {
             lower.contains("arm64") || lower.contains("armeabi") || lower.contains("x86") -> SplitCategory.Abi
@@ -170,7 +179,7 @@ object AppInspectorLoader {
         }
     }
 
-    private fun detectAbis(appInfo: ApplicationInfo, splits: List<SplitApkItem>): List<String> {
+    internal fun detectAbis(appInfo: ApplicationInfo, splits: List<SplitApkItem>): List<String> {
         val found = linkedSetOf<String>()
         for (split in splits) {
             runCatching {
@@ -198,7 +207,7 @@ object AppInspectorLoader {
         return found.toList()
     }
 
-    private fun extractCertificates(pkgInfo: PackageInfo, isPlayStore: Boolean): List<CertificateInfo> {
+    internal fun extractCertificates(pkgInfo: PackageInfo, isPlayStore: Boolean): List<CertificateInfo> {
         val rawSigners: List<ByteArray>
         var hasLineage = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -243,12 +252,13 @@ object AppInspectorLoader {
         }
     }
 
-    private fun digestHex(algorithm: String, bytes: ByteArray): String {
+    internal fun digestHex(algorithm: String, bytes: ByteArray): String {
         val digest = MessageDigest.getInstance(algorithm).digest(bytes)
         return digest.joinToString(":") { "%02X".format(it) }
     }
 
-    private fun collectComponents(
+    internal fun collectComponents(
+        context: Context,
         pm: PackageManager,
         packageName: String,
         pkgInfo: PackageInfo,
@@ -278,6 +288,7 @@ object AppInspectorLoader {
                         enabled = effectiveEnabled,
                         permission = permOf(info),
                         isBootReceiver = type == ComponentType.Receiver && info.name in bootReceivers,
+                        libraryTag = InspectorRuleCatalog.matchComponent(context, info.name),
                     )
                 )
             }
@@ -292,11 +303,13 @@ object AppInspectorLoader {
     private data class ManifestParsedData(
         val deepLinks: List<DeepLinkInfo>,
         val bootReceivers: Set<String>,
+        val hasNetworkSecurityConfig: Boolean,
     )
 
     private fun parseManifestMetadata(context: Context, packageName: String): ManifestParsedData {
         val deepLinks = mutableListOf<DeepLinkInfo>()
         val bootReceivers = mutableSetOf<String>()
+        var hasNetworkSecurityConfig = false
         runCatching {
             val pkgContext = context.createPackageContext(packageName, 0)
             val parser: XmlResourceParser = pkgContext.assets.openXmlResourceParser("AndroidManifest.xml")
@@ -313,6 +326,10 @@ object AppInspectorLoader {
                     when (event) {
                         XmlPullParser.START_TAG -> {
                             when (xml.name) {
+                                "application" -> {
+                                    hasNetworkSecurityConfig =
+                                        xml.getAttributeValue("http://schemas.android.com/apk/res/android", "networkSecurityConfig") != null
+                                }
                                 "activity", "activity-alias", "receiver" -> {
                                     currentTag = xml.name
                                     val rawName = xml.getAttributeValue("http://schemas.android.com/apk/res/android", "name")
@@ -326,8 +343,9 @@ object AppInspectorLoader {
                                 }
                                 "action" -> if (inIntentFilter && currentTag == "receiver") {
                                     val action = xml.getAttributeValue("http://schemas.android.com/apk/res/android", "name")
-                                    if (action in BOOT_ACTIONS && currentComponent != null) {
-                                        bootReceivers.add(currentComponent!!)
+                                    val comp = currentComponent
+                                    if (action in BOOT_ACTIONS && comp != null) {
+                                        bootReceivers.add(comp)
                                     }
                                 }
                                 "data" -> if (inIntentFilter && (currentTag == "activity" || currentTag == "activity-alias")) {
@@ -344,7 +362,8 @@ object AppInspectorLoader {
                         XmlPullParser.END_TAG -> {
                             when (xml.name) {
                                 "intent-filter" -> {
-                                    if (schemes.isNotEmpty() && currentComponent != null) {
+                                    val comp = currentComponent
+                                    if (schemes.isNotEmpty() && comp != null) {
                                         val hostList = if (hosts.isEmpty()) listOf(null) else hosts.distinct()
                                         val pathList = if (paths.isEmpty()) listOf(null) else paths.distinct()
                                         for (scheme in schemes.distinct()) {
@@ -357,7 +376,7 @@ object AppInspectorLoader {
                                                     }
                                                     deepLinks.add(
                                                         DeepLinkInfo(
-                                                            activityName = currentComponent!!,
+                                                            activityName = comp,
                                                             uriPattern = uri,
                                                             scheme = scheme,
                                                             host = host,
@@ -384,10 +403,11 @@ object AppInspectorLoader {
         return ManifestParsedData(
             deepLinks = deepLinks.distinctBy { "${it.activityName}|${it.uriPattern}" },
             bootReceivers = bootReceivers,
+            hasNetworkSecurityConfig = hasNetworkSecurityConfig,
         )
     }
 
-    private fun resolveClassName(packageName: String, raw: String?): String? {
+    internal fun resolveClassName(packageName: String, raw: String?): String? {
         if (raw.isNullOrBlank()) return null
         return when {
             raw.startsWith(".") -> "$packageName$raw"

@@ -136,19 +136,13 @@ object SharedPrefsKeys {
     val PRO_TRIAL_EXPIRATION_TIMESTAMP = longPreferencesKey("pro_trial_expiration_timestamp")
     val PRO_TRIAL_WELCOME_SHOWN = booleanPreferencesKey("pro_trial_welcome_shown")
 
-    /** Set of milestone IDs that have already granted their Pro trial hours. */
-    val PRO_TRIAL_CLAIMED_MILESTONES = stringSetPreferencesKey("pro_trial_claimed_milestones")
-
     /** Whether the one-time soft reminder banner after free Pro trial expiration was dismissed. */
     val PRO_TRIAL_EXPIRED_BANNER_DISMISSED = booleanPreferencesKey("pro_trial_expired_banner_dismissed")
 
     /** Whether the one-tap Default APK Installer prompt card was dismissed. */
     val DEFAULT_INSTALLER_PROMPT_DISMISSED = booleanPreferencesKey("default_installer_prompt_dismissed")
 
-    /** Set of milestone reward tier IDs (e.g. TIER_2, TIER_5) whose celebration sheet was dismissed. */
-    val MILESTONE_CELEBRATION_DISMISSED_TIERS = stringSetPreferencesKey("milestone_celebration_dismissed_tiers")
-
-    /** Set of BottomBarItem names hidden by the user in Settings (e.g. "Stats", "Manage", "Updates"). */
+    /** Set of BottomBarItem names hidden by the user in Settings (e.g. "Manage", "Updates"). */
     val HIDDEN_BOTTOM_TABS = stringSetPreferencesKey("hidden_bottom_tabs")
 
     /**
@@ -181,9 +175,6 @@ object SharedPrefsKeys {
     val THEME_PRESET = stringPreferencesKey("theme_preset")
     val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
     val AMOLED_MODE = booleanPreferencesKey("amoled_mode")
-
-    /** Count of newly unlocked milestones not yet viewed in the Stats tab. */
-    val UNSEEN_MILESTONE_COUNT = intPreferencesKey("stats_unseen_milestone_count")
 
     // --- Security & Malware Scanner Preferences ---
 

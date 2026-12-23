@@ -313,11 +313,11 @@ fun DialogSuccessContent(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         androidx.compose.foundation.Image(
-            painter = androidx.compose.ui.res.painterResource(app.pwhs.core.R.drawable.mascot_success),
+            painter = androidx.compose.ui.res.painterResource(app.pwhs.core.R.drawable.ic_status_install_success),
             contentDescription = null,
             contentScale = androidx.compose.ui.layout.ContentScale.Fit,
             modifier = Modifier
-                .size(104.dp)
+                .size(84.dp)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale

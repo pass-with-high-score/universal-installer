@@ -14,7 +14,6 @@ import app.pwhs.core.network.DeviceIdProvider
 import app.pwhs.core.network.ProTokenStore
 import app.pwhs.core.network.VirusDetecService
 import app.pwhs.core.network.VirusTotalQuotaStore
-import app.pwhs.universalinstaller.domain.stats.UserStatsTracker
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
@@ -436,10 +435,7 @@ private class PlayBillingManager(
 
     private fun updateProStatus(isPro: Boolean, planType: ProProductType? = null) {
         scope.launch {
-            val effectivePro = ProStatusStore.updatePlayPro(context, isPro, planType)
-            if (effectivePro) {
-                UserStatsTracker.recordProStatusChanged(context)
-            }
+            ProStatusStore.updatePlayPro(context, isPro, planType)
             if (!isPro) {
                 ProTokenStore.clearToken(context)
             }

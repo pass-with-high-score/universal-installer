@@ -1,0 +1,63 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Frameless soft orange organic halo -->
+    <path
+        android:fillColor="#1FF97316"
+        android:pathData="M60,14 A46,46 0 1,1 59.99,14 Z" />
+
+    <!-- Floating accent dots -->
+    <path
+        android:fillColor="#FFFB923C"
+        android:pathData="M23,28 C23.6,31.5 24.8,32.7 28.3,33.3 C24.8,33.9 23.6,35.1 23,38.6 C22.4,35.1 21.2,33.9 17.7,33.3 C21.2,32.7 22.4,31.5 23,28 Z" />
+    <path
+        android:fillColor="#FFFDBA74"
+        android:pathData="M26,90 A3.5,3.5 0 1,1 25.99,90 Z" />
+
+    <!-- Back-right soft peach secondary chat bubble -->
+    <path
+        android:fillColor="#FFFDBA74"
+        android:pathData="M64,34 C81.7,34 96,46.2 96,61.2 C96,66.6 94.1,71.6 90.9,75.8 L96,88 C96.6,89.5 95.2,91 93.7,90.4 L80.5,85.2 C75.7,87.3 70,88.4 64,88.4 C46.3,88.4 32,76.2 32,61.2 C32,46.2 46.3,34 64,34 Z" />
+
+    <!-- Subtle dots on back bubble -->
+    <path
+        android:fillColor="#FFFFF7ED"
+        android:pathData="M78,56 A3,3 0 1,1 77.99,56 Z" />
+    <path
+        android:fillColor="#FFFFF7ED"
+        android:pathData="M86,56 A3,3 0 1,1 85.99,56 Z" />
+
+    <!-- Front-left rich brand-orange speech bubble -->
+    <path android:pathData="M51,26 C69.8,26 85,39.4 85,56 C85,72.6 69.8,86 51,86 C45.4,86 40.1,84.8 35.4,82.7 L21.2,88.2 C19.5,88.9 17.9,87.2 18.6,85.5 L24,72 C19.6,67.4 17,61.9 17,56 C17,39.4 32.2,26 51,26 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="82"
+                android:endY="86"
+                android:startX="20"
+                android:startY="28"
+                android:type="linear">
+                <item
+                    android:color="#FFFB923C"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFEA580C"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Crisp white question mark centered inside front bubble -->
+    <path
+        android:pathData="M42.5,48.5 C42.5,42.8 46.3,39.2 51.2,39.2 C56.4,39.2 60,42.6 60,47.2 C60,52.2 55.8,54.3 53.1,56.2 C51.7,57.2 51,58.6 51,60.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6.8" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M51,67.5 A4.2,4.2 0 1,1 50.99,67.5 Z" />
+</vector>

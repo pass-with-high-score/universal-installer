@@ -144,9 +144,9 @@ fun RecentApksSection(
                 )
                 if (!isUnlocked) {
                     Surface(
+                        onClick = onRequirePro,
                         shape = RoundedCornerShape(6.dp),
                         color = MaterialTheme.colorScheme.tertiaryContainer,
-                        modifier = Modifier.clickable(onClick = onRequirePro),
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),

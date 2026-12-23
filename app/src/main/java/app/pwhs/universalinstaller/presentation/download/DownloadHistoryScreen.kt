@@ -212,10 +212,13 @@ private fun DownloadRow(
     var menuExpanded by remember { mutableStateOf(false) }
 
     ElevatedCard(
-        modifier = Modifier.fillMaxWidth().clickable(enabled = fileExists) { onInstall() },
+        onClick = { onInstall() },
+        enabled = fileExists,
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.elevatedCardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     ) {
         Row(

@@ -92,49 +92,6 @@ data class DownloadHistoryRecord(
     val downloadedAtEpochMillis: Long,
 )
 
-/** Lifetime statistics and milestones summary for Universal Installer. */
-@AppFunctionSerializable(isDescribedByKDoc = true)
-data class InstallerStatsRecord(
-    /** Total number of successful package installations. */
-    val totalSuccessInstalls: Int,
-    /** Total number of failed package installation attempts. */
-    val totalFailedInstalls: Int,
-    /** Overall installation success rate percentage (0 to 100). */
-    val successRatePercent: Int,
-    /** Number of fresh package installations. */
-    val newInstallCount: Int,
-    /** Number of package updates performed. */
-    val updateCount: Int,
-    /** Number of package downgrades performed. */
-    val downgradeCount: Int,
-    /** Total number of applications uninstalled through Universal Installer. */
-    val totalUninstalls: Int,
-    /** Total number of packages downloaded via URL. */
-    val totalDownloads: Int,
-    /** Total volume of packages installed in bytes. */
-    val totalBytesInstalled: Long,
-    /** Total storage space freed by auto-cleaning source APK files in bytes. */
-    val totalBytesCleaned: Long,
-    /** Total number of source package files deleted after installation. */
-    val totalFilesCleaned: Int,
-    /** Number of single APK files installed. */
-    val singleApkCount: Int,
-    /** Number of split bundles (.xapk, .apks, .apkm) installed. */
-    val splitBundleCount: Int,
-    /** Number of packages installed with OBB game data. */
-    val obbInstallCount: Int,
-    /** Number of VirusTotal security scans performed. */
-    val virusTotalScans: Int,
-    /** Number of DEX tracker scans performed. */
-    val trackerScans: Int,
-    /** Current user rank title based on unlocked milestones. */
-    val currentRankName: String,
-    /** Number of unlocked achievement milestones. */
-    val unlockedMilestonesCount: Int,
-    /** Total number of available achievement milestones. */
-    val totalMilestonesCount: Int,
-)
-
 /** Details of an installable package file discovered on device storage. */
 @AppFunctionSerializable(isDescribedByKDoc = true)
 data class DiscoveredPackageFileRecord(

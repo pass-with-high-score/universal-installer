@@ -1,6 +1,5 @@
 package app.pwhs.universalinstaller.presentation.install.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,11 +32,10 @@ fun AbiIncompatibleBanner(
     val deviceAbisText = android.os.Build.SUPPORTED_ABIS.joinToString(", ")
 
     Surface(
+        onClick = onClick,
         color = MaterialTheme.colorScheme.errorContainer,
         shape = MaterialTheme.shapes.medium,
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

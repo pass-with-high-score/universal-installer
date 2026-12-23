@@ -1,0 +1,79 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Frameless soft orange organic halo -->
+    <path
+        android:fillColor="#1FF97316"
+        android:pathData="M60,14 A46,46 0 1,1 59.99,14 Z" />
+
+    <!-- Floating accent dots -->
+    <path
+        android:fillColor="#FFFDBA74"
+        android:pathData="M22,22.5 A3.5,3.5 0 1,1 21.99,22.5 Z" />
+    <path
+        android:fillColor="#FFFB923C"
+        android:pathData="M98,22 A3,3 0 1,1 97.99,22 Z" />
+
+    <!-- 3 radiating orange-gradient Wi-Fi signal waves (lifted for clean spacing above base) -->
+    <path
+        android:pathData="M23,41 C43.5,21 76.5,21 97,41"
+        android:strokeColor="#66FB923C"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.2" />
+    <path
+        android:pathData="M35,51.5 C48.8,37.8 71.2,37.8 85,51.5"
+        android:strokeColor="#CCFB923C"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.5" />
+    <path
+        android:pathData="M46.5,61.5 C54,54 66,54 73.5,61.5"
+        android:strokeColor="#FFEA580C"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.6" />
+
+    <!-- Center transmit node (clearly separated from router base below) -->
+    <path
+        android:fillColor="#33EA580C"
+        android:pathData="M60,62.5 A8.5,8.5 0 1,1 59.99,62.5 Z" />
+    <path android:pathData="M60,65.5 A5.5,5.5 0 1,1 59.99,65.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="66"
+                android:endY="77"
+                android:startX="54"
+                android:startY="65"
+                android:type="linear">
+                <item
+                    android:color="#FFFB923C"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFEA580C"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Sleek pill hub / receiver base -->
+    <path
+        android:fillColor="#FFFFF7ED"
+        android:pathData="M32,89 H88 C92.1,89 95.5,92.4 95.5,96.5 C95.5,100.6 92.1,104 88,104 H32 C27.9,104 24.5,100.6 24.5,96.5 C24.5,92.4 27.9,89 32,89 Z"
+        android:strokeColor="#FFFB923C"
+        android:strokeWidth="3" />
+
+    <!-- Status indicator dots on hub -->
+    <path
+        android:fillColor="#FF10B981"
+        android:pathData="M40,93.5 A3,3 0 1,1 39.99,93.5 Z" />
+    <path
+        android:fillColor="#FFFDBA74"
+        android:pathData="M51,93.5 A3,3 0 1,1 50.99,93.5 Z" />
+    <path
+        android:pathData="M64,96.5 H83"
+        android:strokeColor="#FFFDBA74"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.5" />
+</vector>

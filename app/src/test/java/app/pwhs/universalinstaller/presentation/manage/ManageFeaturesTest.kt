@@ -125,6 +125,86 @@ class ManageFeaturesTest {
     }
 
     @Test
+    fun toggleAppFilter_disabledClearsUserAndSystemAndFallsBackSafely() {
+        assertEquals(
+            setOf(AppFilter.Disabled),
+            ManageFilterHelper.toggleAppFilter(setOf(AppFilter.User), AppFilter.Disabled),
+        )
+        assertEquals(
+            setOf(AppFilter.Disabled, AppFilter.System),
+            ManageFilterHelper.toggleAppFilter(setOf(AppFilter.Disabled), AppFilter.System),
+        )
+        assertEquals(
+            setOf(AppFilter.Disabled),
+            ManageFilterHelper.toggleAppFilter(setOf(AppFilter.Disabled, AppFilter.System), AppFilter.System),
+        )
+        assertEquals(
+            setOf(AppFilter.User),
+            ManageFilterHelper.toggleAppFilter(setOf(AppFilter.Disabled), AppFilter.Disabled),
+        )
+        assertEquals(
+            setOf(AppFilter.System),
+            ManageFilterHelper.toggleAppFilter(setOf(AppFilter.Disabled, AppFilter.System), AppFilter.Disabled),
+        )
+        assertEquals(
+            setOf(AppFilter.Disabled, AppFilter.Blocked),
+            ManageFilterHelper.toggleAppFilter(setOf(AppFilter.User, AppFilter.Blocked), AppFilter.Disabled),
+        )
+        assertEquals(
+            setOf(AppFilter.User),
+            ManageFilterHelper.toggleAppFilter(setOf(AppFilter.User), AppFilter.User),
+        )
+    }
+
+    @Test
+    fun disabledFilter_showsBothUserAndSystemUnlessNarrowed() {
+        val disabledUser = InstalledApp(
+            packageName = "com.example.disabled.user",
+            appName = "Disabled User",
+            versionName = "1.0",
+            versionCode = 1,
+            isSystemApp = false,
+            enabled = false,
+            targetSdk = 34,
+            installedAt = now - 10 * dayMs,
+        )
+        val apps = sampleApps + disabledUser
+
+        val allDisabled = ManageFilterHelper.filterApps(
+            apps = apps,
+            query = "",
+            appFilter = setOf(AppFilter.Disabled),
+            blocked = emptySet(),
+            sortBy = UninstallSortBy.Name,
+            direction = SortDirection.Asc,
+        )
+        assertEquals(
+            listOf("com.example.disabled", "com.example.disabled.user"),
+            allDisabled.map { it.packageName },
+        )
+
+        val disabledSystemOnly = ManageFilterHelper.filterApps(
+            apps = apps,
+            query = "",
+            appFilter = setOf(AppFilter.Disabled, AppFilter.System),
+            blocked = emptySet(),
+            sortBy = UninstallSortBy.Name,
+            direction = SortDirection.Asc,
+        )
+        assertEquals(listOf("com.example.disabled"), disabledSystemOnly.map { it.packageName })
+
+        val disabledUserOnly = ManageFilterHelper.filterApps(
+            apps = apps,
+            query = "",
+            appFilter = setOf(AppFilter.Disabled, AppFilter.User),
+            blocked = emptySet(),
+            sortBy = UninstallSortBy.Name,
+            direction = SortDirection.Asc,
+        )
+        assertEquals(listOf("com.example.disabled.user"), disabledUserOnly.map { it.packageName })
+    }
+
+    @Test
     fun debloatPreset_roundTripsJson() {
         val json = DebloatPresetManager.exportPresetJson(
             apps = sampleApps,

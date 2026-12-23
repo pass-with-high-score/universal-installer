@@ -235,7 +235,7 @@ fun UpdatesScreen(
                                     subtitle = stringResource(R.string.updates_no_apps_subtitle),
                                     actionLabel = stringResource(R.string.updates_track_first_app),
                                     onAction = onNavigateToAddApp,
-                                    illustrationRes = app.pwhs.core.R.drawable.mascot_updates,
+                                    illustrationRes = app.pwhs.core.R.drawable.ic_empty_updates,
                                 )
                             }
                         } else if (uiState.filteredApps.isEmpty()) {

@@ -32,10 +32,12 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -290,18 +292,18 @@ private fun ProfileCard(
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.edit))
                 }
-                IconButton(
+                FilledTonalIconButton(
                     onClick = onDelete,
-                    modifier = Modifier.background(
-                        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.2f),
-                        MaterialTheme.shapes.medium
-                    )
+                    shape = MaterialTheme.shapes.medium,
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.2f),
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
                 ) {
                     Icon(
                         Icons.Rounded.Delete,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }

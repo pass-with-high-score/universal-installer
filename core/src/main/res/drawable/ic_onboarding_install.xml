@@ -1,0 +1,73 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Frameless warm orange organic blob backdrop -->
+    <path
+        android:fillColor="#1FF97316"
+        android:pathData="M58,13 C86,11 107,31 108,58 C109,85 88,107 60,107 C33,107 12,88 12,60 C12,34 31,15 58,13 Z" />
+
+    <!-- Subtle inner halo ring -->
+    <path
+        android:pathData="M60,22 A38,38 0 1,1 59.99,22 Z"
+        android:strokeColor="#2EFB923C"
+        android:strokeWidth="2" />
+
+    <!-- Floating accent sparkles -->
+    <path
+        android:fillColor="#FFFB923C"
+        android:pathData="M96,26 C96.7,30.2 98.1,31.6 102.3,32.3 C98.1,33 96.7,34.4 96,38.6 C95.3,34.4 93.9,33 89.7,32.3 C93.9,31.6 95.3,30.2 96,26 Z" />
+    <path
+        android:fillColor="#FFFDBA74"
+        android:pathData="M24,33 A4,4 0 1,1 23.99,33 Z" />
+    <path
+        android:fillColor="#FFEA580C"
+        android:pathData="M21,88 A2.8,2.8 0 1,1 20.99,88 Z" />
+
+    <!-- Soft drop shadow separated below package tray -->
+    <path
+        android:fillColor="#26EA580C"
+        android:pathData="M28,101 H92 C94.5,101 96,102.1 96,103.5 C96,104.9 94.5,106 92,106 H28 C25.5,106 24,104.9 24,103.5 C24,102.1 25.5,101 28,101 Z" />
+
+    <!-- Clean dimensional APK package tray inspired by logo.xml -->
+    <path
+        android:fillColor="#FFFFF7ED"
+        android:pathData="M23,66 H34 C36.2,66 38,67.8 38,70 V81 C38,83.2 39.8,85 42,85 H78 C80.2,85 82,83.2 82,81 V70 C82,67.8 83.8,66 86,66 H97 C99.2,66 101,67.8 101,70 V86 C101,93.2 95.2,99 88,99 H32 C24.8,99 19,93.2 19,86 V70 C19,67.8 20.8,66 23,66 Z"
+        android:strokeColor="#FFFB923C"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.2" />
+
+    <!-- Subtle tray indicator pill -->
+    <path
+        android:fillColor="#FFFB923C"
+        android:pathData="M51,89.5 H69 C70.1,89.5 71,90.4 71,91.5 C71,92.6 70.1,93.5 69,93.5 H51 C49.9,93.5 49,92.6 49,91.5 C49,90.4 49.9,89.5 51,89.5 Z" />
+
+    <!-- Bold brand-orange gradient downward install arrow -->
+    <path android:pathData="M53,21 H67 C69.8,21 72,23.2 72,26 V49 H81.5 C85.1,49 87,53.3 84.5,55.9 L63.5,77.6 C61.6,79.6 58.4,79.6 56.5,77.6 L35.5,55.9 C33,53.3 34.9,49 38.5,49 H48 V26 C48,23.2 50.2,21 53,21 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="74"
+                android:endY="78"
+                android:startX="46"
+                android:startY="22"
+                android:type="linear">
+                <item
+                    android:color="#FFFB923C"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFEA580C"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle highlight stripe inside arrow shaft -->
+    <path
+        android:pathData="M54,28 V49"
+        android:strokeColor="#40FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="4" />
+</vector>

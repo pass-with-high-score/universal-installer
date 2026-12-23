@@ -420,56 +420,6 @@ object AnalyticsHelper {
         Telemetry.event(TelemetryEvents.EVENT_VIRUSTOTAL_ACTION, params)
     }
 
-    // ── Giai đoạn 8: Thống kê & Cột mốc (User Stats & Milestones) ───────
-    fun logStatsTabChanged(tabName: String) {
-        Telemetry.event(
-            TelemetryEvents.EVENT_STATS_TAB_CHANGED,
-            TelemetryEvents.PARAM_TAB_NAME to tabName
-        )
-    }
-
-    fun logStatsPeriodChanged(days: Int) {
-        Telemetry.event(
-            TelemetryEvents.EVENT_STATS_PERIOD_CHANGED,
-            TelemetryEvents.PARAM_PERIOD_DAYS to days
-        )
-    }
-
-    fun logStatsCategoryChanged(category: String) {
-        Telemetry.event(
-            TelemetryEvents.EVENT_STATS_CATEGORY_CHANGED,
-            TelemetryEvents.PARAM_CATEGORY to category.lowercase(Locale.ROOT)
-        )
-    }
-
-    fun logMilestoneUnlocked(milestoneId: String, category: String? = null) {
-        val params = mutableMapOf<String, Any?>(
-            TelemetryEvents.PARAM_MILESTONE_ID to milestoneId
-        )
-        if (!category.isNullOrBlank()) {
-            params[TelemetryEvents.PARAM_CATEGORY] = category.lowercase(Locale.ROOT)
-        }
-        Telemetry.event(TelemetryEvents.EVENT_MILESTONE_UNLOCKED, params)
-    }
-
-    fun logMilestoneClicked(milestoneId: String, isUnlocked: Boolean) {
-        Telemetry.event(
-            TelemetryEvents.EVENT_MILESTONE_CLICKED,
-            TelemetryEvents.PARAM_MILESTONE_ID to milestoneId,
-            TelemetryEvents.PARAM_IS_UNLOCKED to isUnlocked
-        )
-    }
-
-    fun logMilestoneBannerAction(action: String, milestoneId: String?) {
-        val params = mutableMapOf<String, Any?>(
-            TelemetryEvents.PARAM_ACTION to action
-        )
-        if (!milestoneId.isNullOrBlank()) {
-            params[TelemetryEvents.PARAM_MILESTONE_ID] = milestoneId
-        }
-        Telemetry.event(TelemetryEvents.EVENT_MILESTONE_BANNER_ACTION, params)
-    }
-
     // ── Giai đoạn 9: Khóa bảo mật (Security Lock) ────────────────────────
     fun updateSecurityLockEnabled(enabled: Boolean) =
         Telemetry.setUserProperty(TelemetryEvents.PROPERTY_SECURITY_LOCK_ENABLED, enabled.toString())
@@ -487,6 +437,43 @@ object AnalyticsHelper {
         Telemetry.setUserProperty(TelemetryEvents.PROPERTY_AB_TRIAL_GROUP, group)
         Telemetry.setUserProperty(TelemetryEvents.PROPERTY_AB_TRIAL_DAYS, if (trialEnabled) trialDays.toString() else "0")
     }
+
+    // ── APK Inspector ───────────────────────────────────────────────────
+    fun logApkInspectorOpened(source: String, isExternalApk: Boolean) =
+        Telemetry.event(
+            TelemetryEvents.EVENT_APK_INSPECTOR_OPENED,
+            TelemetryEvents.PARAM_SOURCE to source,
+            TelemetryEvents.PARAM_IS_EXTERNAL_APK to isExternalApk,
+        )
+
+    fun logApkInspectorTabViewed(tabName: String) =
+        Telemetry.event(
+            TelemetryEvents.EVENT_APK_INSPECTOR_TAB_VIEWED,
+            TelemetryEvents.PARAM_TAB_NAME to tabName,
+        )
+
+    fun logApkInspectorAction(action: String) =
+        Telemetry.event(
+            TelemetryEvents.EVENT_APK_INSPECTOR_ACTION,
+            TelemetryEvents.PARAM_ACTION to action,
+        )
+
+    fun logApkInspectorComponentToggled(componentType: String, enabled: Boolean, isAdsSdk: Boolean, method: String, success: Boolean) =
+        Telemetry.event(
+            TelemetryEvents.EVENT_APK_INSPECTOR_COMPONENT_TOGGLED,
+            TelemetryEvents.PARAM_COMPONENT_TYPE to componentType,
+            TelemetryEvents.PARAM_ENABLED to enabled,
+            TelemetryEvents.PARAM_IS_ADS_SDK to isAdsSdk,
+            TelemetryEvents.PARAM_METHOD to method,
+            TelemetryEvents.PARAM_STATUS to if (success) TelemetryEvents.RESULT_SUCCESS else TelemetryEvents.RESULT_FAILURE,
+        )
+
+    fun logApkInspectorActivityLaunched(exported: Boolean, success: Boolean) =
+        Telemetry.event(
+            TelemetryEvents.EVENT_APK_INSPECTOR_ACTIVITY_LAUNCHED,
+            TelemetryEvents.PARAM_EXPORTED to exported,
+            TelemetryEvents.PARAM_STATUS to if (success) TelemetryEvents.RESULT_SUCCESS else TelemetryEvents.RESULT_FAILURE,
+        )
 
     private fun String.normalizeFileType(): String =
         TelemetryFormatters.normalizeFileType(this)

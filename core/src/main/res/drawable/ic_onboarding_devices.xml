@@ -1,0 +1,100 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Frameless warm orange organic backdrop -->
+    <path
+        android:fillColor="#1FF97316"
+        android:pathData="M62,13 C89,14 109,34 108,61 C107,87 86,107 59,106 C32,105 11,86 12,59 C13,32 35,12 62,13 Z" />
+
+    <!-- Floating accent sparkles -->
+    <path
+        android:fillColor="#FFFB923C"
+        android:pathData="M99,22 C99.6,25.5 100.8,26.7 104.3,27.3 C100.8,27.9 99.6,29.1 99,32.6 C98.4,29.1 97.2,27.9 93.7,27.3 C97.2,26.7 98.4,25.5 99,22 Z" />
+    <path
+        android:fillColor="#FFFDBA74"
+        android:pathData="M18,28 A3.2,3.2 0 1,1 17.99,28 Z" />
+
+    <!-- 1. Android TV display (upper-left / back) -->
+    <path
+        android:fillColor="#FFFFF7ED"
+        android:pathData="M23,28 H87 C91.4,28 95,31.6 95,36 V69 C95,73.4 91.4,77 87,77 H23 C18.6,77 15,73.4 15,69 V36 C15,31.6 18.6,28 23,28 Z"
+        android:strokeColor="#FFFB923C"
+        android:strokeWidth="3.2" />
+    <!-- TV bezel inner accent bar -->
+    <path
+        android:pathData="M24,39 H86"
+        android:strokeColor="#33FB923C"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5" />
+    <!-- TV stand -->
+    <path
+        android:pathData="M42,84 H68"
+        android:strokeColor="#FFFB923C"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.5" />
+
+    <!-- 2. Android phone (front center-left, rich orange gradient frame) -->
+    <path android:pathData="M31,48 H57 C60.9,48 64,51.1 64,55 V93 C64,96.9 60.9,100 57,100 H31 C27.1,100 24,96.9 24,93 V55 C24,51.1 27.1,48 31,48 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="62"
+                android:endY="98"
+                android:startX="26"
+                android:startY="50"
+                android:type="linear">
+                <item
+                    android:color="#FFFB923C"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFEA580C"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Phone screen -->
+    <path
+        android:fillColor="#FFFFF7ED"
+        android:pathData="M31,54 H57 C58.1,54 59,54.9 59,56 V88 C59,89.1 58.1,90 57,90 H31 C29.9,90 29,89.1 29,88 V56 C29,54.9 29.9,54 31,54 Z" />
+    <!-- Mini install arrow on phone screen -->
+    <path
+        android:pathData="M44,64 V77 M38.5,72 L44,77.5 L49.5,72"
+        android:strokeColor="#FFEA580C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.8" />
+    <!-- Phone home pill -->
+    <path
+        android:pathData="M39,94.5 H49"
+        android:strokeColor="#CCFFF7ED"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.8" />
+
+    <!-- 3. Wear OS smartwatch (front right) -->
+    <!-- Watch straps -->
+    <path
+        android:fillColor="#FFEA580C"
+        android:pathData="M81,55 H91 C92.7,55 94,56.3 94,58 V65 H78 V58 C78,56.3 79.3,55 81,55 Z" />
+    <path
+        android:fillColor="#FFEA580C"
+        android:pathData="M78,91 H94 V98 C94,99.7 92.7,101 91,101 H81 C79.3,101 78,99.7 78,98 V91 Z" />
+    <!-- Watch bezel soft drop shadow (clean on Light & Dark) -->
+    <path
+        android:fillColor="#2E0F172A"
+        android:pathData="M87,64 A17,17 0 1,1 86.99,64 Z" />
+    <path
+        android:fillColor="#FFFFF7ED"
+        android:pathData="M86,62 A16,16 0 1,1 85.99,62 Z"
+        android:strokeColor="#FFFB923C"
+        android:strokeWidth="4" />
+    <!-- Watch checkmark -->
+    <path
+        android:pathData="M79.5,78.5 L84,83 L92.5,73.5"
+        android:strokeColor="#FFEA580C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.8" />
+</vector>

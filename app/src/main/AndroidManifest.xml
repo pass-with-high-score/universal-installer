@@ -339,11 +339,6 @@
             android:exported="false"
             android:theme="@style/Theme.UniversalInstaller" />
         <activity
-            android:name=".presentation.stats.StatsActivity"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
-            android:exported="false"
-            android:theme="@style/Theme.UniversalInstaller" />
-        <activity
             android:name=".presentation.manage.BackupsActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
             android:exported="false"

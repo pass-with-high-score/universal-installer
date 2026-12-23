@@ -172,10 +172,11 @@ fun QuickDropRadarStage(
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 Image(
-                                    painter = painterResource(app.pwhs.core.R.drawable.mascot_quick_drop),
+                                    painter = painterResource(app.pwhs.core.R.drawable.ic_feature_quick_drop),
                                     contentDescription = stringResource(R.string.quick_drop_radar_portal_cta),
                                     modifier = Modifier
-                                        .size(152.dp)
+                                        .size(116.dp)
+                                        .clip(CircleShape)
                                         .clickable(onClick = onPickPackage),
                                 )
                                 Text(

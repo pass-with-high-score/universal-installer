@@ -158,6 +158,19 @@ fun ManageScreen(
     val securityScanSha256 by viewModel.securityScanSha256.collectAsState()
 
     val context = LocalContext.current
+    val inspectFileLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            context.startActivity(
+                app.pwhs.universalinstaller.presentation.manage.inspector.AppInspectorActivity.createFileIntent(
+                    context,
+                    uri,
+                    source = app.pwhs.core.telemetry.TelemetryEvents.INSPECTOR_SOURCE_MANAGE_FILE,
+                )
+            )
+        }
+    }
     UninstallUi(
         modifier = modifier,
         uiState = uiState,
@@ -198,6 +211,9 @@ fun ManageScreen(
         },
         onOpenBackups = {
             context.startActivity(Intent(context, BackupsActivity::class.java))
+        },
+        onInspectApkFile = {
+            inspectFileLauncher.launch(arrayOf("application/vnd.android.package-archive", "application/zip", "application/octet-stream", "*/*"))
         },
         onApplyDebloatPreset = viewModel::applyDebloatPreset,
         onRefresh = viewModel::refreshApps,

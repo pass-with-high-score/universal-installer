@@ -1,0 +1,43 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+
+    <!-- Frameless amber Material 3 shield -->
+    <path android:pathData="M48,8 C50,8 51.9,8.4 53.7,9.1 L80.2,19.9 C83.7,21.3 86,24.7 86,28.5 V47.6 C86,67.6 72.3,83.4 53.1,88.8 C49.8,89.7 46.2,89.7 42.9,88.8 C23.7,83.4 10,67.6 10,47.6 V28.5 C10,24.7 12.3,21.3 15.8,19.9 L42.3,9.1 C44.1,8.4 46,8 48,8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="82"
+                android:endY="86"
+                android:startX="14"
+                android:startY="10"
+                android:type="linear">
+                <item
+                    android:color="#FFFBBF24"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFD97706"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle left-facet highlight -->
+    <path
+        android:fillColor="#24FFFFFF"
+        android:pathData="M48,8 V89.5 C46.2,89.5 44.5,89.2 42.9,88.8 C23.7,83.4 10,67.6 10,47.6 V28.5 C10,24.7 12.3,21.3 15.8,19.9 L42.3,9.1 C44.1,8.4 46,8 48,8 Z" />
+
+    <!-- Bold rounded exclamation stem -->
+    <path
+        android:pathData="M48,30 V50.5"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="8.5" />
+
+    <!-- Bold exclamation dot -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M48,59.5 A4.8,4.8 0 1,1 47.99,59.5 Z" />
+</vector>

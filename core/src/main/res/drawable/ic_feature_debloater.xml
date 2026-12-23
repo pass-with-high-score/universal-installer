@@ -1,0 +1,75 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Frameless soft orange organic halo -->
+    <path
+        android:fillColor="#1FF97316"
+        android:pathData="M60,14 A46,46 0 1,1 59.99,14 Z" />
+
+    <!-- Clean split-APK package box -->
+    <path
+        android:fillColor="#FFFFF7ED"
+        android:pathData="M24,42 H72 C76.4,42 80,45.6 80,50 V88 C80,92.4 76.4,96 72,96 H24 C19.6,96 16,92.4 16,88 V50 C16,45.6 19.6,42 24,42 Z"
+        android:strokeColor="#FFFB923C"
+        android:strokeWidth="3.2" />
+
+    <!-- Orange header band on box -->
+    <path android:pathData="M24,42 H72 C76.4,42 80,45.6 80,50 V58 H16 V50 C16,45.6 19.6,42 24,42 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="80"
+                android:endY="58"
+                android:startX="16"
+                android:startY="42"
+                android:type="linear">
+                <item
+                    android:color="#FFFB923C"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFEA580C"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Inside clean split block lines -->
+    <path
+        android:fillColor="#FFFED7AA"
+        android:pathData="M28,67 H46 C47.7,67 49,68.3 49,70 V82 C49,83.7 47.7,85 46,85 H28 C26.3,85 25,83.7 25,82 V70 C25,68.3 26.3,67 28,67 Z" />
+    <path
+        android:fillColor="#FFFB923C"
+        android:pathData="M56,67 H69 C70.1,67 71,67.9 71,69 V83 C71,84.1 70.1,85 69,85 H56 C54.9,85 54,84.1 54,83 V69 C54,67.9 54.9,67 56,67 Z" />
+
+    <!-- Floating trimmed-away bloat tiles upper-right -->
+    <path
+        android:fillColor="#FF94A3B8"
+        android:pathData="M78,24 H90 C92.2,24 94,25.8 94,28 V38 C94,40.2 92.2,42 90,42 H78 C75.8,42 74,40.2 74,38 V28 C74,25.8 75.8,24 78,24 Z" />
+    <path
+        android:fillColor="#9994A3B8"
+        android:pathData="M93,44 H103 C104.7,44 106,45.3 106,47 V55 C106,56.7 104.7,58 103,58 H93 C91.3,58 90,56.7 90,55 V47 C90,45.3 91.3,44 93,44 Z" />
+
+    <!-- Sweeping orange trim/cleanup arc with arrowhead -->
+    <path
+        android:pathData="M48,34 C57,21 71,18 82,21"
+        android:strokeColor="#FFEA580C"
+        android:strokeLineCap="round"
+        android:strokeWidth="4" />
+    <path
+        android:pathData="M77,15.5 L83.5,21.5 L75.5,25"
+        android:strokeColor="#FFEA580C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.6" />
+
+    <!-- Bright orange 4-point sparkles -->
+    <path
+        android:fillColor="#FFEA580C"
+        android:pathData="M34,20 C34.8,24.8 36.4,26.4 41.2,27.2 C36.4,28 34.8,29.6 34,34.4 C33.2,29.6 31.6,28 26.8,27.2 C31.6,26.4 33.2,24.8 34,20 Z" />
+    <path
+        android:fillColor="#FFFB923C"
+        android:pathData="M98,66 C98.6,69.5 99.8,70.7 103.3,71.3 C99.8,71.9 98.6,73.1 98,76.6 C97.4,73.1 96.2,71.9 92.7,71.3 C96.2,70.7 97.4,69.5 98,66 Z" />
+</vector>

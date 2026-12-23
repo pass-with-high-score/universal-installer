@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
+import app.pwhs.core.telemetry.TelemetryEvents
 import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -153,7 +154,12 @@ internal fun AppUtilityActionsSection(
                 label = stringResource(R.string.manage_action_inspector),
                 subtitle = stringResource(R.string.manage_action_inspector_sub),
                 onClick = {
-                    val intent = AppInspectorActivity.createIntent(context, app.packageName, InspectorTab.Overview)
+                    val intent = AppInspectorActivity.createIntent(
+                        context,
+                        app.packageName,
+                        InspectorTab.Overview,
+                        source = TelemetryEvents.INSPECTOR_SOURCE_MANAGE_APP,
+                    )
                     runCatching { context.startActivity(intent) }
                     onDismiss()
                 },
@@ -166,7 +172,12 @@ internal fun AppUtilityActionsSection(
                 label = stringResource(R.string.manage_action_components),
                 subtitle = stringResource(R.string.manage_action_components_sub),
                 onClick = {
-                    val intent = AppInspectorActivity.createIntent(context, app.packageName, InspectorTab.Components)
+                    val intent = AppInspectorActivity.createIntent(
+                        context,
+                        app.packageName,
+                        InspectorTab.Components,
+                        source = TelemetryEvents.INSPECTOR_SOURCE_MANAGE_COMPONENTS,
+                    )
                     runCatching { context.startActivity(intent) }
                     onDismiss()
                 },

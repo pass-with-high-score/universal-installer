@@ -1,0 +1,80 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Frameless soft orange organic halo -->
+    <path
+        android:fillColor="#1FF97316"
+        android:pathData="M60,14 A46,46 0 1,1 59.99,14 Z" />
+
+    <!-- Subtle floating accent dots -->
+    <path
+        android:fillColor="#FFFDBA74"
+        android:pathData="M21,34 A3.5,3.5 0 1,1 20.99,34 Z" />
+    <path
+        android:fillColor="#FFFB923C"
+        android:pathData="M96,26 C96.6,29.5 97.8,30.7 101.3,31.3 C97.8,31.9 96.6,33.1 96,36.6 C95.4,33.1 94.2,31.9 90.7,31.3 C94.2,30.7 95.4,29.5 96,26 Z" />
+
+    <!-- Offset backing diagnostic card -->
+    <path
+        android:fillColor="#66FDBA74"
+        android:pathData="M34,26 H84 C88.4,26 92,29.6 92,34 V82 C92,86.4 88.4,90 84,90 H34 C29.6,90 26,86.4 26,82 V34 C26,29.6 29.6,26 34,26 Z" />
+
+    <!-- Crisp foreground diagnostic card -->
+    <path
+        android:fillColor="#FFFFF7ED"
+        android:pathData="M27,32 H79 C83.4,32 87,35.6 87,40 V86 C87,90.4 83.4,94 79,94 H27 C22.6,94 19,90.4 19,86 V40 C19,35.6 22.6,32 27,32 Z"
+        android:strokeColor="#FFFB923C"
+        android:strokeWidth="3.2" />
+
+    <!-- Subtle top card header bars -->
+    <path
+        android:pathData="M29,43 H52"
+        android:strokeColor="#FFFDBA74"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+    <path
+        android:pathData="M62,43 H75"
+        android:strokeColor="#FFFED7AA"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+
+    <!-- Bold brand-orange ECG heartbeat pulse waveform -->
+    <path
+        android:pathData="M26,68 H37 L43,50 L51,81 L58,56 L64,68 H78"
+        android:strokeColor="#FFEA580C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5.6" />
+
+    <!-- Emerald verified check badge at bottom-right (soft drop shadow for Light & Dark) -->
+    <path
+        android:fillColor="#2E0F172A"
+        android:pathData="M87,74 A16,16 0 1,1 86.99,74 Z" />
+    <path android:pathData="M86,72 A15,15 0 1,1 85.99,72 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="98"
+                android:endY="99"
+                android:startX="74"
+                android:startY="75"
+                android:type="linear">
+                <item
+                    android:color="#FF34D399"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF059669"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M78.5,87 L83.8,92.3 L93.8,82"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.2" />
+</vector>

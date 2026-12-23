@@ -6,6 +6,8 @@ import android.widget.Toast
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.core.util.copyToClipboard
 import app.pwhs.universalinstaller.R
+import app.pwhs.universalinstaller.ui.theme.LocalExtendedColors
 
 private enum class ComponentSection { Activities, Services, Receivers, Providers, DeepLinks }
 
@@ -58,6 +61,12 @@ internal fun InspectorComponentsTab(
     privilegedReady: Boolean,
     onLaunchActivity: (AppComponentItem) -> Unit,
     onToggleComponent: (AppComponentItem, Boolean) -> Unit,
+    taggedOnly: Boolean = false,
+    onTaggedOnlyChange: (Boolean) -> Unit = {},
+    isExternalApk: Boolean = false,
+    onOpenEngineSheet: () -> Unit = {},
+    bulkToggleState: BulkToggleProgress? = null,
+    onBatchToggleComponents: (List<AppComponentItem>, Boolean) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -77,7 +86,7 @@ internal fun InspectorComponentsTab(
         )
     }
 
-    val filteredComponents = remember(components, section, query, exportedOnly, disabledOnly, bootOnly) {
+    val filteredComponents = remember(components, section, query, exportedOnly, disabledOnly, bootOnly, taggedOnly) {
         val targetType = when (section) {
             ComponentSection.Activities -> ComponentType.Activity
             ComponentSection.Services -> ComponentType.Service
@@ -91,9 +100,11 @@ internal fun InspectorComponentsTab(
                 (!exportedOnly || item.exported) &&
                 (!disabledOnly || !item.enabled) &&
                 (!bootOnly || item.isBootReceiver) &&
+                (!taggedOnly || item.libraryTag != null) &&
                 (query.isBlank() ||
                     item.className.contains(query, ignoreCase = true) ||
-                    item.label.contains(query, ignoreCase = true))
+                    item.label.contains(query, ignoreCase = true) ||
+                    item.libraryTag?.name?.contains(query, ignoreCase = true) == true)
         }
     }
 
@@ -163,12 +174,61 @@ internal fun InspectorComponentsTab(
                     onClick = { disabledOnly = !disabledOnly },
                     label = { Text(stringResource(R.string.manage_filter_disabled)) },
                 )
+                FilterChip(
+                    selected = taggedOnly,
+                    onClick = { onTaggedOnlyChange(!taggedOnly) },
+                    label = { Text(stringResource(R.string.inspector_filter_tagged)) },
+                )
                 if (section == ComponentSection.Receivers) {
                     FilterChip(
                         selected = bootOnly,
                         onClick = { bootOnly = !bootOnly },
                         label = { Text(stringResource(R.string.inspector_filter_boot)) },
                     )
+                }
+            }
+        }
+
+        if (privilegedReady && !isExternalApk && section != ComponentSection.DeepLinks) {
+            InspectorComponentsBulkBar(
+                allComponents = components,
+                filteredComponents = filteredComponents,
+                hasActiveFilter = query.isNotBlank() || exportedOnly || disabledOnly || bootOnly || taggedOnly,
+                bulkToggleState = bulkToggleState,
+                onConfirmBulkToggle = onBatchToggleComponents,
+            )
+        }
+
+        if (!privilegedReady && !isExternalApk && section != ComponentSection.DeepLinks) {
+            Card(
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.inspector_components_privileged_hint),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        androidx.compose.material3.FilledTonalButton(
+                            onClick = onOpenEngineSheet,
+                            shape = RoundedCornerShape(10.dp),
+                        ) {
+                            Text(stringResource(R.string.inspector_btn_enable_privileged))
+                        }
+                    }
                 }
             }
         }
@@ -208,7 +268,9 @@ internal fun InspectorComponentsTab(
                     items(filteredComponents, key = { "${it.type.name}|${it.className}" }) { item ->
                         ComponentCard(
                             item = item,
-                            privilegedReady = privilegedReady,
+                            privilegedReady = privilegedReady && !isExternalApk,
+                            isExternalApk = isExternalApk,
+                            switchEnabled = bulkToggleState == null,
                             onLaunch = { onLaunchActivity(item) },
                             onToggle = { enabled -> onToggleComponent(item, enabled) },
                             onCopy = {
@@ -228,14 +290,18 @@ internal fun InspectorComponentsTab(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ComponentCard(
     item: AppComponentItem,
     privilegedReady: Boolean,
+    isExternalApk: Boolean = false,
+    switchEnabled: Boolean = true,
     onLaunch: () -> Unit,
     onToggle: (Boolean) -> Unit,
     onCopy: () -> Unit,
 ) {
+    val extended = LocalExtendedColors.current
     Card(
         onClick = onCopy,
         modifier = Modifier.fillMaxWidth(),
@@ -267,7 +333,36 @@ private fun ComponentCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                item.libraryTag?.description?.takeIf { it.isNotBlank() }?.let { desc ->
+                    Text(
+                        text = desc,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                item.permission?.takeIf { it.isNotBlank() }?.let { perm ->
+                    Text(
+                        text = "Perm: ${perm.substringAfterLast('.')}",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    item.libraryTag?.let { tag ->
+                        SmallTag(
+                            text = tag.name,
+                            bg = if (tag.isTrackerOrAd) extended.warningContainer else MaterialTheme.colorScheme.secondaryContainer,
+                            fg = if (tag.isTrackerOrAd) extended.warning else MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
                     if (item.exported) {
                         SmallTag(
                             text = stringResource(R.string.inspector_tag_exported),
@@ -292,7 +387,7 @@ private fun ComponentCard(
                 }
             }
 
-            if (item.type == ComponentType.Activity && item.enabled && (item.exported || privilegedReady)) {
+            if (!isExternalApk && item.type == ComponentType.Activity && item.enabled && (item.exported || privilegedReady)) {
                 IconButton(onClick = onLaunch) {
                     Icon(
                         Icons.AutoMirrored.Rounded.Launch,
@@ -302,10 +397,11 @@ private fun ComponentCard(
                 }
             }
 
-            if (privilegedReady) {
+            if (privilegedReady && !isExternalApk) {
                 Switch(
                     checked = item.enabled,
                     onCheckedChange = onToggle,
+                    enabled = switchEnabled,
                 )
             }
         }

@@ -207,13 +207,16 @@ private fun UninstallLogCard(
     else MaterialTheme.colorScheme.onErrorContainer
 
     Card(
+        onClick = { expanded = !expanded },
+        enabled = canExpand,
         modifier = modifier
             .fillMaxWidth()
-            .animateContentSize()
-            .clickable(enabled = canExpand) { expanded = !expanded },
+            .animateContentSize(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            disabledContentColor = MaterialTheme.colorScheme.onSurface,
         ),
     ) {
         Row(

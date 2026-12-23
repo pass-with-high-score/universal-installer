@@ -1,6 +1,8 @@
 package app.pwhs.universalinstaller.presentation.install.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -83,6 +85,7 @@ fun ApkInfoFooter(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
                     .clickable(onClick = onExpand)
                     .padding(vertical = 4.dp),
                 horizontalArrangement = Arrangement.Center,

@@ -203,6 +203,7 @@ private fun InstallUiContent(
                         },
                         modifier = Modifier
                             .padding(horizontal = 24.dp)
+                            .clip(RoundedCornerShape(12.dp))
                             .clickable {
                                 context.startActivity(
                                     android.content.Intent(

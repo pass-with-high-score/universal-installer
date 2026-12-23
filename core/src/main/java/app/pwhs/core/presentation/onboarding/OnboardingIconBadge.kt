@@ -16,7 +16,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,7 +40,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import app.pwhs.core.R
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 
@@ -106,17 +104,17 @@ internal fun AnimatedOnboardingBadge(
     val onPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer
 
     val illustrationRes = when (page.badgeType) {
-        OnboardingBadgeType.INSTALL -> R.drawable.onboarding_install
-        OnboardingBadgeType.DEVICES -> R.drawable.onboarding_devices
-        OnboardingBadgeType.ANALYTICS -> R.drawable.onboarding_analytics
-        OnboardingBadgeType.PERMISSION -> if (hasPermission) R.drawable.mascot_success else R.drawable.mascot_appshield_ready
+        OnboardingBadgeType.INSTALL -> R.drawable.ic_onboarding_install
+        OnboardingBadgeType.DEVICES -> R.drawable.ic_onboarding_devices
+        OnboardingBadgeType.ANALYTICS -> R.drawable.ic_onboarding_analytics
+        OnboardingBadgeType.PERMISSION -> if (hasPermission) R.drawable.ic_status_install_success else R.drawable.ic_shield_ready
         else -> null
     }
 
     if (illustrationRes != null) {
         Box(
             modifier = modifier
-                .size(180.dp)
+                .size(156.dp)
                 .graphicsLayer {
                     rotationY = tiltRotationY
                     rotationZ = tiltRotationZ
@@ -128,17 +126,17 @@ internal fun AnimatedOnboardingBadge(
         ) {
             Box(
                 modifier = Modifier
-                    .size(156.dp)
+                    .size(144.dp)
                     .graphicsLayer {
                         scaleX = auraScale
                         scaleY = auraScale
-                        alpha = auraAlpha * 0.7f
+                        alpha = auraAlpha * 0.65f
                     }
                     .background(
                         brush = Brush.radialGradient(
                             colors = listOf(
-                                primaryColor.copy(alpha = 0.28f),
-                                primaryContainer.copy(alpha = 0.14f),
+                                primaryColor.copy(alpha = 0.24f),
+                                primaryContainer.copy(alpha = 0.12f),
                                 Color.Transparent,
                             ),
                         ),
@@ -148,7 +146,7 @@ internal fun AnimatedOnboardingBadge(
             Image(
                 painter = painterResource(illustrationRes),
                 contentDescription = page.title,
-                modifier = Modifier.size(168.dp),
+                modifier = Modifier.size(132.dp),
             )
         }
         return

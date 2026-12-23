@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -26,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -52,8 +54,11 @@ fun SettingsSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
-                    if (collapsible) Modifier.clickable { expanded = !expanded }
-                    else Modifier
+                    if (collapsible) {
+                        Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { expanded = !expanded }
+                    } else Modifier
                 )
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {

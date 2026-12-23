@@ -32,11 +32,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
 import app.pwhs.core.presentation.adaptive.LocalAdaptiveLayoutInfo
-import app.pwhs.core.util.InstallationSourceHelper
-import app.pwhs.universalinstaller.BuildConfig
 import app.pwhs.universalinstaller.util.extension.disableSceneTransition
 
 /**
@@ -110,25 +107,6 @@ private fun AppNavigationRail(
         }
     }
 
-    val isStoreUser = remember(context) {
-        InstallationSourceHelper.isInstalledFromStore(
-            context,
-            isStoreFlavor = BuildConfig.FLAVOR == "play",
-        )
-    }
-
-    val unseenMilestoneCount by produceState(initialValue = 0, context, isStoreUser) {
-        if (!isStoreUser) {
-            value = 0
-            return@produceState
-        }
-        runCatching {
-            context.dataStore.data.collect { prefs ->
-                value = prefs[SharedPrefsKeys.UNSEEN_MILESTONE_COUNT] ?: 0
-            }
-        }
-    }
-
     val hiddenTabs by produceState(initialValue = HiddenTabsCache.current, context) {
         runCatching {
             context.dataStore.data.collect { prefs ->
@@ -174,7 +152,6 @@ private fun AppNavigationRail(
                     icon = {
                         val badgeCount = when (destination) {
                             BottomBarItem.Updates -> updateCount
-                            BottomBarItem.Stats -> unseenMilestoneCount
                             else -> 0
                         }
                         if (badgeCount > 0) {

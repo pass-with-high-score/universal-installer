@@ -344,11 +344,10 @@ class ManageViewModel(
 
     fun toggleAppFilter(filter: AppFilter) {
         val current = _appFilter.value
-        val isAdding = filter !in current
-        val next = if (isAdding) current + filter else current - filter
-        if (next.isEmpty()) return
+        val next = ManageFilterHelper.toggleAppFilter(current, filter)
+        if (next == current) return
         _appFilter.value = next
-        AnalyticsHelper.logManageFilterChanged(filter.name.lowercase(), isAdding)
+        AnalyticsHelper.logManageFilterChanged(filter.name.lowercase(), filter in next)
         persistFilterSheetState()
     }
 

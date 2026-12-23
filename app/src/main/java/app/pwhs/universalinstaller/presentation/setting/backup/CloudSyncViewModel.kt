@@ -241,7 +241,6 @@ class CloudSyncViewModel(application: Application) : AndroidViewModel(applicatio
                     val parts = buildList {
                         if (summary.settingsRestored) add("Settings")
                         if (summary.tokensRestored) add("Tokens")
-                        if (summary.statsRestored) add("Stats")
                         if (summary.trackedAppsCount > 0) add("${summary.trackedAppsCount} apps")
                         if (summary.uninstallLogsCount > 0) add("${summary.uninstallLogsCount} logs")
                     }.joinToString(", ").ifBlank { "Cloud Sync" }

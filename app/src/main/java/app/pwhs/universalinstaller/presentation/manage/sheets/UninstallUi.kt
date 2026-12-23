@@ -96,6 +96,7 @@ internal fun UninstallUi(
     onDismissBatchExtractResult: () -> Unit = {},
     onOpenLogs: () -> Unit = {},
     onOpenBackups: () -> Unit = {},
+    onInspectApkFile: () -> Unit = {},
     onApplyDebloatPreset: (List<String>, DebloatApplyAction) -> Unit = { _, _ -> },
     onRefresh: () -> Unit = {},
     onSortChange: (UninstallSortBy) -> Unit = {},
@@ -374,6 +375,7 @@ internal fun UninstallUi(
                     onOpenBackups = onOpenBackups,
                     onOpenLogs = onOpenLogs,
                     onOpenExport = { showExportSheet = true },
+                    onInspectApkFile = onInspectApkFile,
                 )
             },
             floatingActionButtonPosition = if (adaptiveInfo.useNavigationRail) FabPosition.Start else FabPosition.End,

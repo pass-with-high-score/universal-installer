@@ -33,6 +33,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,15 +55,34 @@ import app.pwhs.universalinstaller.R
 internal fun InspectorOverviewTab(
     overview: AppTechnicalOverview,
     splits: List<SplitApkItem>,
+    securityAnalysis: AppSecurityAnalysis? = null,
+    isExternalApk: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    var showAllVersions by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item {
+            OverviewFeatureBadges(
+                overview = overview,
+                splitCount = splits.size,
+                analysis = securityAnalysis,
+                isExternalApk = isExternalApk,
+            )
+        }
+
+        val breakdown = securityAnalysis?.sizeBreakdown
+        if (breakdown != null && breakdown.totalBytes > 0L) {
+            item {
+                SizeBreakdownCard(context = context, breakdown = breakdown)
+            }
+        }
+
         if (overview.is32BitOnly) {
             item {
                 Surface(
@@ -112,7 +135,9 @@ internal fun InspectorOverviewTab(
                         if (overview.compileSdk > 0) append(" · Compile ${overview.compileSdk}")
                     },
                 )
-                CopyableInfoRow(context, "UID", overview.uid.toString())
+                if (overview.uid > 0) {
+                    CopyableInfoRow(context, "UID", overview.uid.toString())
+                }
                 if (overview.firstInstallTime > 0L) {
                     CopyableInfoRow(
                         context,
@@ -250,6 +275,18 @@ internal fun InspectorOverviewTab(
                         )
                     }
                 }
+            }
+        }
+
+        val buildMeta = securityAnalysis?.buildMetadata
+        if (buildMeta != null && (buildMeta.agpVersion != null || buildMeta.libraryVersions.isNotEmpty())) {
+            item {
+                BuildMetadataSection(
+                    context = context,
+                    buildMeta = buildMeta,
+                    showAllVersions = showAllVersions,
+                    onToggleShowAll = { showAllVersions = !showAllVersions },
+                )
             }
         }
 

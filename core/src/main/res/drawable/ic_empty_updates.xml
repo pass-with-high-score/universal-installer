@@ -1,0 +1,100 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Frameless warm orange organic backdrop -->
+    <path
+        android:fillColor="#1FF97316"
+        android:pathData="M60,13 A47,47 0 1,1 59.99,13 Z" />
+
+    <!-- Subtle orbital path arcs -->
+    <path
+        android:pathData="M24,78 A40,40 0 0,1 32,33"
+        android:strokeColor="#66FB923C"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+    <path
+        android:pathData="M88,33 A40,40 0 0,1 96,78"
+        android:strokeColor="#66FB923C"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+
+    <!-- Crisp sparkles -->
+    <path
+        android:fillColor="#FFFB923C"
+        android:pathData="M24,25 C24.7,29.2 26.1,30.6 30.3,31.3 C26.1,32 24.7,33.4 24,37.6 C23.3,33.4 21.9,32 17.7,31.3 C21.9,30.6 23.3,29.2 24,25 Z" />
+    <path
+        android:fillColor="#FFFDBA74"
+        android:pathData="M96,26 A3.6,3.6 0 1,1 95.99,26 Z" />
+    <path
+        android:fillColor="#FFEA580C"
+        android:pathData="M98,84 A3,3 0 1,1 97.99,84 Z" />
+
+    <!-- Soft flame plume under rocket -->
+    <path android:pathData="M60,79 C55,83 54,91 60,101 C66,91 65,83 60,79 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="60"
+                android:endY="101"
+                android:startX="60"
+                android:startY="79"
+                android:type="linear">
+                <item
+                    android:color="#FFFBBF24"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFEA580C"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Side fins -->
+    <path
+        android:fillColor="#FFFDBA74"
+        android:pathData="M43,60 L32,74 C30.8,75.5 32.1,77.7 34,77.3 L45,74.8 V60 Z" />
+    <path
+        android:fillColor="#FFFB923C"
+        android:pathData="M77,60 L88,74 C89.2,75.5 87.9,77.7 86,77.3 L75,74.8 V60 Z" />
+
+    <!-- Sleek brand-orange upward rocket body -->
+    <path android:pathData="M60,18 C72,30 78,46 78,64 C78,69.5 74.2,74.6 69,76.5 H51 C45.8,74.6 42,69.5 42,64 C42,46 48,30 60,18 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="74"
+                android:endY="76"
+                android:startX="46"
+                android:startY="22"
+                android:type="linear">
+                <item
+                    android:color="#FFFB923C"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFEA580C"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle left-half sheen -->
+    <path
+        android:fillColor="#26FFFFFF"
+        android:pathData="M60,18 V76.5 H51 C45.8,74.6 42,69.5 42,64 C42,46 48,30 60,18 Z" />
+
+    <!-- Warm-tinted porthole window with deep orange rim -->
+    <path
+        android:fillColor="#FFFFF7ED"
+        android:pathData="M60,40 A8.5,8.5 0 1,1 59.99,40 Z"
+        android:strokeColor="#FFC2410C"
+        android:strokeWidth="3.2" />
+
+    <!-- Subtle window glint -->
+    <path
+        android:pathData="M56,46 A5,5 0 0,1 61,44"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.2" />
+</vector>

@@ -2,8 +2,20 @@ package app.pwhs.universalinstaller.presentation.manage.inspector
 
 enum class InspectorTab(val index: Int) {
     Overview(0),
-    Signature(1),
-    Components(2),
+    Security(1),
+    Signature(2),
+    Components(3),
+    Manifest(4),
+}
+
+data class ApkSizeBreakdown(
+    val dexBytes: Long = 0L,
+    val nativeBytes: Long = 0L,
+    val resourcesBytes: Long = 0L,
+    val assetsBytes: Long = 0L,
+    val otherBytes: Long = 0L,
+) {
+    val totalBytes: Long get() = dexBytes + nativeBytes + resourcesBytes + assetsBytes + otherBytes
 }
 
 enum class SplitCategory {
@@ -68,6 +80,34 @@ enum class ComponentType {
     Provider,
 }
 
+data class LibraryTag(
+    val name: String,
+    val category: String,
+    val description: String = "",
+    val website: String? = null,
+    val isTrackerOrAd: Boolean = false,
+)
+
+data class NativeLibDetail(
+    val name: String,
+    val abi: String,
+    val sizeBytes: Long,
+    val elfAlignBytes: Long?,
+    val zipAligned16Kb: Boolean = true,
+    val tag: LibraryTag? = null,
+)
+
+data class LibraryVersionInfo(
+    val name: String,
+    val version: String,
+)
+
+data class ApkBuildMetadata(
+    val agpVersion: String? = null,
+    val signingSchemes: List<String> = emptyList(),
+    val libraryVersions: List<LibraryVersionInfo> = emptyList(),
+)
+
 data class AppComponentItem(
     val className: String,
     val shortName: String,
@@ -78,6 +118,7 @@ data class AppComponentItem(
     val enabled: Boolean,
     val permission: String?,
     val isBootReceiver: Boolean = false,
+    val libraryTag: LibraryTag? = null,
 )
 
 data class DeepLinkInfo(
@@ -88,14 +129,92 @@ data class DeepLinkInfo(
     val path: String?,
 )
 
+data class ManifestSecurityFlags(
+    val isDebuggable: Boolean,
+    val allowBackup: Boolean,
+    val usesCleartextTraffic: Boolean,
+    val isTestOnly: Boolean,
+    val hasNetworkSecurityConfig: Boolean,
+    val extractNativeLibs: Boolean,
+)
+
+enum class PageAlignmentStatus {
+    Compatible,
+    Incompatible,
+    ArchIndependent,
+    Bit32Only,
+    Unknown,
+}
+
+data class UnalignedLibInfo(
+    val name: String,
+    val abi: String,
+    val alignBytes: Long?,
+    val zipAligned16Kb: Boolean = true,
+)
+
+data class PageAlignmentResult(
+    val status: PageAlignmentStatus,
+    val checked64BitLibCount: Int = 0,
+    val unalignedLibs: List<UnalignedLibInfo> = emptyList(),
+)
+
+enum class TechCategory {
+    Framework,
+    Language,
+    Library,
+    Native,
+}
+
+data class DetectedTech(
+    val name: String,
+    val category: TechCategory,
+)
+
+data class AppSecurityAnalysis(
+    val apkSha256: String,
+    val apkMd5: String,
+    val dexCount: Int,
+    val nativeLibCount: Int,
+    val trackers: List<app.pwhs.universalinstaller.domain.model.TrackerInfo>,
+    val detectedTech: List<DetectedTech>,
+    val pageAlignment: PageAlignmentResult,
+    val nativeLibs: List<NativeLibDetail> = emptyList(),
+    val buildMetadata: ApkBuildMetadata = ApkBuildMetadata(),
+    val sizeBreakdown: ApkSizeBreakdown? = null,
+)
+
+data class BulkToggleProgress(
+    val enabling: Boolean,
+    val completed: Int,
+    val total: Int,
+)
+
 data class AppInspectorUiState(
     val isLoading: Boolean = true,
+    val loadProgress: Float = 0.12f,
+    val loadStageRes: Int = 0,
     val error: String? = null,
+    val isExternalApk: Boolean = false,
+    val apkIconBitmap: android.graphics.Bitmap? = null,
     val overview: AppTechnicalOverview? = null,
     val splits: List<SplitApkItem> = emptyList(),
     val certificates: List<CertificateInfo> = emptyList(),
     val components: List<AppComponentItem> = emptyList(),
     val deepLinks: List<DeepLinkInfo> = emptyList(),
+    val manifestFlags: ManifestSecurityFlags? = null,
+    val isSecurityLoading: Boolean = false,
+    val securityAnalysis: AppSecurityAnalysis? = null,
+    val manifestXml: String? = null,
+    val isManifestLoading: Boolean = false,
+    val manifestError: String? = null,
     val privilegedReady: Boolean = false,
+    val isBackingUp: Boolean = false,
+    val bulkToggleState: BulkToggleProgress? = null,
+    val vtResult: app.pwhs.core.domain.model.VtResult? = null,
+    val vtSha256: String = "",
+    val showVtSheet: Boolean = false,
+    val vtDisabled: Boolean = false,
+    val activeScannerId: app.pwhs.core.domain.scanner.ScannerProviderId = app.pwhs.core.domain.scanner.ScannerProviderId.VIRUSDETEC,
     val actionMessage: String? = null,
 )

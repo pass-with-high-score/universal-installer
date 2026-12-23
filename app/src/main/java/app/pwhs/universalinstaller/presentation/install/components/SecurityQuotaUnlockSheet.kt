@@ -106,9 +106,9 @@ fun SecurityQuotaUnlockSheet(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Image(
-                        painter = painterResource(app.pwhs.core.R.drawable.mascot_appshield_pro),
+                        painter = painterResource(app.pwhs.core.R.drawable.ic_shield_pro),
                         contentDescription = null,
-                        modifier = Modifier.size(56.dp),
+                        modifier = Modifier.size(48.dp),
                     )
                     Text(
                         text = stringResource(R.string.quota_unlock_sheet_title),

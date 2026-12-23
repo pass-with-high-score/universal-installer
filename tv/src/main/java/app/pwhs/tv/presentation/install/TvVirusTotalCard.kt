@@ -129,23 +129,23 @@ fun TvVirusTotalCard(
                 ) {
                     if (isBusy) {
                         Image(
-                            painter = painterResource(app.pwhs.core.R.drawable.mascot_appshield_scanning),
+                            painter = painterResource(app.pwhs.core.R.drawable.ic_shield_scanning),
                             contentDescription = null,
-                            modifier = Modifier.size(30.dp),
+                            modifier = Modifier.size(28.dp),
                         )
                     } else {
-                        val mascotRes = when {
-                            isClean -> app.pwhs.core.R.drawable.mascot_appshield_safe
-                            status == VtStatus.MALICIOUS -> app.pwhs.core.R.drawable.mascot_appshield_danger
+                        val iconRes = when {
+                            isClean -> app.pwhs.core.R.drawable.ic_shield_safe
+                            status == VtStatus.MALICIOUS -> app.pwhs.core.R.drawable.ic_shield_danger
                             status == VtStatus.SUSPICIOUS || status == VtStatus.RATE_LIMITED || status == VtStatus.TOO_LARGE ->
-                                app.pwhs.core.R.drawable.mascot_appshield_warning
-                            status == VtStatus.NOT_FOUND -> app.pwhs.core.R.drawable.mascot_not_found
-                            else -> app.pwhs.core.R.drawable.mascot_appshield_ready
+                                app.pwhs.core.R.drawable.ic_shield_warning
+                            status == VtStatus.NOT_FOUND -> app.pwhs.core.R.drawable.ic_shield_unknown
+                            else -> app.pwhs.core.R.drawable.ic_shield_ready
                         }
                         Image(
-                            painter = painterResource(mascotRes),
+                            painter = painterResource(iconRes),
                             contentDescription = null,
-                            modifier = Modifier.size(30.dp),
+                            modifier = Modifier.size(28.dp),
                         )
                     }
 

@@ -213,24 +213,6 @@ object TelemetryEvents {
     const val ACTION_GET_API_KEY = "get_api_key"
     const val ACTION_DISMISS = "dismiss"
 
-    // ── Giai đoạn 8: Thống kê & Cột mốc (User Stats & Milestones) ───────
-    const val EVENT_STATS_TAB_CHANGED = "stats_tab_changed"
-    const val EVENT_STATS_PERIOD_CHANGED = "stats_period_changed"
-    const val EVENT_STATS_CATEGORY_CHANGED = "stats_category_changed"
-    const val EVENT_MILESTONE_UNLOCKED = "milestone_unlocked"
-    const val EVENT_MILESTONE_CLICKED = "milestone_clicked"
-    const val EVENT_MILESTONE_BANNER_ACTION = "milestone_banner_action"
-
-    const val PARAM_TAB_NAME = "tab_name"
-    const val PARAM_PERIOD_DAYS = "period_days"
-    const val PARAM_CATEGORY = "category"
-    const val PARAM_MILESTONE_ID = "milestone_id"
-    const val PARAM_IS_UNLOCKED = "is_unlocked"
-
-    const val ACTION_VIEW = "view"
-
-    const val FEATURE_USER_STATS = "user_stats"
-
     // ── Giai đoạn 9: Khóa bảo mật (Security Lock) ────────────────────────
     const val FEATURE_SECURITY_LOCK = "security_lock"
     const val EVENT_SECURITY_LOCK_TOGGLED = "security_lock_toggled"
@@ -239,4 +221,33 @@ object TelemetryEvents {
     const val PARAM_SUCCESS = "success"
     const val LOCK_METHOD_PIN = "pin"
     const val LOCK_METHOD_BIOMETRIC = "biometric"
+
+    // ── APK Inspector ───────────────────────────────────────────────────
+    const val EVENT_APK_INSPECTOR_OPENED = "apk_inspector_opened"
+    const val EVENT_APK_INSPECTOR_TAB_VIEWED = "apk_inspector_tab_viewed"
+    const val EVENT_APK_INSPECTOR_ACTION = "apk_inspector_action"
+    const val EVENT_APK_INSPECTOR_COMPONENT_TOGGLED = "apk_inspector_component_toggled"
+    const val EVENT_APK_INSPECTOR_ACTIVITY_LAUNCHED = "apk_inspector_activity_launched"
+
+    const val PARAM_IS_EXTERNAL_APK = "is_external_apk"
+    const val PARAM_TAB_NAME = "tab_name"
+    const val PARAM_COMPONENT_TYPE = "component_type"
+    const val PARAM_IS_ADS_SDK = "is_ads_sdk"
+    const val PARAM_EXPORTED = "exported"
+
+    const val INSPECTOR_SOURCE_MANAGE_APP = "manage_app"
+    const val INSPECTOR_SOURCE_MANAGE_COMPONENTS = "manage_components"
+    const val INSPECTOR_SOURCE_MANAGE_FILE = "manage_file"
+    const val INSPECTOR_SOURCE_INSTALL_PREVIEW = "install_preview"
+
+    const val INSPECTOR_ACTION_SCAN_SECURITY = "scan_security"
+    const val INSPECTOR_ACTION_SHARE_REPORT = "share_report"
+    const val INSPECTOR_ACTION_COPY_REPORT = "copy_report"
+    const val INSPECTOR_ACTION_BACKUP_APK = "backup_apk"
+    const val INSPECTOR_ACTION_OPEN_PERMISSIONS = "open_permissions"
+    const val INSPECTOR_ACTION_OPEN_ENGINE_SHEET = "open_engine_sheet"
+    const val INSPECTOR_ACTION_JUMP_ADS_COMPONENTS = "jump_ads_components"
+    const val INSPECTOR_ACTION_MANIFEST_COPY = "manifest_copy"
+    const val INSPECTOR_ACTION_MANIFEST_SAVE = "manifest_save"
+    const val INSPECTOR_ACTION_MANIFEST_SHARE = "manifest_share"
 }

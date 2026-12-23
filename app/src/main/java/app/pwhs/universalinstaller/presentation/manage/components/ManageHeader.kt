@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayCircle
@@ -66,6 +67,7 @@ internal fun ManageHeader(
     onOpenBackups: () -> Unit,
     onOpenLogs: () -> Unit,
     onOpenExport: () -> Unit,
+    onInspectApkFile: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var showBatchMenu by remember { mutableStateOf(false) }
@@ -223,6 +225,14 @@ internal fun ManageHeader(
                         onClick = {
                             showOverflowMenu = false
                             onOpenExport()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.inspector_action_inspect_file)) },
+                        leadingIcon = { Icon(Icons.Rounded.Info, contentDescription = null) },
+                        onClick = {
+                            showOverflowMenu = false
+                            onInspectApkFile()
                         },
                     )
                     DropdownMenuItem(

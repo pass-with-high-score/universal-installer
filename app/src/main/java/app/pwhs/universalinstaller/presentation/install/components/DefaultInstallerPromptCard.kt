@@ -40,8 +40,7 @@ import app.pwhs.universalinstaller.R
  * One-tap suggestion card shown after the first successful install when Shizuku or Root is
  * ready (Option B) and Universal Installer is not yet the default APK installer.
  *
- * Holds Priority #3 in the Prompt Priority Arbiter (yields to MilestoneCelebrationSheet and
- * Review prompts).
+ * Holds Priority #2 in the Prompt Priority Arbiter (yields to Play In-App Review).
  */
 @Composable
 fun DefaultInstallerPromptCard(

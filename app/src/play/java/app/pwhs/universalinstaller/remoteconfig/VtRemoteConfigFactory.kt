@@ -35,8 +35,6 @@ private class FirebaseVtRemoteConfigSource(isDebug: Boolean) : VtRemoteConfigSou
                     VirusTotalKeyManager.RC_KEY_APPSHIELD_DAILY_LIMIT to VirusTotalKeyManager.DEFAULT_APPSHIELD_DAILY_LIMIT.toLong(),
                     VirusTotalKeyManager.RC_KEY_NEW_USER_PRO_TRIAL_ENABLED to false,
                     VirusTotalKeyManager.RC_KEY_NEW_USER_PRO_TRIAL_DAYS to 3L,
-                    VirusTotalKeyManager.RC_KEY_MILESTONE_PRO_TRIAL_ENABLED to false,
-                    VirusTotalKeyManager.RC_KEY_MILESTONE_PRO_TRIAL_HOURS to 24L,
                     VirusTotalKeyManager.RC_KEY_REVIEW_MIN_AGE_DAYS to 0L,
                     VirusTotalKeyManager.RC_KEY_REVIEW_MIN_INSTALLS_APK to 2L,
                     VirusTotalKeyManager.RC_KEY_REVIEW_MIN_INSTALLS_COMPLEX to 1L,
@@ -94,18 +92,6 @@ private class FirebaseVtRemoteConfigSource(isDebug: Boolean) : VtRemoteConfigSou
         return runCatching {
             remoteConfig?.getLong(VirusTotalKeyManager.RC_KEY_NEW_USER_PRO_TRIAL_DAYS)?.toInt()?.takeIf { it > 0 } ?: 3
         }.getOrDefault(3)
-    }
-
-    override fun isMilestoneProTrialEnabled(): Boolean {
-        return runCatching {
-            remoteConfig?.getBoolean(VirusTotalKeyManager.RC_KEY_MILESTONE_PRO_TRIAL_ENABLED) ?: false
-        }.getOrDefault(false)
-    }
-
-    override fun getMilestoneProTrialHours(): Int {
-        return runCatching {
-            remoteConfig?.getLong(VirusTotalKeyManager.RC_KEY_MILESTONE_PRO_TRIAL_HOURS)?.toInt()?.takeIf { it > 0 } ?: 24
-        }.getOrDefault(24)
     }
 
     override fun getReviewMinAgeDays(): Int {

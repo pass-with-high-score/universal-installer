@@ -121,15 +121,14 @@ fun AppPickerDialog(
                     ) {
                         items(filtered, key = { it.packageName }) { app ->
                             Surface(
+                                onClick = { onAppSelected(app) },
                                 shape = MaterialTheme.shapes.medium,
                                 color = if (app.isTracked) {
                                     MaterialTheme.colorScheme.surfaceContainerHigh
                                 } else {
                                     MaterialTheme.colorScheme.surface
                                 },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { onAppSelected(app) },
+                                modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Row(
                                     modifier = Modifier

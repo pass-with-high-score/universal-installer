@@ -1,0 +1,79 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Frameless soft warm-slate organic backdrop -->
+    <path
+        android:fillColor="#1E64748B"
+        android:pathData="M59,14 C86,12 108,33 107,60 C106,86 85,107 58,106 C32,105 12,85 13,59 C14,33 34,16 59,14 Z" />
+
+    <!-- Gentle floating dots -->
+    <path
+        android:fillColor="#9994A3B8"
+        android:pathData="M24,33 A3.6,3.6 0 1,1 23.99,33 Z" />
+    <path
+        android:fillColor="#6694A3B8"
+        android:pathData="M96,30 A4.2,4.2 0 1,1 95.99,30 Z" />
+
+    <!-- Minimalist open folder back tab -->
+    <path
+        android:fillColor="#FFCBD5E1"
+        android:pathData="M26,31 H44 C46.4,31 48.6,32.2 50,34.2 L53.5,39 H81 C85.4,39 89,42.6 89,47 V78 C89,82.4 85.4,86 81,86 H26 C21.6,86 18,82.4 18,78 V39 C18,34.6 21.6,31 26,31 Z" />
+
+    <!-- Clean front folder flap -->
+    <path
+        android:fillColor="#FFF8FAFC"
+        android:pathData="M26,45 H81 C85.4,45 89,48.6 89,53 V78 C89,82.4 85.4,86 81,86 H26 C21.6,86 18,82.4 18,78 V53 C18,48.6 21.6,45 26,45 Z"
+        android:strokeColor="#FF94A3B8"
+        android:strokeWidth="3" />
+
+    <!-- Subtle empty-state line dashes -->
+    <path
+        android:pathData="M30,61 H47 M30,72 H42"
+        android:strokeColor="#FFCBD5E1"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.5" />
+
+    <!-- Cleanly positioned angled magnifying glass at bottom-right -->
+    <!-- Handle -->
+    <path
+        android:pathData="M86,86 L101,101"
+        android:strokeColor="#FF475569"
+        android:strokeLineCap="round"
+        android:strokeWidth="8.5" />
+    <!-- Soft drop shadow behind lens (clean on Light & Dark) -->
+    <path
+        android:fillColor="#2E0F172A"
+        android:pathData="M75,56 A19,19 0 1,1 74.99,56 Z" />
+    <!-- Metallic slate outer ring -->
+    <path android:pathData="M74,54 A18,18 0 1,1 73.99,54 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="88"
+                android:endY="86"
+                android:startX="60"
+                android:startY="56"
+                android:type="linear">
+                <item
+                    android:color="#FF64748B"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF475569"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Clean softly tinted lens -->
+    <path
+        android:fillColor="#FFE2E8F0"
+        android:pathData="M74,60 A12,12 0 1,1 73.99,60 Z" />
+    <!-- Specular glint -->
+    <path
+        android:pathData="M66.5,69 A8.5,8.5 0 0,1 76,63"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.2" />
+</vector>

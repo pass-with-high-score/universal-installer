@@ -7,7 +7,6 @@ import app.pwhs.universalinstaller.data.local.InstallHistoryDao
 import app.pwhs.universalinstaller.data.local.InstallHistoryEntity
 import app.pwhs.universalinstaller.data.remote.TrustDoctorServiceProvider
 import app.pwhs.universalinstaller.domain.model.SessionData
-import app.pwhs.universalinstaller.domain.stats.UserStatsTracker
 import app.pwhs.universalinstaller.presentation.install.InstallErrorHelper
 import app.pwhs.universalinstaller.presentation.install.util.AbiCompatibilityHelper
 import app.pwhs.universalinstaller.presentation.setting.PreferencesKeys
@@ -16,8 +15,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import java.util.Locale
 
 internal object InstallHistoryRecorder {
+
+    private fun isSplitFileName(fileName: String): Boolean {
+        val lower = fileName.lowercase(Locale.ROOT)
+        return lower.endsWith(".xapk") ||
+            lower.endsWith(".apks") ||
+            lower.endsWith(".apkm") ||
+            lower.endsWith(".zip")
+    }
 
     data class ClassifiedException(
         val errorCode: String,
@@ -87,17 +95,8 @@ internal object InstallHistoryRecorder {
             )
             if (rowId != -1L) {
                 val isSplitBundle = sessionData.uris.size > 1 ||
-                    UserStatsTracker.isSplitFileName(sessionData.name)
+                    isSplitFileName(sessionData.name)
                 if (success) ReviewGate.recordSuccessfulInstall(context, isComplexInstall = isSplitBundle)
-                UserStatsTracker.recordInstallResult(
-                    context = context,
-                    fileName = sessionData.name,
-                    fileSizeBytes = sessionData.fileSizeBytes,
-                    success = success,
-                    operationType = sessionData.operationType,
-                    installerMode = sessionData.installerMode,
-                    isSplitBundle = isSplitBundle,
-                )
                 if (sessionData.sha256.isNotBlank() && sessionData.packageName.isNotBlank()) {
                     TrustDoctorServiceProvider.reportInstallOutcomeAsync(
                         context = context,

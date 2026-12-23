@@ -7,12 +7,12 @@ enum class UninstallSortBy { Name, Size, InstalledAt, LastUpdated, LastUsed }
 enum class SortDirection { Asc, Desc }
 
 /**
- * Per-app category used by the filter chips. An app is exactly one category at a time —
- * Disabled wins over System / User because a disabled app has its main entry point gone
- * regardless of where its APK lives.
+ * Filter chips for the Manage apps list.
  *
- * User/System are a pair — with neither selected, both types show. Disabled and Blocked are
- * independent switches layered on top, each narrowing the list to that state.
+ * `User` / `System` narrow by app type — with neither selected, both types show.
+ * Turning on `Disabled` automatically clears `User` and `System` so all disabled apps
+ * (both user and system) appear; the user can then re-select `User` or `System` to
+ * narrow further. `Blocked` narrows to apps in the install blacklist.
  */
 enum class AppFilter { User, System, Disabled, Blocked }
 enum class GroupBy { None, Installer }

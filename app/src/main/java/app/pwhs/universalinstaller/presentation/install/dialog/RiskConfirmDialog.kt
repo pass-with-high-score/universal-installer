@@ -188,11 +188,11 @@ fun RiskConfirmDialog(
             ) {
                 Image(
                     painter = painterResource(
-                        if (severe) app.pwhs.core.R.drawable.mascot_appshield_danger
-                        else app.pwhs.core.R.drawable.mascot_appshield_warning,
+                        if (severe) app.pwhs.core.R.drawable.ic_shield_danger
+                        else app.pwhs.core.R.drawable.ic_shield_warning,
                     ),
                     contentDescription = null,
-                    modifier = Modifier.size(48.dp),
+                    modifier = Modifier.size(44.dp),
                 )
                 Text(
                     text = stringResource(titleRes),

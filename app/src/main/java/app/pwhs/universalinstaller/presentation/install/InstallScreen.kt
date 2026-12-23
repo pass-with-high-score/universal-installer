@@ -19,18 +19,13 @@ import kotlinx.coroutines.flow.map
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import app.pwhs.core.R as CoreR
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -291,6 +286,17 @@ fun InstallScreen(
         onClearHistory = viewModel::clearHistory,
         onMergeSplits = onMerge,
         onSubmitToApkMirror = onSubmitToApkMirror,
+        onInspectApk = pendingOriginalUri?.let { uri ->
+            {
+                context.startActivity(
+                    app.pwhs.universalinstaller.presentation.manage.inspector.AppInspectorActivity.createFileIntent(
+                        context,
+                        uri,
+                        source = app.pwhs.core.telemetry.TelemetryEvents.INSPECTOR_SOURCE_INSTALL_PREVIEW,
+                    )
+                )
+            }
+        },
         onCheckVirusTotal = { viewModel.scanVirusTotal(context) },
         onStartDeviceScan = { viewModel.startDeviceScan(context) },
         onDismissDeviceScan = viewModel::dismissDeviceScan,
@@ -393,6 +399,7 @@ private fun InstallUi(
     showDownloadTab: Boolean = true,
     onMergeSplits: (() -> Unit)? = null,
     onSubmitToApkMirror: (() -> Unit)? = null,
+    onInspectApk: (() -> Unit)? = null,
     onFilePicked: (uri: Uri, splitPackage: SplitPackage.Provider, fileName: String) -> Unit = { _, _, _ -> },
     onDownloadFromUrl: (String) -> Unit = {},
     onPauseDownload: (String) -> Unit = {},
@@ -753,6 +760,7 @@ private fun InstallUi(
                 strictSecurity = strictSecurity,
                 onMergeSplits = onMergeSplits,
                 onSubmitToApkMirror = onSubmitToApkMirror,
+                onInspectApk = onInspectApk,
                 installError = installError,
                 onUpgradeProClick = if (isBillingAvailable) {
                     { showUpgradeProSheet = true }
@@ -841,27 +849,13 @@ private fun InstallUi(
                 title = {
                     val isExpanded = LocalTextStyle.current.fontSize >= 25.sp
                     if (isExpanded) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(end = 16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(
-                                    text = stringResource(R.string.fab_install),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                )
-                                InstallerModeBadge()
-                                Spacer(modifier = Modifier.height(12.dp))
-                            }
-                            Image(
-                                painter = painterResource(CoreR.drawable.mascot_home_hero),
-                                contentDescription = null,
-                                modifier = Modifier.size(76.dp),
-                                contentScale = ContentScale.Fit,
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = stringResource(R.string.fab_install),
+                                style = MaterialTheme.typography.headlineMedium,
                             )
+                            InstallerModeBadge()
+                            Spacer(modifier = Modifier.height(12.dp))
                         }
                     } else {
                         Text(

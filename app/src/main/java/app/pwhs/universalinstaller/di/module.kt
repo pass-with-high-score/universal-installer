@@ -35,7 +35,6 @@ import app.pwhs.universalinstaller.presentation.manage.ManageViewModel
 import app.pwhs.universalinstaller.presentation.manage.logs.UninstallLogsViewModel
 import app.pwhs.universalinstaller.presentation.setting.backup.BackupViewModel
 import app.pwhs.universalinstaller.presentation.setting.security.SecurityViewModel
-import app.pwhs.universalinstaller.presentation.stats.StatsViewModel
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
@@ -180,7 +179,6 @@ val appModule = module {
     viewModelOf(::SyncViewModel)
     viewModelOf(::BackupViewModel)
     viewModelOf(::SecurityViewModel)
-    viewModelOf(::StatsViewModel)
 }
 
 

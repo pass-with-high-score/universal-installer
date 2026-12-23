@@ -3,6 +3,8 @@ package app.pwhs.universalinstaller.presentation.manage.inspector
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,12 +32,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun InspectorSignatureTab(
     certificates: List<CertificateInfo>,
+    signingSchemes: List<String> = emptyList(),
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val now = System.currentTimeMillis()
 
     if (certificates.isEmpty()) {
         Column(
@@ -57,6 +62,41 @@ internal fun InspectorSignatureTab(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (signingSchemes.isNotEmpty()) {
+            item {
+                InspectorSectionCard(title = stringResource(R.string.inspector_signing_scheme_title)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        signingSchemes.forEach { scheme ->
+                            val label = if (scheme == "v1") "v1 JAR" else scheme
+                            Surface(
+                                color = if (scheme == "v1") {
+                                    MaterialTheme.colorScheme.secondaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                },
+                                shape = RoundedCornerShape(8.dp),
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    color = if (scheme == "v1") {
+                                        MaterialTheme.colorScheme.onSecondaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    },
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         itemsIndexed(certificates) { index, cert ->
             val (badgeIcon, badgeBg, badgeFg, badgeTitle, badgeSubtitle) = when {
                 cert.isDebugCert -> Quintuple(
@@ -136,6 +176,20 @@ internal fun InspectorSignatureTab(
                     val from = DateUtils.formatDateTime(context, cert.validFromMillis, fmtFlags)
                     val until = DateUtils.formatDateTime(context, cert.validUntilMillis, fmtFlags)
                     CopyableInfoRow(context, stringResource(R.string.inspector_cert_validity), "$from → $until")
+                    if (cert.validUntilMillis < now) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.padding(top = 4.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.inspector_cert_expired_badge),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            )
+                        }
+                    }
                 }
                 if (cert.hasSigningLineage) {
                     CopyableInfoRow(

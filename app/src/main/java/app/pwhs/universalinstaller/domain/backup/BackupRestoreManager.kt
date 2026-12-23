@@ -26,7 +26,6 @@ data class BackupExportOptions(
     val includeTokens: Boolean = true,
     val includeTrackedApps: Boolean = true,
     val includeUninstallLogs: Boolean = true,
-    val includeUserStats: Boolean = true,
 )
 
 data class BackupRestoreOptions(
@@ -34,7 +33,6 @@ data class BackupRestoreOptions(
     val restoreTokens: Boolean = true,
     val restoreTrackedApps: Boolean = true,
     val restoreUninstallLogs: Boolean = true,
-    val restoreUserStats: Boolean = true,
 )
 
 data class BackupRestoreSummary(
@@ -42,7 +40,6 @@ data class BackupRestoreSummary(
     val tokensRestored: Boolean,
     val trackedAppsCount: Int,
     val uninstallLogsCount: Int,
-    val statsRestored: Boolean = false,
 )
 
 sealed interface BackupInspectResult {
@@ -189,7 +186,6 @@ class BackupRestoreManager(
             sourceTokens = tokensDto,
             trackedApps = trackedApps,
             uninstallLogs = logsDto,
-            userStats = if (options.includeUserStats) UserStatsBackupHelper.export(prefs) else null,
         )
 
         val rawJson = json.encodeToString(UniversalInstallerBackup.serializer(), backup)
@@ -412,19 +408,11 @@ class BackupRestoreManager(
             }
         }
 
-        // 5. Restore & Max-Merge User Stats & Milestones
-        var statsRestored = false
-        if (options.restoreUserStats && backup.userStats != null) {
-            UserStatsBackupHelper.restoreMerge(context, backup.userStats)
-            statsRestored = true
-        }
-
         return BackupRestoreSummary(
             settingsRestored = settingsRestored,
             tokensRestored = tokensRestored,
             trackedAppsCount = trackedAppsRestoredCount,
             uninstallLogsCount = uninstallLogsRestoredCount,
-            statsRestored = statsRestored,
         )
     }
 

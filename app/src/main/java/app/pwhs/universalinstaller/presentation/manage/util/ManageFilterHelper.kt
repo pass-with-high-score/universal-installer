@@ -141,6 +141,21 @@ object ManageFilterHelper {
         )
     }
 
+    fun toggleAppFilter(current: Set<AppFilter>, filter: AppFilter): Set<AppFilter> {
+        val isAdding = filter !in current
+        val next = when {
+            filter == AppFilter.Disabled && isAdding ->
+                (current - AppFilter.User - AppFilter.System) + AppFilter.Disabled
+            isAdding -> current + filter
+            else -> current - filter
+        }
+        return when {
+            next.isNotEmpty() -> next
+            filter == AppFilter.Disabled || filter == AppFilter.Blocked -> setOf(AppFilter.User)
+            else -> current
+        }
+    }
+
     fun filterApps(
         apps: List<InstalledApp>,
         query: String,

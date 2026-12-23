@@ -205,9 +205,9 @@ fun BackupsScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Image(
-                            painter = painterResource(CoreR.drawable.mascot_not_found),
+                            painter = painterResource(CoreR.drawable.ic_empty_not_found),
                             contentDescription = null,
-                            modifier = Modifier.size(128.dp),
+                            modifier = Modifier.size(104.dp),
                             contentScale = ContentScale.Fit,
                         )
                         Text(

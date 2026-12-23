@@ -2,7 +2,12 @@ package app.pwhs.universalinstaller.presentation.install.controller
 
 import android.content.Context
 import android.content.pm.PackageManager
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
 import timber.log.Timber
@@ -17,6 +22,14 @@ import timber.log.Timber
  * [isReady] flips to false and the ViewModel routes users to the "Root required" dialog.
  */
 object ShizukuShellExecutor {
+
+    private val PACKAGE_NAME_REGEX = Regex("^[A-Za-z0-9._]+$")
+    private val COMPONENT_NAME_REGEX = Regex("^[A-Za-z0-9._$]+$")
+
+    data class BatchComponentResult(
+        val succeeded: Set<String>,
+        val failed: Set<String>,
+    )
 
     private val newProcessMethod: java.lang.reflect.Method? = try {
         Shizuku::class.java.getDeclaredMethod(
@@ -132,18 +145,120 @@ object ShizukuShellExecutor {
         require(componentName.matches(Regex("^[A-Za-z0-9._$]+$"))) {
             "Refusing to shell out with suspicious component name: $componentName"
         }
-        val cmd = if (enabled) "pm enable $packageName/$componentName"
-        else "pm disable $packageName/$componentName"
-        val token = if (enabled) "new state: enabled" else "new state: disabled"
-        return runShell(packageName, cmd, successToken = token)
+        val target = "$packageName/$componentName"
+        if (enabled) {
+            return runArgv(
+                packageName = packageName,
+                argv = arrayOf("pm", "enable", "--user", "0", target),
+                successToken = "new state: enabled",
+            )
+        }
+        val disableResult = runArgv(
+            packageName = packageName,
+            argv = arrayOf("pm", "disable", "--user", "0", target),
+            successToken = "new state: disabled",
+        )
+        if (disableResult.isSuccess) return disableResult
+        return runArgv(
+            packageName = packageName,
+            argv = arrayOf("pm", "disable-user", "--user", "0", target),
+            successToken = "new state: disabled",
+        )
     }
 
-    /** Starts an activity directly via `am start -n` (supports non-exported activities). */
+    internal fun buildBatchComponentScript(
+        packageName: String,
+        componentNames: List<String>,
+        enabled: Boolean,
+    ): String {
+        require(packageName.matches(PACKAGE_NAME_REGEX)) {
+            "Refusing to shell out with suspicious package name: $packageName"
+        }
+        componentNames.forEach { name ->
+            require(name.matches(COMPONENT_NAME_REGEX)) {
+                "Refusing to shell out with suspicious component name: $name"
+            }
+        }
+        val quoted = componentNames.joinToString(" ") { "'$packageName/$it'" }
+        return if (enabled) {
+            """
+            for c in $quoted; do
+              out=$(pm enable --user 0 "${'$'}c" 2>&1)
+              case "${'$'}out" in
+                *"new state: enabled"*) printf 'OK:%s\n' "${'$'}c" ;;
+                *) printf 'ERR:%s\n' "${'$'}c" ;;
+              esac
+            done
+            """.trimIndent()
+        } else {
+            """
+            for c in $quoted; do
+              out=$(pm disable --user 0 "${'$'}c" 2>&1)
+              case "${'$'}out" in
+                *"new state: disabled"*) printf 'OK:%s\n' "${'$'}c" ;;
+                *)
+                  out2=$(pm disable-user --user 0 "${'$'}c" 2>&1)
+                  case "${'$'}out2" in
+                    *"new state: disabled"*) printf 'OK:%s\n' "${'$'}c" ;;
+                    *) printf 'ERR:%s\n' "${'$'}c" ;;
+                  esac
+                  ;;
+              esac
+            done
+            """.trimIndent()
+        }
+    }
+
+    internal fun parseBatchComponentOutput(
+        packageName: String,
+        requested: List<String>,
+        stdout: String,
+    ): BatchComponentResult {
+        val prefix = "$packageName/"
+        val succeeded = mutableSetOf<String>()
+        stdout.lineSequence().forEach { line ->
+            val trimmed = line.trim()
+            if (trimmed.startsWith("OK:")) {
+                succeeded.add(trimmed.removePrefix("OK:").removePrefix(prefix))
+            }
+        }
+        val failed = requested.filterNot { it in succeeded }.toSet()
+        return BatchComponentResult(succeeded = succeeded, failed = failed)
+    }
+
+    /** Enables or disables multiple components in a single shell invocation via Shizuku. */
+    suspend fun setComponentsEnabledBatch(
+        packageName: String,
+        componentNames: List<String>,
+        enabled: Boolean,
+    ): Result<BatchComponentResult> {
+        if (componentNames.isEmpty()) {
+            return Result.success(BatchComponentResult(emptySet(), emptySet()))
+        }
+        val script = try {
+            buildBatchComponentScript(packageName, componentNames, enabled)
+        } catch (t: Throwable) {
+            return Result.failure(t)
+        }
+        val timeoutSeconds = maxOf(30L, componentNames.size * 2L)
+        return runShell(
+            packageName = packageName,
+            cmd = script,
+            successToken = null,
+            timeoutSeconds = timeoutSeconds,
+        ).map { stdout -> parseBatchComponentOutput(packageName, componentNames, stdout) }
+    }
+
+    /** Starts an activity directly via `am start -n` (supports non-exported activities & `$` inner classes). */
     suspend fun startActivity(packageName: String, activityName: String): Result<String> {
         require(activityName.matches(Regex("^[A-Za-z0-9._$]+$"))) {
             "Refusing to shell out with suspicious activity name: $activityName"
         }
-        return runShell(packageName, "am start -n $packageName/$activityName", successToken = null)
+        return runArgv(
+            packageName = packageName,
+            argv = arrayOf("am", "start", "-n", "$packageName/$activityName"),
+            successToken = null,
+        )
     }
 
     /** Restores a system app uninstalled for user 0 via `pm install-existing`. */
@@ -181,6 +296,18 @@ object ShizukuShellExecutor {
         cmd: String,
         successToken: String?,
         timeoutSeconds: Long = 15,
+    ): Result<String> = runArgv(
+        packageName = packageName,
+        argv = arrayOf("sh", "-c", cmd),
+        successToken = successToken,
+        timeoutSeconds = timeoutSeconds,
+    )
+
+    private suspend fun runArgv(
+        packageName: String,
+        argv: Array<String>,
+        successToken: String?,
+        timeoutSeconds: Long = 15,
     ): Result<String> = withContext(Dispatchers.IO) {
         require(packageName.matches(Regex("^[A-Za-z0-9._]+$"))) {
             "Refusing to shell out with suspicious package name: $packageName"
@@ -192,25 +319,49 @@ object ShizukuShellExecutor {
         runCatching {
             val process = reflected.invoke(
                 null,
-                arrayOf("sh", "-c", cmd),
+                argv,
                 null,
                 null,
             ) as Process
-            val finished = process.waitFor(timeoutSeconds, java.util.concurrent.TimeUnit.SECONDS)
-            if (!finished) {
-                runCatching { process.destroyForcibly() }
+            val timedOut = AtomicBoolean(false)
+            val (stdout, stderr, exitCode) = coroutineScope {
+                val watchdog = launch {
+                    delay(timeoutSeconds * 1000L)
+                    timedOut.set(true)
+                    runCatching { process.destroyForcibly() }
+                    runCatching { process.destroy() }
+                }
+                try {
+                    val outDeferred = async(Dispatchers.IO) {
+                        runCatching { process.inputStream.bufferedReader().use { it.readText() } }
+                            .getOrDefault("")
+                    }
+                    val errDeferred = async(Dispatchers.IO) {
+                        runCatching { process.errorStream.bufferedReader().use { it.readText() } }
+                            .getOrDefault("")
+                    }
+                    val code = withContext(Dispatchers.IO) { process.waitFor() }
+                    Triple(outDeferred.await(), errDeferred.await(), code)
+                } finally {
+                    watchdog.cancel()
+                }
+            }
+            if (timedOut.get()) {
+                val cmdLabel = argv.joinToString(" ")
                 throw RuntimeException(
-                    "shizuku shell timed out after ${timeoutSeconds}s — vendor build may have a broken `$cmd` (try Force stop first, or use Clear all data)",
+                    "shizuku shell timed out after ${timeoutSeconds}s — vendor build may have a broken `$cmdLabel` (try Force stop first, or use Clear all data)",
                 )
             }
-            val stdout = process.inputStream.bufferedReader().use { it.readText() }
-            val stderr = process.errorStream.bufferedReader().use { it.readText() }
-            val exitCode = process.exitValue()
             val tokenOk = successToken == null || stdout.contains(successToken, ignoreCase = true)
             if (exitCode != 0 || !tokenOk) {
+                val rawOutput = stdout.ifBlank { stderr }.ifBlank { "no output" }
+                val summary = if (rawOutput.contains("\n\tat ")) {
+                    rawOutput.lineSequence().firstOrNull { it.isNotBlank() }?.trim() ?: rawOutput.trim()
+                } else {
+                    rawOutput.trim()
+                }
                 throw RuntimeException(
-                    "shizuku shell failed (exit=$exitCode): " +
-                        stdout.ifBlank { stderr }.ifBlank { "no output" },
+                    "shizuku shell failed (exit=$exitCode): $summary",
                 )
             }
             stdout

@@ -5,7 +5,6 @@ import android.content.Intent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.MoveToInbox
-import androidx.compose.material.icons.rounded.QueryStats
 import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Badge
@@ -27,19 +26,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.pwhs.core.R as CoreR
-import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
-import app.pwhs.core.util.InstallationSourceHelper
-import app.pwhs.universalinstaller.BuildConfig
 import app.pwhs.universalinstaller.presentation.install.InstallActivity
 import app.pwhs.universalinstaller.presentation.manage.ManageActivity
 import app.pwhs.universalinstaller.presentation.setting.SettingActivity
-import app.pwhs.universalinstaller.presentation.stats.StatsActivity
 import app.pwhs.universalinstaller.util.extension.disableSceneTransition
 
 internal object HiddenTabsCache {
-    val defaultHiddenTabs: Set<String> =
-        if (BuildConfig.FLAVOR == "opensource") setOf(BottomBarItem.Stats.name) else emptySet()
+    val defaultHiddenTabs: Set<String> = emptySet()
 
     @Volatile
     var current: Set<String> = defaultHiddenTabs
@@ -66,11 +60,6 @@ enum class BottomBarItem(
         activityClass = ManageActivity::class.java,
         label = CoreR.string.nav_manage,
         icon = Icons.Rounded.Apps,
-    ),
-    Stats(
-        activityClass = StatsActivity::class.java,
-        label = CoreR.string.nav_stats,
-        icon = Icons.Rounded.QueryStats,
     ),
     Settings(
         activityClass = SettingActivity::class.java,
@@ -102,25 +91,6 @@ fun BottomBar(
             @Suppress("UNCHECKED_CAST")
             val flow = method.invoke(repo) as? kotlinx.coroutines.flow.Flow<Int>
             flow?.collect { value = it }
-        }
-    }
-
-    val isStoreUser = remember(context) {
-        InstallationSourceHelper.isInstalledFromStore(
-            context,
-            isStoreFlavor = BuildConfig.FLAVOR == "play",
-        )
-    }
-
-    val unseenMilestoneCount by produceState(initialValue = 0, context, isStoreUser) {
-        if (!isStoreUser) {
-            value = 0
-            return@produceState
-        }
-        runCatching {
-            context.dataStore.data.collect { prefs ->
-                value = prefs[SharedPrefsKeys.UNSEEN_MILESTONE_COUNT] ?: 0
-            }
         }
     }
 
@@ -163,7 +133,6 @@ fun BottomBar(
                 icon = {
                     val badgeCount = when (destination) {
                         BottomBarItem.Updates -> updateCount
-                        BottomBarItem.Stats -> unseenMilestoneCount
                         else -> 0
                     }
                     if (badgeCount > 0) {

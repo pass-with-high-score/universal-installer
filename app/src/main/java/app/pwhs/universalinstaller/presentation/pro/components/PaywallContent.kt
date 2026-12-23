@@ -102,10 +102,10 @@ fun PaywallContent(
                 .verticalScroll(rememberScrollState())
                 .statusBarsPadding()
                 .padding(horizontal = 22.dp)
-                .padding(top = 4.dp, bottom = 16.dp),
+                .padding(top = 16.dp, bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-        // Soft radial hero glow behind mascot
+        // Soft radial hero glow behind Pro crest icon
         Box(
             modifier = Modifier
                 .size(116.dp)
@@ -121,7 +121,7 @@ fun PaywallContent(
             contentAlignment = Alignment.Center,
         ) {
             Image(
-                painter = painterResource(app.pwhs.core.R.drawable.mascot_appshield_pro),
+                painter = painterResource(app.pwhs.core.R.drawable.ic_hero_pro),
                 contentDescription = null,
                 modifier = Modifier.size(96.dp),
                 contentScale = ContentScale.Fit,
@@ -166,33 +166,33 @@ fun PaywallContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Illustrated 3D Mascot Feature List (frameless, rich visual hierarchy)
+        // Illustrated Feature List (frameless, clean visual hierarchy)
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PaywallMascotBenefitRow(
-                mascotRes = app.pwhs.core.R.drawable.mascot_appshield_safe,
+            PaywallBenefitRow(
+                iconRes = app.pwhs.core.R.drawable.ic_shield_safe,
                 title = stringResource(R.string.pro_big_benefit_shield_title),
                 desc = stringResource(R.string.pro_big_benefit_shield_desc),
             )
-            PaywallMascotBenefitRow(
-                mascotRes = app.pwhs.core.R.drawable.mascot_quick_drop,
+            PaywallBenefitRow(
+                iconRes = app.pwhs.core.R.drawable.ic_feature_quick_drop,
                 title = stringResource(R.string.pro_big_benefit_quick_drop_title),
                 desc = stringResource(R.string.pro_big_benefit_quick_drop_desc),
             )
-            PaywallMascotBenefitRow(
-                mascotRes = app.pwhs.core.R.drawable.mascot_cloud_sync,
+            PaywallBenefitRow(
+                iconRes = app.pwhs.core.R.drawable.ic_feature_cloud_sync,
                 title = stringResource(R.string.pro_big_benefit_cloud_sync_title),
                 desc = stringResource(R.string.pro_big_benefit_cloud_sync_desc),
             )
-            PaywallMascotBenefitRow(
-                mascotRes = app.pwhs.core.R.drawable.mascot_doctor,
+            PaywallBenefitRow(
+                iconRes = app.pwhs.core.R.drawable.ic_feature_trust_doctor,
                 title = stringResource(R.string.pro_big_benefit_doctor_radar_title),
                 desc = stringResource(R.string.pro_big_benefit_doctor_radar_desc),
             )
-            PaywallMascotBenefitRow(
-                mascotRes = app.pwhs.core.R.drawable.mascot_stats_storage,
+            PaywallBenefitRow(
+                iconRes = app.pwhs.core.R.drawable.ic_feature_debloater,
                 title = stringResource(R.string.pro_big_benefit_debloater_support_title),
                 desc = stringResource(R.string.pro_big_benefit_debloater_support_desc),
             )
@@ -362,8 +362,8 @@ private fun FooterDot() {
 }
 
 @Composable
-private fun PaywallMascotBenefitRow(
-    @DrawableRes mascotRes: Int,
+private fun PaywallBenefitRow(
+    @DrawableRes iconRes: Int,
     title: String,
     desc: String,
 ) {
@@ -380,9 +380,9 @@ private fun PaywallMascotBenefitRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Image(
-                painter = painterResource(mascotRes),
+                painter = painterResource(iconRes),
                 contentDescription = null,
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier.size(44.dp),
                 contentScale = ContentScale.Fit,
             )
             Spacer(modifier = Modifier.width(12.dp))

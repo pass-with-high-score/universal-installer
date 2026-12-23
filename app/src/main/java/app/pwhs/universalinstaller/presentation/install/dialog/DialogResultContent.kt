@@ -47,15 +47,15 @@ fun DialogResultContent(
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // ── Mascot ──
+        // ── Status Icon ──
         androidx.compose.foundation.Image(
             painter = androidx.compose.ui.res.painterResource(
-                if (isSuccess) app.pwhs.core.R.drawable.mascot_success
-                else app.pwhs.core.R.drawable.mascot_install_failed
+                if (isSuccess) app.pwhs.core.R.drawable.ic_status_install_success
+                else app.pwhs.core.R.drawable.ic_status_install_failed
             ),
             contentDescription = null,
             contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-            modifier = Modifier.size(96.dp),
+            modifier = Modifier.size(84.dp),
         )
 
         Spacer(modifier = Modifier.height(16.dp))

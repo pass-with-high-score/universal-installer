@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.MoveToInbox
-import androidx.compose.material.icons.rounded.QueryStats
 import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Badge
@@ -39,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import app.pwhs.core.R as CoreR
 import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
-import app.pwhs.core.util.InstallationSourceHelper
 import app.pwhs.core.util.disableSceneTransition
 
 private object UpdaterHiddenTabsCache {
@@ -74,12 +72,6 @@ private enum class UpdaterBottomNavDestination(
         labelRes = CoreR.string.nav_manage,
         icon = Icons.Rounded.Apps,
     ),
-    STATS(
-        tabKey = "Stats",
-        targetActivityClassName = "app.pwhs.universalinstaller.presentation.stats.StatsActivity",
-        labelRes = CoreR.string.nav_stats,
-        icon = Icons.Rounded.QueryStats,
-    ),
     SETTINGS(
         tabKey = "Settings",
         targetActivityClassName = "app.pwhs.universalinstaller.presentation.setting.SettingActivity",
@@ -102,22 +94,6 @@ fun UpdaterBottomBar(
         unselectedIconColor = colors.onSurfaceVariant,
         unselectedTextColor = colors.onSurfaceVariant,
     )
-
-    val isStoreUser = remember(context) {
-        InstallationSourceHelper.isInstalledFromStore(context)
-    }
-
-    val unseenMilestoneCount by produceState(initialValue = 0, context, isStoreUser) {
-        if (!isStoreUser) {
-            value = 0
-            return@produceState
-        }
-        runCatching {
-            context.dataStore.data.collect { prefs ->
-                value = prefs[SharedPrefsKeys.UNSEEN_MILESTONE_COUNT] ?: 0
-            }
-        }
-    }
 
     val hiddenTabs by produceState(initialValue = UpdaterHiddenTabsCache.current, context) {
         runCatching {
@@ -153,7 +129,6 @@ fun UpdaterBottomBar(
                 icon = {
                     val badgeCount = when (destination) {
                         UpdaterBottomNavDestination.UPDATES -> updateCount
-                        UpdaterBottomNavDestination.STATS -> unseenMilestoneCount
                         else -> 0
                     }
                     if (badgeCount > 0) {
@@ -202,22 +177,6 @@ fun UpdaterNavigationRail(
         unselectedTextColor = colors.onSurfaceVariant,
     )
 
-    val isStoreUser = remember(context) {
-        InstallationSourceHelper.isInstalledFromStore(context)
-    }
-
-    val unseenMilestoneCount by produceState(initialValue = 0, context, isStoreUser) {
-        if (!isStoreUser) {
-            value = 0
-            return@produceState
-        }
-        runCatching {
-            context.dataStore.data.collect { prefs ->
-                value = prefs[SharedPrefsKeys.UNSEEN_MILESTONE_COUNT] ?: 0
-            }
-        }
-    }
-
     val hiddenTabs by produceState(initialValue = UpdaterHiddenTabsCache.current, context) {
         runCatching {
             context.dataStore.data.collect { prefs ->
@@ -262,7 +221,6 @@ fun UpdaterNavigationRail(
                     icon = {
                         val badgeCount = when (destination) {
                             UpdaterBottomNavDestination.UPDATES -> updateCount
-                            UpdaterBottomNavDestination.STATS -> unseenMilestoneCount
                             else -> 0
                         }
                         if (badgeCount > 0) {

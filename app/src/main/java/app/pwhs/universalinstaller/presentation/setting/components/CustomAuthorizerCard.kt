@@ -91,10 +91,10 @@ fun CustomAuthorizerCard(
     var showSheet by rememberSaveable { mutableStateOf(false) }
 
     Card(
+        onClick = { showSheet = true },
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .clickable { showSheet = true },
+            .padding(horizontal = 16.dp, vertical = 6.dp),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

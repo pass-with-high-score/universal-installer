@@ -1,0 +1,85 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Frameless warm gold/orange halo -->
+    <path
+        android:fillColor="#24F59E0B"
+        android:pathData="M60,10 A50,50 0 1,1 59.99,10 Z" />
+
+    <!-- Subtle inner halo ring -->
+    <path
+        android:pathData="M60,19 A41,41 0 1,1 59.99,19 Z"
+        android:strokeColor="#40F97316"
+        android:strokeWidth="2.5" />
+
+    <!-- Floating golden sparkles -->
+    <path
+        android:fillColor="#FFF59E0B"
+        android:pathData="M18,26 C18.9,30.8 20.4,32.3 25.2,33.2 C20.4,34.1 18.9,35.6 18,40.4 C17.1,35.6 15.6,34.1 10.8,33.2 C15.6,32.3 17.1,30.8 18,26 Z" />
+    <path
+        android:fillColor="#FFFB923C"
+        android:pathData="M102,22 C102.7,25.8 103.9,27 107.7,27.7 C103.9,28.4 102.7,29.6 102,33.4 C101.3,29.6 100.1,28.4 96.3,27.7 C100.1,27 101.3,25.8 102,22 Z" />
+    <path
+        android:fillColor="#FFFBBF24"
+        android:pathData="M102,84 A3.8,3.8 0 1,1 101.99,84 Z" />
+    <path
+        android:fillColor="#FFFDBA74"
+        android:pathData="M22,86 A3.2,3.2 0 1,1 21.99,86 Z" />
+
+    <!-- Warm gold-to-brand-orange sculpted shield medallion -->
+    <path android:pathData="M60,21 C62.2,21 64.4,21.5 66.5,22.3 L91,32.2 C94.2,33.5 96.4,36.6 96.4,40.1 V57.8 C96.4,76.8 83.2,92 64.8,97.2 C61.7,98.1 58.3,98.1 55.2,97.2 C36.8,92 23.6,76.8 23.6,57.8 V40.1 C23.6,36.6 25.8,33.5 29,32.2 L53.5,22.3 C55.6,21.5 57.8,21 60,21 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="90"
+                android:endY="94"
+                android:startX="28"
+                android:startY="22"
+                android:type="linear">
+                <item
+                    android:color="#FFFBBF24"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFEA580C"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle left-facet sheen -->
+    <path
+        android:fillColor="#26FFFFFF"
+        android:pathData="M60,21 V97.8 C58.4,97.8 56.8,97.6 55.2,97.2 C36.8,92 23.6,76.8 23.6,57.8 V40.1 C23.6,36.6 25.8,33.5 29,32.2 L53.5,22.3 C55.6,21.5 57.8,21 60,21 Z" />
+
+    <!-- Bold white 3-peak crown (optically centered inside shield) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M39.5,69 L35.5,47.5 C35.2,46.1 36.8,45.2 37.9,46.2 L48.5,55.2 L58.4,41.2 C59.2,40 60.8,40 61.6,41.2 L71.5,55.2 L82.1,46.2 C83.2,45.2 84.8,46.1 84.5,47.5 L80.5,69 C80.1,71.1 78.3,72.5 76.2,72.5 H43.8 C41.7,72.5 39.9,71.1 39.5,69 Z" />
+
+    <!-- Crown base bar -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M42,76.5 H78 C79.7,76.5 81,77.8 81,79.5 C81,81.2 79.7,82.5 78,82.5 H42 C40.3,82.5 39,81.2 39,79.5 C39,77.8 40.3,76.5 42,76.5 Z" />
+
+    <!-- Gleaming warm-gold center diamond -->
+    <path android:pathData="M60,53.5 L66,61 L60,68.5 L54,61 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="66"
+                android:endY="68.5"
+                android:startX="54"
+                android:startY="53.5"
+                android:type="linear">
+                <item
+                    android:color="#FFFDE047"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFF59E0B"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

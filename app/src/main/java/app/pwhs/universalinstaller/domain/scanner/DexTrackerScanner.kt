@@ -134,6 +134,20 @@ object DexTrackerScanner {
     }
 
     /**
+     * Matches a single class or component name against loaded Exodus Privacy tracker rules.
+     */
+    fun matchClassName(context: android.content.Context, className: String): TrackerInfo? {
+        val (_, trie) = getOrLoadRules(context)
+        var matched: TrackerRule? = null
+        trie.search(className) { rule ->
+            if (matched == null) matched = rule
+        }
+        return matched?.let {
+            TrackerInfo(id = it.id, name = it.name, categories = it.categories, website = it.website)
+        }
+    }
+
+    /**
      * Scans an APK file for trackers using the application context to load Exodus Privacy rules.
      */
     fun scanApk(apkFile: File, context: android.content.Context): List<TrackerInfo> {
