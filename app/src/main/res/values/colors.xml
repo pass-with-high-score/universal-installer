@@ -6,6 +6,6 @@
     <!-- Window/splash background. Matches Compose BackgroundLight (BackgroundDark in night)
          so cold start and inter-Activity transitions don't flash the Material default
          grey before the first Compose frame draws. -->
-    <color name="window_background">#FFF8FAFC</color>
-    <color name="splash_background">#FFF8FAFC</color>
+    <color name="window_background">#FFFAF7F4</color>
+    <color name="splash_background">#FFFAF7F4</color>
 </resources>

@@ -35,13 +35,13 @@ val OnErrorDark = Color(0xFF690005)
 val ErrorContainerDark = Color(0xFF93000A)
 val OnErrorContainerDark = Color(0xFFFEE2E2)
 
-// ── Surfaces: Light ──────────────────────────────────────
-val BackgroundLight = Color(0xFFF1F5F9)
-val OnBackgroundLight = Color(0xFF0F172A)
+// ── Surfaces: Light (Warm Ivory) ─────────────────────────
+val BackgroundLight = Color(0xFFFAF7F4)
+val OnBackgroundLight = Color(0xFF1C1917)
 val SurfaceLight = Color(0xFFFFFFFF)
-val OnSurfaceLight = Color(0xFF0F172A)
-val SurfaceVariantLight = Color(0xFFE2E8F0)
-val OnSurfaceVariantLight = Color(0xFF334155)
+val OnSurfaceLight = Color(0xFF1C1917)
+val SurfaceVariantLight = Color(0xFFF3EEE8)
+val OnSurfaceVariantLight = Color(0xFF57534E)
 
 // ── Surfaces: Dark ───────────────────────────────────────
 val BackgroundDark = Color(0xFF0B1120)
