@@ -132,6 +132,7 @@ class AppInspectorViewModel(
         val overview = state.overview ?: return
         val certSha = state.certificates.firstOrNull()?.sha256?.replace(":", "")?.lowercase().orEmpty()
         val precomputed = state.securityAnalysis?.apkSha256.orEmpty()
+        val precomputedMd5 = state.securityAnalysis?.apkMd5.orEmpty()
         _uiState.update {
             it.copy(
                 showVtSheet = true,
@@ -154,6 +155,7 @@ class AppInspectorViewModel(
                 minSdk = overview.minSdk,
                 targetSdk = overview.targetSdk,
                 precomputedSha256 = precomputed,
+                precomputedMd5 = precomputedMd5,
                 certSha256 = certSha,
                 installerPackage = overview.installerPackage,
                 scannerOrchestrator = scannerOrchestrator,

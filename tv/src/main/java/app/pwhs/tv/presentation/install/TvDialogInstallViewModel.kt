@@ -62,6 +62,7 @@ class TvDialogInstallViewModel(application: Application) : AndroidViewModel(appl
 
     private var initialUri: Uri? = null
     private var vtJob: Job? = null
+    private var currentMd5: String = ""
 
     override fun onCleared() {
         super.onCleared()
@@ -116,24 +117,30 @@ class TvDialogInstallViewModel(application: Application) : AndroidViewModel(appl
 
     private fun startVirusTotalScan(uri: Uri, appName: String, sizeBytes: Long) {
         vtJob?.cancel()
+        currentMd5 = ""
         vtJob = viewModelScope.launch {
             if (scannerOrchestrator.isScanningDisabled(context)) return@launch
 
-            val sha256 = withContext(Dispatchers.IO) {
+            val (sha256, md5) = withContext(Dispatchers.IO) {
                 try {
                     context.contentResolver.openInputStream(uri)?.use { input ->
-                        val digest = java.security.MessageDigest.getInstance("SHA-256")
+                        val shaDigest = java.security.MessageDigest.getInstance("SHA-256")
+                        val md5Digest = java.security.MessageDigest.getInstance("MD5")
                         val buffer = ByteArray(8192)
                         var read: Int
                         while (input.read(buffer).also { read = it } != -1) {
-                            digest.update(buffer, 0, read)
+                            shaDigest.update(buffer, 0, read)
+                            md5Digest.update(buffer, 0, read)
                         }
-                        digest.digest().joinToString("") { "%02x".format(it) }
-                    }.orEmpty()
+                        val computedSha = shaDigest.digest().joinToString("") { "%02x".format(it) }
+                        val computedMd5 = md5Digest.digest().joinToString("") { "%02x".format(it) }
+                        computedSha to computedMd5
+                    } ?: ("" to "")
                 } catch (e: Exception) {
-                    ""
+                    "" to ""
                 }
             }
+            currentMd5 = md5
 
             val current = _state.value as? TvInstallState.Ready ?: return@launch
             if (sha256.isBlank()) {
@@ -151,6 +158,7 @@ class TvDialogInstallViewModel(application: Application) : AndroidViewModel(appl
             val meta = current.metadata
             val scanMeta = ScanApkMetadata(
                 sha256 = sha256,
+                md5 = md5,
                 packageName = meta.packageName,
                 appName = appName,
                 versionName = meta.versionName,
@@ -186,6 +194,7 @@ class TvDialogInstallViewModel(application: Application) : AndroidViewModel(appl
 
             val scanMeta = ScanApkMetadata(
                 sha256 = sha256,
+                md5 = currentMd5,
                 packageName = meta.packageName,
                 appName = meta.appName,
                 versionName = meta.versionName,

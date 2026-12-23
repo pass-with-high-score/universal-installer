@@ -68,6 +68,26 @@ open class VirusDetecService(
         appFlavorProvider = { appFlavorProvider?.invoke() },
     )
 
+    data class ApkHashes(
+        val sha256: String,
+        val md5: String,
+    )
+
+    suspend fun computeHashes(input: InputStream): ApkHashes = withContext(Dispatchers.IO) {
+        val shaDigest = MessageDigest.getInstance("SHA-256")
+        val md5Digest = MessageDigest.getInstance("MD5")
+        val buffer = ByteArray(8192)
+        var read: Int
+        while (input.read(buffer).also { read = it } != -1) {
+            shaDigest.update(buffer, 0, read)
+            md5Digest.update(buffer, 0, read)
+        }
+        ApkHashes(
+            sha256 = shaDigest.digest().joinToString("") { "%02x".format(it) },
+            md5 = md5Digest.digest().joinToString("") { "%02x".format(it) },
+        )
+    }
+
     suspend fun computeSha256(input: InputStream): String = withContext(Dispatchers.IO) {
         val digest = MessageDigest.getInstance("SHA-256")
         val buffer = ByteArray(8192)
@@ -102,25 +122,31 @@ open class VirusDetecService(
         }
     }
 
+    internal fun buildLookupPayload(request: LookupRequest): JSONObject = JSONObject().apply {
+        put("sha256", request.sha256)
+        val normalizedMd5 = request.md5.trim().lowercase()
+        if (normalizedMd5.length == 32 && normalizedMd5.all { it in '0'..'9' || it in 'a'..'f' }) {
+            put("md5", normalizedMd5)
+        }
+        if (request.packageName.isNotBlank()) put("package_name", request.packageName)
+        if (request.appName.isNotBlank()) put("app_name", request.appName)
+        if (request.versionName.isNotBlank()) put("version_name", request.versionName)
+        if (request.versionCode > 0) put("version_code", request.versionCode)
+        if (request.minSdk > 0) put("min_sdk", request.minSdk)
+        if (request.targetSdk > 0) put("target_sdk", request.targetSdk)
+        if (request.certSha256.isNotBlank()) put("cert_sha256", request.certSha256)
+        if (request.permissions.isNotEmpty()) put("permissions", JSONArray(request.permissions))
+        if (request.services.isNotEmpty()) put("services", JSONArray(request.services))
+        if (request.receivers.isNotEmpty()) put("receivers", JSONArray(request.receivers))
+        if (request.installerPackage.isNotBlank()) put("installer_package", request.installerPackage)
+    }
+
     open suspend fun lookup(
         request: LookupRequest,
         language: String = Locale.getDefault().language.ifBlank { "vi" },
     ): Result<LookupResponse> = withContext(Dispatchers.IO) {
         runCatching {
-            val payload = JSONObject().apply {
-                put("sha256", request.sha256)
-                if (request.packageName.isNotBlank()) put("package_name", request.packageName)
-                if (request.appName.isNotBlank()) put("app_name", request.appName)
-                if (request.versionName.isNotBlank()) put("version_name", request.versionName)
-                if (request.versionCode > 0) put("version_code", request.versionCode)
-                if (request.minSdk > 0) put("min_sdk", request.minSdk)
-                if (request.targetSdk > 0) put("target_sdk", request.targetSdk)
-                if (request.certSha256.isNotBlank()) put("cert_sha256", request.certSha256)
-                if (request.permissions.isNotEmpty()) put("permissions", JSONArray(request.permissions))
-                if (request.services.isNotEmpty()) put("services", JSONArray(request.services))
-                if (request.receivers.isNotEmpty()) put("receivers", JSONArray(request.receivers))
-                if (request.installerPackage.isNotBlank()) put("installer_package", request.installerPackage)
-            }
+            val payload = buildLookupPayload(request)
 
             val response = httpHelper.executeWithFallback { url ->
                 client.post("$url/api/v1/scan/lookup") {

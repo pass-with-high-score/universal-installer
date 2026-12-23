@@ -137,6 +137,7 @@ data class ScanReport(
 
 data class LookupRequest(
     val sha256: String,
+    val md5: String = "",
     val packageName: String = "",
     val appName: String = "",
     val versionName: String = "",

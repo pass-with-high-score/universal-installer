@@ -6,6 +6,7 @@ package app.pwhs.core.domain.scanner
  */
 data class ScanApkMetadata(
     val sha256: String = "",
+    val md5: String = "",
     val packageName: String = "",
     val appName: String = "",
     val versionName: String = "",

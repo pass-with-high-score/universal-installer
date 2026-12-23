@@ -117,6 +117,7 @@ class VirusDetecScanner(
         runCatching {
             val req = LookupRequest(
                 sha256 = sha256,
+                md5 = metadata.md5,
                 packageName = metadata.packageName,
                 appName = metadata.appName,
                 versionName = metadata.versionName,
@@ -169,6 +170,7 @@ class VirusDetecScanner(
         val effectiveUri: Uri
         val effectiveFileSize: Long
         var sha256: String
+        var md5: String
 
         if (rawFileSize > capabilities.maxFileSizeBytes) {
             if (fileName.isBundleFileName()) {
@@ -180,7 +182,8 @@ class VirusDetecScanner(
                     )
                     effectiveUri = Uri.fromFile(extractedBaseApk)
                     effectiveFileSize = extractedBaseApk.length()
-                    sha256 = "" // Must compute SHA-256 of extracted base.apk, not the outer bundle
+                    sha256 = "" // Must compute SHA-256/MD5 of extracted base.apk, not the outer bundle
+                    md5 = ""
                 } else {
                     runCatching { extractedBaseApk?.delete() }
                     send(ScanStep.Failed(ScanError.FileTooLarge(providerId, rawFileSize, capabilities.maxFileSizeBytes)))
@@ -194,27 +197,37 @@ class VirusDetecScanner(
             effectiveUri = uri
             effectiveFileSize = rawFileSize
             sha256 = metadata.sha256
+            md5 = metadata.md5
         }
 
         // 2. Hash calculation
         if (sha256.isBlank()) {
             send(ScanStep.Hashing(0))
             val computed = runCatching {
-                context.contentResolver.openInputStream(effectiveUri)?.use { service.computeSha256(it) }
+                context.contentResolver.openInputStream(effectiveUri)?.use { service.computeHashes(it) }
             }.getOrNull()
 
-            if (computed.isNullOrBlank()) {
+            if (computed == null || computed.sha256.isBlank()) {
                 runCatching { extractedBaseApk?.delete() }
                 send(ScanStep.Failed(ScanError.Generic(providerId, "Could not compute SHA-256 for $fileName")))
                 return@channelFlow
             }
-            sha256 = computed
+            sha256 = computed.sha256
+            md5 = computed.md5
             send(ScanStep.Hashing(100))
+        } else if (md5.isBlank()) {
+            md5 = runCatching {
+                context.contentResolver.openInputStream(effectiveUri)?.use { service.computeHashes(it).md5 }
+            }.getOrNull().orEmpty()
         }
 
         // 3. Fast Cache Lookup
         send(ScanStep.LookupCache(sha256))
-        val lookupResult = lookupHash(context, sha256, metadata.copy(sha256 = sha256, fileSizeBytes = effectiveFileSize))
+        val lookupResult = lookupHash(
+            context,
+            sha256,
+            metadata.copy(sha256 = sha256, md5 = md5, fileSizeBytes = effectiveFileSize),
+        )
         if (lookupResult.isSuccess) {
             val cached = lookupResult.getOrNull()
             if (cached != null && !cached.isPrecheckOnly && !options.forceRecheck) {

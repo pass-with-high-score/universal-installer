@@ -112,6 +112,7 @@ fun ApkDetailsDialog(
 
     var vtResult by remember { mutableStateOf<VtResult?>(null) }
     var sha256 by remember { mutableStateOf("") }
+    var md5 by remember(uri) { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val scannerOrchestrator = remember {
         SecurityScannerOrchestrator(
@@ -161,18 +162,26 @@ fun ApkDetailsDialog(
             if (scannerOrchestrator.isScanningDisabled(context)) return@launch
 
             vtResult = VtResult(status = VtStatus.SCANNING)
-            val hash = if (sha256.isNotBlank()) sha256 else withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openInputStream(uri)?.use { stream ->
-                        val digest = java.security.MessageDigest.getInstance("SHA-256")
-                        val buffer = ByteArray(8192)
-                        var read: Int
-                        while (stream.read(buffer).also { read = it } != -1) {
-                            digest.update(buffer, 0, read)
+            val (hash, computedMd5) = if (sha256.isNotBlank() && md5.isNotBlank()) {
+                sha256 to md5
+            } else {
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.use { stream ->
+                            val shaDigest = java.security.MessageDigest.getInstance("SHA-256")
+                            val md5Digest = java.security.MessageDigest.getInstance("MD5")
+                            val buffer = ByteArray(8192)
+                            var read: Int
+                            while (stream.read(buffer).also { read = it } != -1) {
+                                shaDigest.update(buffer, 0, read)
+                                md5Digest.update(buffer, 0, read)
+                            }
+                            val shaVal = shaDigest.digest().joinToString("") { "%02x".format(it) }
+                            val md5Val = md5Digest.digest().joinToString("") { "%02x".format(it) }
+                            shaVal to md5Val
                         }
-                        digest.digest().joinToString("") { "%02x".format(it) }
-                    }
-                }.getOrNull().orEmpty()
+                    }.getOrNull() ?: ("" to "")
+                }
             }
 
             if (hash.isBlank()) {
@@ -180,9 +189,11 @@ fun ApkDetailsDialog(
                 return@launch
             }
             sha256 = hash
+            md5 = computedMd5
 
             val scanMeta = ScanApkMetadata(
                 sha256 = hash,
+                md5 = computedMd5,
                 packageName = pkg,
                 appName = name,
                 versionName = version,
@@ -302,6 +313,7 @@ fun ApkDetailsDialog(
                                 vtResult = VtResult(status = VtStatus.UPLOADING, uploadProgress = 0)
                                 val scanMeta = ScanApkMetadata(
                                     sha256 = sha256,
+                                    md5 = md5,
                                     packageName = pkg,
                                     appName = name,
                                     versionName = version,

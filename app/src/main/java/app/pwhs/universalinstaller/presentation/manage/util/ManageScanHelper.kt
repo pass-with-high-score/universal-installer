@@ -49,16 +49,19 @@ object ManageScanHelper {
                 return@withContext
             }
 
-            val digest = MessageDigest.getInstance("SHA-256")
+            val shaDigest = MessageDigest.getInstance("SHA-256")
+            val md5Digest = MessageDigest.getInstance("MD5")
             val buffer = ByteArray(8192)
             baseApkFile.inputStream().use { input ->
                 var bytes = input.read(buffer)
                 while (bytes >= 0) {
-                    digest.update(buffer, 0, bytes)
+                    shaDigest.update(buffer, 0, bytes)
+                    md5Digest.update(buffer, 0, bytes)
                     bytes = input.read(buffer)
                 }
             }
-            val sha256 = digest.digest().joinToString("") { "%02x".format(it) }
+            val sha256 = shaDigest.digest().joinToString("") { "%02x".format(it) }
+            val md5 = md5Digest.digest().joinToString("") { "%02x".format(it) }
             onUpdateSha256(sha256)
 
             val pkgInfo = runCatching {
@@ -75,6 +78,7 @@ object ManageScanHelper {
 
             val metadata = ScanApkMetadata(
                 sha256 = sha256,
+                md5 = md5,
                 packageName = app.packageName,
                 appName = app.appName,
                 versionName = app.versionName,
@@ -157,6 +161,7 @@ object ManageScanHelper {
         minSdk: Int,
         targetSdk: Int,
         precomputedSha256: String,
+        precomputedMd5: String = "",
         certSha256: String,
         installerPackage: String?,
         scannerOrchestrator: SecurityScannerOrchestrator,
@@ -180,22 +185,29 @@ object ManageScanHelper {
                 return@withContext
             }
 
-            val sha256 = precomputedSha256.takeIf { it.length == 64 } ?: run {
-                val digest = MessageDigest.getInstance("SHA-256")
+            val (sha256, md5) = if (precomputedSha256.length == 64 && precomputedMd5.length == 32) {
+                precomputedSha256 to precomputedMd5
+            } else {
+                val shaDigest = MessageDigest.getInstance("SHA-256")
+                val md5Digest = MessageDigest.getInstance("MD5")
                 val buffer = ByteArray(8192)
                 baseApkFile.inputStream().use { input ->
                     var bytes = input.read(buffer)
                     while (bytes >= 0) {
-                        digest.update(buffer, 0, bytes)
+                        shaDigest.update(buffer, 0, bytes)
+                        md5Digest.update(buffer, 0, bytes)
                         bytes = input.read(buffer)
                     }
                 }
-                digest.digest().joinToString("") { "%02x".format(it) }
+                val computedSha = shaDigest.digest().joinToString("") { "%02x".format(it) }
+                val computedMd5 = md5Digest.digest().joinToString("") { "%02x".format(it) }
+                (precomputedSha256.takeIf { it.length == 64 } ?: computedSha) to computedMd5
             }
             onUpdateSha256(sha256)
 
             val metadata = ScanApkMetadata(
                 sha256 = sha256,
+                md5 = md5,
                 packageName = packageName,
                 appName = appName,
                 versionName = versionName,

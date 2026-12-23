@@ -111,14 +111,59 @@ class VirusDetecScannerTest {
     }
 
     private class FakeVirusDetecService : VirusDetecService() {
+        var lastLookupRequest: LookupRequest? = null
         var lookupResult: Result<LookupResponse> = Result.success(LookupResponse(cached = false, needUpload = true))
         var uploadTicketResult: Result<UploadTicketResponse> = Result.success(UploadTicketResponse("job1", "https://upload.url"))
         var startScanResult: Result<String> = Result.success("STARTED")
 
-        override suspend fun lookup(request: LookupRequest, language: String): Result<LookupResponse> = lookupResult
+        override suspend fun lookup(request: LookupRequest, language: String): Result<LookupResponse> {
+            lastLookupRequest = request
+            return lookupResult
+        }
         override suspend fun createUploadTicket(sha256: String, fileSize: Long, language: String): Result<UploadTicketResponse> = uploadTicketResult
         override suspend fun uploadBinary(uploadUrl: String, file: File, onProgress: (Int) -> Unit): Result<Unit> = Result.success(Unit)
         override suspend fun startScan(jobId: String, language: String, appName: String): Result<String> = startScanResult
+    }
+
+    @Test
+    fun testLookupHash_forwardsMd5ToLookupRequest() = runBlocking {
+        val fakeService = FakeVirusDetecService()
+        val scanner = VirusDetecScanner(service = fakeService)
+        val md5 = "5d41402abc4b2a76b9719d911017c592"
+
+        scanner.lookupHash(context, "hash123", ScanApkMetadata(sha256 = "hash123", md5 = md5))
+
+        assertEquals(md5, fakeService.lastLookupRequest?.md5)
+    }
+
+    @Test
+    fun testBuildLookupPayload_normalizesValidMd5AndOmitsInvalid() {
+        val service = VirusDetecService()
+
+        val validPayload = service.buildLookupPayload(
+            LookupRequest(sha256 = "abc", md5 = "  5D41402ABC4B2A76B9719D911017C592 \n"),
+        )
+        assertEquals("5d41402abc4b2a76b9719d911017c592", validPayload.getString("md5"))
+
+        val blankPayload = service.buildLookupPayload(LookupRequest(sha256 = "abc", md5 = "   "))
+        assertTrue(!blankPayload.has("md5"))
+
+        val shortPayload = service.buildLookupPayload(LookupRequest(sha256 = "abc", md5 = "1234abcd"))
+        assertTrue(!shortPayload.has("md5"))
+
+        val badCharsPayload = service.buildLookupPayload(
+            LookupRequest(sha256 = "abc", md5 = "5d41402abc4b2a76b9719d911017c59z"),
+        )
+        assertTrue(!badCharsPayload.has("md5"))
+    }
+
+    @Test
+    fun testComputeHashes_returnsExpectedSha256AndMd5() = runBlocking {
+        val service = VirusDetecService()
+        val hashes = service.computeHashes("hello".toByteArray().inputStream())
+
+        assertEquals("2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824", hashes.sha256)
+        assertEquals("5d41402abc4b2a76b9719d911017c592", hashes.md5)
     }
 
     @Test

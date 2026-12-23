@@ -28,6 +28,8 @@ import timber.log.Timber
 
 object InstallVirusTotalHelper {
 
+    private val md5BySha256 = java.util.concurrent.ConcurrentHashMap<String, String>()
+
     suspend fun isDisabled(context: Context, orchestrator: SecurityScannerOrchestrator? = null): Boolean {
         return try {
             orchestrator?.isScanningDisabled(context)
@@ -39,25 +41,34 @@ object InstallVirusTotalHelper {
         }
     }
 
-    suspend fun computeSha256(context: Context, uri: Uri): String = withContext(Dispatchers.IO) {
+    suspend fun computeHashes(context: Context, uri: Uri): Pair<String, String> = withContext(Dispatchers.IO) {
         try {
             context.contentResolver.openInputStream(uri)?.use { input ->
-                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                val shaDigest = java.security.MessageDigest.getInstance("SHA-256")
+                val md5Digest = java.security.MessageDigest.getInstance("MD5")
                 val buffer = ByteArray(8192)
                 var read = input.read(buffer)
                 while (read >= 0) {
                     ensureActive()
-                    digest.update(buffer, 0, read)
+                    shaDigest.update(buffer, 0, read)
+                    md5Digest.update(buffer, 0, read)
                     read = input.read(buffer)
                 }
-                digest.digest().joinToString("") { "%02x".format(it) }
-            } ?: ""
+                val sha256 = shaDigest.digest().joinToString("") { "%02x".format(it) }
+                val md5 = md5Digest.digest().joinToString("") { "%02x".format(it) }
+                if (sha256.isNotBlank() && md5.isNotBlank()) {
+                    md5BySha256[sha256] = md5
+                }
+                sha256 to md5
+            } ?: ("" to "")
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            ""
+            "" to ""
         }
     }
+
+    suspend fun computeSha256(context: Context, uri: Uri): String = computeHashes(context, uri).first
 
     suspend fun launchHashLookupOnly(
         context: Context,
@@ -70,7 +81,7 @@ object InstallVirusTotalHelper {
         if (isDisabled(context, scannerOrchestrator)) return@withContext "" to null
         return@withContext try {
             onHashingStart()
-            val sha256 = computeSha256(context, originalUri)
+            val (sha256, md5) = computeHashes(context, originalUri)
             if (sha256.isBlank()) {
                 "" to VtResult(status = VtStatus.ERROR, errorMessage = "Could not hash file")
             } else {
@@ -81,6 +92,7 @@ object InstallVirusTotalHelper {
                 )
                 val metadata = ScanApkMetadata(
                     sha256 = sha256,
+                    md5 = md5,
                     packageName = apkInfo?.packageName.orEmpty(),
                     appName = apkInfo?.appName.orEmpty(),
                     versionName = apkInfo?.versionName.orEmpty(),
@@ -174,8 +186,10 @@ object InstallVirusTotalHelper {
                 )
             )
 
-            val sha256 = current.sha256.ifBlank {
-                computeSha256(context, uri)
+            val (sha256, md5) = if (current.sha256.isBlank()) {
+                computeHashes(context, uri)
+            } else {
+                current.sha256 to md5BySha256[current.sha256].orEmpty()
             }
             if (sha256.isBlank()) {
                 scanFinished = true
@@ -190,6 +204,7 @@ object InstallVirusTotalHelper {
             )
             val metadata = ScanApkMetadata(
                 sha256 = sha256,
+                md5 = md5,
                 packageName = current.packageName,
                 appName = current.appName,
                 versionName = current.versionName,
