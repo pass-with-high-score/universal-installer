@@ -7,11 +7,15 @@ import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
 import androidx.core.graphics.drawable.toBitmap
+import app.pwhs.core.install.ApkManifestFallbackParser
+import app.pwhs.core.install.BundleArchiveFallbackReader
 import app.pwhs.universalinstaller.domain.trust.ApkTrustIntelStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.util.Locale
 import java.util.jar.JarFile
@@ -87,30 +91,35 @@ internal object ApkFileInspectorLoader {
                 @Suppress("DEPRECATION")
                 pm.getPackageArchiveInfo(baseFile.path, flags)
             }
-        }.getOrNull() ?: run {
-            runCatching { sessionDir.deleteRecursively() }
-            return@withContext ExternalApkLoadResult(
-                uiState = AppInspectorUiState(isLoading = false, error = "Invalid or corrupted APK archive."),
-                tempDir = null,
+        }.getOrNull()
+
+        if (pkgInfo == null) {
+            return@withContext loadViaFallbackParser(
+                context = context,
+                inputFile = inputFile,
+                baseFile = baseFile,
+                splits = splits,
+                sessionDir = sessionDir,
             )
         }
 
         val appInfo = pkgInfo.applicationInfo?.apply {
             sourceDir = baseFile.path
             publicSourceDir = baseFile.path
-        } ?: run {
-            runCatching { sessionDir.deleteRecursively() }
-            return@withContext ExternalApkLoadResult(
-                uiState = AppInspectorUiState(isLoading = false, error = "Application metadata missing."),
-                tempDir = null,
-            )
-        }
+        } ?: return@withContext loadViaFallbackParser(
+            context = context,
+            inputFile = inputFile,
+            baseFile = baseFile,
+            splits = splits,
+            sessionDir = sessionDir,
+        )
 
         val packageName = pkgInfo.packageName.orEmpty()
         val appName = runCatching { appInfo.loadLabel(pm).toString() }
             .getOrDefault(packageName)
             .ifBlank { packageName }
         val iconBitmap = runCatching { appInfo.loadIcon(pm)?.toBitmap(96, 96) }.getOrNull()
+            ?: BundleArchiveFallbackReader.decodeBundleIcon(inputFile, maxSizePx = 128)
         val abis = AppInspectorLoader.detectAbis(appInfo, splits)
         val is32BitOnly = abis.isNotEmpty() && abis.none { it in BIT_64_ABIS } && abis.any { it in BIT_32_ABIS }
         val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -130,6 +139,7 @@ internal object ApkFileInspectorLoader {
         }
 
         val certs = AppInspectorLoader.extractCertificates(pkgInfo, isPlayStore = false)
+            .ifEmpty { extractSigningBlockCertInfos(baseFile) }
             .ifEmpty { extractJarFallbackCerts(baseFile) }
 
         val components = AppInspectorLoader.collectComponents(
@@ -187,6 +197,128 @@ internal object ApkFileInspectorLoader {
                 manifestXml = manifestXml,
             ),
             tempDir = sessionDir,
+        )
+    }
+
+    private fun loadViaFallbackParser(
+        context: Context,
+        inputFile: File,
+        baseFile: File,
+        splits: List<SplitApkItem>,
+        sessionDir: File,
+    ): ExternalApkLoadResult {
+        val manifest = ApkManifestFallbackParser.parseFromApk(baseFile)
+        val bundleMeta = BundleArchiveFallbackReader.readBundleMetadata(inputFile)
+        val packageName = manifest?.packageName ?: bundleMeta?.packageName
+        if (packageName.isNullOrBlank()) {
+            runCatching { sessionDir.deleteRecursively() }
+            return ExternalApkLoadResult(
+                uiState = AppInspectorUiState(isLoading = false, error = "Invalid or corrupted APK archive."),
+                tempDir = null,
+            )
+        }
+        val manifestXml = BinaryXmlDecoder.extractFromApk(baseFile)
+        val parsedInfo = if (!manifestXml.isNullOrBlank()) {
+            BinaryXmlDecoder.parseManifestMetadataFromXml(manifestXml, packageName)
+        } else {
+            BinaryXmlDecoder.ManifestParsedInfo(emptyList(), emptySet(), false)
+        }
+        val iconBitmap = BundleArchiveFallbackReader.decodeBundleIcon(inputFile, maxSizePx = 128)
+        val certs = extractSigningBlockCertInfos(baseFile).ifEmpty { extractJarFallbackCerts(baseFile) }
+        val components = if (!manifestXml.isNullOrBlank()) {
+            BinaryXmlDecoder.parseComponentsFromXml(context, manifestXml, packageName, parsedInfo.bootReceivers)
+        } else emptyList()
+        val abis = splits.mapNotNull { split ->
+            val lower = split.name.lowercase(Locale.US)
+            when {
+                "arm64_v8a" in lower || "arm64-v8a" in lower -> "arm64-v8a"
+                "armeabi_v7a" in lower || "armeabi-v7a" in lower -> "armeabi-v7a"
+                "x86_64" in lower -> "x86_64"
+                "x86" in lower -> "x86"
+                else -> null
+            }
+        }.distinct()
+        val is32BitOnly = abis.isNotEmpty() && abis.none { it in BIT_64_ABIS } && abis.any { it in BIT_32_ABIS }
+        val overview = AppTechnicalOverview(
+            appName = bundleMeta?.appName ?: manifest?.appLabel ?: packageName,
+            packageName = packageName,
+            versionName = manifest?.versionName ?: bundleMeta?.versionName.orEmpty(),
+            versionCode = manifest?.versionCode?.takeIf { it > 0L } ?: bundleMeta?.versionCode ?: 0L,
+            minSdk = manifest?.minSdk?.takeIf { it > 0 } ?: bundleMeta?.minSdk ?: 0,
+            targetSdk = manifest?.targetSdk?.takeIf { it > 0 } ?: bundleMeta?.targetSdk ?: 0,
+            compileSdk = manifest?.compileSdk ?: 0,
+            uid = 0,
+            isSystemApp = false,
+            isDebuggable = parsedInfo.isDebuggable,
+            enabled = true,
+            abis = abis,
+            is32BitOnly = is32BitOnly,
+            sourceDir = baseFile.path,
+            dataDir = "",
+            totalApkBytes = splits.sumOf { it.sizeBytes },
+            firstInstallTime = 0L,
+            lastUpdateTime = 0L,
+            installerPackage = null,
+            initiatingPackage = null,
+            originatingPackage = null,
+        )
+        return ExternalApkLoadResult(
+            uiState = AppInspectorUiState(
+                isLoading = false,
+                isExternalApk = true,
+                apkIconBitmap = iconBitmap,
+                overview = overview,
+                splits = splits,
+                certificates = certs,
+                components = components,
+                deepLinks = parsedInfo.deepLinks,
+                manifestFlags = ManifestSecurityFlags(
+                    isDebuggable = parsedInfo.isDebuggable,
+                    allowBackup = parsedInfo.allowBackup,
+                    usesCleartextTraffic = parsedInfo.usesCleartextTraffic,
+                    isTestOnly = parsedInfo.isTestOnly,
+                    hasNetworkSecurityConfig = parsedInfo.hasNetworkSecurityConfig,
+                    extractNativeLibs = parsedInfo.extractNativeLibs,
+                ),
+                manifestXml = manifestXml,
+            ),
+            tempDir = sessionDir,
+        )
+    }
+
+    private fun extractSigningBlockCertInfos(apkFile: File): List<CertificateInfo> {
+        val rawCerts = ApkBinaryMetadataReader.extractSigningBlockCerts(apkFile)
+        if (rawCerts.isEmpty()) return emptyList()
+        val factory = runCatching { CertificateFactory.getInstance("X.509") }.getOrNull() ?: return emptyList()
+        val hasLineage = rawCerts.size > 1
+        return rawCerts.mapNotNull { raw ->
+            runCatching {
+                val cert = factory.generateCertificate(ByteArrayInputStream(raw)) as X509Certificate
+                certToInfo(cert, raw, hasLineage)
+            }.getOrNull()
+        }
+    }
+
+    private fun certToInfo(cert: X509Certificate, raw: ByteArray, hasLineage: Boolean): CertificateInfo {
+        val sha256 = AppInspectorLoader.digestHex("SHA-256", raw)
+        val subject = cert.subjectX500Principal?.name.orEmpty()
+        val issuer = cert.issuerX500Principal?.name.orEmpty()
+        val isDebug = subject.contains("CN=Android Debug", ignoreCase = true) ||
+            issuer.contains("CN=Android Debug", ignoreCase = true)
+        return CertificateInfo(
+            sha256 = sha256,
+            sha1 = AppInspectorLoader.digestHex("SHA-1", raw),
+            md5 = AppInspectorLoader.digestHex("MD5", raw),
+            subject = subject,
+            issuer = issuer,
+            serialNumber = cert.serialNumber.toString(16).uppercase(Locale.US),
+            sigAlgName = cert.sigAlgName.orEmpty(),
+            validFromMillis = cert.notBefore?.time ?: 0L,
+            validUntilMillis = cert.notAfter?.time ?: 0L,
+            isDebugCert = isDebug,
+            hasSigningLineage = hasLineage,
+            isPlayStoreInstalled = false,
+            communityVote = ApkTrustIntelStore.getSubmittedVote(sha256),
         )
     }
 

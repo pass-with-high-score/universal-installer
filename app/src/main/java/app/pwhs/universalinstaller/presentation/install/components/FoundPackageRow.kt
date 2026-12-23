@@ -71,7 +71,7 @@ internal fun FoundRow(
                         .data(ApkFileIconData(file.path))
                         .build(),
                     contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(9.dp)),
                     error = {
                         Icon(
                             imageVector = Icons.Rounded.Android,

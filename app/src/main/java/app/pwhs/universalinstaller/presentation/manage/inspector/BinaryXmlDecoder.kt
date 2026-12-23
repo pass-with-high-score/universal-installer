@@ -48,6 +48,11 @@ internal object BinaryXmlDecoder {
         val bootReceivers: Set<String>,
         val hasNetworkSecurityConfig: Boolean,
         val isSplitApk: Boolean = false,
+        val isDebuggable: Boolean = false,
+        val allowBackup: Boolean = true,
+        val usesCleartextTraffic: Boolean = false,
+        val isTestOnly: Boolean = false,
+        val extractNativeLibs: Boolean = true,
     )
 
     fun extractFromApk(apkFile: File, resNameResolver: ((Int) -> String?)? = null): String? {
@@ -277,6 +282,11 @@ internal object BinaryXmlDecoder {
         val bootReceivers = mutableSetOf<String>()
         var hasNetworkSecurityConfig = false
         var isSplitApk = false
+        var isDebuggable = false
+        var allowBackup = true
+        var usesCleartextTraffic = false
+        var isTestOnly = false
+        var extractNativeLibs = true
 
         runCatching {
             val dbf = DocumentBuilderFactory.newInstance().apply {
@@ -306,6 +316,21 @@ internal object BinaryXmlDecoder {
                 if (appEl.tagName != "application") continue
                 if (appEl.hasAttribute("android:networkSecurityConfig")) {
                     hasNetworkSecurityConfig = true
+                }
+                if (appEl.hasAttribute("android:debuggable")) {
+                    isDebuggable = androidAttr(appEl, "debuggable").equals("true", ignoreCase = true)
+                }
+                if (appEl.hasAttribute("android:allowBackup")) {
+                    allowBackup = !androidAttr(appEl, "allowBackup").equals("false", ignoreCase = true)
+                }
+                if (appEl.hasAttribute("android:usesCleartextTraffic")) {
+                    usesCleartextTraffic = androidAttr(appEl, "usesCleartextTraffic").equals("true", ignoreCase = true)
+                }
+                if (appEl.hasAttribute("android:testOnly")) {
+                    isTestOnly = androidAttr(appEl, "testOnly").equals("true", ignoreCase = true)
+                }
+                if (appEl.hasAttribute("android:extractNativeLibs")) {
+                    extractNativeLibs = !androidAttr(appEl, "extractNativeLibs").equals("false", ignoreCase = true)
                 }
                 for (compEl in childElements(appEl)) {
                     val tag = compEl.tagName
@@ -357,7 +382,80 @@ internal object BinaryXmlDecoder {
             bootReceivers = bootReceivers,
             hasNetworkSecurityConfig = hasNetworkSecurityConfig,
             isSplitApk = isSplitApk,
+            isDebuggable = isDebuggable,
+            allowBackup = allowBackup,
+            usesCleartextTraffic = usesCleartextTraffic,
+            isTestOnly = isTestOnly,
+            extractNativeLibs = extractNativeLibs,
         )
+    }
+
+    internal fun parseComponentsFromXml(
+        context: android.content.Context,
+        xmlText: String,
+        packageName: String,
+        bootReceivers: Set<String>,
+    ): List<AppComponentItem> {
+        val items = mutableListOf<AppComponentItem>()
+        runCatching {
+            val dbf = DocumentBuilderFactory.newInstance().apply {
+                isNamespaceAware = false
+                runCatching { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
+            }
+            val doc = dbf.newDocumentBuilder().parse(InputSource(StringReader(xmlText)))
+            val root = doc.documentElement ?: return@runCatching
+            val nodes = root.childNodes
+            for (i in 0 until nodes.length) {
+                val appEl = nodes.item(i) as? Element ?: continue
+                if (appEl.tagName != "application") continue
+                val appChildren = appEl.childNodes
+                for (j in 0 until appChildren.length) {
+                    val compEl = appChildren.item(j) as? Element ?: continue
+                    val type = when (compEl.tagName) {
+                        "activity", "activity-alias" -> ComponentType.Activity
+                        "service" -> ComponentType.Service
+                        "receiver" -> ComponentType.Receiver
+                        "provider" -> ComponentType.Provider
+                        else -> continue
+                    }
+                    val rawName = compEl.getAttribute("android:name").takeIf { it.isNotBlank() } ?: continue
+                    val className = AppInspectorLoader.resolveClassName(packageName, rawName) ?: continue
+                    val exportedAttr = compEl.getAttribute("android:exported").takeIf { it.isNotBlank() }
+                    var hasIntentFilter = false
+                    val compChildren = compEl.childNodes
+                    for (k in 0 until compChildren.length) {
+                        if ((compChildren.item(k) as? Element)?.tagName == "intent-filter") {
+                            hasIntentFilter = true
+                            break
+                        }
+                    }
+                    val exported = if (exportedAttr != null) exportedAttr.equals("true", ignoreCase = true) else hasIntentFilter
+                    val enabled = !compEl.getAttribute("android:enabled").equals("false", ignoreCase = true)
+                    val perm = if (type == ComponentType.Provider) {
+                        compEl.getAttribute("android:readPermission").takeIf { it.isNotBlank() }
+                            ?: compEl.getAttribute("android:permission").takeIf { it.isNotBlank() }
+                    } else {
+                        compEl.getAttribute("android:permission").takeIf { it.isNotBlank() }
+                    }
+                    val rawLabel = compEl.getAttribute("android:label").takeIf { it.isNotBlank() && !it.startsWith("@") }.orEmpty()
+                    items.add(
+                        AppComponentItem(
+                            className = className,
+                            shortName = className.removePrefix(packageName).ifBlank { className },
+                            label = rawLabel,
+                            packageName = packageName,
+                            type = type,
+                            exported = exported,
+                            enabled = enabled,
+                            permission = perm,
+                            isBootReceiver = type == ComponentType.Receiver && className in bootReceivers,
+                            libraryTag = InspectorRuleCatalog.matchComponent(context, className),
+                        )
+                    )
+                }
+            }
+        }
+        return items.sortedWith(compareBy<AppComponentItem> { it.type.ordinal }.thenBy { it.shortName.lowercase(java.util.Locale.US) })
     }
 
     private fun getString(strings: List<String>, idx: Int): String =

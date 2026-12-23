@@ -415,6 +415,8 @@
     <string name="dialog_chip_abi_incompatible">CPU không tương thích</string>
     <string name="install_abi_incompatible_banner_title">Kiến trúc CPU không tương thích</string>
     <string name="install_abi_incompatible_banner_desc">APK này yêu cầu %1$s, nhưng thiết bị chỉ hỗ trợ %2$s. Quá trình cài đặt sẽ bị Android từ chối.</string>
+    <string name="install_min_sdk_incompatible_banner_title">Yêu cầu phiên bản Android cao hơn</string>
+    <string name="install_min_sdk_incompatible_banner_desc">APK này yêu cầu %1$s, nhưng thiết bị của bạn đang chạy %2$s. Quá trình cài đặt sẽ bị hệ thống từ chối.</string>
     <string name="install_abi_incompatible_dialog_title">Kiến trúc không tương thích</string>
     <string name="install_abi_incompatible_dialog_message">APK này yêu cầu kiến trúc %1$s, nhưng thiết bị của bạn chỉ hỗ trợ %2$s.\n\nAndroid sẽ từ chối cài đặt với mã lỗi INSTALL_FAILED_NO_MATCHING_ABIS.\n\nLời khuyên: Hãy tìm tải phiên bản APK %3$s hoặc bản Universal của ứng dụng này.</string>
     <string name="install_abi_incompatible_dialog_install_anyway">Vẫn cài đặt</string>

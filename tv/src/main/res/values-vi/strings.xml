@@ -134,6 +134,8 @@
     <string name="tv_details_version">Phiên bản</string>
     <string name="tv_details_size">Kích thước</string>
     <string name="tv_details_min_sdk">SDK tối thiểu</string>
+    <string name="tv_min_sdk_incompatible_title">Yêu cầu phiên bản Android TV cao hơn</string>
+    <string name="tv_min_sdk_incompatible_desc">APK này yêu cầu %1$s, nhưng TV đang chạy %2$s. Quá trình cài đặt sẽ bị hệ thống từ chối.</string>
     <string name="tv_details_target_sdk">SDK mục tiêu</string>
     <string name="tv_details_action_details">Chi tiết</string>
     <string name="tv_details_action_back">Quay lại</string>

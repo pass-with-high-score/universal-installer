@@ -63,6 +63,7 @@ import app.pwhs.universalinstaller.domain.model.VtStatus
 import app.pwhs.universalinstaller.presentation.apkmirror.ApkMirrorContributeCard
 import app.pwhs.universalinstaller.presentation.composable.InstallerModeBadge
 import app.pwhs.universalinstaller.presentation.install.components.AbiIncompatibleBanner
+import app.pwhs.universalinstaller.presentation.install.components.MinSdkIncompatibleBanner
 import app.pwhs.universalinstaller.presentation.install.components.AbisCard
 import app.pwhs.universalinstaller.presentation.install.components.ApkDetailSection
 import app.pwhs.universalinstaller.presentation.install.components.ApkInfoDetailSectionBar
@@ -361,6 +362,13 @@ internal fun ApkInfoContent(
             AbiIncompatibleBanner(
                 apkAbis = apkInfo.supportedAbis,
                 onClick = { showAbiWarningDialog = true },
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 6.dp),
+            )
+        }
+
+        if (apkInfo.isMinSdkIncompatible) {
+            MinSdkIncompatibleBanner(
+                minSdkVersion = apkInfo.minSdkVersion,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 6.dp),
             )
         }

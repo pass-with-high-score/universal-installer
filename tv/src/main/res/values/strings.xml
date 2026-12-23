@@ -164,6 +164,8 @@
     <string name="tv_details_version">Version</string>
     <string name="tv_details_size">Size</string>
     <string name="tv_details_min_sdk">Min SDK</string>
+    <string name="tv_min_sdk_incompatible_title">Requires newer Android TV version</string>
+    <string name="tv_min_sdk_incompatible_desc">This APK requires %1$s, but this TV runs %2$s. Installation is expected to fail.</string>
     <string name="tv_details_target_sdk">Target SDK</string>
     <string name="tv_details_action_details">Details</string>
     <string name="tv_details_action_back">Back</string>

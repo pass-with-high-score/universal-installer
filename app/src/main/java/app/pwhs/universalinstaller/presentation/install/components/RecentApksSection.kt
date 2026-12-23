@@ -57,6 +57,7 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import app.pwhs.core.install.BundleArchiveFallbackReader
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.install.ApkScanner
 import app.pwhs.universalinstaller.presentation.install.FoundPackageFile
@@ -323,7 +324,9 @@ private fun readBundleVisual(
                 }.getOrNull()
             }
             if (fastIcon != null) {
-                return@use RecentApkUiItem(file = file, label = fallbackLabel, icon = fastIcon)
+                val bundleLabel = BundleArchiveFallbackReader.readBundleMetadata(File(file.path))
+                    ?.appName?.takeIf { it.isNotBlank() } ?: fallbackLabel
+                return@use RecentApkUiItem(file = file, label = bundleLabel, icon = fastIcon)
             }
 
             // Extract base.apk (or first non-split APK) to a temporary file and read via PackageManager.

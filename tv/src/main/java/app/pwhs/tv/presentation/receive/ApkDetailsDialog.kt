@@ -147,7 +147,10 @@ fun ApkDetailsDialog(
                         @Suppress("DEPRECATION")
                         context.packageManager.getPackageArchiveInfo(path, flags)
                     }
-                    pi?.requestedPermissions?.toList().orEmpty()
+                    val piPerms = pi?.requestedPermissions?.toList().orEmpty()
+                    piPerms.ifEmpty {
+                        app.pwhs.core.install.ApkManifestFallbackParser.parseFromApk(File(path))?.permissions.orEmpty()
+                    }
                 } else emptyList()
             }.getOrDefault(emptyList())
         }

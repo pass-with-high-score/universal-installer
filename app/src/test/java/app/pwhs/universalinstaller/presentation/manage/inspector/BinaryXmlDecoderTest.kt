@@ -177,4 +177,54 @@ class BinaryXmlDecoderTest {
         assertEquals("myapp://open/item", parsed.deepLinks.first().uriPattern)
         assertEquals("com.example.demo.MainActivity", parsed.deepLinks.first().activityName)
     }
+
+    @Test
+    fun parseManifestMetadataFromXml_extractsApplicationSecurityFlags() {
+        val xml = """
+            <?xml version="1.0" encoding="utf-8"?>
+            <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.example.demo">
+              <application
+                android:debuggable="true"
+                android:allowBackup="false"
+                android:usesCleartextTraffic="true"
+                android:testOnly="true"
+                android:extractNativeLibs="false" />
+            </manifest>
+        """.trimIndent()
+
+        val parsed = BinaryXmlDecoder.parseManifestMetadataFromXml(xml, "com.example.demo")
+        assertTrue(parsed.isDebuggable)
+        assertEquals(false, parsed.allowBackup)
+        assertTrue(parsed.usesCleartextTraffic)
+        assertTrue(parsed.isTestOnly)
+        assertEquals(false, parsed.extractNativeLibs)
+    }
+
+    @Test
+    fun extractSigningBlockCertsFromPairs_readsV3BeforeV2CertificateBytes() {
+        fun lp(bytes: ByteArray): ByteArray =
+            ByteBuffer.allocate(4 + bytes.size).order(ByteOrder.LITTLE_ENDIAN)
+                .putInt(bytes.size)
+                .put(bytes)
+                .array()
+
+        fun buildBlock(certBytes: ByteArray): ByteArray {
+            val digests = lp(ByteArray(0))
+            val certs = lp(lp(certBytes))
+            val signedData = lp(digests + certs)
+            val signer = lp(signedData)
+            return lp(signer)
+        }
+
+        val v2Cert = byteArrayOf(0x30, 0x02, 0x01, 0x02)
+        val v3Cert = byteArrayOf(0x30, 0x03, 0x0A, 0x0B, 0x0C)
+        val pairs = listOf(
+            0x7109871a to buildBlock(v2Cert),
+            0xf05368c0.toInt() to buildBlock(v3Cert),
+        )
+
+        val extracted = ApkBinaryMetadataReader.extractSigningBlockCertsFromPairs(pairs)
+        assertEquals(1, extracted.size)
+        assertTrue(extracted.first().contentEquals(v3Cert))
+    }
 }

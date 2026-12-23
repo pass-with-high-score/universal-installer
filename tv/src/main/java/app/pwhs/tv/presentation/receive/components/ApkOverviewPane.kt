@@ -255,6 +255,35 @@ fun ApkOverviewPane(
             }
         }
 
+        if (minSdk > 0 && minSdk > android.os.Build.VERSION.SDK_INT) {
+            Spacer(Modifier.height(10.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.75f))
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.tv_min_sdk_incompatible_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.tv_min_sdk_incompatible_desc,
+                            app.pwhs.core.util.AndroidVersionUtil.formatAndroidVersionWithApi(minSdk),
+                            app.pwhs.core.util.AndroidVersionUtil.formatAndroidVersionWithApi(android.os.Build.VERSION.SDK_INT),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                }
+            }
+        }
+
         installedVersion?.let { installed ->
             val statusText = when {
                 isDowngrade -> stringResource(R.string.tv_details_status_downgrade, installed)

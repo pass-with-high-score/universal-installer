@@ -52,55 +52,65 @@ internal object ApkBinaryMetadataReader {
         return null
     }
 
+    private fun readSigningBlockPairs(apkFile: File): List<Pair<Int, ByteArray>> {
+        if (!apkFile.exists() || !apkFile.isFile || !apkFile.canRead()) return emptyList()
+        return runCatching {
+            RandomAccessFile(apkFile, "r").use { raf ->
+                val eocd = findEocd(raf) ?: return@use emptyList()
+                val footerOffset = eocd.cdOffset - SIG_BLOCK_FOOTER_SIZE
+                if (footerOffset < 8L) return@use emptyList()
+
+                raf.seek(footerOffset)
+                val footer = ByteArray(SIG_BLOCK_FOOTER_SIZE.toInt())
+                raf.readFully(footer)
+                val magic = footer.copyOfRange(8, 24)
+                if (!magic.contentEquals(SIG_BLOCK_MAGIC)) return@use emptyList()
+
+                val footerBuf = ByteBuffer.wrap(footer).order(ByteOrder.LITTLE_ENDIAN)
+                val blockSizeFooter = footerBuf.getLong(0)
+                if (blockSizeFooter < SIG_BLOCK_FOOTER_SIZE || blockSizeFooter > eocd.cdOffset) return@use emptyList()
+
+                val blockStart = eocd.cdOffset - blockSizeFooter - 8L
+                if (blockStart < 0L) return@use emptyList()
+
+                raf.seek(blockStart)
+                val sizeHeaderBytes = ByteArray(8)
+                raf.readFully(sizeHeaderBytes)
+                val blockSizeHeader = ByteBuffer.wrap(sizeHeaderBytes).order(ByteOrder.LITTLE_ENDIAN).getLong(0)
+                if (blockSizeHeader != blockSizeFooter) return@use emptyList()
+
+                val pairsSize = blockSizeFooter - SIG_BLOCK_FOOTER_SIZE
+                if (pairsSize <= 0L || pairsSize > 16L * 1024L * 1024L) return@use emptyList()
+
+                val pairsBytes = ByteArray(pairsSize.toInt())
+                raf.readFully(pairsBytes)
+                val pairsBuf = ByteBuffer.wrap(pairsBytes).order(ByteOrder.LITTLE_ENDIAN)
+                val result = mutableListOf<Pair<Int, ByteArray>>()
+                var pos = 0
+                while (pos + 12 <= pairsBytes.size) {
+                    val entryLen = pairsBuf.getLong(pos)
+                    pos += 8
+                    if (entryLen < 4L || entryLen > (pairsBytes.size - pos).toLong()) break
+                    val id = pairsBuf.getInt(pos)
+                    val valueLen = (entryLen - 4L).toInt()
+                    val value = pairsBytes.copyOfRange(pos + 4, pos + 4 + valueLen)
+                    result.add(id to value)
+                    pos += entryLen.toInt()
+                }
+                result
+            }
+        }.getOrDefault(emptyList())
+    }
+
     internal fun detectSigningSchemes(apkFile: File, hasV1JarSignature: Boolean): List<String> {
         val schemes = linkedSetOf<String>()
         if (hasV1JarSignature) schemes.add("v1")
-
         if (apkFile.exists() && apkFile.isFile && apkFile.canRead()) {
-            runCatching {
-                RandomAccessFile(apkFile, "r").use { raf ->
-                    val eocd = findEocd(raf) ?: return@use
-                    val footerOffset = eocd.cdOffset - SIG_BLOCK_FOOTER_SIZE
-                    if (footerOffset < 8L) return@use
-
-                    raf.seek(footerOffset)
-                    val footer = ByteArray(SIG_BLOCK_FOOTER_SIZE.toInt())
-                    raf.readFully(footer)
-                    val magic = footer.copyOfRange(8, 24)
-                    if (!magic.contentEquals(SIG_BLOCK_MAGIC)) return@use
-
-                    val footerBuf = ByteBuffer.wrap(footer).order(ByteOrder.LITTLE_ENDIAN)
-                    val blockSizeFooter = footerBuf.getLong(0)
-                    if (blockSizeFooter < SIG_BLOCK_FOOTER_SIZE || blockSizeFooter > eocd.cdOffset) return@use
-
-                    val blockStart = eocd.cdOffset - blockSizeFooter - 8L
-                    if (blockStart < 0L) return@use
-
-                    raf.seek(blockStart)
-                    val sizeHeaderBytes = ByteArray(8)
-                    raf.readFully(sizeHeaderBytes)
-                    val blockSizeHeader = ByteBuffer.wrap(sizeHeaderBytes).order(ByteOrder.LITTLE_ENDIAN).getLong(0)
-                    if (blockSizeHeader != blockSizeFooter) return@use
-
-                    val pairsSize = blockSizeFooter - SIG_BLOCK_FOOTER_SIZE
-                    if (pairsSize <= 0L || pairsSize > 16L * 1024L * 1024L) return@use
-
-                    val pairsBytes = ByteArray(pairsSize.toInt())
-                    raf.readFully(pairsBytes)
-                    val pairsBuf = ByteBuffer.wrap(pairsBytes).order(ByteOrder.LITTLE_ENDIAN)
-                    var pos = 0
-                    while (pos + 12 <= pairsBytes.size) {
-                        val entryLen = pairsBuf.getLong(pos)
-                        pos += 8
-                        if (entryLen < 4L || entryLen > (pairsBytes.size - pos).toLong()) break
-                        val id = pairsBuf.getInt(pos)
-                        when (id) {
-                            APK_SIG_V2_ID -> schemes.add("v2")
-                            APK_SIG_V3_ID -> schemes.add("v3")
-                            APK_SIG_V31_ID -> schemes.add("v3.1")
-                        }
-                        pos += entryLen.toInt()
-                    }
+            for ((id, _) in readSigningBlockPairs(apkFile)) {
+                when (id) {
+                    APK_SIG_V2_ID -> schemes.add("v2")
+                    APK_SIG_V3_ID -> schemes.add("v3")
+                    APK_SIG_V31_ID -> schemes.add("v3.1")
                 }
             }
             if (File("${apkFile.path}.idsig").exists()) {
@@ -108,6 +118,58 @@ internal object ApkBinaryMetadataReader {
             }
         }
         return schemes.toList()
+    }
+
+    /**
+     * Extracts raw X.509 DER certificate bytes from APK Signature Scheme v3.1 / v3 / v2 blocks
+     * (highest priority present) without relying on `PackageManager.getPackageArchiveInfo()`.
+     */
+    internal fun extractSigningBlockCerts(apkFile: File): List<ByteArray> {
+        val pairs = readSigningBlockPairs(apkFile)
+        if (pairs.isEmpty()) return emptyList()
+        return extractSigningBlockCertsFromPairs(pairs)
+    }
+
+    internal fun extractSigningBlockCertsFromPairs(pairs: List<Pair<Int, ByteArray>>): List<ByteArray> {
+        val priority = intArrayOf(APK_SIG_V31_ID, APK_SIG_V3_ID, APK_SIG_V2_ID)
+        for (targetId in priority) {
+            val block = pairs.firstOrNull { it.first == targetId }?.second ?: continue
+            val certs = parseSignerCertificatesFromBlock(block)
+            if (certs.isNotEmpty()) return certs
+        }
+        return emptyList()
+    }
+
+    private fun parseSignerCertificatesFromBlock(blockBytes: ByteArray): List<ByteArray> {
+        val buf = ByteBuffer.wrap(blockBytes).order(ByteOrder.LITTLE_ENDIAN)
+        val signersSlice = readLengthPrefixedSlice(buf) ?: return emptyList()
+        val certs = mutableListOf<ByteArray>()
+        while (signersSlice.remaining() >= 4) {
+            val signer = readLengthPrefixedSlice(signersSlice) ?: break
+            val signedData = readLengthPrefixedSlice(signer) ?: continue
+            // signedData: digests (lp), certificates (lp), ...
+            readLengthPrefixedSlice(signedData) ?: continue
+            val certsSlice = readLengthPrefixedSlice(signedData) ?: continue
+            while (certsSlice.remaining() >= 4) {
+                val certSlice = readLengthPrefixedSlice(certsSlice) ?: break
+                val raw = ByteArray(certSlice.remaining())
+                certSlice.get(raw)
+                if (raw.isNotEmpty() && certs.none { it.contentEquals(raw) }) {
+                    certs.add(raw)
+                }
+            }
+        }
+        return certs
+    }
+
+    private fun readLengthPrefixedSlice(buf: ByteBuffer): ByteBuffer? {
+        if (buf.remaining() < 4) return null
+        val len = buf.int
+        if (len < 0 || len > buf.remaining()) return null
+        val slice = buf.slice().order(ByteOrder.LITTLE_ENDIAN)
+        slice.limit(len)
+        buf.position(buf.position() + len)
+        return slice
     }
 
     internal fun findUnalignedStored64BitLibs(apkFile: File): Set<String> {

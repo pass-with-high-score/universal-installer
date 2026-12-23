@@ -3,6 +3,8 @@ package app.pwhs.core.ui
 import android.content.Context
 import androidx.core.graphics.drawable.toBitmap
 import app.pwhs.core.install.BaseApkExtractor
+import app.pwhs.core.install.BundleArchiveFallbackReader
+import app.pwhs.core.install.isBundleFileName
 import coil3.ImageLoader
 import coil3.asImage
 import coil3.decode.DataSource
@@ -12,6 +14,7 @@ import coil3.fetch.ImageFetchResult
 import coil3.request.Options
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 
 @JvmInline
 value class ApkFileIconData(val path: String)
@@ -21,6 +24,18 @@ class ApkFileIconFetcher(
     private val context: Context,
 ) : Fetcher {
     override suspend fun fetch(): FetchResult? = withContext(Dispatchers.IO) {
+        val file = File(data.path)
+        if (file.name.isBundleFileName()) {
+            val fastBitmap = BundleArchiveFallbackReader.decodeBundleIcon(file, maxSizePx = 192)
+            if (fastBitmap != null) {
+                return@withContext ImageFetchResult(
+                    image = fastBitmap.asImage(),
+                    isSampled = false,
+                    dataSource = DataSource.DISK,
+                )
+            }
+        }
+
         val extracted = BaseApkExtractor.pathForParsing(context, data.path, "temp_icon")
             ?: return@withContext null
         val pathForParsing = extracted.path

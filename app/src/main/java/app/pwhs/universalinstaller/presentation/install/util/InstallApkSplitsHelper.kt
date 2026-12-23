@@ -30,13 +30,6 @@ import java.util.zip.ZipFile
 
 object InstallApkSplitsHelper {
 
-    private val ABI_TOKENS = setOf(
-        "armeabi_v7a", "arm64_v8a", "x86_64", "armeabi", "x86", "mips64", "mips",
-    )
-    private val DPI_TOKENS = setOf(
-        "ldpi", "mdpi", "tvdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi",
-    )
-
     fun buildSplitProvider(
         context: Context,
         uri: Uri,
@@ -226,7 +219,7 @@ object InstallApkSplitsHelper {
                         splitEntries.add(SplitEntry(apk.name, SplitType.Feature, apk.uri, apk.size))
                     }
                     else -> {
-                        val reclassified = reclassifyOtherSplit(apk.name)
+                        val reclassified = InstallApkFallbackHelper.reclassifyOtherSplit(apk.name)
                         if (reclassified != null) {
                             if (reclassified.first == SplitType.Libs) {
                                 supportedAbis.add(reclassified.second)
@@ -345,6 +338,21 @@ object InstallApkSplitsHelper {
                         @Suppress("DEPRECATION") packageInfo.versionCode.toLong()
                     }
                 }
+                if (icon == null && extension != "apk") {
+                    icon = InstallApkFallbackHelper.loadBundleIconDrawable(context, originalUri)
+                }
+            } else {
+                val fb = InstallApkFallbackHelper.resolve(context, originalUri, parseFile, extension != "apk")
+                appName = fb.appName?.takeIf { it.isNotBlank() } ?: appName
+                icon = fb.icon
+                permissions = fb.permissions.ifEmpty { permissions }
+                minSdk = fb.minSdk.takeIf { it > 0 } ?: minSdk
+                targetSdk = fb.targetSdk.takeIf { it > 0 } ?: targetSdk
+                isAndroidAutoSupported = isAndroidAutoSupported || fb.isAndroidAutoSupported
+                isWearOsSupported = isWearOsSupported || fb.isWearOsSupported
+                ackpinePackageName = ackpinePackageName.ifEmpty { fb.packageName.orEmpty() }
+                ackpineVersionName = ackpineVersionName.ifEmpty { fb.versionName.orEmpty() }
+                if (ackpineVersionCode == 0L && fb.versionCode > 0L) ackpineVersionCode = fb.versionCode
             }
 
             if (parseFile.exists()) {
@@ -412,23 +420,6 @@ object InstallApkSplitsHelper {
             isWearOsSupported = isWearOsSupported,
             trackers = emptyList(),
         )
-    }
-
-    private fun reclassifyOtherSplit(splitName: String): Pair<SplitType, String>? {
-        if (splitName.isBlank()) return null
-        for (token in splitName.lowercase().split('.')) {
-            if (token in ABI_TOKENS) return SplitType.Libs to token.uppercase()
-            if (token in DPI_TOKENS) return SplitType.ScreenDensity to "${token.uppercase()}dpi"
-
-            val langToken = token.replace('-', '_').replace('+', '_').removePrefix("b_")
-            val locale = Locale.forLanguageTag(langToken.replace('_', '-'))
-            if (locale.language.isNotEmpty() && locale.language.length in 2..3) {
-                if (Locale.getISOLanguages().contains(locale.language)) {
-                    return SplitType.Locale to locale.toLanguageTag()
-                }
-            }
-        }
-        return null
     }
 
     fun applySmartPick(entries: MutableList<SplitEntry>, context: Context) {
