@@ -184,12 +184,6 @@ data class AppSecurityAnalysis(
     val sizeBreakdown: ApkSizeBreakdown? = null,
 )
 
-data class BulkToggleProgress(
-    val enabling: Boolean,
-    val completed: Int,
-    val total: Int,
-)
-
 data class AppInspectorUiState(
     val isLoading: Boolean = true,
     val loadProgress: Float = 0.12f,
@@ -210,7 +204,6 @@ data class AppInspectorUiState(
     val manifestError: String? = null,
     val privilegedReady: Boolean = false,
     val isBackingUp: Boolean = false,
-    val bulkToggleState: BulkToggleProgress? = null,
     val vtResult: app.pwhs.core.domain.model.VtResult? = null,
     val vtSha256: String = "",
     val showVtSheet: Boolean = false,

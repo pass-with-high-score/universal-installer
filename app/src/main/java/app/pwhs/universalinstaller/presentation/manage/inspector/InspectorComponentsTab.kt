@@ -65,8 +65,6 @@ internal fun InspectorComponentsTab(
     onTaggedOnlyChange: (Boolean) -> Unit = {},
     isExternalApk: Boolean = false,
     onOpenEngineSheet: () -> Unit = {},
-    bulkToggleState: BulkToggleProgress? = null,
-    onBatchToggleComponents: (List<AppComponentItem>, Boolean) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -189,16 +187,6 @@ internal fun InspectorComponentsTab(
             }
         }
 
-        if (privilegedReady && !isExternalApk && section != ComponentSection.DeepLinks) {
-            InspectorComponentsBulkBar(
-                allComponents = components,
-                filteredComponents = filteredComponents,
-                hasActiveFilter = query.isNotBlank() || exportedOnly || disabledOnly || bootOnly || taggedOnly,
-                bulkToggleState = bulkToggleState,
-                onConfirmBulkToggle = onBatchToggleComponents,
-            )
-        }
-
         if (!privilegedReady && !isExternalApk && section != ComponentSection.DeepLinks) {
             Card(
                 shape = RoundedCornerShape(14.dp),
@@ -270,7 +258,6 @@ internal fun InspectorComponentsTab(
                             item = item,
                             privilegedReady = privilegedReady && !isExternalApk,
                             isExternalApk = isExternalApk,
-                            switchEnabled = bulkToggleState == null,
                             onLaunch = { onLaunchActivity(item) },
                             onToggle = { enabled -> onToggleComponent(item, enabled) },
                             onCopy = {
@@ -296,7 +283,6 @@ private fun ComponentCard(
     item: AppComponentItem,
     privilegedReady: Boolean,
     isExternalApk: Boolean = false,
-    switchEnabled: Boolean = true,
     onLaunch: () -> Unit,
     onToggle: (Boolean) -> Unit,
     onCopy: () -> Unit,
@@ -401,7 +387,6 @@ private fun ComponentCard(
                 Switch(
                     checked = item.enabled,
                     onCheckedChange = onToggle,
-                    enabled = switchEnabled,
                 )
             }
         }

@@ -397,8 +397,6 @@ fun AppInspectorScreen(
                                         AnalyticsHelper.logApkInspectorAction(TelemetryEvents.INSPECTOR_ACTION_OPEN_ENGINE_SHEET)
                                         showEngineSheet = true
                                     },
-                                    bulkToggleState = uiState.bulkToggleState,
-                                    onBatchToggleComponents = viewModel::toggleComponentsBatch,
                                 )
                             }
                             InspectorTab.Manifest.index -> {

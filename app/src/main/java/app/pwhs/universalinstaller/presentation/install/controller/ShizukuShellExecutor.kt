@@ -23,14 +23,6 @@ import timber.log.Timber
  */
 object ShizukuShellExecutor {
 
-    private val PACKAGE_NAME_REGEX = Regex("^[A-Za-z0-9._]+$")
-    private val COMPONENT_NAME_REGEX = Regex("^[A-Za-z0-9._$]+$")
-
-    data class BatchComponentResult(
-        val succeeded: Set<String>,
-        val failed: Set<String>,
-    )
-
     private val newProcessMethod: java.lang.reflect.Method? = try {
         Shizuku::class.java.getDeclaredMethod(
             "newProcess",
@@ -164,89 +156,6 @@ object ShizukuShellExecutor {
             argv = arrayOf("pm", "disable-user", "--user", "0", target),
             successToken = "new state: disabled",
         )
-    }
-
-    internal fun buildBatchComponentScript(
-        packageName: String,
-        componentNames: List<String>,
-        enabled: Boolean,
-    ): String {
-        require(packageName.matches(PACKAGE_NAME_REGEX)) {
-            "Refusing to shell out with suspicious package name: $packageName"
-        }
-        componentNames.forEach { name ->
-            require(name.matches(COMPONENT_NAME_REGEX)) {
-                "Refusing to shell out with suspicious component name: $name"
-            }
-        }
-        val quoted = componentNames.joinToString(" ") { "'$packageName/$it'" }
-        return if (enabled) {
-            """
-            for c in $quoted; do
-              out=$(pm enable --user 0 "${'$'}c" 2>&1)
-              case "${'$'}out" in
-                *"new state: enabled"*) printf 'OK:%s\n' "${'$'}c" ;;
-                *) printf 'ERR:%s\n' "${'$'}c" ;;
-              esac
-            done
-            """.trimIndent()
-        } else {
-            """
-            for c in $quoted; do
-              out=$(pm disable --user 0 "${'$'}c" 2>&1)
-              case "${'$'}out" in
-                *"new state: disabled"*) printf 'OK:%s\n' "${'$'}c" ;;
-                *)
-                  out2=$(pm disable-user --user 0 "${'$'}c" 2>&1)
-                  case "${'$'}out2" in
-                    *"new state: disabled"*) printf 'OK:%s\n' "${'$'}c" ;;
-                    *) printf 'ERR:%s\n' "${'$'}c" ;;
-                  esac
-                  ;;
-              esac
-            done
-            """.trimIndent()
-        }
-    }
-
-    internal fun parseBatchComponentOutput(
-        packageName: String,
-        requested: List<String>,
-        stdout: String,
-    ): BatchComponentResult {
-        val prefix = "$packageName/"
-        val succeeded = mutableSetOf<String>()
-        stdout.lineSequence().forEach { line ->
-            val trimmed = line.trim()
-            if (trimmed.startsWith("OK:")) {
-                succeeded.add(trimmed.removePrefix("OK:").removePrefix(prefix))
-            }
-        }
-        val failed = requested.filterNot { it in succeeded }.toSet()
-        return BatchComponentResult(succeeded = succeeded, failed = failed)
-    }
-
-    /** Enables or disables multiple components in a single shell invocation via Shizuku. */
-    suspend fun setComponentsEnabledBatch(
-        packageName: String,
-        componentNames: List<String>,
-        enabled: Boolean,
-    ): Result<BatchComponentResult> {
-        if (componentNames.isEmpty()) {
-            return Result.success(BatchComponentResult(emptySet(), emptySet()))
-        }
-        val script = try {
-            buildBatchComponentScript(packageName, componentNames, enabled)
-        } catch (t: Throwable) {
-            return Result.failure(t)
-        }
-        val timeoutSeconds = maxOf(30L, componentNames.size * 2L)
-        return runShell(
-            packageName = packageName,
-            cmd = script,
-            successToken = null,
-            timeoutSeconds = timeoutSeconds,
-        ).map { stdout -> parseBatchComponentOutput(packageName, componentNames, stdout) }
     }
 
     /** Starts an activity directly via `am start -n` (supports non-exported activities & `$` inner classes). */
