@@ -124,7 +124,7 @@
 
     <!-- Pro Upgrade Sheet -->
     <string name="pro_upgrade_sheet_title">Universal Installer Pro</string>
-    <string name="pro_upgrade_sheet_subtitle">Mở khóa bảo mật toàn diện và trải nghiệm cài đặt không giới hạn</string>
+    <string name="pro_upgrade_sheet_subtitle">Chặn APK độc hại, sửa lỗi cài đặt &amp; dùng chung trên mọi thiết bị</string>
     <string name="pro_benefit_vt_title">Tự Động Quét AppShield Tức Thì</string>
     <string name="pro_benefit_recent_apks_title">Cài Nhanh APK Gần Đây 1 Chạm</string>
     <string name="pro_benefit_recent_apks_desc">Tự động hiện các file APK vừa tải ngay trên màn hình Cài đặt để chọn cài tức thì</string>

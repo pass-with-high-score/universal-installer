@@ -110,7 +110,7 @@
     <string name="vt_unlock_pro_btn">升级至 Pro</string>
     <string name="vt_unlock_pro_coming_soon">Universal Installer Pro 订阅功能即将上线！你现在可以先输入免费的个人 VirusTotal API 密钥以使用无限次扫描。</string>
     <string name="pro_upgrade_sheet_title">Universal Installer Pro</string>
-    <string name="pro_upgrade_sheet_subtitle">解锁全方位安全防护与流畅安装体验</string>
+    <string name="pro_upgrade_sheet_subtitle">拦截伪造安装包、修复安装错误、多设备共享 Pro</string>
     <string name="pro_benefit_vt_title">零点击自动 AppShield 扫描</string>
     <string name="pro_benefit_recent_apks_title">一键安装最近 APK</string>
     <string name="pro_benefit_recent_apks_desc">直接在安装页面快速查看并安装新下载的 APK 文件</string>

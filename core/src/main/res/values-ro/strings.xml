@@ -110,7 +110,7 @@
     <string name="vt_unlock_pro_btn">Treci la Pro</string>
     <string name="vt_unlock_pro_coming_soon">Plata pentru Universal Installer Pro va fi disponibilă în curând! Poți introduce acum o cheie API VirusTotal personală gratuită pentru scanări nelimitate.</string>
     <string name="pro_upgrade_sheet_title">Universal Installer Pro</string>
-    <string name="pro_upgrade_sheet_subtitle">Deblochează puterea completă a securității și instalărilor fără efort</string>
+    <string name="pro_upgrade_sheet_subtitle">Blochează APK-uri false, rezolvă erori și partajează pe toate dispozitivele</string>
     <string name="pro_benefit_vt_title">Scanare automată AppShield fără clic</string>
     <string name="pro_benefit_recent_apks_title">APK-uri recente dintr-o atingere</string>
     <string name="pro_benefit_recent_apks_desc">Vezi și instalează rapid fișierele APK descărcate recent direct din ecranul Instalare</string>

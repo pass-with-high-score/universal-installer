@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pro_big_benefit_shield_title">제로 클릭 AppShield 및 검증된 서명 보호</string>
-    <string name="pro_big_benefit_shield_desc">무제한 자동 스캔, 심층 커뮤니티 신뢰도 분석, 클라우드 스캔 기록 및 사칭 알림</string>
-    <string name="pro_big_benefit_quick_drop_title">어디서나 Quick Drop (최대 2 GB)</string>
-    <string name="pro_big_benefit_quick_drop_desc">동일한 Wi-Fi 없이도 6자리 PIN으로 휴대폰, Android TV, Wear OS 간에 APK 및 대용량 XAPK 번들 전송</string>
-    <string name="pro_big_benefit_cloud_sync_title">멀티 기기 Pro 이용 (최대 5대)</string>
-    <string name="pro_big_benefit_cloud_sync_desc">이메일 계정으로 휴대폰, Android TV, FOSS, Wear OS에서 Pro 공유 (연간 플랜 3대, 평생 플랜 5대 — 언제든 확장 가능)</string>
-    <string name="pro_big_benefit_doctor_radar_title">스마트 OEM 설치 오류 닥터</string>
-    <string name="pro_big_benefit_doctor_radar_desc">Samsung OneUI, Xiaomi HyperOS, OPPO ColorOS 및 Pixel 설치 오류를 원탭으로 맞춤 해결</string>
-    <string name="pro_big_benefit_debloater_support_title">업데이트 변경사항 비교, Split 디블로터 및 최근 APK</string>
-    <string name="pro_big_benefit_debloater_support_desc">새로 추가된 권한 확인, 사용하지 않는 ABI/언어 제거, 원탭 최근 APK 바로가기 및 우선 지원</string>
+    <string name="pro_big_benefit_shield_title">악성코드 및 가짜 APK 자동 차단</string>
+    <string name="pro_big_benefit_shield_desc">설치 전 무제한 자동 검사로 변조되거나 위험한 앱을 즉시 경고</string>
+    <string name="pro_big_benefit_quick_drop_title">TV 및 기기로 앱 전송 (최대 2 GB)</string>
+    <string name="pro_big_benefit_quick_drop_desc">6자리 코드로 휴대폰, Android TV, 워치에 대용량 전송 — 같은 Wi-Fi 불필요</string>
+    <string name="pro_big_benefit_cloud_sync_title">여러 기기에서 Pro 사용</string>
+    <string name="pro_big_benefit_cloud_sync_title_dynamic">최대 %1$d대 기기에서 Pro 사용</string>
+    <string name="pro_big_benefit_cloud_sync_desc">이메일 계정 하나로 휴대폰, Android TV, 워치에서 Pro 공유</string>
+    <string name="pro_big_benefit_doctor_radar_title">설치 실패 1탭 해결</string>
+    <string name="pro_big_benefit_doctor_radar_desc">Samsung, Xiaomi, OPPO, Pixel 기기의 흔한 설치 차단을 즉시 해결</string>
+    <string name="pro_big_benefit_debloater_support_title">가벼운 설치 및 권한 알림</string>
+    <string name="pro_big_benefit_debloater_support_desc">불필요한 파일을 줄여 용량 절약, 업데이트 시 새 권한 확인 및 최근 APK 1탭 재설치</string>
     <string name="pro_plan_lifetime_desc_v2">한 번 결제로 평생 잠금 해제 • Pro 기기 최대 5대</string>
     <string name="pro_plan_yearly_desc_v2">연간 결제, 언제든 취소 가능 • Pro 기기 최대 3대</string>
 </resources>

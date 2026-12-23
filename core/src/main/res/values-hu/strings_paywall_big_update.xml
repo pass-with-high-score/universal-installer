@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pro_big_benefit_shield_title">Kattintás nélküli AppShield és hitelesített aláírásvédelem</string>
-    <string name="pro_big_benefit_shield_desc">Korlátlan automatikus vizsgálat, részletes közösségi bizalmi elemzés, felhőalapú vizsgálati előzmények és megszemélyesítés elleni riasztások</string>
-    <string name="pro_big_benefit_quick_drop_title">Quick Drop bárhol (akár 2 GB)</string>
-    <string name="pro_big_benefit_quick_drop_desc">APK-k és nagy XAPK csomagok küldése 6 jegyű PIN-nel telefon, Android TV és Wear OS között — közös Wi-Fi nélkül</string>
-    <string name="pro_big_benefit_cloud_sync_title">Többeszközös Pro hozzáférés (akár 5 eszközre)</string>
-    <string name="pro_big_benefit_cloud_sync_desc">Pro megosztása telefon, Android TV, FOSS és Wear OS között e-mail-fiókkal (3 az éves, 5 az élettartam-csomagban — bármikor bővíthető)</string>
-    <string name="pro_big_benefit_doctor_radar_title">Intelligens OEM telepítési hibadoktor</string>
-    <string name="pro_big_benefit_doctor_radar_desc">1 koppintásos, személyre szabott javítások Samsung OneUI, Xiaomi HyperOS, OPPO ColorOS és Pixel telepítési hibákhoz</string>
-    <string name="pro_big_benefit_debloater_support_title">Frissítési eltérések, Split-tisztító és Legutóbbi APK-k</string>
-    <string name="pro_big_benefit_debloater_support_desc">Újonnan hozzáadott engedélyek ellenőrzése, felesleges ABI-k és nyelvek eltávolítása, 1 koppintásos Legutóbbi APK-k parancsikon és elsőbbségi támogatás</string>
+    <string name="pro_big_benefit_shield_title">Kártevők és hamis APK-k automatikus blokkolása</string>
+    <string name="pro_big_benefit_shield_desc">Korlátlan automatikus vizsgálat minden telepítés előtt, azonnali figyelmeztetés módosított appoknál</string>
+    <string name="pro_big_benefit_quick_drop_title">Appok küldése TV-re és eszközökre (akár 2 GB)</string>
+    <string name="pro_big_benefit_quick_drop_desc">Nagy fájlok küldése telefonra, Android TV-re és órára 6 jegyű kóddal — közös Wi-Fi nélkül</string>
+    <string name="pro_big_benefit_cloud_sync_title">Pro használata több eszközön</string>
+    <string name="pro_big_benefit_cloud_sync_title_dynamic">Pro használata akár %1$d eszközön</string>
+    <string name="pro_big_benefit_cloud_sync_desc">Ossza meg a Pro-t telefonon, Android TV-n és órán egyetlen e-mail-fiókkal</string>
+    <string name="pro_big_benefit_doctor_radar_title">Telepítési hibák javítása 1 érintéssel</string>
+    <string name="pro_big_benefit_doctor_radar_desc">Azonnali megoldások a gyakori telepítési hibákra Samsung, Xiaomi, OPPO és Pixel telefonokon</string>
+    <string name="pro_big_benefit_debloater_support_title">Könnyebb telepítés és engedélyfigyelés</string>
+    <string name="pro_big_benefit_debloater_support_desc">Felesleges fájlok törlése, új frissítési engedélyek mutatása és legutóbbi APK-k újratelepítése 1 érintéssel</string>
     <string name="pro_plan_lifetime_desc_v2">Egyszeri fizetés, örökös feloldás • Akár 5 Pro eszköz</string>
     <string name="pro_plan_yearly_desc_v2">Évente számlázva, bármikor lemondható • Akár 3 Pro eszköz</string>
 </resources>

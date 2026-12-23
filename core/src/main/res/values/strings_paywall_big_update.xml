@@ -1,20 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Big Update Pro Paywall Benefits -->
-    <string name="pro_big_benefit_shield_title">Zero-Click AppShield &amp; Verified Signature Guard</string>
-    <string name="pro_big_benefit_shield_desc">Unlimited auto-scans, deep community trust breakdown, cloud scan history &amp; impersonation alerts</string>
+    <string name="pro_big_benefit_shield_title">Block Malware &amp; Fake APKs Automatically</string>
+    <string name="pro_big_benefit_shield_desc">Unlimited auto-scans before every install, with instant alerts for tampered or risky apps</string>
 
-    <string name="pro_big_benefit_quick_drop_title">Quick Drop Anywhere (Up to 2 GB)</string>
-    <string name="pro_big_benefit_quick_drop_desc">Send APKs &amp; large XAPK bundles via 6-digit PIN across Phone, Android TV &amp; Wear OS — no shared Wi-Fi needed</string>
+    <string name="pro_big_benefit_quick_drop_title">Send Apps to TV &amp; Devices (Up to 2 GB)</string>
+    <string name="pro_big_benefit_quick_drop_desc">Transfer big apps to Phone, Android TV &amp; Watch with a 6-digit code — no same Wi-Fi needed</string>
 
-    <string name="pro_big_benefit_cloud_sync_title">Multi-Device Pro Access (Up to 5 Devices)</string>
-    <string name="pro_big_benefit_cloud_sync_desc">Share Pro across Phone, Android TV, FOSS &amp; Wear OS via your email account (3 on Yearly, 5 on Lifetime — expandable anytime)</string>
+    <string name="pro_big_benefit_cloud_sync_title">Use Pro Across Multiple Devices</string>
+    <string name="pro_big_benefit_cloud_sync_title_dynamic">Use Pro on Up to %1$d Devices</string>
+    <string name="pro_big_benefit_cloud_sync_desc">Share Pro across your Phone, Android TV &amp; Watch with one email account</string>
 
-    <string name="pro_big_benefit_doctor_radar_title">Smart OEM Install Error Doctor</string>
-    <string name="pro_big_benefit_doctor_radar_desc">1-Tap tailored fixes for Samsung OneUI, Xiaomi HyperOS, OPPO ColorOS &amp; Pixel install errors</string>
+    <string name="pro_big_benefit_doctor_radar_title">1-Tap Fix for Failed Installs</string>
+    <string name="pro_big_benefit_doctor_radar_desc">Instant solutions for common install blocks on Samsung, Xiaomi, OPPO &amp; Pixel phones</string>
 
-    <string name="pro_big_benefit_debloater_support_title">Update Diff, Split Debloater &amp; Recent APKs</string>
-    <string name="pro_big_benefit_debloater_support_desc">Inspect newly added permissions, strip unused ABIs/languages, 1-tap Recent APKs shortcut &amp; priority support</string>
+    <string name="pro_big_benefit_debloater_support_title">Lighter Installs &amp; Permission Alerts</string>
+    <string name="pro_big_benefit_debloater_support_desc">Remove unused files to save space, see newly added permissions on updates &amp; reinstall recent APKs in 1 tap</string>
 
     <string name="pro_plan_lifetime_desc_v2">Pay once, unlock forever • Up to 5 Pro devices</string>
     <string name="pro_plan_yearly_desc_v2">Billed annually, cancel anytime • Up to 3 Pro devices</string>

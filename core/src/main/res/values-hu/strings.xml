@@ -112,7 +112,7 @@
     <string name="vt_unlock_pro_btn">Váltás Pro verzióra</string>
     <string name="vt_unlock_pro_coming_soon">A Universal Installer Pro előfizetés hamarosan elérhető lesz! Addig is megadhatsz egy ingyenes saját VirusTotal API-kulcsot a korlátlan vizsgálathoz.</string>
     <string name="pro_upgrade_sheet_title">Universal Installer Pro</string>
-    <string name="pro_upgrade_sheet_subtitle">Oldd fel a teljes biztonságot és a zökkenőmentes telepítéseket</string>
+    <string name="pro_upgrade_sheet_subtitle">Blokkolja a hamis APK-kat, javítsa a hibákat és ossza meg több eszközön</string>
     <string name="pro_benefit_vt_title">Automatikus AppShield vizsgálat kattintás nélkül</string>
     <string name="pro_benefit_recent_apks_title">Legutóbbi APK-k 1 koppintással</string>
     <string name="pro_benefit_recent_apks_desc">Nézd meg és telepítsd gyorsan az újonnan letöltött APK fájlokat közvetlenül a Telepítés képernyőn</string>

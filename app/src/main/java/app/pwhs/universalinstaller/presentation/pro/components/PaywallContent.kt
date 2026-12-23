@@ -1,26 +1,13 @@
 package app.pwhs.universalinstaller.presentation.pro.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -85,6 +72,7 @@ fun PaywallContent(
 
     val hasLifetime = lifetimePrice != null
     val hasYearly = yearlyPrice != null
+    val deviceLimit = if (selectedPlan == ProProductType.LIFETIME) 5 else 3
     LaunchedEffect(hasLifetime, hasYearly, selectedPlan) {
         if (selectedPlan == ProProductType.YEARLY && !hasYearly && hasLifetime) {
             onPlanSelected(ProProductType.LIFETIME)
@@ -183,8 +171,9 @@ fun PaywallContent(
             )
             PaywallBenefitRow(
                 iconRes = app.pwhs.core.R.drawable.ic_feature_cloud_sync,
-                title = stringResource(R.string.pro_big_benefit_cloud_sync_title),
+                title = stringResource(R.string.pro_big_benefit_cloud_sync_title_dynamic, deviceLimit),
                 desc = stringResource(R.string.pro_big_benefit_cloud_sync_desc),
+                animateTitleKey = deviceLimit,
             )
             PaywallBenefitRow(
                 iconRes = app.pwhs.core.R.drawable.ic_feature_trust_doctor,
@@ -243,7 +232,7 @@ fun PaywallContent(
                         title = stringResource(R.string.pro_plan_lifetime_title),
                         tag = stringResource(R.string.pro_plan_lifetime_tag),
                         price = lifetimePrice ?: stringResource(R.string.pro_plan_lifetime_default),
-                        subtitle = stringResource(R.string.pro_plan_lifetime_desc_v2),
+                        subtitle = stringResource(R.string.pro_plan_lifetime_desc),
                         isSelected = selectedPlan == ProProductType.LIFETIME,
                         onClick = { onPlanSelected(ProProductType.LIFETIME) },
                         modifier = Modifier
@@ -257,7 +246,7 @@ fun PaywallContent(
                         title = stringResource(R.string.pro_plan_yearly_title),
                         tag = stringResource(R.string.pro_plan_yearly_tag),
                         price = yearlyPrice ?: stringResource(R.string.pro_plan_yearly_default),
-                        subtitle = stringResource(R.string.pro_plan_yearly_desc_v2),
+                        subtitle = stringResource(R.string.pro_plan_yearly_desc),
                         isSelected = selectedPlan == ProProductType.YEARLY,
                         onClick = { onPlanSelected(ProProductType.YEARLY) },
                         modifier = Modifier
@@ -268,13 +257,10 @@ fun PaywallContent(
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-
             Button(
                 onClick = onPurchase,
                 enabled = !isProcessing && !isRestoring,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
+                modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -282,43 +268,26 @@ fun PaywallContent(
                 ),
             ) {
                 if (isProcessing) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(22.dp),
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        strokeWidth = 2.5.dp,
-                    )
+                    CircularProgressIndicator(modifier = Modifier.size(22.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.5.dp)
                 } else {
-                    Text(
-                        text = stringResource(R.string.vt_unlock_pro_btn),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    Text(stringResource(R.string.vt_unlock_pro_btn), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
             }
-
             Spacer(modifier = Modifier.height(12.dp))
-
-            // Single-line compact footer: Restore · Terms · Privacy
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (isRestoring) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(14.dp),
-                        strokeWidth = 2.dp,
-                    )
+                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
                 } else {
                     Text(
                         text = stringResource(R.string.pro_restore_btn),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .clickable(enabled = !isProcessing) { onRestore() }
-                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                        modifier = Modifier.clip(RoundedCornerShape(4.dp)).clickable(enabled = !isProcessing) { onRestore() }.padding(horizontal = 6.dp, vertical = 4.dp),
                     )
                 }
                 FooterDot()
@@ -327,10 +296,7 @@ fun PaywallContent(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     textDecoration = TextDecoration.Underline,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(4.dp))
-                        .clickable { uriHandler.openUriSafely(context, TERMS_URL) }
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                    modifier = Modifier.clip(RoundedCornerShape(4.dp)).clickable { uriHandler.openUriSafely(context, TERMS_URL) }.padding(horizontal = 6.dp, vertical = 4.dp),
                 )
                 FooterDot()
                 Text(
@@ -338,10 +304,7 @@ fun PaywallContent(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     textDecoration = TextDecoration.Underline,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(4.dp))
-                        .clickable { uriHandler.openUriSafely(context, PRIVACY_URL) }
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                    modifier = Modifier.clip(RoundedCornerShape(4.dp)).clickable { uriHandler.openUriSafely(context, PRIVACY_URL) }.padding(horizontal = 6.dp, vertical = 4.dp),
                 )
             }
         }
@@ -366,6 +329,7 @@ private fun PaywallBenefitRow(
     @DrawableRes iconRes: Int,
     title: String,
     desc: String,
+    animateTitleKey: Any? = null,
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -387,12 +351,23 @@ private fun PaywallBenefitRow(
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                if (animateTitleKey != null) {
+                    AnimatedContent(targetState = title, label = "paywallDeviceLimit") { animatedTitle ->
+                        Text(
+                            text = animatedTitle,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                } else {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = desc,

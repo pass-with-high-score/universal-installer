@@ -110,7 +110,7 @@
     <string name="vt_unlock_pro_btn">Passer à Pro</string>
     <string name="vt_unlock_pro_coming_soon">Le paiement Universal Installer Pro arrive bientôt ! En attendant, saisissez une clé API VirusTotal personnelle gratuite pour des analyses illimitées.</string>
     <string name="pro_upgrade_sheet_title">Universal Installer Pro</string>
-    <string name="pro_upgrade_sheet_subtitle">Débloquez toute la puissance de la sécurité et des installations fluides</string>
+    <string name="pro_upgrade_sheet_subtitle">Bloquez les APK falsifiés, corrigez les erreurs &amp; utilisez Pro partout</string>
     <string name="pro_benefit_vt_title">Analyse AppShield auto sans clic</string>
     <string name="pro_benefit_recent_apks_title">APK récents en 1 geste</string>
     <string name="pro_benefit_recent_apks_desc">Retrouvez et installez vite vos APK récemment téléchargés depuis l\'écran Installer</string>

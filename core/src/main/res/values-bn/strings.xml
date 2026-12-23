@@ -121,7 +121,7 @@
     <string name="vt_unlock_pro_btn">Pro-তে আপগ্রেড করুন</string>
     <string name="vt_unlock_pro_coming_soon">Universal Installer Pro বিলিং শীঘ্রই আসছে! সীমাহীন স্ক্যানের জন্য আপনি এখনই একটি ফ্রি ব্যক্তিগত VirusTotal API কী দিতে পারেন।</string>
     <string name="pro_upgrade_sheet_title">Universal Installer Pro</string>
-    <string name="pro_upgrade_sheet_subtitle">নিরাপত্তা ও নিরবচ্ছিন্ন ইনস্টলেশনের পূর্ণ ক্ষমতা আনলক করুন</string>
+    <string name="pro_upgrade_sheet_subtitle">ভুয়া APK ব্লক করুন, ইনস্টল ত্রুটি ঠিক করুন ও সব ডিভাইসে শেয়ার করুন</string>
     <string name="pro_benefit_vt_title">জিরো-ক্লিক স্বয়ংক্রিয় AppShield স্ক্যান</string>
     <string name="pro_benefit_recent_apks_title">1-ট্যাপে সাম্প্রতিক APK</string>
     <string name="pro_benefit_recent_apks_desc">ইনস্টল স্ক্রিন থেকেই নতুন ডাউনলোড করা APK ফাইল দ্রুত দেখুন ও ইনস্টল করুন</string>

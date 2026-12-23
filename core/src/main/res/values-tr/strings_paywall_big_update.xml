@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pro_big_benefit_shield_title">Tıklamasız AppShield ve Doğrulanmış İmza Koruması</string>
-    <string name="pro_big_benefit_shield_desc">Sınırsız otomatik tarama, ayrıntılı topluluk güven dökümü, bulut tarama geçmişi ve taklit uyarıları</string>
-    <string name="pro_big_benefit_quick_drop_title">Her Yerde Quick Drop (2 GB\'a Kadar)</string>
-    <string name="pro_big_benefit_quick_drop_desc">Telefon, Android TV ve Wear OS arasında 6 haneli PIN ile APK ve büyük XAPK paketleri gönderin — ortak Wi-Fi gerekmez</string>
-    <string name="pro_big_benefit_cloud_sync_title">Çoklu Cihaz Pro Erişimi (5 Cihaza Kadar)</string>
-    <string name="pro_big_benefit_cloud_sync_desc">E-posta hesabınızla Pro\'yu Telefon, Android TV, FOSS ve Wear OS arasında paylaşın (Yıllık planda 3, Ömür Boyu planda 5 — istediğiniz zaman artırılabilir)</string>
-    <string name="pro_big_benefit_doctor_radar_title">Akıllı OEM Yükleme Hatası Doktoru</string>
-    <string name="pro_big_benefit_doctor_radar_desc">Samsung OneUI, Xiaomi HyperOS, OPPO ColorOS ve Pixel yükleme hataları için tek dokunuşla özel çözümler</string>
-    <string name="pro_big_benefit_debloater_support_title">Güncelleme Farkı, Split Temizleyici ve Son APK\'lar</string>
-    <string name="pro_big_benefit_debloater_support_desc">Yeni eklenen izinleri inceleyin, kullanılmayan ABI ve dilleri kaldırın, tek dokunuşla Son APK\'lar kısayolu ve öncelikli destek</string>
+    <string name="pro_big_benefit_shield_title">Virüsleri ve sahte APK\'ları otomatik engelle</string>
+    <string name="pro_big_benefit_shield_desc">Her kurulum öncesi sınırsız otomatik tarama, değiştirilmiş veya riskli uygulamalarda anında uyarı</string>
+    <string name="pro_big_benefit_quick_drop_title">TV ve cihazlara uygulama gönder (2 GB\'a kadar)</string>
+    <string name="pro_big_benefit_quick_drop_desc">Büyük dosyaları 6 haneli kodla telefon, Android TV ve saate gönderin — aynı Wi-Fi gerekmez</string>
+    <string name="pro_big_benefit_cloud_sync_title">Pro\'yu birden fazla cihazda kullan</string>
+    <string name="pro_big_benefit_cloud_sync_title_dynamic">Pro\'yu en fazla %1$d cihazda kullan</string>
+    <string name="pro_big_benefit_cloud_sync_desc">Tek bir e-posta hesabıyla Pro\'yu telefon, Android TV ve saatinizde paylaşın</string>
+    <string name="pro_big_benefit_doctor_radar_title">Kurulum hatalarını 1 dokunuşla çöz</string>
+    <string name="pro_big_benefit_doctor_radar_desc">Samsung, Xiaomi, OPPO ve Pixel cihazlardaki yaygın kurulum engellerine anında çözüm</string>
+    <string name="pro_big_benefit_debloater_support_title">Daha hafif kurulumlar ve izin uyarıları</string>
+    <string name="pro_big_benefit_debloater_support_desc">Gereksiz dosyaları temizleyin, güncellemelerde yeni izinleri görün ve son APK\'ları 1 dokunuşla yeniden kurun</string>
     <string name="pro_plan_lifetime_desc_v2">Bir kez ödeyin, sonsuza dek açın • 5 Pro cihaza kadar</string>
     <string name="pro_plan_yearly_desc_v2">Yıllık faturalandırılır, istediğiniz zaman iptal edin • 3 Pro cihaza kadar</string>
 </resources>

@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pro_big_benefit_shield_title">حماية AppShield الفورية دون نقر وحارس التحقق من التوقيع</string>
-    <string name="pro_big_benefit_shield_desc">فحوصات تلقائية غير محدودة، وتحليل معمّق لثقة المجتمع، وسجل الفحص السحابي، وتنبيهات الانتحال</string>
-    <string name="pro_big_benefit_quick_drop_title">Quick Drop في أي مكان (حتى 2 جيجابايت)</string>
-    <string name="pro_big_benefit_quick_drop_desc">أرسل ملفات APK وحزم XAPK الكبيرة عبر رمز PIN من 6 أرقام بين الهاتف وAndroid TV وWear OS — دون الحاجة لشبكة Wi-Fi مشتركة</string>
-    <string name="pro_big_benefit_cloud_sync_title">وصول Pro متعدد الأجهزة (حتى 5 أجهزة)</string>
-    <string name="pro_big_benefit_cloud_sync_desc">شارك Pro عبر الهاتف وAndroid TV وFOSS وWear OS من خلال حساب بريدك الإلكتروني (3 أجهزة في الخطة السنوية، و5 في مدى الحياة — مع إمكانية التوسيع في أي وقت)</string>
-    <string name="pro_big_benefit_doctor_radar_title">مُشخّص أخطاء التثبيت الذكي لأنظمة المصنّعين</string>
-    <string name="pro_big_benefit_doctor_radar_desc">إصلاحات مخصصة بنقرة واحدة لأخطاء التثبيت على Samsung OneUI وXiaomi HyperOS وOPPO ColorOS وPixel</string>
-    <string name="pro_big_benefit_debloater_support_title">فروقات التحديثات، ومنظّف الحزم المقسّمة، وملفات APK الحديثة</string>
-    <string name="pro_big_benefit_debloater_support_desc">افحص الأذونات المضافة حديثاً، وأزل معماريات ABI واللغات غير المستخدمة، مع اختصار ملفات APK الحديثة بنقرة واحدة ودعم فني بأولوية</string>
+    <string name="pro_big_benefit_shield_title">حظر البرامج الضارة والتطبيقات المزيفة تلقائياً</string>
+    <string name="pro_big_benefit_shield_desc">فحص تلقائي غير محدود قبل كل تثبيت مع تنبيهات فورية للتطبيقات المعدّلة أو الخطرة</string>
+    <string name="pro_big_benefit_quick_drop_title">إرسال التطبيقات إلى التلفاز والأجهزة (حتى 2 غيغابايت)</string>
+    <string name="pro_big_benefit_quick_drop_desc">انقل التطبيقات الكبيرة للهاتف وAndroid TV والساعة برمز من 6 أرقام بدون نفس شبكة Wi-Fi</string>
+    <string name="pro_big_benefit_cloud_sync_title">استخدم Pro على عدة أجهزة</string>
+    <string name="pro_big_benefit_cloud_sync_title_dynamic">استخدم Pro على ما يصل إلى %1$d أجهزة</string>
+    <string name="pro_big_benefit_cloud_sync_desc">شارك Pro بين هاتفك وAndroid TV والساعة عبر حساب بريد إلكتروني واحد</string>
+    <string name="pro_big_benefit_doctor_radar_title">إصلاح أخطاء التثبيت بنقرة واحدة</string>
+    <string name="pro_big_benefit_doctor_radar_desc">حلول فورية لمشاكل التثبيت الشائعة على هواتف Samsung وXiaomi وOPPO وPixel</string>
+    <string name="pro_big_benefit_debloater_support_title">تثبيت أخف وتنبيهات الأذونات الجديدة</string>
+    <string name="pro_big_benefit_debloater_support_desc">احذف الملفات غير المستخدمة لتوفير المساحة وشاهد الأذونات الجديدة وأعد تثبيت ملفات APK الأخيرة بنقرة واحدة</string>
     <string name="pro_plan_lifetime_desc_v2">ادفع مرة واحدة وافتح الوصول للأبد • حتى 5 أجهزة Pro</string>
     <string name="pro_plan_yearly_desc_v2">فوترة سنوية، مع الإلغاء في أي وقت • حتى 3 أجهزة Pro</string>
 </resources>

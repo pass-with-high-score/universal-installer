@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pro_big_benefit_shield_title">AppShield بدون کلیک و محافظ امضای تأییدشده</string>
-    <string name="pro_big_benefit_shield_desc">اسکن خودکار نامحدود، تحلیل دقیق اعتماد جامعه، تاریخچه اسکن ابری و هشدارهای جعل هویت</string>
-    <string name="pro_big_benefit_quick_drop_title">Quick Drop در همه‌جا (تا ۲ گیگابایت)</string>
-    <string name="pro_big_benefit_quick_drop_desc">ارسال فایل‌های APK و بسته‌های حجیم XAPK با پین ۶ رقمی بین گوشی، Android TV و Wear OS — بدون نیاز به وای‌فای مشترک</string>
-    <string name="pro_big_benefit_cloud_sync_title">دسترسی Pro در چند دستگاه (تا ۵ دستگاه)</string>
-    <string name="pro_big_benefit_cloud_sync_desc">اشتراک‌گذاری Pro در گوشی، Android TV، FOSS و Wear OS از طریق حساب ایمیل شما (۳ دستگاه در پلن سالانه، ۵ دستگاه در پلن مادام‌العمر — قابل افزایش در هر زمان)</string>
-    <string name="pro_big_benefit_doctor_radar_title">عیب‌یاب هوشمند خطاهای نصب OEM</string>
-    <string name="pro_big_benefit_doctor_radar_desc">رفع خطاهای نصب با یک لمس، ویژه خطاهای Samsung OneUI، Xiaomi HyperOS، OPPO ColorOS و Pixel</string>
-    <string name="pro_big_benefit_debloater_support_title">مقایسه تغییرات آپدیت، پاک‌سازی فایل‌های نصبی و APK اخیر</string>
-    <string name="pro_big_benefit_debloater_support_desc">بررسی مجوزهای جدید افزوده‌شده، حذف ABI و زبان‌های بلااستفاده، میانبر تک‌لمسی فایل‌های APK اخیر و پشتیبانی با اولویت بالا</string>
+    <string name="pro_big_benefit_shield_title">مسدودسازی خودکار بدافزار و APK جعلی</string>
+    <string name="pro_big_benefit_shield_desc">اسکن خودکار نامحدود پیش از هر نصب همراه با هشدار فوری برای برنامه‌های دست‌کاری‌شده یا خطرناک</string>
+    <string name="pro_big_benefit_quick_drop_title">ارسال برنامه به تلویزیون و دستگاه‌ها (تا ۲ گیگابایت)</string>
+    <string name="pro_big_benefit_quick_drop_desc">انتقال برنامه‌های حجیم به گوشی، Android TV و ساعت با کد ۶ رقمی بدون نیاز به وای‌فای مشترک</string>
+    <string name="pro_big_benefit_cloud_sync_title">استفاده از Pro در چند دستگاه</string>
+    <string name="pro_big_benefit_cloud_sync_title_dynamic">استفاده از Pro تا %1$d دستگاه</string>
+    <string name="pro_big_benefit_cloud_sync_desc">اشتراک‌گذاری Pro روی گوشی، Android TV و ساعت با یک ایمیل</string>
+    <string name="pro_big_benefit_doctor_radar_title">رفع خطاهای نصب با یک لمس</string>
+    <string name="pro_big_benefit_doctor_radar_desc">راه‌حل فوری برای خطاهای رایج نصب در گوشی‌های Samsung، Xiaomi، OPPO و Pixel</string>
+    <string name="pro_big_benefit_debloater_support_title">نصب سبک‌تر و هشدار دسترسی‌های جدید</string>
+    <string name="pro_big_benefit_debloater_support_desc">حذف فایل‌های اضافی، مشاهده دسترسی‌های جدید در به‌روزرسانی‌ها و نصب مجدد APKهای اخیر با یک لمس</string>
     <string name="pro_plan_lifetime_desc_v2">یک‌بار پرداخت، دسترسی همیشگی • تا ۵ دستگاه Pro</string>
     <string name="pro_plan_yearly_desc_v2">پرداخت سالانه، لغو در هر زمان • تا ۳ دستگاه Pro</string>
 </resources>

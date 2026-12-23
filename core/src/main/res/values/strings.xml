@@ -128,7 +128,7 @@
 
     <!-- Pro Upgrade Sheet -->
     <string name="pro_upgrade_sheet_title">Universal Installer Pro</string>
-    <string name="pro_upgrade_sheet_subtitle">Unlock the full power of security and seamless installations</string>
+    <string name="pro_upgrade_sheet_subtitle">Block fake APKs, fix install errors &amp; share across your devices</string>
     <string name="pro_benefit_vt_title">Zero-Click Auto AppShield Scan</string>
     <string name="pro_benefit_recent_apks_title">1-Tap Recent APKs</string>
     <string name="pro_benefit_recent_apks_desc">Quickly see and install newly downloaded APK files right on the Install screen</string>

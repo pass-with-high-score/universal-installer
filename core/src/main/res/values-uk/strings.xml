@@ -110,7 +110,7 @@
     <string name="vt_unlock_pro_btn">Перейти на Pro</string>
     <string name="vt_unlock_pro_coming_soon">Оплата Universal Installer Pro скоро стане доступною! Зараз ви можете ввести безкоштовний власний API-ключ VirusTotal для безлімітних перевірок.</string>
     <string name="pro_upgrade_sheet_title">Universal Installer Pro</string>
-    <string name="pro_upgrade_sheet_subtitle">Відкрийте повну потужність безпеки та зручного встановлення</string>
+    <string name="pro_upgrade_sheet_subtitle">Блокуйте підроблені APK, виправляйте помилки та користуйтесь на всіх пристроях</string>
     <string name="pro_benefit_vt_title">Автосканування AppShield без кліків</string>
     <string name="pro_benefit_recent_apks_title">Нещодавні APK в 1 дотик</string>
     <string name="pro_benefit_recent_apks_desc">Швидко переглядайте й встановлюйте щойно завантажені APK прямо на екрані встановлення</string>

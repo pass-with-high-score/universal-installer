@@ -112,7 +112,7 @@
     <string name="vt_unlock_pro_btn">升級至 Pro</string>
     <string name="vt_unlock_pro_coming_soon">Universal Installer Pro 即將開放購買！你現在就可以輸入免費的個人 VirusTotal API 金鑰，享受無限掃描。</string>
     <string name="pro_upgrade_sheet_title">Universal Installer Pro</string>
-    <string name="pro_upgrade_sheet_subtitle">解鎖安全防護與流暢安裝的完整功能</string>
+    <string name="pro_upgrade_sheet_subtitle">攔截偽造安裝包、修復安裝錯誤、多裝置共享 Pro</string>
     <string name="pro_benefit_vt_title">免點選自動 VirusTotal 掃描</string>
     <string name="pro_benefit_vt_desc">開啟檔案的瞬間就自動檢查 APK 安全性，不需點按鈕、不需設定 API 金鑰，也沒有每日上限</string>
     <string name="pro_benefit_priority_title">更新差異比對與智慧分割精簡</string>

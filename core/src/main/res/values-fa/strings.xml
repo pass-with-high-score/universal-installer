@@ -112,7 +112,7 @@
     <string name="vt_unlock_pro_btn">ارتقا به Pro</string>
     <string name="vt_unlock_pro_coming_soon">پرداخت Universal Installer Pro به‌زودی در دسترس خواهد بود! هم‌اکنون می‌توانید یک کلید API شخصی و رایگان VirusTotal برای اسکن نامحدود وارد کنید.</string>
     <string name="pro_upgrade_sheet_title">Universal Installer Pro</string>
-    <string name="pro_upgrade_sheet_subtitle">تمام قدرت امنیت و نصب‌های بی‌دردسر را آزاد کنید</string>
+    <string name="pro_upgrade_sheet_subtitle">APKهای جعلی را مسدود کنید، خطاها را رفع کنید و روی همه دستگاه‌ها استفاده کنید</string>
     <string name="pro_benefit_vt_title">اسکن خودکار AppShield بدون کلیک</string>
     <string name="pro_benefit_recent_apks_title">APKهای اخیر با ۱ لمس</string>
     <string name="pro_benefit_recent_apks_desc">فایل‌های APK تازه‌دانلودشده را به‌سرعت در صفحه نصب ببینید و نصب کنید</string>

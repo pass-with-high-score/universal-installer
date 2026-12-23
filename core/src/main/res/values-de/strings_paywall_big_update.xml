@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pro_big_benefit_shield_title">Zero-Click AppShield &amp; Verifizierter Signaturschutz</string>
-    <string name="pro_big_benefit_shield_desc">Unbegrenzte Auto-Scans, detaillierte Community-Vertrauensanalyse, Cloud-Scan-Verlauf &amp; Nachahmungswarnungen</string>
-    <string name="pro_big_benefit_quick_drop_title">Quick Drop überall (Bis zu 2 GB)</string>
-    <string name="pro_big_benefit_quick_drop_desc">APKs &amp; große XAPK-Pakete per 6-stelliger PIN zwischen Smartphone, Android TV &amp; Wear OS senden – kein gemeinsames WLAN nötig</string>
-    <string name="pro_big_benefit_cloud_sync_title">Geräteübergreifender Pro-Zugang (Bis zu 5 Geräte)</string>
-    <string name="pro_big_benefit_cloud_sync_desc">Pro über dein E-Mail-Konto auf Smartphone, Android TV, FOSS &amp; Wear OS teilen (3 im Jahresabo, 5 bei Lifetime – jederzeit erweiterbar)</string>
-    <string name="pro_big_benefit_doctor_radar_title">Smarter OEM-Installationsfehler-Doktor</string>
-    <string name="pro_big_benefit_doctor_radar_desc">Maßgeschneiderte 1-Tipp-Lösungen für Installationsfehler bei Samsung OneUI, Xiaomi HyperOS, OPPO ColorOS &amp; Pixel</string>
-    <string name="pro_big_benefit_debloater_support_title">Update-Diff, Split-Debloater &amp; Letzte APKs</string>
-    <string name="pro_big_benefit_debloater_support_desc">Neu hinzugefügte Berechtigungen prüfen, ungenutzte ABIs/Sprachen entfernen, 1-Tipp-Kurzbefehl für Letzte APKs &amp; Prioritäts-Support</string>
+    <string name="pro_big_benefit_shield_title">Malware &amp; gefälschte APKs automatisch blockieren</string>
+    <string name="pro_big_benefit_shield_desc">Unbegrenzte Auto-Scans vor jeder Installation mit sofortigen Warnungen vor manipulierten Apps</string>
+    <string name="pro_big_benefit_quick_drop_title">Apps an TV &amp; Geräte senden (bis zu 2 GB)</string>
+    <string name="pro_big_benefit_quick_drop_desc">Große Apps per 6-stelligem Code an Smartphone, Android TV &amp; Uhr senden — ohne gleiches WLAN</string>
+    <string name="pro_big_benefit_cloud_sync_title">Pro auf mehreren Geräten nutzen</string>
+    <string name="pro_big_benefit_cloud_sync_title_dynamic">Pro auf bis zu %1$d Geräten nutzen</string>
+    <string name="pro_big_benefit_cloud_sync_desc">Pro über eine E-Mail-Adresse auf Smartphone, Android TV &amp; Uhr teilen</string>
+    <string name="pro_big_benefit_doctor_radar_title">Installationsfehler mit 1 Tipp beheben</string>
+    <string name="pro_big_benefit_doctor_radar_desc">Sofortige Lösungen für häufige Installationsblockaden bei Samsung, Xiaomi, OPPO &amp; Pixel</string>
+    <string name="pro_big_benefit_debloater_support_title">Schlankere Installationen &amp; Berechtigungswarnung</string>
+    <string name="pro_big_benefit_debloater_support_desc">Ungenutzte Dateien entfernen, neue Update-Berechtigungen prüfen &amp; letzte APKs mit 1 Tipp neu installieren</string>
     <string name="pro_plan_lifetime_desc_v2">Einmal zahlen, dauerhaft freischalten • Bis zu 5 Pro-Geräte</string>
     <string name="pro_plan_yearly_desc_v2">Jährliche Abrechnung, jederzeit kündbar • Bis zu 3 Pro-Geräte</string>
 </resources>

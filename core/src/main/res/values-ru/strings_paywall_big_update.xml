@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pro_big_benefit_shield_title">Автоматический AppShield и защита подписи</string>
-    <string name="pro_big_benefit_shield_desc">Безлимитное автосканирование, подробный рейтинг доверия сообщества, облачная история проверок и оповещения о подделках</string>
-    <string name="pro_big_benefit_quick_drop_title">Quick Drop где угодно (до 2 ГБ)</string>
-    <string name="pro_big_benefit_quick_drop_desc">Отправка APK и крупных пакетов XAPK по 6-значному PIN-коду между телефоном, Android TV и Wear OS — без общей сети Wi-Fi</string>
-    <string name="pro_big_benefit_cloud_sync_title">Доступ Pro на нескольких устройствах (до 5 устройств)</string>
-    <string name="pro_big_benefit_cloud_sync_desc">Используйте Pro на телефоне, Android TV, FOSS и Wear OS через свой email-аккаунт (3 устройства в годовом плане, 5 в бессрочном — можно расширить в любой момент)</string>
-    <string name="pro_big_benefit_doctor_radar_title">Умный доктор ошибок установки OEM</string>
-    <string name="pro_big_benefit_doctor_radar_desc">Готовые исправления в 1 касание для ошибок установки на Samsung OneUI, Xiaomi HyperOS, OPPO ColorOS и Pixel</string>
-    <string name="pro_big_benefit_debloater_support_title">Сравнение обновлений, очистка Split-пакетов и недавние APK</string>
-    <string name="pro_big_benefit_debloater_support_desc">Проверка новых разрешений, удаление неиспользуемых ABI и языков, быстрый переход к недавним APK в 1 касание и приоритетная поддержка</string>
+    <string name="pro_big_benefit_shield_title">Автоблокировка вирусов и поддельных APK</string>
+    <string name="pro_big_benefit_shield_desc">Безлимитные автопроверки перед каждой установкой и мгновенные предупреждения о рисках</string>
+    <string name="pro_big_benefit_quick_drop_title">Отправка приложений на ТВ и устройства (до 2 ГБ)</string>
+    <string name="pro_big_benefit_quick_drop_desc">Передавайте крупные файлы на телефон, Android TV и часы по 6-значному коду без общего Wi-Fi</string>
+    <string name="pro_big_benefit_cloud_sync_title">Используйте Pro на нескольких устройствах</string>
+    <string name="pro_big_benefit_cloud_sync_title_dynamic">Используйте Pro до %1$d устройств</string>
+    <string name="pro_big_benefit_cloud_sync_desc">Делитесь Pro на телефоне, Android TV и часах через один адрес электронной почты</string>
+    <string name="pro_big_benefit_doctor_radar_title">Исправление ошибок установки в 1 касание</string>
+    <string name="pro_big_benefit_doctor_radar_desc">Готовые решения для частых блокировок на Samsung, Xiaomi, OPPO и Pixel</string>
+    <string name="pro_big_benefit_debloater_support_title">Лёгкая установка и контроль разрешений</string>
+    <string name="pro_big_benefit_debloater_support_desc">Удаляйте лишние файлы, проверяйте новые разрешения в обновлениях и переустанавливайте недавние APK в 1 касание</string>
     <string name="pro_plan_lifetime_desc_v2">Оплата один раз — доступ навсегда • До 5 Pro-устройств</string>
     <string name="pro_plan_yearly_desc_v2">Ежегодное списание, отмена в любой момент • До 3 Pro-устройств</string>
 </resources>

@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pro_big_benefit_shield_title">零点击 AppShield 与签名验证防护</string>
-    <string name="pro_big_benefit_shield_desc">无限次自动扫描、深度社区信任分析、云端扫描历史及仿冒应用警报</string>
-    <string name="pro_big_benefit_quick_drop_title">随时随地 Quick Drop（最高 2 GB）</string>
-    <string name="pro_big_benefit_quick_drop_desc">通过 6 位 PIN 码在手机、Android TV 和 Wear OS 间发送 APK 及大型 XAPK 安装包 — 无需同一 Wi-Fi</string>
-    <string name="pro_big_benefit_cloud_sync_title">多设备 Pro 权益（最多 5 台设备）</string>
-    <string name="pro_big_benefit_cloud_sync_desc">通过邮箱账号在手机、Android TV、FOSS 和 Wear OS 间共享 Pro 权益（年费版支持 3 台，终身版支持 5 台 — 随时可扩展）</string>
-    <string name="pro_big_benefit_doctor_radar_title">智能 OEM 安装错误诊断助手</string>
-    <string name="pro_big_benefit_doctor_radar_desc">一键专属修复三星 OneUI、小米 HyperOS、OPPO ColorOS 及 Pixel 的安装错误</string>
-    <string name="pro_big_benefit_debloater_support_title">更新差异对比、分包精简与最近 APK</string>
-    <string name="pro_big_benefit_debloater_support_desc">查看新增权限、剔除无用 ABI 与语言包、一键直达最近 APK 及优先技术支持</string>
+    <string name="pro_big_benefit_shield_title">自动拦截病毒与伪造 APK</string>
+    <string name="pro_big_benefit_shield_desc">每次安装前无限次自动扫描，发现篡改或风险应用立即提醒</string>
+    <string name="pro_big_benefit_quick_drop_title">发送应用到电视与设备（最大 2 GB）</string>
+    <string name="pro_big_benefit_quick_drop_desc">通过 6 位口令将大文件发往手机、Android TV 和手表 — 无需同一 Wi-Fi</string>
+    <string name="pro_big_benefit_cloud_sync_title">多设备共享 Pro</string>
+    <string name="pro_big_benefit_cloud_sync_title_dynamic">最多 %1$d 台设备共享 Pro</string>
+    <string name="pro_big_benefit_cloud_sync_desc">用一个邮箱在手机、Android TV 和手表间共享 Pro 权益</string>
+    <string name="pro_big_benefit_doctor_radar_title">一键修复安装失败</string>
+    <string name="pro_big_benefit_doctor_radar_desc">快速解决 Samsung、Xiaomi、OPPO 和 Pixel 常见安装拦截问题</string>
+    <string name="pro_big_benefit_debloater_support_title">精简安装与权限变动提醒</string>
+    <string name="pro_big_benefit_debloater_support_desc">移除无用文件省空间、查看更新新增权限、一键重装最近 APK</string>
     <string name="pro_plan_lifetime_desc_v2">一次付费，永久解锁 • 最多支持 5 台 Pro 设备</string>
     <string name="pro_plan_yearly_desc_v2">按年计费，随时取消 • 最多支持 3 台 Pro 设备</string>
 </resources>
