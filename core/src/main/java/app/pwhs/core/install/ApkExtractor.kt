@@ -3,7 +3,6 @@ package app.pwhs.core.install
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
-import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -102,10 +101,6 @@ object ApkExtractor {
             DocumentFile.fromFile(defaultPath)
         }
 
-        if (!targetDir.exists() || !targetDir.isDirectory) {
-            return@withContext Result.Failure("Output directory does not exist or is not a directory")
-        }
-
         val resolvedName = resolveTemplate(
             template = filenameTemplate,
             name = appName,
@@ -132,18 +127,13 @@ object ApkExtractor {
         }
         val mimeType = if (targetExt == "apk") "application/vnd.android.package-archive" else "application/zip"
         
-        val finalFileName = uniqueName(targetDir, "$resolvedName.$targetExt")
-        // Both RawDocumentFile (the default Downloads path) and the SAF providers append a
-        // MIME-derived extension to whatever display name we pass — ".apk" for the package
-        // MIME, ".zip" for zip. Passing our already-suffixed name doubled it
-        // ("App.apk" → "App.apk.apk", "App.apks" → "App.apks.zip"). So we create with the
-        // bare stem (provider appends one clean extension) and then rename to the exact name
-        // we want; renameTo writes the literal name with no further mangling.
-        val targetFile = targetDir.createFile(mimeType, finalFileName.substringBeforeLast('.'))
-            ?: return@withContext Result.Failure("Could not create target file")
-        if (targetFile.name != finalFileName) {
-            runCatching { targetFile.renameTo(finalFileName) }
-        }
+        val target = createExtractionTarget(
+            context = context,
+            targetDir = targetDir,
+            desiredFileName = "$resolvedName.$targetExt",
+            targetExt = targetExt,
+            mimeType = mimeType,
+        ) ?: return@withContext Result.Failure("Could not create target file")
 
         val totalBytes = baseApk.length() + splitDirs.sumOf { it.length() } + obbFiles.sumOf { it.length() } + mediaFiles.sumOf { it.length() }
 
@@ -169,20 +159,20 @@ object ApkExtractor {
                         obbFiles = obbFiles,
                         mediaFiles = mediaFiles,
                         manifestJson = manifest,
-                        target = targetFile,
+                        targetUri = target.uri,
                         totalBytes = totalBytes,
                         onProgress = onProgress,
                     )
                 }
                 splitDirs.isEmpty() ->
-                    copyFile(context, baseApk, targetFile, totalBytes, 0L, onProgress)
+                    copyFile(context, baseApk, target.uri, totalBytes, 0L, onProgress)
                 else ->
-                    writeSplitBundle(context, baseApk, splitDirs, targetFile, totalBytes, onProgress)
+                    writeSplitBundle(context, baseApk, splitDirs, target.uri, totalBytes, onProgress)
             }
-            scanFileIfNeeded(context, targetFile.uri)
-            Result.Success(targetFile.uri)
+            finalizeExtractionTarget(context, target)
+            Result.Success(target.uri)
         } catch (t: Throwable) {
-            targetFile.delete()
+            deleteExtractionTarget(context, target)
             Result.Failure(t.message ?: t::class.java.simpleName)
         }
     }
@@ -190,14 +180,14 @@ object ApkExtractor {
     private fun copyFile(
         context: Context,
         source: File,
-        target: DocumentFile,
+        targetUri: Uri,
         totalBytes: Long,
         startOffset: Long,
         onProgress: (Long, Long) -> Unit,
     ) {
         var copied = startOffset
         source.inputStream().use { input ->
-            context.contentResolver.openOutputStream(target.uri)?.use { output ->
+            context.contentResolver.openOutputStream(targetUri)?.use { output ->
                 val buf = ByteArray(COPY_BUFFER)
                 while (true) {
                     val read = input.read(buf)
@@ -214,12 +204,12 @@ object ApkExtractor {
         context: Context,
         baseApk: File,
         splits: List<File>,
-        target: DocumentFile,
+        targetUri: Uri,
         totalBytes: Long,
         onProgress: (Long, Long) -> Unit,
     ) {
         var copied = 0L
-        val os = context.contentResolver.openOutputStream(target.uri) 
+        val os = context.contentResolver.openOutputStream(targetUri) 
             ?: throw IllegalStateException("Could not open output stream")
             
         ZipOutputStream(os.buffered()).use { zip ->
@@ -248,12 +238,12 @@ object ApkExtractor {
         obbFiles: List<File> = emptyList(),
         mediaFiles: List<File> = emptyList(),
         manifestJson: String,
-        target: DocumentFile,
+        targetUri: Uri,
         totalBytes: Long,
         onProgress: (Long, Long) -> Unit,
     ) {
         var copied = 0L
-        val os = context.contentResolver.openOutputStream(target.uri)
+        val os = context.contentResolver.openOutputStream(targetUri)
             ?: throw IllegalStateException("Could not open output stream")
 
         ZipOutputStream(os.buffered()).use { zip ->
@@ -286,11 +276,6 @@ object ApkExtractor {
                 }
             }
         }
-    }
-
-    private fun scanFileIfNeeded(context: Context, uri: Uri) {
-        val path = uri.path?.takeIf { uri.scheme == "file" } ?: return
-        MediaScannerConnection.scanFile(context, arrayOf(path), null, null)
     }
 
     /** Build the XAPK v2 `manifest.json` describing the base + split APKs. */
@@ -435,16 +420,6 @@ object ApkExtractor {
         // If the template resolved to nothing usable (e.g. just "{foo}"), fall back to the
         // app name so we never emit a file literally named "app".
         return sanitize(resolved.ifBlank { name })
-    }
-
-    private fun uniqueName(dir: DocumentFile, desired: String): String {
-        if (dir.findFile(desired) == null) return desired
-        val dot = desired.lastIndexOf('.')
-        val stem = if (dot > 0) desired.take(dot) else desired
-        val ext = if (dot > 0) desired.substring(dot) else ""
-        var i = 1
-        while (dir.findFile("$stem ($i)$ext") != null) i++
-        return "$stem ($i)$ext"
     }
 
 }

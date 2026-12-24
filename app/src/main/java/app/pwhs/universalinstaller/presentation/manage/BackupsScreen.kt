@@ -225,11 +225,11 @@ fun BackupsScreen(
                         .padding(padding),
                     contentPadding = PaddingValues(bottom = navBarPadding + 16.dp)
                 ) {
-                    items(items = uiState.files, key = { it.file.absolutePath }) { backup ->
+                    items(items = uiState.files, key = { it.contentUri?.toString() ?: it.file.absolutePath }) { backup ->
                         BackupRow(
                             backup = backup,
-                            onInstall = { installBackup(context, backup.file) },
-                            onShare = { shareBackup(context, backup.file) },
+                            onInstall = { installBackup(context, backup) },
+                            onShare = { shareBackup(context, backup) },
                             onDelete = { pendingDelete = backup },
                         )
                     }
@@ -404,35 +404,24 @@ private fun BackupRow(
 }
 
 /** Route the backup file back through our own install pipeline (MainActivity intent filter). */
-private fun installBackup(context: android.content.Context, file: File) {
-    val uri = FileProvider.getUriForFile(
-        context,
-        "${BuildConfig.APPLICATION_ID}.fileprovider",
-        file,
-    )
-    val mime = "application/vnd.android.package-archive"
+private fun installBackup(context: android.content.Context, backup: BackupFile) {
+    val uri = backup.contentUri ?: FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.fileprovider", backup.file)
     val intent = Intent(Intent.ACTION_VIEW).apply {
-        setDataAndType(uri, mime)
+        setDataAndType(uri, "application/vnd.android.package-archive")
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         setPackage(BuildConfig.APPLICATION_ID)
     }
     runCatching { context.startActivity(intent) }
 }
 
-private fun shareBackup(context: android.content.Context, file: File) {
-    val uri = FileProvider.getUriForFile(
-        context,
-        "${BuildConfig.APPLICATION_ID}.fileprovider",
-        file,
-    )
+private fun shareBackup(context: android.content.Context, backup: BackupFile) {
+    val uri = backup.contentUri ?: FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.fileprovider", backup.file)
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "application/vnd.android.package-archive"
         putExtra(Intent.EXTRA_STREAM, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    runCatching {
-        context.startActivity(Intent.createChooser(intent, null))
-    }
+    runCatching { context.startActivity(Intent.createChooser(intent, null)) }
 }
 
 private fun openContainingFolder(
