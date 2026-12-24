@@ -448,24 +448,31 @@ private class PlayBillingManager(
         productType: String,
         forceRefresh: Boolean = false,
     ) {
+        // Register the barrier synchronously BEFORE launching on IO so updateProStatus(true)
+        // cannot trigger a lookup/scan that races ahead of verifyGooglePlayPurchase + saveToken.
+        val syncGate = ProTokenStore.beginSync()
         scope.launch(Dispatchers.IO) {
-            if (!forceRefresh && !ProTokenStore.needsRefresh(context)) return@launch
-            val service = VirusDetecService(
-                deviceIdProvider = { DeviceIdProvider.getDeviceId(context) },
-            )
-            val result = service.verifyGooglePlayPurchase(
-                purchaseToken = purchase.purchaseToken,
-                productId = productId,
-                productType = productType,
-                packageName = context.packageName,
-            )
-            result.onSuccess { verified ->
-                if (verified.proToken.isNotBlank()) {
-                    ProTokenStore.saveToken(context, verified.proToken, verified.expiresAt)
-                    Timber.i("PlayBillingManager: Synced backend Pro token (order=${verified.orderId}, exp=${verified.expiresAt})")
+            try {
+                if (!forceRefresh && !ProTokenStore.needsRefresh(context)) return@launch
+                val service = VirusDetecService(
+                    deviceIdProvider = { DeviceIdProvider.getDeviceId(context) },
+                )
+                val result = service.verifyGooglePlayPurchase(
+                    purchaseToken = purchase.purchaseToken,
+                    productId = productId,
+                    productType = productType,
+                    packageName = context.packageName,
+                )
+                result.onSuccess { verified ->
+                    if (verified.proToken.isNotBlank()) {
+                        ProTokenStore.saveToken(context, verified.proToken, verified.expiresAt)
+                        Timber.i("PlayBillingManager: Synced backend Pro token (order=${verified.orderId}, exp=${verified.expiresAt})")
+                    }
+                }.onFailure { err ->
+                    Timber.w(err, "PlayBillingManager: Failed to sync backend Pro token")
                 }
-            }.onFailure { err ->
-                Timber.w(err, "PlayBillingManager: Failed to sync backend Pro token")
+            } finally {
+                ProTokenStore.endSync(syncGate)
             }
         }
     }

@@ -439,6 +439,17 @@
     <string name="fp_email_placeholder">nev@pelda.hu (a felülvizsgálat eredményéhez)</string>
     <string name="fp_btn_cancel">Mégse</string>
     <string name="fp_btn_submit">Kifogás beküldése</string>
+    <string name="fp_uploading_sample">APK minta feltöltése (%1$d%%)…</string>
+    <string name="fp_confirming_sample">Feltöltés megerősítése…</string>
+    <string name="fp_info_button_desc">A jelentéssel küldött adatok megtekintése</string>
+    <string name="fp_info_sheet_title">Jelentéssel küldött adatok</string>
+    <string name="fp_info_sheet_subtitle">Ezek a technikai adatok automatikusan csatolva vannak az APK pontos ellenőrzéséhez.</string>
+    <string name="fp_info_close">Bezárás</string>
+    <string name="fp_attach_apk_title">APK minta csatolása szükség esetén</string>
+    <string name="fp_attach_apk_desc">Az APK fájl csak akkor kerül feltöltésre, ha a szerveren még nincs másolat.</string>
+    <string name="fp_info_field_apk_sample">APK minta</string>
+    <string name="fp_info_apk_sample_enabled">Automatikusan feltöltődik, ha a szerver kéri</string>
+    <string name="fp_info_apk_sample_disabled">Nincs csatolva</string>
     <string name="fp_success_toast">A kifogás elküldve az adminisztrátornak!</string>
     <string name="fp_error_submit_failed">Nem sikerült elküldeni a jelentést. Próbáld újra.</string>
     <string name="security_detail_sheet_title">Biztonsági és kártevő-vizsgálat (AppShield)</string>
@@ -539,4 +550,9 @@
     <string name="default_installer_prompt_title">Beállítás alapértelmezett APK-telepítőként</string>
     <string name="default_installer_prompt_desc">Nyisd meg az .apk és .xapk fájlokat közvetlenül a Universal Installerrel egyetlen érintéssel.</string>
     <string name="default_installer_prompt_cta">Beállítás alapértelmezettként</string>
+    <string name="vt_scan_eta_estimating">Idő becslése…</string>
+    <string name="vt_scan_eta_almost_done">Majdnem kész…</string>
+    <string name="vt_scan_eta_seconds">~%1$d mp van hátra</string>
+    <string name="vt_scan_eta_minutes_only">~%1$d p van hátra</string>
+    <string name="vt_scan_eta_minutes_seconds">~%1$d p %2$d mp van hátra</string>
 </resources>

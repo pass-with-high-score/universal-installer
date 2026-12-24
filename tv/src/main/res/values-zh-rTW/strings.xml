@@ -288,5 +288,6 @@
     <string name="tv_vt_report_fp_note_label">額外說明（選填）</string>
     <string name="tv_vt_report_fp_submit">提交回報</string>
     <string name="tv_vt_report_fp_submitting">提交中…</string>
+    <string name="tv_vt_report_fp_uploading_sample">正在上傳 APK 樣本 (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">感謝你！你的誤判回報已傳送至 AppShield 進行審核。</string>
 </resources>

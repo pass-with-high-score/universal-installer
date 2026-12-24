@@ -33,13 +33,16 @@ import app.pwhs.core.domain.model.VtResult
 import app.pwhs.core.domain.model.VtStatus
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.InstalledApp
+import app.pwhs.universalinstaller.presentation.install.dialog.FalsePositiveReportContext
 import app.pwhs.universalinstaller.presentation.install.dialog.ReportFalsePositiveDialog
+import app.pwhs.universalinstaller.presentation.install.util.InstallVirusTotalHelper
 
 @Composable
 internal fun ManageSecurityScanFooter(
     app: InstalledApp,
     sha256: String,
     vtResult: VtResult?,
+    sourceApkPath: String? = null,
     onRescan: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -109,13 +112,26 @@ internal fun ManageSecurityScanFooter(
     }
 
     if (showReportDialog && vtResult != null) {
+        val report = vtResult.report
         ReportFalsePositiveDialog(
             sha256 = sha256,
             packageName = app.packageName,
             appName = app.appName,
+            certSha256 = report?.certSha256.orEmpty(),
             isCleanVerdict = isCleanVerdict,
-            verdictLabel = vtResult.report?.verdict?.name ?: vtResult.status.name,
-            riskScore = vtResult.report?.riskScore,
+            verdictLabel = report?.verdict?.name ?: vtResult.status.name,
+            riskScore = report?.riskScore,
+            reportContext = FalsePositiveReportContext(
+                md5 = InstallVirusTotalHelper.cachedMd5(sha256),
+                certSha256 = report?.certSha256.orEmpty(),
+                versionName = app.versionName,
+                versionCode = app.versionCode,
+                fileSize = app.sizeBytes,
+                verdict = report?.verdict?.name ?: vtResult.status.name,
+                riskScore = report?.riskScore,
+                triggeredRules = report?.findings?.map { it.ruleId }.orEmpty(),
+                sampleFilePath = sourceApkPath,
+            ),
             onDismiss = { showReportDialog = false },
         )
     }

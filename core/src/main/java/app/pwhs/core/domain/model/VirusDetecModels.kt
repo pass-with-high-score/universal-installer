@@ -233,6 +233,7 @@ fun ScanReport.toVtResult(): VtResult {
 @Serializable
 data class FalsePositiveRequest(
     val sha256: String,
+    val md5: String = "",
     @SerialName("package_name") val packageName: String = "",
     @SerialName("app_name") val appName: String = "",
     val reason: String,
@@ -241,6 +242,24 @@ data class FalsePositiveRequest(
     @SerialName("source_url") val sourceUrl: String = "",
     @SerialName("install_source") val installSource: String = "",
     @SerialName("cert_sha256") val certSha256: String = "",
+    @SerialName("cert_sha1") val certSha1: String = "",
+    @SerialName("cert_subject") val certSubject: String = "",
+    @SerialName("version_name") val versionName: String = "",
+    @SerialName("version_code") val versionCode: Long = 0L,
+    @SerialName("file_size") val fileSize: Long = 0L,
+    val verdict: String = "",
+    @SerialName("risk_score") val riskScore: Int? = null,
+    @SerialName("triggered_rules") val triggeredRules: List<String> = emptyList(),
+)
+
+@Serializable
+data class FalsePositiveSampleUpload(
+    val url: String = "",
+    val method: String = "PUT",
+    @SerialName("content_type") val contentType: String = "application/vnd.android.package-archive",
+    @SerialName("expires_in_seconds") val expiresInSeconds: Int = 900,
+    @SerialName("max_bytes") val maxBytes: Long = 0L,
+    @SerialName("confirm_url") val confirmUrl: String = "",
 )
 
 @Serializable
@@ -249,6 +268,8 @@ data class FalsePositiveResponse(
     val message: String = "",
     @SerialName("report_id") val reportId: String = "",
     val sha256: String = "",
+    @SerialName("need_sample_upload") val needSampleUpload: Boolean = false,
+    @SerialName("sample_upload") val sampleUpload: FalsePositiveSampleUpload? = null,
 )
 
 @Serializable

@@ -286,5 +286,6 @@
     <string name="tv_vt_report_fp_note_label">Nota adicional (opcional)</string>
     <string name="tv_vt_report_fp_submit">Enviar relatório</string>
     <string name="tv_vt_report_fp_submitting">Enviando…</string>
+    <string name="tv_vt_report_fp_uploading_sample">Enviando amostra de APK (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Obrigado! Seu relato de falso positivo foi enviado ao AppShield para análise.</string>
 </resources>

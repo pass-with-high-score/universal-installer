@@ -152,6 +152,7 @@ class TvDialogInstallViewModel(application: Application) : AndroidViewModel(appl
 
             _state.value = current.copy(
                 sha256 = sha256,
+                md5 = md5,
                 vtResult = VtResult(status = VtStatus.SCANNING)
             )
 

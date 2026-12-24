@@ -5,7 +5,9 @@ import androidx.datastore.preferences.core.edit
 import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class ProVerifyResponse(
     val proToken: String,
@@ -28,14 +30,47 @@ data class ProVerifyResponse(
  */
 object ProTokenStore {
     private const val REFRESH_BUFFER_MS = 7L * 24 * 60 * 60 * 1000 // Refresh within 7 days of expiry
+    private const val DEFAULT_SYNC_WAIT_MS = 8_000L
+
+    private val syncLock = Any()
+
+    @Volatile
+    private var activeSync: CompletableDeferred<Unit>? = null
+
+    fun beginSync(): CompletableDeferred<Unit> = synchronized(syncLock) {
+        CompletableDeferred<Unit>().also { activeSync = it }
+    }
+
+    fun endSync(deferred: CompletableDeferred<Unit>) {
+        deferred.complete(Unit)
+        synchronized(syncLock) {
+            if (activeSync === deferred) {
+                activeSync = null
+            }
+        }
+    }
+
+    suspend fun awaitActiveSync(timeoutMs: Long = DEFAULT_SYNC_WAIT_MS) {
+        val pending = activeSync ?: return
+        if (!pending.isCompleted) {
+            withTimeoutOrNull(timeoutMs) { pending.await() }
+        }
+    }
+
+    internal fun isTokenExpired(
+        expiresAt: Long,
+        nowMillis: Long = VirusTotalQuotaStore.currentTrueTimeMillis(),
+        hasSyncedServerTime: Boolean = VirusTotalQuotaStore.hasSyncedServerTime(),
+    ): Boolean = hasSyncedServerTime && expiresAt > 0L && nowMillis >= expiresAt
 
     suspend fun getValidToken(context: Context): String? {
         return try {
+            awaitActiveSync()
             val prefs = context.dataStore.data.first()
             val token = prefs[SharedPrefsKeys.PRO_TOKEN]?.trim().orEmpty()
             if (token.isBlank()) return null
             val expiresAt = prefs[SharedPrefsKeys.PRO_TOKEN_EXPIRES_AT] ?: 0L
-            if (expiresAt > 0L && System.currentTimeMillis() >= expiresAt) {
+            if (isTokenExpired(expiresAt)) {
                 return null
             }
             token
@@ -52,7 +87,7 @@ object ProTokenStore {
             val token = prefs[SharedPrefsKeys.PRO_TOKEN]?.trim().orEmpty()
             if (token.isBlank()) return true
             val expiresAt = prefs[SharedPrefsKeys.PRO_TOKEN_EXPIRES_AT] ?: 0L
-            expiresAt <= 0L || (System.currentTimeMillis() + REFRESH_BUFFER_MS) >= expiresAt
+            expiresAt <= 0L || (VirusTotalQuotaStore.currentTrueTimeMillis() + REFRESH_BUFFER_MS) >= expiresAt
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {

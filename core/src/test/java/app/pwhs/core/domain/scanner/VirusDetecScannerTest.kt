@@ -8,11 +8,15 @@ import app.pwhs.core.domain.model.Finding
 import app.pwhs.core.domain.model.LookupRequest
 import app.pwhs.core.domain.model.LookupResponse
 import app.pwhs.core.domain.model.ScanReport
+import app.pwhs.core.domain.model.ScanStepUpdate
 import app.pwhs.core.domain.model.SeverityLevel
 import app.pwhs.core.domain.model.UploadTicketResponse
 import app.pwhs.core.domain.model.Verdict
 import app.pwhs.core.domain.scanner.impl.VirusDetecScanner
+import app.pwhs.core.domain.scanner.impl.VirusDetecSseWatcher
 import app.pwhs.core.network.VirusDetecService
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -115,6 +119,7 @@ class VirusDetecScannerTest {
         var lookupResult: Result<LookupResponse> = Result.success(LookupResponse(cached = false, needUpload = true))
         var uploadTicketResult: Result<UploadTicketResponse> = Result.success(UploadTicketResponse("job1", "https://upload.url"))
         var startScanResult: Result<String> = Result.success("STARTED")
+        var streamResponses: MutableList<Flow<ScanStepUpdate>> = mutableListOf()
 
         override suspend fun lookup(request: LookupRequest, language: String): Result<LookupResponse> {
             lastLookupRequest = request
@@ -123,6 +128,9 @@ class VirusDetecScannerTest {
         override suspend fun createUploadTicket(sha256: String, fileSize: Long, language: String): Result<UploadTicketResponse> = uploadTicketResult
         override suspend fun uploadBinary(uploadUrl: String, file: File, onProgress: (Int) -> Unit): Result<Unit> = Result.success(Unit)
         override suspend fun startScan(jobId: String, language: String, appName: String): Result<String> = startScanResult
+        override fun watchScanStream(jobId: String, language: String): Flow<ScanStepUpdate> {
+            return if (streamResponses.isNotEmpty()) streamResponses.removeAt(0) else flowOf()
+        }
     }
 
     @Test
@@ -280,5 +288,71 @@ class VirusDetecScannerTest {
         assertNotNull(completedUpdate)
         assertEquals("COMPLETED", completedUpdate?.status)
         assertEquals(Verdict.SAFE, completedUpdate?.report?.verdict)
+    }
+
+    @Test
+    fun testSseWatcher_sseClosesEarlyWithoutTerminal_recoversViaLookupFallback() = runBlocking {
+        val fakeService = FakeVirusDetecService()
+        fakeService.streamResponses.add(
+            flowOf(ScanStepUpdate(jobId = "job1", status = "ANALYZING", progressPercent = 80, message = "Running DEX scan")),
+        )
+        fakeService.lookupResult = Result.success(
+            LookupResponse(
+                cached = true,
+                needUpload = false,
+                report = ScanReport(sha256 = "done_sha", verdict = Verdict.SAFE, riskScore = 0),
+            ),
+        )
+        val emitted = mutableListOf<ScanStep>()
+
+        VirusDetecSseWatcher.awaitTerminalResult(
+            service = fakeService,
+            providerId = ScannerProviderId.VIRUSDETEC,
+            jobId = "job1",
+            sha256 = "done_sha",
+            md5 = "",
+            metadata = ScanApkMetadata(sha256 = "done_sha"),
+            language = "en",
+            timeoutMillis = 5_000L,
+            mapFailure = { _, msg -> ScanError.Generic(ScannerProviderId.VIRUSDETEC, msg) },
+            onRateLimited = {},
+            emitStep = { emitted.add(it) },
+            maxAttempts = 3,
+            reconnectDelayMs = 0L,
+            minTimeoutMs = 1_000L,
+        )
+
+        assertTrue(emitted.any { it is ScanStep.Analyzing })
+        assertTrue(emitted.last() is ScanStep.Completed)
+        assertEquals("done_sha", (emitted.last() as ScanStep.Completed).result.sha256)
+    }
+
+    @Test
+    fun testSseWatcher_sseClosesEarlyRepeatedly_emitsTimeoutInsteadOfSilentHang() = runBlocking {
+        val fakeService = FakeVirusDetecService()
+        fakeService.streamResponses.add(flowOf(ScanStepUpdate(jobId = "job2", status = "ANALYZING", progressPercent = 40, message = "Still scanning")))
+        fakeService.streamResponses.add(flowOf(ScanStepUpdate(jobId = "job2", status = "ANALYZING", progressPercent = 60, message = "Still scanning")))
+        fakeService.lookupResult = Result.success(LookupResponse(cached = false, needUpload = true, report = null))
+        val emitted = mutableListOf<ScanStep>()
+
+        VirusDetecSseWatcher.awaitTerminalResult(
+            service = fakeService,
+            providerId = ScannerProviderId.VIRUSDETEC,
+            jobId = "job2",
+            sha256 = "pending_sha",
+            md5 = "",
+            metadata = ScanApkMetadata(sha256 = "pending_sha"),
+            language = "en",
+            timeoutMillis = 500L,
+            mapFailure = { _, msg -> ScanError.Generic(ScannerProviderId.VIRUSDETEC, msg) },
+            onRateLimited = {},
+            emitStep = { emitted.add(it) },
+            maxAttempts = 2,
+            reconnectDelayMs = 0L,
+            minTimeoutMs = 500L,
+        )
+
+        assertTrue(emitted.last() is ScanStep.Failed)
+        assertTrue((emitted.last() as ScanStep.Failed).error is ScanError.Timeout)
     }
 }

@@ -1,5 +1,6 @@
 package app.pwhs.tv.presentation.receive.components
 
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -65,6 +66,8 @@ fun ApkOverviewPane(
     vtResult: VtResult? = null,
     onUploadAndScanVt: () -> Unit = {},
     onRetryVt: () -> Unit = {},
+    reportMd5: String = "",
+    reportSampleUri: Uri? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -318,6 +321,11 @@ fun ApkOverviewPane(
                 vtResult = vtResult,
                 onUploadAndScan = onUploadAndScanVt,
                 onRetry = onRetryVt,
+                reportMd5 = reportMd5,
+                reportFileSize = size,
+                reportSampleUri = reportSampleUri,
+                reportVersionName = version,
+                reportVersionCode = versionCode,
             )
         }
 

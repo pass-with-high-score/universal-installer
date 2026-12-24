@@ -446,6 +446,17 @@
     <string name="fp_email_placeholder">nombre@ejemplo.com (para recibir el resultado)</string>
     <string name="fp_btn_cancel">Cancelar</string>
     <string name="fp_btn_submit">Enviar reclamación</string>
+    <string name="fp_uploading_sample">Subiendo muestra de APK (%1$d%%)…</string>
+    <string name="fp_confirming_sample">Confirmando subida…</string>
+    <string name="fp_info_button_desc">Ver datos incluidos en este reporte</string>
+    <string name="fp_info_sheet_title">Datos enviados con el reporte</string>
+    <string name="fp_info_sheet_subtitle">Estos detalles técnicos se adjuntan automáticamente para ayudar a verificar este APK con precisión.</string>
+    <string name="fp_info_close">Cerrar</string>
+    <string name="fp_attach_apk_title">Adjuntar muestra de APK si es necesario</string>
+    <string name="fp_attach_apk_desc">El archivo APK solo se sube si el servidor aún no tiene una copia para verificar.</string>
+    <string name="fp_info_field_apk_sample">Muestra de APK</string>
+    <string name="fp_info_apk_sample_enabled">Se subirá automáticamente si el servidor lo solicita</string>
+    <string name="fp_info_apk_sample_disabled">No adjuntada</string>
     <string name="fp_success_toast">¡Reclamación enviada al administrador!</string>
     <string name="fp_error_submit_failed">No se pudo enviar el reporte. Inténtalo de nuevo.</string>
     <string name="security_detail_sheet_title">Análisis de seguridad y malware (AppShield)</string>
@@ -546,4 +557,9 @@
     <string name="default_installer_prompt_title">Establecer como instalador de APK predeterminado</string>
     <string name="default_installer_prompt_desc">Abre archivos .apk y .xapk directamente con Universal Installer con un solo toque.</string>
     <string name="default_installer_prompt_cta">Fijar como predeterminado</string>
+    <string name="vt_scan_eta_estimating">Estimando tiempo…</string>
+    <string name="vt_scan_eta_almost_done">Casi listo…</string>
+    <string name="vt_scan_eta_seconds">~%1$ds restantes</string>
+    <string name="vt_scan_eta_minutes_only">~%1$dm restantes</string>
+    <string name="vt_scan_eta_minutes_seconds">~%1$dm %2$ds restantes</string>
 </resources>

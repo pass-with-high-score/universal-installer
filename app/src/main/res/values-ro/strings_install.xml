@@ -446,6 +446,17 @@
     <string name="fp_email_placeholder">nume@exemplu.com (pentru a primi verdictul)</string>
     <string name="fp_btn_cancel">Anulează</string>
     <string name="fp_btn_submit">Trimite contestația</string>
+    <string name="fp_uploading_sample">Se încarcă mostra APK (%1$d%%)…</string>
+    <string name="fp_confirming_sample">Se confirmă încărcarea…</string>
+    <string name="fp_info_button_desc">Vezi datele trimise cu acest raport</string>
+    <string name="fp_info_sheet_title">Date trimise cu raportul</string>
+    <string name="fp_info_sheet_subtitle">Aceste detalii tehnice sunt atașate automat pentru a verifica cu exactitate acest APK.</string>
+    <string name="fp_info_close">Închide</string>
+    <string name="fp_attach_apk_title">Atașează mostra APK dacă este necesar</string>
+    <string name="fp_attach_apk_desc">Fișierul APK este încărcat doar dacă serverul nu are deja o copie.</string>
+    <string name="fp_info_field_apk_sample">Mostră APK</string>
+    <string name="fp_info_apk_sample_enabled">Va fi încărcată automat dacă serverul solicită</string>
+    <string name="fp_info_apk_sample_disabled">Neatașată</string>
     <string name="fp_success_toast">Contestația a fost trimisă administratorului!</string>
     <string name="fp_error_submit_failed">Trimiterea raportului a eșuat. Încearcă din nou.</string>
     <string name="security_detail_sheet_title">Scanare securitate &amp; malware (AppShield)</string>
@@ -546,4 +557,9 @@
     <string name="default_installer_prompt_title">Setează ca instalator APK implicit</string>
     <string name="default_installer_prompt_desc">Deschide fișierele .apk și .xapk direct cu Universal Installer dintr-o singură atingere.</string>
     <string name="default_installer_prompt_cta">Setează ca implicit</string>
+    <string name="vt_scan_eta_estimating">Se estimează timpul…</string>
+    <string name="vt_scan_eta_almost_done">Aproape gata…</string>
+    <string name="vt_scan_eta_seconds">~%1$ds rămase</string>
+    <string name="vt_scan_eta_minutes_only">~%1$dm rămase</string>
+    <string name="vt_scan_eta_minutes_seconds">~%1$dm %2$ds rămase</string>
 </resources>

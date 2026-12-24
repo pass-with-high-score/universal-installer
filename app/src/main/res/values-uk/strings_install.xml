@@ -447,6 +447,17 @@
     <string name="fp_email_placeholder">name@example.com (для отримання результату)</string>
     <string name="fp_btn_cancel">Скасувати</string>
     <string name="fp_btn_submit">Надіслати оскарження</string>
+    <string name="fp_uploading_sample">Завантаження зразка APK (%1$d%%)…</string>
+    <string name="fp_confirming_sample">Підтвердження завантаження…</string>
+    <string name="fp_info_button_desc">Переглянути дані, що надсилаються зі звітом</string>
+    <string name="fp_info_sheet_title">Дані, що надсилаються зі звітом</string>
+    <string name="fp_info_sheet_subtitle">Ці технічні дані додаються автоматично для точної перевірки цього APK.</string>
+    <string name="fp_info_close">Закрити</string>
+    <string name="fp_attach_apk_title">Додати зразок APK за потреби</string>
+    <string name="fp_attach_apk_desc">Файл APK завантажується лише якщо на сервері ще немає копії для перевірки.</string>
+    <string name="fp_info_field_apk_sample">Зразок APK</string>
+    <string name="fp_info_apk_sample_enabled">Буде завантажено автоматично за запитом сервера</string>
+    <string name="fp_info_apk_sample_disabled">Не додано</string>
     <string name="fp_success_toast">Скаргу надіслано адміністратору!</string>
     <string name="fp_error_submit_failed">Не вдалося надіслати звіт. Спробуйте ще раз.</string>
     <string name="security_detail_sheet_title">Перевірка безпеки й загроз (AppShield)</string>
@@ -547,4 +558,9 @@
     <string name="default_installer_prompt_title">Зробити стандартним інсталятором APK</string>
     <string name="default_installer_prompt_desc">Відкривайте файли .apk та .xapk безпосередньо в Universal Installer одним дотиком.</string>
     <string name="default_installer_prompt_cta">Зробити стандартним</string>
+    <string name="vt_scan_eta_estimating">Оцінка часу…</string>
+    <string name="vt_scan_eta_almost_done">Майже готово…</string>
+    <string name="vt_scan_eta_seconds">Залишилось ~%1$d с</string>
+    <string name="vt_scan_eta_minutes_only">Залишилось ~%1$d хв</string>
+    <string name="vt_scan_eta_minutes_seconds">Залишилось ~%1$d хв %2$d с</string>
 </resources>

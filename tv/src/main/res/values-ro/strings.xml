@@ -286,5 +286,6 @@
     <string name="tv_vt_report_fp_note_label">Notă suplimentară (opțional)</string>
     <string name="tv_vt_report_fp_submit">Trimite raportul</string>
     <string name="tv_vt_report_fp_submitting">Se trimite…</string>
+    <string name="tv_vt_report_fp_uploading_sample">Se încarcă mostra APK (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Îți mulțumim! Raportul tău de fals pozitiv a fost trimis către AppShield pentru verificare.</string>
 </resources>

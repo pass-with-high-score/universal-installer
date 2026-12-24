@@ -288,5 +288,6 @@
     <string name="tv_vt_report_fp_note_label">یادداشت اضافی (اختیاری)</string>
     <string name="tv_vt_report_fp_submit">ارسال گزارش</string>
     <string name="tv_vt_report_fp_submitting">در حال ارسال…</string>
+    <string name="tv_vt_report_fp_uploading_sample">در حال بارگذاری نمونه APK (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">سپاسگزاریم! گزارش مثبت کاذب شما برای بررسی به AppShield ارسال شد.</string>
 </resources>

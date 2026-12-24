@@ -451,6 +451,17 @@
     <string name="fp_source_url_placeholder">https://github.com/… or Play Store link</string>
     <string name="fp_btn_cancel">Cancel</string>
     <string name="fp_btn_submit">Submit Dispute</string>
+    <string name="fp_uploading_sample">Uploading APK sample (%1$d%%)…</string>
+    <string name="fp_confirming_sample">Confirming upload…</string>
+    <string name="fp_info_button_desc">View data included with this report</string>
+    <string name="fp_info_sheet_title">Data Sent With Report</string>
+    <string name="fp_info_sheet_subtitle">These technical details are attached automatically to help reviewers verify this APK accurately.</string>
+    <string name="fp_info_close">Close</string>
+    <string name="fp_attach_apk_title">Include APK sample if needed</string>
+    <string name="fp_attach_apk_desc">Upload the APK file only if the server does not already have a copy for verification.</string>
+    <string name="fp_info_field_apk_sample">APK sample</string>
+    <string name="fp_info_apk_sample_enabled">Will be uploaded automatically if requested by server</string>
+    <string name="fp_info_apk_sample_disabled">Not attached</string>
     <string name="fp_success_toast">Dispute report submitted to administrator!</string>
     <string name="fp_error_submit_failed">Failed to submit report. Please try again.</string>
     <string name="security_detail_sheet_title">Security &amp; Malware Scan (AppShield)</string>
@@ -559,4 +570,9 @@
     <string name="default_installer_prompt_title">Set as default APK installer</string>
     <string name="default_installer_prompt_desc">Open .apk &amp; .xapk files directly with Universal Installer in one tap.</string>
     <string name="default_installer_prompt_cta">Set as Default</string>
+    <string name="vt_scan_eta_estimating">Estimating time…</string>
+    <string name="vt_scan_eta_almost_done">Almost done…</string>
+    <string name="vt_scan_eta_seconds">~%1$ds left</string>
+    <string name="vt_scan_eta_minutes_only">~%1$dm left</string>
+    <string name="vt_scan_eta_minutes_seconds">~%1$dm %2$ds left</string>
 </resources>

@@ -446,6 +446,17 @@
     <string name="fp_email_placeholder">nome@exemplo.com (para receber o resultado da análise)</string>
     <string name="fp_btn_cancel">Cancelar</string>
     <string name="fp_btn_submit">Enviar contestação</string>
+    <string name="fp_uploading_sample">Enviando amostra de APK (%1$d%%)…</string>
+    <string name="fp_confirming_sample">Confirmando envio…</string>
+    <string name="fp_info_button_desc">Ver dados enviados com este relatório</string>
+    <string name="fp_info_sheet_title">Dados enviados com o relatório</string>
+    <string name="fp_info_sheet_subtitle">Estes detalhes técnicos são anexados automaticamente para ajudar a verificar este APK com precisão.</string>
+    <string name="fp_info_close">Fechar</string>
+    <string name="fp_attach_apk_title">Anexar amostra de APK se necessário</string>
+    <string name="fp_attach_apk_desc">O arquivo APK só é enviado se o servidor ainda não tiver uma cópia para verificação.</string>
+    <string name="fp_info_field_apk_sample">Amostra de APK</string>
+    <string name="fp_info_apk_sample_enabled">Será enviada automaticamente se solicitada pelo servidor</string>
+    <string name="fp_info_apk_sample_disabled">Não anexada</string>
     <string name="fp_success_toast">Contestação enviada ao administrador!</string>
     <string name="fp_error_submit_failed">Falha ao enviar o relatório. Tente novamente.</string>
     <string name="security_detail_sheet_title">Verificação de Segurança e Malware (AppShield)</string>
@@ -546,4 +557,9 @@
     <string name="default_installer_prompt_title">Definir como instalador de APK padrão</string>
     <string name="default_installer_prompt_desc">Abra arquivos .apk e .xapk diretamente no Universal Installer com um toque.</string>
     <string name="default_installer_prompt_cta">Definir como padrão</string>
+    <string name="vt_scan_eta_estimating">Estimando tempo…</string>
+    <string name="vt_scan_eta_almost_done">Quase pronto…</string>
+    <string name="vt_scan_eta_seconds">~%1$ds restantes</string>
+    <string name="vt_scan_eta_minutes_only">~%1$dm restantes</string>
+    <string name="vt_scan_eta_minutes_seconds">~%1$dm %2$ds restantes</string>
 </resources>

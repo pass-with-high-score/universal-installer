@@ -16,8 +16,8 @@ val OnPrimaryContainerDark = Color(0xFFFFEDD5)
 // ── Secondary: Slate Blue ────────────────────────────────
 val SecondaryLight = Color(0xFF3B82F6)
 val OnSecondaryLight = Color(0xFFFFFFFF)
-val SecondaryContainerLight = Color(0xFFE0E7FF)
-val OnSecondaryContainerLight = Color(0xFF001D3A)
+val SecondaryContainerLight = Color(0xFFEFE6DC)
+val OnSecondaryContainerLight = Color(0xFF3F352C)
 
 val SecondaryDark = Color(0xFF7DD3FC)
 val OnSecondaryDark = Color(0xFF003353)

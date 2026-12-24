@@ -1,5 +1,8 @@
 package app.pwhs.tv.presentation.install
 
+import android.content.ContentResolver
+import android.content.Context
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -48,12 +51,20 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import app.pwhs.core.domain.model.FalsePositiveRequest
+import app.pwhs.core.domain.model.VtResult
 import app.pwhs.core.network.DeviceIdProvider
 import app.pwhs.core.network.ProTokenStore
 import app.pwhs.core.network.SyncTokenStore
 import app.pwhs.core.network.VirusDetecService
 import app.pwhs.tv.R
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import timber.log.Timber
+import java.io.File
+import java.io.FileOutputStream
+import java.security.MessageDigest
 
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -62,6 +73,12 @@ fun TvReportFalsePositiveDialog(
     packageName: String,
     appName: String,
     onDismiss: () -> Unit,
+    md5: String = "",
+    versionName: String = "",
+    versionCode: Long = 0L,
+    fileSize: Long = 0L,
+    vtResult: VtResult? = null,
+    sampleUri: Uri? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -76,6 +93,7 @@ fun TvReportFalsePositiveDialog(
     var selectedPresetIdx by remember { mutableStateOf(0) }
     var note by remember { mutableStateOf("") }
     var isSubmitting by remember { mutableStateOf(false) }
+    var uploadPercent by remember { mutableStateOf<Int?>(null) }
     var submitted by remember { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
@@ -245,24 +263,48 @@ fun TvReportFalsePositiveDialog(
                                         proTokenProvider = { ProTokenStore.getValidToken(context) }
                                         syncTokenProvider = { SyncTokenStore.getValidToken(context) }
                                     }
+                                    val report = vtResult?.report
                                     val res = service.submitFalsePositive(
                                         FalsePositiveRequest(
                                             sha256 = sha256,
+                                            md5 = md5,
                                             packageName = packageName,
                                             appName = appName,
                                             reason = combinedReason,
                                             contactEmail = email,
                                             category = category,
                                             installSource = "android_tv",
+                                            certSha256 = report?.certSha256.orEmpty(),
+                                            versionName = versionName.ifBlank { report?.versionName.orEmpty() },
+                                            versionCode = if (versionCode > 0L) versionCode else (report?.versionCode ?: 0L),
+                                            fileSize = fileSize,
+                                            verdict = report?.verdict?.name ?: vtResult?.status?.name.orEmpty(),
+                                            riskScore = report?.riskScore,
+                                            triggeredRules = report?.findings?.map { it.ruleId }.orEmpty(),
                                         )
                                     )
-                                    isSubmitting = false
-                                    res.fold(
-                                        onSuccess = { submitted = true },
-                                        onFailure = { err ->
-                                            errorMsg = err.message ?: "Failed to submit report"
-                                        },
-                                    )
+                                    val fpResp = res.getOrNull()
+                                    if (fpResp != null) {
+                                        val upload = fpResp.sampleUpload
+                                        if (fpResp.needSampleUpload && upload != null && upload.url.isNotBlank() && sampleUri != null) {
+                                            uploadTvSampleBestEffort(
+                                                context = context,
+                                                service = service,
+                                                sha256 = sha256,
+                                                reportId = fpResp.reportId,
+                                                sampleUpload = upload,
+                                                sampleUri = sampleUri,
+                                                onProgress = { uploadPercent = it },
+                                            )
+                                        }
+                                        uploadPercent = null
+                                        isSubmitting = false
+                                        submitted = true
+                                    } else {
+                                        uploadPercent = null
+                                        isSubmitting = false
+                                        errorMsg = res.exceptionOrNull()?.message ?: "Failed to submit report"
+                                    }
                                 }
                             },
                             enabled = !isSubmitting,
@@ -274,10 +316,12 @@ fun TvReportFalsePositiveDialog(
                             ),
                         ) {
                             Text(
-                                text = stringResource(
-                                    if (isSubmitting) R.string.tv_vt_report_fp_submitting
-                                    else R.string.tv_vt_report_fp_submit
-                                ),
+                                text = when {
+                                    uploadPercent != null ->
+                                        stringResource(R.string.tv_vt_report_fp_uploading_sample, uploadPercent ?: 0)
+                                    isSubmitting -> stringResource(R.string.tv_vt_report_fp_submitting)
+                                    else -> stringResource(R.string.tv_vt_report_fp_submit)
+                                },
                                 modifier = Modifier.fillMaxWidth(),
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
@@ -288,5 +332,82 @@ fun TvReportFalsePositiveDialog(
                 }
             }
         }
+    }
+}
+
+private suspend fun uploadTvSampleBestEffort(
+    context: Context,
+    service: VirusDetecService,
+    sha256: String,
+    reportId: String,
+    sampleUpload: app.pwhs.core.domain.model.FalsePositiveSampleUpload,
+    sampleUri: Uri,
+    onProgress: (Int) -> Unit,
+) {
+    val targetSha = sha256.trim().lowercase()
+    val maxBytes = sampleUpload.maxBytes
+    var tempFile: File? = null
+    try {
+        val uploadFile = withContext(Dispatchers.IO) {
+            val direct = if (sampleUri.scheme == ContentResolver.SCHEME_FILE) {
+                sampleUri.path?.let(::File)?.takeIf { it.isFile && it.canRead() }
+            } else null
+
+            if (direct != null) {
+                val len = direct.length()
+                if (len <= 0L || (maxBytes > 0L && len > maxBytes)) return@withContext null
+                val digest = MessageDigest.getInstance("SHA-256")
+                val buf = ByteArray(16 * 1024)
+                direct.inputStream().use { input ->
+                    var n = input.read(buf)
+                    while (n >= 0) {
+                        digest.update(buf, 0, n)
+                        n = input.read(buf)
+                    }
+                }
+                val sha = digest.digest().joinToString("") { "%02x".format(it) }
+                if (sha != targetSha) return@withContext null
+                direct
+            } else {
+                val staged = File(context.cacheDir, "tv_fp_sample_${targetSha.take(12)}.apk")
+                tempFile = staged
+                val digest = MessageDigest.getInstance("SHA-256")
+                val buf = ByteArray(16 * 1024)
+                var total = 0L
+                val ok = context.contentResolver.openInputStream(sampleUri)?.use { input ->
+                    FileOutputStream(staged).use { out ->
+                        var n = input.read(buf)
+                        while (n >= 0) {
+                            total += n
+                            if (maxBytes > 0L && total > maxBytes) return@use false
+                            digest.update(buf, 0, n)
+                            out.write(buf, 0, n)
+                            n = input.read(buf)
+                        }
+                        true
+                    }
+                } ?: false
+                if (!ok || total <= 0L) return@withContext null
+                val sha = digest.digest().joinToString("") { "%02x".format(it) }
+                if (sha != targetSha) return@withContext null
+                staged
+            }
+        } ?: return
+
+        onProgress(0)
+        service.uploadFalsePositiveSample(
+            sampleUpload = sampleUpload,
+            reportId = reportId,
+            file = uploadFile,
+            onProgress = onProgress,
+        ).onFailure { err ->
+            Timber.w(err, "TV FP sample upload failed for report $reportId")
+        }
+    } catch (ce: CancellationException) {
+        throw ce
+    } catch (t: Throwable) {
+        Timber.w(t, "TV FP sample upload skipped for report $reportId")
+    } finally {
+        tempFile?.let { runCatching { it.delete() } }
     }
 }

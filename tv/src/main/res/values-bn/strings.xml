@@ -301,5 +301,6 @@
     <string name="tv_vt_report_fp_note_label">অতিরিক্ত নোট (ঐচ্ছিক)</string>
     <string name="tv_vt_report_fp_submit">রিপোর্ট জমা দিন</string>
     <string name="tv_vt_report_fp_submitting">জমা দেওয়া হচ্ছে…</string>
+    <string name="tv_vt_report_fp_uploading_sample">APK নমুনা আপলোড হচ্ছে (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">ধন্যবাদ! আপনার ভুল শনাক্তকরণ রিপোর্টটি পর্যালোচনার জন্য AppShield-এ পাঠানো হয়েছে।</string>
 </resources>

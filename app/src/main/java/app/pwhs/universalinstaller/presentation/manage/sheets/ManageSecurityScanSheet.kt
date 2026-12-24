@@ -72,6 +72,8 @@ import app.pwhs.universalinstaller.domain.model.InstalledApp
 import app.pwhs.universalinstaller.presentation.install.components.AppShieldDailyQuotaBadge
 import app.pwhs.universalinstaller.presentation.install.components.VirusTotalQuickKeyDialog
 import app.pwhs.universalinstaller.presentation.install.dialog.resolveVtErrorMessage
+import app.pwhs.universalinstaller.presentation.install.dialog.ScanProgressPanel
+import app.pwhs.universalinstaller.presentation.install.dialog.activeScanStepLabel
 import app.pwhs.universalinstaller.presentation.install.components.SecurityFindingsSection
 import app.pwhs.universalinstaller.presentation.install.components.SignatureTrustPanel
 import app.pwhs.universalinstaller.presentation.install.components.VtBreakdownSection
@@ -91,6 +93,7 @@ fun ManageSecurityScanSheet(
     app: InstalledApp,
     vtResult: VtResult?,
     sha256: String = "",
+    sourceApkPath: String? = null,
     onDismiss: () -> Unit,
     onRescan: () -> Unit,
 ) {
@@ -208,33 +211,26 @@ fun ManageSecurityScanSheet(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(24.dp),
+                            .padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Image(
-                            painter = painterResource(CoreR.drawable.ic_shield_scanning),
+                            painter = painterResource(
+                                if (isVirusTotalResult) CoreR.drawable.ic_virustotal_logo
+                                else CoreR.drawable.ic_shield_scanning,
+                            ),
                             contentDescription = null,
-                            modifier = Modifier.size(64.dp),
+                            modifier = Modifier.size(52.dp),
                         )
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(28.dp),
-                            color = MaterialTheme.colorScheme.primary,
-                            strokeWidth = 3.dp,
-                        )
-
-                        val stepText = when (status) {
-                            VtStatus.UPLOADING -> stringResource(R.string.apk_info_vt_desc_uploading, vtResult?.uploadProgress ?: 0)
-                            VtStatus.QUEUED -> stringResource(R.string.apk_info_vt_desc_queued)
-                            VtStatus.ANALYZING -> stringResource(R.string.apk_info_vt_desc_analyzing)
-                            else -> stringResource(R.string.apk_info_vt_desc_scanning)
-                        }
-
-                        Text(
-                            text = stepText,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface,
+                        ScanProgressPanel(
+                            vt = vtResult,
+                            sha256 = sha256,
+                            fileSizeBytes = app.sizeBytes,
+                            statusLabel = activeScanStepLabel(vtResult, sha256.isNotBlank()),
+                            statusColor = MaterialTheme.colorScheme.onSurface,
+                            barColor = MaterialTheme.colorScheme.primary,
+                            showStepHeader = true,
                         )
                     }
                 }
@@ -459,6 +455,7 @@ fun ManageSecurityScanSheet(
                     app = app,
                     sha256 = sha256,
                     vtResult = vtResult,
+                    sourceApkPath = sourceApkPath,
                     onRescan = onRescan,
                     onDismiss = onDismiss,
                 )

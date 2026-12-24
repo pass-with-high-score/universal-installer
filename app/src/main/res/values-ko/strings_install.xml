@@ -444,6 +444,17 @@
     <string name="fp_email_placeholder">name@example.com (검토 결과 수신용)</string>
     <string name="fp_btn_cancel">취소</string>
     <string name="fp_btn_submit">이의 제기 제출</string>
+    <string name="fp_uploading_sample">APK 샘플 업로드 중 (%1$d%%)…</string>
+    <string name="fp_confirming_sample">업로드 확인 중…</string>
+    <string name="fp_info_button_desc">이 신고에 포함된 데이터 보기</string>
+    <string name="fp_info_sheet_title">신고와 함께 전송되는 데이터</string>
+    <string name="fp_info_sheet_subtitle">이 APK를 정확하게 검증하기 위해 아래 기술 정보가 자동으로 첨부됩니다.</string>
+    <string name="fp_info_close">닫기</string>
+    <string name="fp_attach_apk_title">필요시 APK 샘플 첨부</string>
+    <string name="fp_attach_apk_desc">서버에 검증용 사본이 아직 없는 경우에만 APK 파일을 업로드합니다.</string>
+    <string name="fp_info_field_apk_sample">APK 샘플</string>
+    <string name="fp_info_apk_sample_enabled">서버 요청 시 자동 업로드</string>
+    <string name="fp_info_apk_sample_disabled">첨부 안 함</string>
     <string name="fp_success_toast">이의 제기 신고가 관리자에게 제출되었습니다!</string>
     <string name="fp_error_submit_failed">신고 제출에 실패했습니다. 다시 시도해 주세요.</string>
     <string name="security_detail_sheet_title">보안 및 악성코드 검사 (AppShield)</string>
@@ -544,4 +555,9 @@
     <string name="default_installer_prompt_title">기본 APK 설치 프로그램으로 설정</string>
     <string name="default_installer_prompt_desc">한 번의 탭으로 Universal Installer에서 .apk 및 .xapk 파일을 바로 여세요.</string>
     <string name="default_installer_prompt_cta">기본값으로 설정</string>
+    <string name="vt_scan_eta_estimating">예상 시간 계산 중…</string>
+    <string name="vt_scan_eta_almost_done">거의 완료…</string>
+    <string name="vt_scan_eta_seconds">약 %1$d초 남음</string>
+    <string name="vt_scan_eta_minutes_only">약 %1$d분 남음</string>
+    <string name="vt_scan_eta_minutes_seconds">약 %1$d분 %2$d초 남음</string>
 </resources>

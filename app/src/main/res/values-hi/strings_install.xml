@@ -445,6 +445,17 @@
     <string name="fp_email_placeholder">name@example.com (समीक्षा परिणाम पाने के लिए)</string>
     <string name="fp_btn_cancel">रद्द करें</string>
     <string name="fp_btn_submit">रिपोर्ट सबमिट करें</string>
+    <string name="fp_uploading_sample">APK नमूना अपलोड हो रहा है (%1$d%%)…</string>
+    <string name="fp_confirming_sample">अपलोड की पुष्टि हो रही है…</string>
+    <string name="fp_info_button_desc">इस रिपोर्ट के साथ भेजा गया डेटा देखें</string>
+    <string name="fp_info_sheet_title">रिपोर्ट के साथ भेजा गया डेटा</string>
+    <string name="fp_info_sheet_subtitle">इस APK की सटीक जाँच के लिए ये तकनीकी विवरण अपने आप जोड़े जाते हैं।</string>
+    <string name="fp_info_close">बंद करें</string>
+    <string name="fp_attach_apk_title">जरूरत हो तो APK नमूना संलग्न करें</string>
+    <string name="fp_attach_apk_desc">APK फ़ाइल केवल तभी अपलोड होगी जब सर्वर के पास सत्यापन के लिए उसकी कॉपी न हो।</string>
+    <string name="fp_info_field_apk_sample">APK नमूना</string>
+    <string name="fp_info_apk_sample_enabled">सर्वर के अनुरोध पर अपने आप अपलोड होगा</string>
+    <string name="fp_info_apk_sample_disabled">संलग्न नहीं</string>
     <string name="fp_success_toast">विवाद रिपोर्ट व्यवस्थापक को भेज दी गई!</string>
     <string name="fp_error_submit_failed">रिपोर्ट सबमिट करने में विफल। कृपया पुनः प्रयास करें।</string>
     <string name="security_detail_sheet_title">सुरक्षा और मैलवेयर स्कैन (AppShield)</string>
@@ -545,4 +556,9 @@
     <string name="default_installer_prompt_title">डिफ़ॉल्ट APK इंस्टॉलर के रूप में सेट करें</string>
     <string name="default_installer_prompt_desc">एक टैप में Universal Installer से सीधे .apk और .xapk फ़ाइलें खोलें।</string>
     <string name="default_installer_prompt_cta">डिफ़ॉल्ट सेट करें</string>
+    <string name="vt_scan_eta_estimating">समय का अनुमान लग रहा है…</string>
+    <string name="vt_scan_eta_almost_done">लगभग पूरा…</string>
+    <string name="vt_scan_eta_seconds">~%1$d से. शेष</string>
+    <string name="vt_scan_eta_minutes_only">~%1$d मि. शेष</string>
+    <string name="vt_scan_eta_minutes_seconds">~%1$d मि. %2$d से. शेष</string>
 </resources>

@@ -286,6 +286,7 @@
     <string name="tv_vt_report_fp_note_label">Додаткова примітка (необов\'язково)</string>
     <string name="tv_vt_report_fp_submit">Надіслати звіт</string>
     <string name="tv_vt_report_fp_submitting">Надсилання…</string>
+    <string name="tv_vt_report_fp_uploading_sample">Завантаження зразка APK (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Дякуємо! Ваше повідомлення про хибне спрацювання надіслано до AppShield на перевірку.</string>
 </resources>
     

@@ -25,7 +25,7 @@ object SyncTokenStore {
             val token = prefs[SharedPrefsKeys.SYNC_TOKEN]?.trim().orEmpty()
             if (token.isBlank()) return null
             val expiresAt = prefs[SharedPrefsKeys.SYNC_TOKEN_EXPIRES_AT] ?: 0L
-            if (expiresAt > 0L && System.currentTimeMillis() >= expiresAt) {
+            if (ProTokenStore.isTokenExpired(expiresAt)) {
                 return null
             }
             token
@@ -89,7 +89,7 @@ object SyncTokenStore {
             val token = prefs[SharedPrefsKeys.SYNC_TOKEN]?.trim().orEmpty()
             if (token.isBlank()) return true
             val expiresAt = prefs[SharedPrefsKeys.SYNC_TOKEN_EXPIRES_AT] ?: 0L
-            expiresAt <= 0L || (System.currentTimeMillis() + REFRESH_BUFFER_MS) >= expiresAt
+            expiresAt <= 0L || (VirusTotalQuotaStore.currentTrueTimeMillis() + REFRESH_BUFFER_MS) >= expiresAt
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {

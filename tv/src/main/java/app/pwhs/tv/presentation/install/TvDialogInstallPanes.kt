@@ -324,6 +324,11 @@ internal fun ReadyView(
                 vtResult = ready.vtResult,
                 onUploadAndScan = onUploadAndScanVt,
                 onRetry = onRetryVt,
+                reportMd5 = ready.md5,
+                reportFileSize = ready.sizeBytes,
+                reportSampleUri = ready.uri,
+                reportVersionName = ready.metadata.versionName,
+                reportVersionCode = ready.metadata.versionCode,
             )
         }
 

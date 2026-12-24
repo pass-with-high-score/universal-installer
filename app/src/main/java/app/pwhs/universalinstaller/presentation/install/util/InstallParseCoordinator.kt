@@ -49,6 +49,7 @@ object InstallParseCoordinator {
         val aaSupported = isAndroidAuto ?: info.isAndroidAutoSupported
 
         val fullInfo = info.copy(
+            sourceUri = uri,
             obbFileNames = obbEntries.map { it.fileName },
             obbTotalBytes = obbEntries.sumOf { it.sizeBytes.coerceAtLeast(0L) },
             installedVersionName = installed?.first,

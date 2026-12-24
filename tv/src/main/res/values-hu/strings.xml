@@ -288,5 +288,6 @@
     <string name="tv_vt_report_fp_note_label">További megjegyzés (nem kötelező)</string>
     <string name="tv_vt_report_fp_submit">Jelentés beküldése</string>
     <string name="tv_vt_report_fp_submitting">Beküldés…</string>
+    <string name="tv_vt_report_fp_uploading_sample">APK minta feltöltése (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Köszönjük! A téves riasztásról szóló jelentésedet elküldtük az AppShieldnek felülvizsgálatra.</string>
 </resources>

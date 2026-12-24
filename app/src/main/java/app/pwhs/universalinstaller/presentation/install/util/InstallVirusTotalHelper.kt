@@ -30,6 +30,17 @@ object InstallVirusTotalHelper {
 
     private val md5BySha256 = java.util.concurrent.ConcurrentHashMap<String, String>()
 
+    fun cachedMd5(sha256: String): String =
+        if (sha256.isBlank()) "" else md5BySha256[sha256.trim().lowercase()].orEmpty()
+
+    fun cacheMd5(sha256: String, md5: String) {
+        val cleanSha = sha256.trim().lowercase()
+        val cleanMd5 = md5.trim().lowercase()
+        if (cleanSha.length == 64 && cleanMd5.length == 32) {
+            md5BySha256[cleanSha] = cleanMd5
+        }
+    }
+
     suspend fun isDisabled(context: Context, orchestrator: SecurityScannerOrchestrator? = null): Boolean {
         return try {
             orchestrator?.isScanningDisabled(context)

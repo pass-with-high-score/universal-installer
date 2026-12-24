@@ -1,5 +1,6 @@
 package app.pwhs.tv.presentation.install
 
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -60,6 +61,11 @@ fun TvVirusTotalCard(
     onUploadAndScan: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    reportMd5: String = "",
+    reportFileSize: Long = 0L,
+    reportSampleUri: Uri? = null,
+    reportVersionName: String = "",
+    reportVersionCode: Long = 0L,
 ) {
     if (vtResult == null) return
 
@@ -76,6 +82,11 @@ fun TvVirusTotalCard(
     if (showDetailsDialog && canViewDetails) {
         TvScanDetailsDialog(
             vtResult = vtResult,
+            reportMd5 = reportMd5,
+            reportFileSize = reportFileSize,
+            reportSampleUri = reportSampleUri,
+            reportVersionName = reportVersionName,
+            reportVersionCode = reportVersionCode,
             onDismiss = { showDetailsDialog = false },
         )
     }

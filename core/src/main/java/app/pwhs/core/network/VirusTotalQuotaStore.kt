@@ -61,6 +61,8 @@ object VirusTotalQuotaStore {
         }
     }
 
+    fun hasSyncedServerTime(): Boolean = serverTimeOffsetMillis != null
+
     /**
      * Calculates the trusted timestamp in milliseconds:
      * - Uses [SystemClock.elapsedRealtime] + offset if server time was synced.

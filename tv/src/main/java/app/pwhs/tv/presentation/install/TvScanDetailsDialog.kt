@@ -1,5 +1,6 @@
 package app.pwhs.tv.presentation.install
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -64,6 +65,11 @@ import app.pwhs.tv.R
 fun TvScanDetailsDialog(
     vtResult: VtResult,
     onDismiss: () -> Unit,
+    reportMd5: String = "",
+    reportFileSize: Long = 0L,
+    reportSampleUri: Uri? = null,
+    reportVersionName: String = "",
+    reportVersionCode: Long = 0L,
 ) {
     val closeFocus = remember { FocusRequester() }
     val listState = rememberLazyListState()
@@ -94,6 +100,12 @@ fun TvScanDetailsDialog(
             sha256 = sha256,
             packageName = report?.packageName.orEmpty(),
             appName = report?.appName.orEmpty(),
+            md5 = reportMd5,
+            versionName = reportVersionName.ifBlank { report?.versionName.orEmpty() },
+            versionCode = if (reportVersionCode > 0L) reportVersionCode else (report?.versionCode ?: 0L),
+            fileSize = reportFileSize,
+            vtResult = vtResult,
+            sampleUri = reportSampleUri,
             onDismiss = { showReportFp = false },
         )
     }

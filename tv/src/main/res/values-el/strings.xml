@@ -286,5 +286,6 @@
     <string name="tv_vt_report_fp_note_label">Πρόσθετη σημείωση (προαιρετικό)</string>
     <string name="tv_vt_report_fp_submit">Υποβολή αναφοράς</string>
     <string name="tv_vt_report_fp_submitting">Υποβολή…</string>
+    <string name="tv_vt_report_fp_uploading_sample">Μεταφόρτωση δείγματος APK (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Ευχαριστούμε! Η αναφορά ψευδούς θετικού στάλθηκε στο AppShield για έλεγχο.</string>
 </resources>

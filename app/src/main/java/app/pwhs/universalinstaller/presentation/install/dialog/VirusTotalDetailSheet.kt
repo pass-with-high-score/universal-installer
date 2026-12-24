@@ -53,7 +53,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -466,42 +465,30 @@ fun VirusTotalDetailSheet(
     }
 
     if (showFpDialog) {
+        val certInfo = apkInfo.apkSignatureInfo
         ReportFalsePositiveDialog(
             sha256 = apkInfo.sha256,
             packageName = apkInfo.packageName,
             appName = apkInfo.appName,
             certSha256 = apkInfo.certSha256,
+            appIcon = apkInfo.icon,
             isCleanVerdict = isClean && vt.report?.verdict != Verdict.RISKWARE,
             verdictLabel = vt.report?.verdict?.name ?: vt.status.name,
             riskScore = vt.report?.riskScore,
+            reportContext = FalsePositiveReportContext(
+                md5 = apkInfo.md5,
+                certSha256 = apkInfo.certSha256.ifBlank { certInfo?.sha256.orEmpty() },
+                certSha1 = certInfo?.sha1.orEmpty(),
+                certSubject = certInfo?.subject.orEmpty(),
+                versionName = apkInfo.versionName,
+                versionCode = apkInfo.versionCode,
+                fileSize = apkInfo.fileSizeBytes,
+                verdict = vt.report?.verdict?.name ?: vt.status.name,
+                riskScore = vt.report?.riskScore,
+                triggeredRules = vt.report?.findings?.map { it.ruleId }.orEmpty(),
+                sampleUri = apkInfo.sourceUri,
+            ),
             onDismiss = { showFpDialog = false },
-        )
-    }
-}
-
-@Composable
-private fun VtCounterBadge(
-    label: String,
-    count: Int,
-    color: androidx.compose.ui.graphics.Color,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .clip(CircleShape)
-                .background(color)
-        )
-        Text(
-            text = "$label: $count",
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }

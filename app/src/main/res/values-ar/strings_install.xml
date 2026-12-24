@@ -449,6 +449,17 @@
     <string name="fp_email_placeholder">name@example.com (لاستلام نتيجة المراجعة)</string>
     <string name="fp_btn_cancel">إلغاء</string>
     <string name="fp_btn_submit">إرسال الاعتراض</string>
+    <string name="fp_uploading_sample">جارٍ رفع عينة APK (%1$d%%)…</string>
+    <string name="fp_confirming_sample">جارٍ تأكيد الرفع…</string>
+    <string name="fp_info_button_desc">عرض البيانات المرفقة بهذا البلاغ</string>
+    <string name="fp_info_sheet_title">البيانات المرسلة مع البلاغ</string>
+    <string name="fp_info_sheet_subtitle">تُرفق هذه التفاصيل التقنية تلقائياً لمساعدة المراجعين على التحقق من ملف APK بدقة.</string>
+    <string name="fp_info_close">إغلاق</string>
+    <string name="fp_attach_apk_title">إرفاق عينة APK إذا لزم الأمر</string>
+    <string name="fp_attach_apk_desc">يتم رفع ملف APK فقط إذا لم تكن لدى الخادم نسخة منه للتحقق.</string>
+    <string name="fp_info_field_apk_sample">عينة APK</string>
+    <string name="fp_info_apk_sample_enabled">سيتم رفعها تلقائياً إذا طلبها الخادم</string>
+    <string name="fp_info_apk_sample_disabled">غير مرفق</string>
     <string name="fp_success_toast">تم إرسال بلاغ الاعتراض إلى المسؤول!</string>
     <string name="fp_error_submit_failed">فشل إرسال البلاغ. يُرجى المحاولة مجدداً.</string>
     <string name="security_detail_sheet_title">فحص الأمان والبرمجيات الضارة (AppShield)</string>
@@ -549,4 +560,9 @@
     <string name="default_installer_prompt_title">تعيين كمثبّت APK افتراضي</string>
     <string name="default_installer_prompt_desc">افتح ملفات .apk و.xapk مباشرةً عبر Universal Installer بنقرة واحدة.</string>
     <string name="default_installer_prompt_cta">تعيين كافتراضي</string>
+    <string name="vt_scan_eta_estimating">جارٍ تقدير الوقت…</string>
+    <string name="vt_scan_eta_almost_done">وشك الانتهاء…</string>
+    <string name="vt_scan_eta_seconds">متبقي ~%1$d ث</string>
+    <string name="vt_scan_eta_minutes_only">متبقي ~%1$d د</string>
+    <string name="vt_scan_eta_minutes_seconds">متبقي ~%1$d د %2$d ث</string>
 </resources>

@@ -444,6 +444,17 @@
     <string name="fp_email_placeholder">nama@contoh.com (untuk menerima hasil tinjauan)</string>
     <string name="fp_btn_cancel">Batal</string>
     <string name="fp_btn_submit">Kirim Sanggahan</string>
+    <string name="fp_uploading_sample">Mengunggah sampel APK (%1$d%%)…</string>
+    <string name="fp_confirming_sample">Mengonfirmasi unggahan…</string>
+    <string name="fp_info_button_desc">Lihat data yang dikirim bersama laporan ini</string>
+    <string name="fp_info_sheet_title">Data yang Dikirim Bersama Laporan</string>
+    <string name="fp_info_sheet_subtitle">Detail teknis ini dilampirkan otomatis untuk membantu verifikasi APK ini secara akurat.</string>
+    <string name="fp_info_close">Tutup</string>
+    <string name="fp_attach_apk_title">Sertakan sampel APK jika diperlukan</string>
+    <string name="fp_attach_apk_desc">File APK hanya diunggah jika server belum memiliki salinan untuk verifikasi.</string>
+    <string name="fp_info_field_apk_sample">Sampel APK</string>
+    <string name="fp_info_apk_sample_enabled">Akan diunggah otomatis jika diminta server</string>
+    <string name="fp_info_apk_sample_disabled">Tidak dilampirkan</string>
     <string name="fp_success_toast">Laporan sanggahan dikirim ke administrator!</string>
     <string name="fp_error_submit_failed">Gagal mengirim laporan. Silakan coba lagi.</string>
     <string name="security_detail_sheet_title">Pemindaian Keamanan &amp; Malware (AppShield)</string>
@@ -544,4 +555,9 @@
     <string name="default_installer_prompt_title">Jadikan penginstal APK default</string>
     <string name="default_installer_prompt_desc">Buka file .apk &amp; .xapk langsung dengan Universal Installer dalam satu ketukan.</string>
     <string name="default_installer_prompt_cta">Jadikan Default</string>
+    <string name="vt_scan_eta_estimating">Memperkirakan waktu…</string>
+    <string name="vt_scan_eta_almost_done">Hampir selesai…</string>
+    <string name="vt_scan_eta_seconds">~%1$dd lagi</string>
+    <string name="vt_scan_eta_minutes_only">~%1$dm lagi</string>
+    <string name="vt_scan_eta_minutes_seconds">~%1$dm %2$dd lagi</string>
 </resources>

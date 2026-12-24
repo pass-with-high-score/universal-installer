@@ -286,5 +286,6 @@
     <string name="tv_vt_report_fp_note_label">Ek not (isteğe bağlı)</string>
     <string name="tv_vt_report_fp_submit">Raporu Gönder</string>
     <string name="tv_vt_report_fp_submitting">Gönderiliyor…</string>
+    <string name="tv_vt_report_fp_uploading_sample">APK örneği yükleniyor (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Teşekkürler! Yanlış pozitif raporunuz incelenmek üzere AppShield\'a gönderildi.</string>
 </resources>

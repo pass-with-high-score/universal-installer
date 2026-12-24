@@ -24,6 +24,7 @@ sealed interface TvInstallState {
         val installedVersionCode: Long? = null,
         val showPermissions: Boolean = false,
         val sha256: String = "",
+        val md5: String = "",
         val vtResult: VtResult? = null,
         val isUploadingVt: Boolean = false,
         val vtUploadProgress: Int = 0,

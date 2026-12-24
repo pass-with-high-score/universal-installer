@@ -286,5 +286,6 @@
     <string name="tv_vt_report_fp_note_label">Catatan tambahan (opsional)</string>
     <string name="tv_vt_report_fp_submit">Kirim Laporan</string>
     <string name="tv_vt_report_fp_submitting">Mengirim…</string>
+    <string name="tv_vt_report_fp_uploading_sample">Mengunggah sampel APK (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Terima kasih! Laporan positif palsu Anda telah dikirim ke AppShield untuk ditinjau.</string>
 </resources>

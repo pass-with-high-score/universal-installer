@@ -62,6 +62,7 @@ object ManageScanHelper {
             }
             val sha256 = shaDigest.digest().joinToString("") { "%02x".format(it) }
             val md5 = md5Digest.digest().joinToString("") { "%02x".format(it) }
+            InstallVirusTotalHelper.cacheMd5(sha256, md5)
             onUpdateSha256(sha256)
 
             val pkgInfo = runCatching {
@@ -203,6 +204,7 @@ object ManageScanHelper {
                 val computedMd5 = md5Digest.digest().joinToString("") { "%02x".format(it) }
                 (precomputedSha256.takeIf { it.length == 64 } ?: computedSha) to computedMd5
             }
+            InstallVirusTotalHelper.cacheMd5(sha256, md5)
             onUpdateSha256(sha256)
 
             val metadata = ScanApkMetadata(

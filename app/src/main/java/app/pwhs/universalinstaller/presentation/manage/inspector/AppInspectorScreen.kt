@@ -443,6 +443,7 @@ fun AppInspectorScreen(
             ),
             vtResult = uiState.vtResult,
             sha256 = uiState.vtSha256,
+            sourceApkPath = ov.sourceDir,
             onDismiss = viewModel::dismissVtSheet,
             onRescan = { viewModel.scanVirusTotal(context) },
         )

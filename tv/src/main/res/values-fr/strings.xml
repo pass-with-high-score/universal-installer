@@ -286,5 +286,6 @@
     <string name="tv_vt_report_fp_note_label">Note supplémentaire (facultatif)</string>
     <string name="tv_vt_report_fp_submit">Envoyer le signalement</string>
     <string name="tv_vt_report_fp_submitting">Envoi…</string>
+    <string name="tv_vt_report_fp_uploading_sample">Envoi de l\'échantillon APK (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Merci ! Votre signalement de faux positif a été envoyé à AppShield pour examen.</string>
 </resources>

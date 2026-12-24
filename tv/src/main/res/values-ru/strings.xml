@@ -286,5 +286,6 @@
     <string name="tv_vt_report_fp_note_label">Дополнительная заметка (необязательно)</string>
     <string name="tv_vt_report_fp_submit">Отправить отчёт</string>
     <string name="tv_vt_report_fp_submitting">Отправка…</string>
+    <string name="tv_vt_report_fp_uploading_sample">Загрузка образца APK (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Спасибо! Ваше сообщение о ложном срабатывании отправлено на проверку в AppShield.</string>
 </resources>

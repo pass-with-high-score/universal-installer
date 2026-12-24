@@ -286,5 +286,6 @@
     <string name="tv_vt_report_fp_note_label">補足メモ (任意)</string>
     <string name="tv_vt_report_fp_submit">報告を送信</string>
     <string name="tv_vt_report_fp_submitting">送信中…</string>
+    <string name="tv_vt_report_fp_uploading_sample">APKサンプルをアップロード中 (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">ありがとうございます！誤検知の報告は確認のため AppShield に送信されました。</string>
 </resources>

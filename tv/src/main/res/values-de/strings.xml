@@ -286,5 +286,6 @@
     <string name="tv_vt_report_fp_note_label">Zusätzlicher Hinweis (optional)</string>
     <string name="tv_vt_report_fp_submit">Meldung senden</string>
     <string name="tv_vt_report_fp_submitting">Wird gesendet…</string>
+    <string name="tv_vt_report_fp_uploading_sample">APK-Beispiel wird hochgeladen (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Vielen Dank! Deine Fehlalarm-Meldung wurde zur Überprüfung an AppShield gesendet.</string>
 </resources>

@@ -286,5 +286,6 @@
     <string name="tv_vt_report_fp_note_label">ملاحظة إضافية (اختياري)</string>
     <string name="tv_vt_report_fp_submit">إرسال البلاغ</string>
     <string name="tv_vt_report_fp_submitting">جارٍ الإرسال…</string>
+    <string name="tv_vt_report_fp_uploading_sample">جارٍ رفع عينة APK (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">شكراً لك! تم إرسال بلاغ الإنذار الكاذب إلى AppShield للمراجعة.</string>
 </resources>

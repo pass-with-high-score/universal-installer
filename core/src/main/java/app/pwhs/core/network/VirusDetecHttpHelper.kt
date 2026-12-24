@@ -12,7 +12,9 @@ import io.ktor.http.contentType
 import kotlinx.coroutines.CancellationException
 import org.json.JSONObject
 import timber.log.Timber
+import java.text.SimpleDateFormat
 import java.util.Locale
+import java.util.TimeZone
 
 /**
  * Shared HTTP helper for all VirusDetec / AppShield backend services.
@@ -60,6 +62,31 @@ class VirusDetecHttpHelper(
         }
     }
 
+    suspend fun buildCommonHeadersMap(
+        language: String = defaultLanguage(),
+    ): Map<String, String> {
+        val headers = LinkedHashMap<String, String>()
+        headers["X-API-Key"] = apiKey
+        headers["Accept-Language"] = language.ifBlank { "vi" }
+        val devId = runCatching { deviceIdProvider?.invoke() }.getOrNull()
+        if (!devId.isNullOrBlank()) {
+            headers["X-Device-ID"] = devId
+        }
+        val appFlavor = runCatching { appFlavorProvider?.invoke() }.getOrNull()?.trim()
+        if (!appFlavor.isNullOrBlank()) {
+            headers[HEADER_APP_FLAVOR] = appFlavor
+        }
+        val proToken = runCatching { proTokenProvider?.invoke() }.getOrNull()
+        if (!proToken.isNullOrBlank()) {
+            headers["X-Pro-Token"] = proToken
+        }
+        val syncToken = runCatching { syncTokenProvider?.invoke() }.getOrNull()
+        if (!syncToken.isNullOrBlank()) {
+            headers["X-Sync-Token"] = syncToken
+        }
+        return headers
+    }
+
     suspend fun attachCommonHeaders(
         builder: HttpRequestBuilder,
         language: String = defaultLanguage(),
@@ -68,28 +95,13 @@ class VirusDetecHttpHelper(
         if (includeJsonContentType) {
             builder.contentType(ContentType.Application.Json)
         }
-        builder.header("X-API-Key", apiKey)
-        builder.header("Accept-Language", language.ifBlank { "vi" })
-        val devId = runCatching { deviceIdProvider?.invoke() }.getOrNull()
-        if (!devId.isNullOrBlank()) {
-            builder.header("X-Device-ID", devId)
-        }
-        val appFlavor = runCatching { appFlavorProvider?.invoke() }.getOrNull()?.trim()
-        if (!appFlavor.isNullOrBlank()) {
-            builder.header(HEADER_APP_FLAVOR, appFlavor)
-        }
-        val proToken = runCatching { proTokenProvider?.invoke() }.getOrNull()
-        if (!proToken.isNullOrBlank()) {
-            builder.header("X-Pro-Token", proToken)
-        }
-        val syncToken = runCatching { syncTokenProvider?.invoke() }.getOrNull()
-        if (!syncToken.isNullOrBlank()) {
-            builder.header("X-Sync-Token", syncToken)
+        buildCommonHeadersMap(language).forEach { (key, value) ->
+            builder.header(key, value)
         }
     }
 
     suspend fun executeWithFallback(block: suspend (String) -> HttpResponse): HttpResponse {
-        return try {
+        val response = try {
             block(baseUrl)
         } catch (e: CancellationException) {
             throw e
@@ -97,6 +109,21 @@ class VirusDetecHttpHelper(
             if (baseUrl == fallbackBaseUrl) throw e
             Timber.w(e, "Request to primary base URL ($baseUrl) failed, attempting fallback ($fallbackBaseUrl)")
             block(fallbackBaseUrl)
+        }
+        calibrateServerTimeFromHeader(response)
+        return response
+    }
+
+    private fun calibrateServerTimeFromHeader(response: HttpResponse) {
+        if (VirusTotalQuotaStore.hasSyncedServerTime()) return
+        val dateHeader = response.headers["Date"] ?: return
+        runCatching {
+            val parser = SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("GMT")
+            }
+            parser.parse(dateHeader)?.time?.takeIf { it > 0L }?.let { millis ->
+                VirusTotalQuotaStore.syncServerTime(millis)
+            }
         }
     }
 

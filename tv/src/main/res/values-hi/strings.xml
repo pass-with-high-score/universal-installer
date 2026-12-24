@@ -286,5 +286,6 @@
     <string name="tv_vt_report_fp_note_label">अतिरिक्त नोट (वैकल्पिक)</string>
     <string name="tv_vt_report_fp_submit">रिपोर्ट सबमिट करें</string>
     <string name="tv_vt_report_fp_submitting">सबमिट हो रहा है…</string>
+    <string name="tv_vt_report_fp_uploading_sample">APK नमूना अपलोड हो रहा है (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">धन्यवाद! आपकी फ़ॉल्स पॉज़िटिव रिपोर्ट समीक्षा के लिए AppShield को भेज दी गई है।</string>
 </resources>

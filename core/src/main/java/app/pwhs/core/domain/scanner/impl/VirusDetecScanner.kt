@@ -317,26 +317,19 @@ class VirusDetecScanner(
             // so cancellations or stream drops cannot cause local/server quota drift.
             recordBuiltInQuotaUsed(context, sha256)
 
-            service.watchScanStream(ticket.jobId, options.preferredLanguage).collect { update ->
-                when (update.status) {
-                    "COMPLETED" -> {
-                        val finalResult = update.report?.toSecurityScanResult(providerId) ?: SecurityScanResult(
-                            providerId = ScannerProviderId.VIRUSDETEC,
-                            sha256 = sha256,
-                            verdict = app.pwhs.core.domain.scanner.ScannerVerdict.SAFE,
-                        )
-                        send(ScanStep.Completed(finalResult))
-                    }
-                    "FAILED" -> {
-                        val err = mapErrorCodeToScanError(update.errorCode, update.message)
-                        syncQuotaExhaustedIfRateLimited(context, err)
-                        send(ScanStep.Failed(err))
-                    }
-                    else -> {
-                        send(ScanStep.Analyzing(progressPercent = update.progressPercent, stageDescription = update.message))
-                    }
-                }
-            }
+            VirusDetecSseWatcher.awaitTerminalResult(
+                service = service,
+                providerId = providerId,
+                jobId = ticket.jobId,
+                sha256 = sha256,
+                md5 = md5,
+                metadata = metadata,
+                language = options.preferredLanguage,
+                timeoutMillis = options.timeoutMillis,
+                mapFailure = { code, msg -> mapErrorCodeToScanError(code, msg) },
+                onRateLimited = { err -> syncQuotaExhaustedIfRateLimited(context, err) },
+                emitStep = { step -> send(step) },
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

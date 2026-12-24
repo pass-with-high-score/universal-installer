@@ -451,6 +451,17 @@
     <string name="fp_source_url_placeholder">https://github.com/… hoặc link Google Play</string>
     <string name="fp_btn_cancel">Hủy</string>
     <string name="fp_btn_submit">Gửi khiếu nại</string>
+    <string name="fp_uploading_sample">Đang tải APK mẫu (%1$d%%)…</string>
+    <string name="fp_confirming_sample">Đang xác nhận tải lên…</string>
+    <string name="fp_info_button_desc">Xem thông tin gửi kèm báo cáo</string>
+    <string name="fp_info_sheet_title">Dữ liệu gửi kèm báo cáo</string>
+    <string name="fp_info_sheet_subtitle">Các thông tin kỹ thuật dưới đây được đính kèm tự động để hỗ trợ đội ngũ kiểm duyệt xác minh chính xác APK này.</string>
+    <string name="fp_info_close">Đóng</string>
+    <string name="fp_attach_apk_title">Gửi kèm file APK mẫu nếu cần</string>
+    <string name="fp_attach_apk_desc">Chỉ tải file APK lên khi máy chủ chưa có sẵn bản sao để đối chiếu.</string>
+    <string name="fp_info_field_apk_sample">File APK mẫu</string>
+    <string name="fp_info_apk_sample_enabled">Tự động gửi lên nếu máy chủ yêu cầu</string>
+    <string name="fp_info_apk_sample_disabled">Không đính kèm</string>
     <string name="fp_success_toast">Đã gửi báo cáo khiếu nại tới Quản trị viên!</string>
     <string name="fp_error_submit_failed">Gửi báo cáo thất bại, vui lòng thử lại.</string>
     <string name="security_detail_sheet_title">Bảo mật &amp; Quét mã độc (AppShield)</string>
@@ -559,4 +570,9 @@
     <string name="default_installer_prompt_title">Đặt làm trình cài đặt APK mặc định</string>
     <string name="default_installer_prompt_desc">Mở trực tiếp tệp .apk &amp; .xapk bằng Universal Installer chỉ với 1 chạm.</string>
     <string name="default_installer_prompt_cta">Đặt làm mặc định</string>
+    <string name="vt_scan_eta_estimating">Đang ước tính thời gian…</string>
+    <string name="vt_scan_eta_almost_done">Sắp hoàn tất…</string>
+    <string name="vt_scan_eta_seconds">Còn ~%1$d giây</string>
+    <string name="vt_scan_eta_minutes_only">Còn ~%1$d phút</string>
+    <string name="vt_scan_eta_minutes_seconds">Còn ~%1$d phút %2$d giây</string>
 </resources>

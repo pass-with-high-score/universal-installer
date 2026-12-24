@@ -308,6 +308,8 @@ fun ApkDetailsDialog(
                         onDelete = { showDeleteConfirm = true },
                         onDismiss = onDismiss,
                         vtResult = vtResult,
+                        reportMd5 = md5,
+                        reportSampleUri = uri,
                         onUploadAndScanVt = {
                             scope.launch {
                                 vtResult = VtResult(status = VtStatus.UPLOADING, uploadProgress = 0)
