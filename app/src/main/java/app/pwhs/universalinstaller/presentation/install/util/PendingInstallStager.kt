@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
 import app.pwhs.universalinstaller.domain.model.ApkInfo
+import app.pwhs.universalinstaller.domain.model.VtStatus
 import app.pwhs.universalinstaller.presentation.install.AttachedObb
 import app.pwhs.universalinstaller.presentation.install.ObbEntry
 import app.pwhs.universalinstaller.presentation.install.PendingInstallStore
@@ -17,6 +18,18 @@ object PendingInstallStager {
 
     private const val PENDING_INSTALL_DIR = "pending_install"
     private const val PENDING_INSTALL_TTL_MS = 60 * 60 * 1000L
+
+    private val IN_PROGRESS_VT_STATUSES = setOf(
+        VtStatus.SCANNING,
+        VtStatus.UPLOADING,
+        VtStatus.QUEUED,
+        VtStatus.ANALYZING,
+    )
+
+    internal fun sanitizeApkInfoForStash(apkInfo: ApkInfo): ApkInfo = apkInfo.copy(
+        vtResult = apkInfo.vtResult?.takeUnless { it.status in IN_PROGRESS_VT_STATUSES },
+        isScanningTrackers = false,
+    )
 
     suspend fun stashPendingInstall(
         context: Context,
@@ -36,13 +49,15 @@ object PendingInstallStager {
         if (sourceUris.isNullOrEmpty()) return null
         val stagedUris = copyForLaterInstall(context, sourceUris) ?: return null
 
-        val stagedInfo = if (splits.isNotEmpty()) {
-            apkInfo.copy(
-                splitEntries = splits.zip(stagedUris).map { (split, staged) -> split.copy(uri = staged) },
-            )
-        } else {
-            apkInfo
-        }
+        val stagedInfo = sanitizeApkInfoForStash(
+            if (splits.isNotEmpty()) {
+                apkInfo.copy(
+                    splitEntries = splits.zip(stagedUris).map { (split, staged) -> split.copy(uri = staged) },
+                )
+            } else {
+                apkInfo
+            }
+        )
 
         val entry = PendingInstallStore.Entry(
             id = java.util.UUID.randomUUID().toString(),

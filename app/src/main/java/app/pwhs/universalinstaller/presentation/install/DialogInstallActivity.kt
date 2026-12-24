@@ -159,11 +159,9 @@ class DialogInstallActivity : FragmentActivity() {
                 finish()
                 return
             }
-            viewModel.restorePendingInstall(entry)
-            if (!intent.getBooleanExtra(EXTRA_PENDING_SHOW_UI, false)) {
-                installFromNotificationAction()
-                return
-            }
+            val showUi = intent.getBooleanExtra(EXTRA_PENDING_SHOW_UI, false)
+            viewModel.restorePendingInstall(entry, resumeBackgroundScans = showUi)
+            if (!showUi) { installFromNotificationAction(); return }
             restoredEntry = entry
         }
 

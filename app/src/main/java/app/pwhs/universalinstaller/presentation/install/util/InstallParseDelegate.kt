@@ -217,16 +217,40 @@ class InstallParseDelegate(
         return entry
     }
 
-    fun restorePendingInstall(entry: PendingInstallStore.Entry) {
-        _pendingApkInfo.value = entry.apkInfo?.copy(
-            sourceUri = entry.apkInfo.sourceUri ?: entry.originalUri,
-        )
+    fun restorePendingInstall(entry: PendingInstallStore.Entry, resumeBackgroundScans: Boolean = true) {
+        val cleanedInfo = entry.apkInfo?.let { info ->
+            PendingInstallStager.sanitizeApkInfoForStash(
+                info.copy(sourceUri = info.sourceUri ?: entry.originalUri),
+            )
+        }
+        _pendingApkInfo.value = cleanedInfo
         pendingApkUris = entry.apkUris
         pendingFileName = entry.fileName
         pendingOriginalUri = entry.originalUri
         obbDelegate.restore(entry.obbEntries, entry.attachedObbs)
         stashCurrentParsed()
+        if (resumeBackgroundScans && cleanedInfo != null) {
+            val fallbackUri = entry.apkUris.firstOrNull()
+            if (cleanedInfo.sha256.isBlank() || cleanedInfo.vtResult == null) {
+                launchHashLookupOnly(application, entry.originalUri, fallbackUri = fallbackUri)
+            }
+            if (cleanedInfo.trackers.isEmpty()) {
+                launchTrackerScan(application, entry.originalUri ?: fallbackUri, entry.apkUris)
+            }
+        }
     }
+
+    private suspend fun resolveReadableUri(context: Context, primary: Uri?, fallback: Uri?): Uri? =
+        withContext(Dispatchers.IO) {
+            if (primary != null && runCatching {
+                    context.contentResolver.openInputStream(primary)?.use { true } == true
+                }.getOrDefault(false)
+            ) {
+                primary
+            } else {
+                fallback
+            }
+        }
 
     fun updatePendingApkInfo(transform: (ApkInfo) -> ApkInfo) {
         val current = _pendingApkInfo.value ?: return
@@ -243,11 +267,14 @@ class InstallParseDelegate(
 
     fun scanVirusTotal(context: Context) {
         if (scanJob?.isActive == true) return
-        val uri = pendingOriginalUri ?: return
+        val primaryUri = pendingOriginalUri
+        val fallbackUri = pendingApkUris?.firstOrNull()
+        if (primaryUri == null && fallbackUri == null) return
         val fileName = pendingFileName ?: "APK"
         val current = _pendingApkInfo.value ?: return
         scanJob = scope.launch {
             if (InstallVirusTotalHelper.isDisabled(context, securityScannerOrchestrator)) return@launch
+            val uri = resolveReadableUri(context, primaryUri, fallbackUri) ?: return@launch
             Telemetry.feature(TelemetryEvents.FEATURE_VIRUSTOTAL)
             InstallVirusTotalHelper.scanVirusTotal(
                 context = context,
@@ -271,16 +298,20 @@ class InstallParseDelegate(
         }
     }
 
-    private fun launchHashLookupOnly(context: Context, originalUri: Uri) {
+    private fun launchHashLookupOnly(context: Context, originalUri: Uri?, fallbackUri: Uri? = null) {
         // Hashing runs outside parseJob: cancel any in-flight hash so a slow first file can
         // never land its SHA-256 on a second APK parsed in the meantime.
         hashJob?.cancel()
+        val expectedOriginal = pendingOriginalUri
+        val expectedFileName = pendingFileName
         hashJob = scope.launch {
-            fun isStillCurrent() = pendingOriginalUri == originalUri
+            fun isStillCurrent() =
+                pendingOriginalUri == expectedOriginal && pendingFileName == expectedFileName
+            val readableUri = resolveReadableUri(context, originalUri, fallbackUri) ?: return@launch
             if (InstallVirusTotalHelper.isDisabled(context, securityScannerOrchestrator)) {
                 // VirusTotal is off: still populate the SHA-256/MD5 (shown with a copy action
                 // in the APK info) but skip every VirusTotal lookup.
-                val (sha256, md5) = InstallVirusTotalHelper.computeHashes(context, originalUri)
+                val (sha256, md5) = InstallVirusTotalHelper.computeHashes(context, readableUri)
                 if (sha256.isNotBlank() && isStillCurrent()) {
                     _pendingApkInfo.value = _pendingApkInfo.value?.copy(sha256 = sha256, md5 = md5)
                 }
@@ -288,7 +319,7 @@ class InstallParseDelegate(
             }
             val result = InstallVirusTotalHelper.launchHashLookupOnly(
                 context = context,
-                originalUri = originalUri,
+                originalUri = readableUri,
                 scannerOrchestrator = securityScannerOrchestrator,
                 apkInfo = _pendingApkInfo.value,
                 onHashingStart = {
@@ -323,15 +354,16 @@ class InstallParseDelegate(
         }
     }
 
-    private fun launchTrackerScan(context: Context, uri: Uri, splitUris: List<Uri>?) {
+    private fun launchTrackerScan(context: Context, uri: Uri?, splitUris: List<Uri>?) {
         trackerScanJob?.cancel()
+        val targetUri = splitUris?.firstOrNull { it.path?.contains("base", ignoreCase = true) == true }
+            ?: splitUris?.firstOrNull()
+            ?: uri
+            ?: return
         trackerScanJob = scope.launch(Dispatchers.IO) {
             withContext(Dispatchers.Main) {
                 updatePendingApkInfo { it.copy(isScanningTrackers = true) }
             }
-            val targetUri = splitUris?.firstOrNull { it.path?.contains("base", ignoreCase = true) == true }
-                ?: splitUris?.firstOrNull()
-                ?: uri
             val detected = DexTrackerScanner.scanApk(context, targetUri)
             withContext(Dispatchers.Main) {
                 updatePendingApkInfo {
