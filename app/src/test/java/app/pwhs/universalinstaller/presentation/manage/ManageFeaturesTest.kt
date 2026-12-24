@@ -115,10 +115,10 @@ class ManageFeaturesTest {
         assertEquals(BackupVersionStatus.NotInstalled, BackupRetentionHelper.compareWithInstalled(10, null))
 
         val backups = listOf(
-            BackupFile(File("/tmp/a-v1.apk"), "a-v1.apk", 100, 1000, false, "com.a", "1.0", 1),
-            BackupFile(File("/tmp/a-v3.apk"), "a-v3.apk", 100, 3000, false, "com.a", "3.0", 3),
-            BackupFile(File("/tmp/a-v2.apk"), "a-v2.apk", 100, 2000, false, "com.a", "2.0", 2),
-            BackupFile(File("/tmp/b-v1.apk"), "b-v1.apk", 100, 1000, false, "com.b", "1.0", 1),
+            BackupFile(file = File("/tmp/a-v1.apk"), name = "a-v1.apk", sizeBytes = 100, lastModified = 1000, isSplitBundle = false, packageName = "com.a", versionName = "1.0", versionCode = 1),
+            BackupFile(file = File("/tmp/a-v3.apk"), name = "a-v3.apk", sizeBytes = 100, lastModified = 3000, isSplitBundle = false, packageName = "com.a", versionName = "3.0", versionCode = 3),
+            BackupFile(file = File("/tmp/a-v2.apk"), name = "a-v2.apk", sizeBytes = 100, lastModified = 2000, isSplitBundle = false, packageName = "com.a", versionName = "2.0", versionCode = 2),
+            BackupFile(file = File("/tmp/b-v1.apk"), name = "b-v1.apk", sizeBytes = 100, lastModified = 1000, isSplitBundle = false, packageName = "com.b", versionName = "1.0", versionCode = 1),
         )
         val toDelete = BackupRetentionHelper.findOldBackupsToDelete(backups, maxPerPackage = 1)
         assertEquals(listOf("a-v2.apk", "a-v1.apk"), toDelete.map { it.name })
