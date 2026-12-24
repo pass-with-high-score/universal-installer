@@ -57,7 +57,7 @@ object InstallVirusTotalHelper {
             context.contentResolver.openInputStream(uri)?.use { input ->
                 val shaDigest = java.security.MessageDigest.getInstance("SHA-256")
                 val md5Digest = java.security.MessageDigest.getInstance("MD5")
-                val buffer = ByteArray(8192)
+                val buffer = ByteArray(64 * 1024)
                 var read = input.read(buffer)
                 while (read >= 0) {
                     ensureActive()

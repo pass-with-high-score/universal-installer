@@ -21,6 +21,7 @@ import app.pwhs.universalinstaller.telemetry.Telemetry
 import app.pwhs.universalinstaller.telemetry.TelemetryEvents
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ru.solrudev.ackpine.splits.SplitPackage
 import java.io.File
 import java.util.UUID
@@ -272,11 +274,16 @@ class InstallScanDelegate(
     }
 
     fun pickFromScan(context: Context, found: FoundPackageFile) {
-        val file = File(found.path)
-        if (!file.exists()) return
-        val uri = InstallScanHelper.resolveUriForFile(context, file)
-        val splitProvider = InstallApkSplitsHelper.buildSplitProvider(context, uri, found.extension)
-        onApkParsed(context, uri, splitProvider, found.name, found.isAndroidAutoSupported)
+        scope.launch {
+            val prepared = withContext(Dispatchers.IO) {
+                val file = File(found.path)
+                if (!file.exists()) return@withContext null
+                val uri = InstallScanHelper.resolveUriForFile(context, file)
+                val splitProvider = InstallApkSplitsHelper.buildSplitProvider(context, uri, found.extension)
+                uri to splitProvider
+            } ?: return@launch
+            onApkParsed(context, prepared.first, prepared.second, found.name, found.isAndroidAutoSupported)
+        }
     }
 
     fun pickManyFromScan(context: Context, found: List<FoundPackageFile>) {

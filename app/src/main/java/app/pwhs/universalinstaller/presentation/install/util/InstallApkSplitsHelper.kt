@@ -259,9 +259,7 @@ object InstallApkSplitsHelper {
         var isWearOsSupported = false
 
         try {
-            val directFile = if (uriForParsing.scheme == "file") {
-                uriForParsing.path?.let { File(it) }?.takeIf { it.exists() && it.canRead() }
-            } else null
+            val directFile = InstallScanHelper.resolveDirectFile(context, uriForParsing)
 
             val createdTempFile: File?
             val parseFile: File
@@ -370,11 +368,12 @@ object InstallApkSplitsHelper {
                         ZipFile(parseFile)
                     }.use { zip ->
                         if (supportedAbis.isEmpty()) {
-                            val abiRegex = Regex("^lib/([^/]+)/")
                             val foundAbis = mutableSetOf<String>()
                             for (entry in zip.entries()) {
-                                abiRegex.find(entry.name)?.groupValues?.get(1)?.let { abi ->
-                                    foundAbis.add(abi)
+                                val name = entry.name
+                                if (name.startsWith("lib/")) {
+                                    val slash = name.indexOf('/', 4)
+                                    if (slash > 4) foundAbis.add(name.substring(4, slash))
                                 }
                             }
                             if (foundAbis.isNotEmpty()) supportedAbis.addAll(foundAbis.sorted())

@@ -1,6 +1,7 @@
 package app.pwhs.universalinstaller.presentation.composable
 
 import android.os.Build
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,7 +38,17 @@ import app.pwhs.universalinstaller.presentation.setting.security.util.SystemInst
 import app.pwhs.universalinstaller.util.DhizukuCompat
 import app.pwhs.universalinstaller.util.DhizukuState
 import app.pwhs.universalinstaller.util.MicroGCompat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.koin.androidx.compose.koinViewModel
+
+private object InstallerModeBadgeCache {
+    @Volatile var initialized: Boolean = false
+    @Volatile var isSystemInstallerFrozen: Boolean = false
+    @Volatile var canInstallPackages: Boolean = true
+    @Volatile var microGAvailable: Boolean = false
+    @Volatile var lastRefreshMs: Long = 0L
+}
 
 /**
  * Pill showing the active install backend. Tapping it opens a picker so the user can switch
@@ -56,26 +68,44 @@ fun InstallerModeBadge(
     val dhizukuState by settingViewModel.dhizukuState.collectAsState()
 
     var isSystemInstallerFrozen by remember {
-        mutableStateOf(SystemInstallerManager.isSystemPackageInstallerDisabled(context))
+        mutableStateOf(InstallerModeBadgeCache.isSystemInstallerFrozen)
     }
     var canInstallPackages by remember {
-        mutableStateOf(
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.packageManager.canRequestPackageInstalls()
-            } else true
-        )
+        mutableStateOf(InstallerModeBadgeCache.canInstallPackages)
     }
+    var microGAvailable by remember {
+        mutableStateOf(InstallerModeBadgeCache.microGAvailable)
+    }
+    var resumeTick by remember { mutableIntStateOf(0) }
 
     LifecycleResumeEffect(Unit) {
-        settingViewModel.updateShizukuState()
-        isSystemInstallerFrozen = SystemInstallerManager.isSystemPackageInstallerDisabled(context)
-        canInstallPackages = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.packageManager.canRequestPackageInstalls()
-        } else true
+        resumeTick++
         onPauseOrDispose {}
     }
 
-    val microGAvailable = remember(context) { MicroGCompat.isAvailable(context) }
+    LaunchedEffect(resumeTick, context) {
+        val now = SystemClock.elapsedRealtime()
+        if (InstallerModeBadgeCache.initialized && now - InstallerModeBadgeCache.lastRefreshMs < 1500L) {
+            return@LaunchedEffect
+        }
+        InstallerModeBadgeCache.lastRefreshMs = now
+        settingViewModel.updateShizukuState()
+        val (frozen, canInstall, hasMicroG) = withContext(Dispatchers.IO) {
+            val f = SystemInstallerManager.isSystemPackageInstallerDisabled(context)
+            val c = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.packageManager.canRequestPackageInstalls()
+            } else true
+            val m = MicroGCompat.isAvailable(context)
+            Triple(f, c, m)
+        }
+        InstallerModeBadgeCache.isSystemInstallerFrozen = frozen
+        InstallerModeBadgeCache.canInstallPackages = canInstall
+        InstallerModeBadgeCache.microGAvailable = hasMicroG
+        InstallerModeBadgeCache.initialized = true
+        isSystemInstallerFrozen = frozen
+        canInstallPackages = canInstall
+        microGAvailable = hasMicroG
+    }
 
     val configuredMode = remember(
         settingState.useShizuku,
