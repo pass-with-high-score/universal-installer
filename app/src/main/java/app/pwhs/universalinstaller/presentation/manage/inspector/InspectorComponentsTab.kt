@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -230,7 +230,7 @@ internal fun InspectorComponentsTab(
                 if (filteredDeepLinks.isEmpty()) {
                     item { EmptyComponentsHint(stringResource(R.string.inspector_deeplinks_empty)) }
                 } else {
-                    items(filteredDeepLinks, key = { "${it.activityName}|${it.uriPattern}" }) { link ->
+                    itemsIndexed(filteredDeepLinks, key = { index, link -> "${link.activityName}|${link.uriPattern}|$index" }) { _, link ->
                         DeepLinkRow(
                             link = link,
                             onTest = {
@@ -253,7 +253,7 @@ internal fun InspectorComponentsTab(
                 if (filteredComponents.isEmpty()) {
                     item { EmptyComponentsHint(stringResource(R.string.inspector_components_empty)) }
                 } else {
-                    items(filteredComponents, key = { "${it.type.name}|${it.className}" }) { item ->
+                    itemsIndexed(filteredComponents, key = { index, item -> "${item.type.name}|${item.className}|$index" }) { _, item ->
                         ComponentCard(
                             item = item,
                             privilegedReady = privilegedReady && !isExternalApk,

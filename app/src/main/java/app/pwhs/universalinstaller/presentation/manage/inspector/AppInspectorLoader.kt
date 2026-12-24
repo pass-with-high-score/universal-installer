@@ -297,7 +297,9 @@ object AppInspectorLoader {
         addList(pkgInfo.services, ComponentType.Service) { (it as? android.content.pm.ServiceInfo)?.permission }
         addList(pkgInfo.receivers, ComponentType.Receiver) { (it as? android.content.pm.ActivityInfo)?.permission }
         addList(pkgInfo.providers, ComponentType.Provider) { (it as? android.content.pm.ProviderInfo)?.readPermission }
-        return items.sortedWith(compareBy<AppComponentItem> { it.type.ordinal }.thenBy { it.shortName.lowercase(Locale.US) })
+        return items
+            .distinctBy { it.type to it.className }
+            .sortedWith(compareBy<AppComponentItem> { it.type.ordinal }.thenBy { it.shortName.lowercase(Locale.US) })
     }
 
     private data class ManifestParsedData(

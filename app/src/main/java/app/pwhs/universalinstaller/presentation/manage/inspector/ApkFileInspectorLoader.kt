@@ -192,7 +192,7 @@ internal object ApkFileInspectorLoader {
                 splits = splits,
                 certificates = certs,
                 components = components,
-                deepLinks = parsedInfo.deepLinks,
+                deepLinks = parsedInfo.deepLinks.distinctBy { it.activityName to it.uriPattern },
                 manifestFlags = manifestFlags,
                 manifestXml = manifestXml,
             ),
@@ -227,6 +227,7 @@ internal object ApkFileInspectorLoader {
         val certs = extractSigningBlockCertInfos(baseFile).ifEmpty { extractJarFallbackCerts(baseFile) }
         val components = if (!manifestXml.isNullOrBlank()) {
             BinaryXmlDecoder.parseComponentsFromXml(context, manifestXml, packageName, parsedInfo.bootReceivers)
+                .distinctBy { it.type to it.className }
         } else emptyList()
         val abis = splits.mapNotNull { split ->
             val lower = split.name.lowercase(Locale.US)
@@ -271,7 +272,7 @@ internal object ApkFileInspectorLoader {
                 splits = splits,
                 certificates = certs,
                 components = components,
-                deepLinks = parsedInfo.deepLinks,
+                deepLinks = parsedInfo.deepLinks.distinctBy { it.activityName to it.uriPattern },
                 manifestFlags = ManifestSecurityFlags(
                     isDebuggable = parsedInfo.isDebuggable,
                     allowBackup = parsedInfo.allowBackup,
