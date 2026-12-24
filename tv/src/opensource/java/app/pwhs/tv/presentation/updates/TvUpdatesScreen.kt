@@ -58,6 +58,7 @@ import app.pwhs.tv.R
 import app.pwhs.tv.presentation.updates.components.TvAddAppDialog
 import app.pwhs.tv.presentation.updates.components.TvAppFilePickerDialog
 import app.pwhs.tv.presentation.updates.components.TvUpdateAppRow
+import app.pwhs.updater.domain.matcher.SmartAbiMatcher
 import app.pwhs.tv.presentation.updates.components.TvUpdateDetailsPane
 import app.pwhs.tv.presentation.updates.components.TvUpdateFilterChip
 import app.pwhs.updater.domain.model.TrackedApp
@@ -190,7 +191,14 @@ fun TvUpdatesScreen(
             currentDownloadUrl = currentApp.latestDownloadUrl,
             onDismiss = { appForFilePicker = null },
             onConfirm = { chosenAsset ->
-                val chosenApp = currentApp.copy(latestDownloadUrl = chosenAsset.downloadUrl)
+                val inferredRegex = SmartAbiMatcher.inferVariantRegex(
+                    chosenAssetName = chosenAsset.name,
+                    allAssets = currentApp.availableAssets,
+                )
+                val chosenApp = currentApp.copy(
+                    latestDownloadUrl = chosenAsset.downloadUrl,
+                    customRegexFilter = inferredRegex ?: currentApp.customRegexFilter,
+                )
                 viewModel.updateTrackedApp(chosenApp)
                 viewModel.downloadAndInstall(context, chosenApp)
                 appForFilePicker = null
@@ -405,7 +413,7 @@ fun TvUpdatesScreen(
                                 onFocus = { focusedApp = app },
                                 onClick = {
                                     if (app.hasUpdate || !app.isInstalled) {
-                                        if (app.availableAssets.size > 1) {
+                                        if (app.availableAssets.size > 1 && (app.customRegexFilter.isNullOrBlank() || app.latestDownloadUrl.isNullOrBlank())) {
                                             appForFilePicker = app
                                         } else {
                                             viewModel.downloadAndInstall(context, app)
@@ -424,7 +432,7 @@ fun TvUpdatesScreen(
                 isChecking = uiState.isChecking,
                 isDownloading = focusedApp?.let { uiState.downloadProgressMap.containsKey(it.packageName) } == true,
                 onUpdateOrInstall = { app ->
-                    if (app.availableAssets.size > 1) {
+                    if (app.availableAssets.size > 1 && (app.customRegexFilter.isNullOrBlank() || app.latestDownloadUrl.isNullOrBlank())) {
                         appForFilePicker = app
                     } else {
                         viewModel.downloadAndInstall(context, app)

@@ -58,6 +58,7 @@ import app.pwhs.core.presentation.adaptive.LocalAdaptiveLayoutInfo
 import app.pwhs.core.presentation.adaptive.MaxWidthContainer
 import app.pwhs.core.ui.component.EmptyStateView
 import app.pwhs.core.ui.theme.Spacing
+import app.pwhs.updater.domain.matcher.SmartAbiMatcher
 import app.pwhs.updater.domain.model.TrackedApp
 import app.pwhs.updater.presentation.component.TrackedAppCard
 import app.pwhs.updater.presentation.component.UpdaterSearchBar
@@ -70,6 +71,10 @@ import app.pwhs.updater.presentation.dialog.SourceTokensDialog
 import app.pwhs.updater.presentation.dialog.TrackedAppDetailBottomSheet
 import app.pwhs.updater.presentation.dialog.TrackedAppDetailContent
 import kotlinx.coroutines.launch
+
+private fun needsAssetPicker(app: TrackedApp): Boolean =
+    app.availableAssets.size > 1 &&
+        (app.customRegexFilter.isNullOrBlank() || app.latestDownloadUrl.isNullOrBlank())
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -277,7 +282,7 @@ fun UpdatesScreen(
                                         isSelected = useTwoPane && uiState.selectedAppForDetail?.packageName == app.packageName,
                                         onClick = { viewModel.selectAppForDetail(app) },
                                         onUpdateClick = {
-                                            if (app.availableAssets.size > 1) {
+                                            if (needsAssetPicker(app)) {
                                                 appForFilePicker = app
                                             } else {
                                                 viewModel.downloadAndInstall(context, app)
@@ -328,12 +333,13 @@ fun UpdatesScreen(
                                     viewModel.checkSingleUpdate(appToCheck.packageName)
                                 },
                                 onDownloadAndInstall = { appToInstall ->
-                                    if (appToInstall.availableAssets.size > 1) {
+                                    if (needsAssetPicker(appToInstall)) {
                                         appForFilePicker = appToInstall
                                     } else {
                                         viewModel.downloadAndInstall(context, appToInstall)
                                     }
                                 },
+                                onChooseAsset = { appForFilePicker = it },
                                 modifier = Modifier.padding(top = Spacing.L),
                             )
                         } else {
@@ -388,12 +394,13 @@ fun UpdatesScreen(
                 viewModel.checkSingleUpdate(appToCheck.packageName)
             },
             onDownloadAndInstall = { appToInstall ->
-                if (appToInstall.availableAssets.size > 1) {
+                if (needsAssetPicker(appToInstall)) {
                     appForFilePicker = appToInstall
                 } else {
                     viewModel.downloadAndInstall(context, appToInstall)
                 }
             },
+            onChooseAsset = { appForFilePicker = it },
         )
     }
 
@@ -405,7 +412,14 @@ fun UpdatesScreen(
             currentDownloadUrl = currentApp.latestDownloadUrl,
             onDismiss = { appForFilePicker = null },
             onConfirm = { chosenAsset ->
-                val chosenApp = currentApp.copy(latestDownloadUrl = chosenAsset.downloadUrl)
+                val inferredRegex = SmartAbiMatcher.inferVariantRegex(
+                    chosenAssetName = chosenAsset.name,
+                    allAssets = currentApp.availableAssets,
+                )
+                val chosenApp = currentApp.copy(
+                    latestDownloadUrl = chosenAsset.downloadUrl,
+                    customRegexFilter = inferredRegex ?: currentApp.customRegexFilter,
+                )
                 viewModel.updateTrackedApp(chosenApp)
                 viewModel.downloadAndInstall(context, chosenApp)
                 appForFilePicker = null

@@ -79,6 +79,7 @@ fun TrackedAppDetailBottomSheet(
     onDeleteApp: (TrackedApp) -> Unit,
     onCheckUpdate: (TrackedApp) -> Unit,
     onDownloadAndInstall: (TrackedApp) -> Unit,
+    onChooseAsset: ((TrackedApp) -> Unit)? = null,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -92,6 +93,7 @@ fun TrackedAppDetailBottomSheet(
             onDeleteApp = onDeleteApp,
             onCheckUpdate = onCheckUpdate,
             onDownloadAndInstall = onDownloadAndInstall,
+            onChooseAsset = onChooseAsset,
         )
     }
 }
@@ -105,6 +107,7 @@ fun TrackedAppDetailContent(
     onDeleteApp: (TrackedApp) -> Unit,
     onCheckUpdate: (TrackedApp) -> Unit,
     onDownloadAndInstall: (TrackedApp) -> Unit,
+    onChooseAsset: ((TrackedApp) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -321,7 +324,7 @@ fun TrackedAppDetailContent(
                         OutlinedButton(
                             onClick = {
                                 onDismiss()
-                                onDownloadAndInstall(app)
+                                (onChooseAsset ?: onDownloadAndInstall)(app)
                             },
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.medium,
