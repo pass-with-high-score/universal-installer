@@ -9,6 +9,9 @@ import java.io.ByteArrayInputStream
 import java.security.MessageDigest
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
+import java.security.interfaces.DSAPublicKey
+import java.security.interfaces.ECPublicKey
+import java.security.interfaces.RSAPublicKey
 
 data class SignatureCertInfo(
     val subject: String,
@@ -18,6 +21,14 @@ data class SignatureCertInfo(
     val algorithm: String,
     val validFromMs: Long,
     val validUntilMs: Long,
+    val md5: String = "",
+    val serialNumber: String = "",
+    val publicKeyAlgorithm: String = "",
+    val publicKeyBitLength: Int = 0,
+    val version: Int = 0,
+    val signingSchemes: List<String> = emptyList(),
+    val isSelfSigned: Boolean = false,
+    val isDebugCertificate: Boolean = false,
 ) {
     /** Formatted colon-separated uppercase SHA-256 fingerprint (e.g. `AB:CD:EF:...`). */
     val formattedSha256: String
@@ -25,6 +36,9 @@ data class SignatureCertInfo(
 
     val formattedSha1: String
         get() = sha1.uppercase().chunked(2).joinToString(":")
+
+    val formattedMd5: String
+        get() = md5.uppercase().chunked(2).joinToString(":")
 }
 
 /**
@@ -107,10 +121,13 @@ object SignatureCheck {
         }
     }
 
-    /** Parses detailed X.509 metadata from the first signing certificate of [archive]. */
-    fun extractCertInfo(archive: PackageInfo?): SignatureCertInfo? {
+    /** Parses detailed X.509 metadata from raw DER certificate bytes. */
+    fun extractCertInfoFromBytes(
+        rawCert: ByteArray,
+        signingSchemes: List<String> = emptyList(),
+    ): SignatureCertInfo? {
+        if (rawCert.isEmpty()) return null
         return try {
-            val rawCert = firstSignerBytes(archive) ?: return null
             val factory = CertificateFactory.getInstance("X.509")
             val x509 = factory.generateCertificate(ByteArrayInputStream(rawCert)) as? X509Certificate
                 ?: return null
@@ -120,17 +137,55 @@ object SignatureCheck {
             val sha1 = MessageDigest.getInstance("SHA-1")
                 .digest(rawCert)
                 .joinToString("") { "%02x".format(it) }
+            val md5 = MessageDigest.getInstance("MD5")
+                .digest(rawCert)
+                .joinToString("") { "%02x".format(it) }
+            val subject = x509.subjectX500Principal?.name.orEmpty()
+            val issuer = x509.issuerX500Principal?.name.orEmpty()
+            val pubKey = x509.publicKey
+            val keyBitLength = when (pubKey) {
+                is RSAPublicKey -> pubKey.modulus.bitLength()
+                is ECPublicKey -> pubKey.params?.order?.bitLength() ?: 0
+                is DSAPublicKey -> pubKey.params?.p?.bitLength() ?: 0
+                else -> 0
+            }
+            val serialHex = x509.serialNumber?.toString(16)?.uppercase().orEmpty()
+            val isSelfSigned = subject.isNotBlank() && subject == issuer
+            val isDebug = subject.contains("CN=Android Debug", ignoreCase = true) &&
+                subject.contains("O=Android", ignoreCase = true)
             SignatureCertInfo(
-                subject = x509.subjectX500Principal?.name.orEmpty(),
-                issuer = x509.issuerX500Principal?.name.orEmpty(),
+                subject = subject,
+                issuer = issuer,
                 sha256 = sha256,
                 sha1 = sha1,
                 algorithm = x509.sigAlgName.orEmpty(),
                 validFromMs = x509.notBefore?.time ?: 0L,
                 validUntilMs = x509.notAfter?.time ?: 0L,
+                md5 = md5,
+                serialNumber = serialHex,
+                publicKeyAlgorithm = pubKey?.algorithm.orEmpty(),
+                publicKeyBitLength = keyBitLength,
+                version = x509.version,
+                signingSchemes = signingSchemes,
+                isSelfSigned = isSelfSigned,
+                isDebugCertificate = isDebug,
             )
         } catch (e: Exception) {
             Timber.w(e, "Could not parse X.509 certificate info")
+            null
+        }
+    }
+
+    /** Parses detailed X.509 metadata from the first signing certificate of [archive]. */
+    fun extractCertInfo(
+        archive: PackageInfo?,
+        signingSchemes: List<String> = emptyList(),
+    ): SignatureCertInfo? {
+        return try {
+            val rawCert = firstSignerBytes(archive) ?: return null
+            extractCertInfoFromBytes(rawCert, signingSchemes)
+        } catch (e: Exception) {
+            Timber.w(e, "Could not extract certificate bytes")
             null
         }
     }

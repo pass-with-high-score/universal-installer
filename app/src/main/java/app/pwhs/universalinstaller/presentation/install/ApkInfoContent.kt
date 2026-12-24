@@ -1,12 +1,8 @@
 package app.pwhs.universalinstaller.presentation.install
 
-import android.content.Intent
-import android.text.format.Formatter
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,15 +14,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.Android
-import androidx.compose.material.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.SupportAgent
-import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,14 +31,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
-import app.pwhs.core.util.openUriSafely
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,6 +50,7 @@ import app.pwhs.universalinstaller.domain.model.VtStatus
 import app.pwhs.universalinstaller.presentation.apkmirror.ApkMirrorContributeCard
 import app.pwhs.universalinstaller.presentation.composable.InstallerModeBadge
 import app.pwhs.universalinstaller.presentation.install.components.AbiIncompatibleBanner
+import app.pwhs.universalinstaller.presentation.install.components.ApkCertificateDetailCard
 import app.pwhs.universalinstaller.presentation.install.components.MinSdkIncompatibleBanner
 import app.pwhs.universalinstaller.presentation.install.components.AbisCard
 import app.pwhs.universalinstaller.presentation.install.components.ApkDetailSection
@@ -73,7 +61,8 @@ import app.pwhs.universalinstaller.presentation.install.components.ApkInfoFooter
 import app.pwhs.universalinstaller.presentation.install.components.ApkInfoModals
 import app.pwhs.universalinstaller.presentation.install.components.DetailsCard
 import app.pwhs.universalinstaller.presentation.install.components.InstallBlockedBanner
-import app.pwhs.universalinstaller.presentation.install.components.InstallTargetCard
+import app.pwhs.universalinstaller.presentation.install.components.LegacyTargetSdkHintBanner
+import app.pwhs.universalinstaller.presentation.install.components.ModeSpecialOptionsSection
 import app.pwhs.universalinstaller.presentation.install.components.ObbAttachCard
 import app.pwhs.universalinstaller.presentation.install.components.PermissionsCard
 import app.pwhs.universalinstaller.presentation.install.components.ProfilePickerCard
@@ -85,7 +74,6 @@ import app.pwhs.universalinstaller.presentation.install.dialog.DialogKeepApkOpti
 import app.pwhs.universalinstaller.presentation.install.dialog.TrackerScanCard
 import app.pwhs.universalinstaller.presentation.install.dialog.VirusTotalInstallPrompt
 import app.pwhs.universalinstaller.presentation.install.dialog.isScanInProgress
-import app.pwhs.universalinstaller.presentation.setting.SettingActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -106,10 +94,12 @@ internal fun ApkInfoContent(
     appProfileMapping: Map<String, String> = emptyMap(),
     allUsers: Boolean = false,
     selectedUserId: Int? = null,
+    abiOverride: String? = null,
     onProfileSelected: (InstallerProfile?) -> Unit = {},
     onMappingChanged: (String, String?) -> Unit = { _, _ -> },
     onToggleAllUsers: (Boolean) -> Unit = {},
     onSelectUserId: (Int?) -> Unit = {},
+    onSelectAbiOverride: (String?) -> Unit = {},
     startCompact: Boolean = true,
     onUnblock: (String) -> Unit = {},
     strictSecurity: Boolean = false,
@@ -252,6 +242,7 @@ internal fun ApkInfoContent(
                     onShowTrackers = { showTrackersDialog = true },
                     modifier = Modifier.padding(top = 8.dp),
                 )
+                LegacyTargetSdkHintBanner(apkInfo.targetSdkVersion, Modifier.padding(top = 8.dp))
             } else {
                 when (selectedSection) {
                     ApkDetailSection.INFO -> {
@@ -310,6 +301,10 @@ internal fun ApkInfoContent(
                         )
                     }
 
+                    ApkDetailSection.CERTIFICATE -> {
+                        ApkCertificateDetailCard(apkInfo = apkInfo)
+                    }
+
                     ApkDetailSection.SPLITS_OBB -> {
                         if (apkInfo.splitEntries.size > 1) {
                             SplitsCard(
@@ -336,11 +331,14 @@ internal fun ApkInfoContent(
                     }
 
                     ApkDetailSection.OPTIONS -> {
-                        InstallTargetCard(
+                        ModeSpecialOptionsSection(
+                            apkInfo = apkInfo,
                             allUsers = allUsers,
                             selectedUserId = selectedUserId,
+                            abiOverride = abiOverride,
                             onToggleAllUsers = onToggleAllUsers,
                             onSelectUserId = onSelectUserId,
+                            onSelectAbiOverride = onSelectAbiOverride,
                         )
                         Spacer(Modifier.height(12.dp))
                         ProfilePickerCard(

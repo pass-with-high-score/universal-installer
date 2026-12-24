@@ -10,6 +10,14 @@
     <string name="trust_sig_critical_desc_generic">Tệp APK này KHÔNG khớp với chứng chỉ nhà phát triển chính thức. Không nhập thông tin đăng nhập hoặc dữ liệu nhạy cảm.</string>
     <string name="trust_community_header">Độ tin cậy cộng đồng</string>
     <string name="trust_community_score_badge">Tin cậy %1$d/100</string>
+    <string name="trust_badge_trusted">Đáng tin cậy</string>
+    <string name="trust_badge_very_positive">Rất tích cực</string>
+    <string name="trust_badge_mostly_positive">Phần lớn tích cực</string>
+    <string name="trust_badge_mixed">Trái chiều</string>
+    <string name="trust_badge_caution">Cần thận trọng</string>
+    <string name="trust_badge_mostly_negative">Phần lớn tiêu cực</string>
+    <string name="trust_badge_flagged">Bị cộng đồng báo cáo</string>
+    <string name="trust_badge_no_data">Chưa có đánh giá</string>
     <string name="trust_safe_installs_count">✓ %1$s lượt cài đặt an toàn</string>
     <string name="trust_safe_installs_empty">Hãy là người đầu tiên đánh giá bản dựng này</string>
     <string name="trust_flags_warning_count">%1$d cảnh báo từ cộng đồng</string>
@@ -58,7 +66,7 @@
     <string name="error_doctor_pro_teaser_title">Mở khóa sửa lỗi OEM 1 chạm với Pro</string>
     <string name="error_doctor_pro_teaser_desc">Nhận hướng dẫn khắc phục từng bước theo ROM và sửa lỗi tức thì 1 chạm cho các giới hạn trên HyperOS, MIUI, OneUI, ColorOS và Pixel.</string>
     <string name="error_doctor_one_tap_open_dev_options">Sửa 1 chạm: Mở Tùy chọn nhà phát triển</string>
-    <string name="error_doctor_one_tap_open_play_protect">Sửa 1 chạm: Mở cài đặt Play Protect</string>
+    <string name="error_doctor_one_tap_open_play_protect">Mở Cài đặt bảo mật</string>
     <string name="error_doctor_one_tap_bypass_low_sdk">Sửa 1 chạm: Bật bỏ qua Target SDK thấp</string>
     <string name="error_doctor_one_tap_allow_downgrade">Sửa 1 chạm: Bật cờ hạ cấp &amp; thử lại</string>
     <string name="error_doctor_one_tap_uninstall_keep_data">Sửa 1 chạm: Gỡ cài đặt (giữ dữ liệu) &amp; thử lại</string>

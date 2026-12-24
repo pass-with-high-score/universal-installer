@@ -103,11 +103,13 @@ fun SessionCard(
     val effectiveFallbackInstall = onFallbackInstall?.takeIf { !isUsingSystemInstaller }
     val errorText = sessionData.error.resolve(context)
     val hasError = errorText.isNotEmpty()
+    val stalledText = sessionData.stalledWarning.resolve(context)
     val progress = sessionProgress?.let {
         if (it.progressMax > 0) it.currentProgress.toFloat() / it.progressMax.toFloat()
         else 0f
     } ?: 0f
     val isComplete = progress >= 1f && !hasError
+    val isStalled = !hasError && !isComplete && stalledText.isNotBlank()
 
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
@@ -381,6 +383,16 @@ fun SessionCard(
                         .clip(MaterialTheme.shapes.extraSmall),
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                )
+            }
+            if (isStalled) {
+                Spacer(Modifier.height(12.dp))
+                SessionStalledBanner(
+                    warningText = stalledText,
+                    onDismiss = onDismiss,
+                    onRetry = onRetry,
+                    onOpenSettings = onOpenShizuku,
+                    onOpenSecuritySettings = { openDeviceSecuritySettings(context) },
                 )
             }
         }

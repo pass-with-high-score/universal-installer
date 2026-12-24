@@ -258,6 +258,9 @@ fun generateDialogParams(
                     }
                 )
             } else {
+                val context = LocalContext.current
+                val activeSession = uiState.sessions.find { it.id == dialogTarget.sessionId }
+                val stalledWarning = activeSession?.stalledWarning?.resolve(context).orEmpty()
                 val sp = uiState.sessionsProgress.find { it.id == dialogTarget.sessionId }
                 val fraction = sp?.let {
                     if (it.progressMax > 0) it.currentProgress.toFloat() / it.progressMax else null
@@ -268,6 +271,16 @@ fun generateDialogParams(
                             target = dialogTarget,
                             progressFraction = fraction,
                             onBackground = onBackground,
+                            stalledWarning = stalledWarning,
+                            onRetryStalled = onRetry,
+                            onDismissStalled = onCancel,
+                            onOpenSettings = {
+                                val intent = android.content.Intent(
+                                    context,
+                                    app.pwhs.universalinstaller.presentation.setting.SettingActivity::class.java,
+                                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(intent)
+                            },
                         )
                     }
                 )

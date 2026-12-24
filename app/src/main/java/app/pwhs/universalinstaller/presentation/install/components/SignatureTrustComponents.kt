@@ -270,22 +270,36 @@ fun CommunityTrustSection(
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f),
                     )
-                    val scoreColor = when {
-                        communityTrust.trustScore >= 70 -> extendedColors.success
-                        communityTrust.trustScore >= 40 -> extendedColors.warning
-                        else -> MaterialTheme.colorScheme.error
+                    val resolvedBadge = remember(communityTrust.verdictBadge, communityTrust.trustScore) {
+                        CommunityVerdictBadgeFormatter.resolve(
+                            verdictBadge = communityTrust.verdictBadge,
+                            trustScore = communityTrust.trustScore,
+                        )
+                    }
+                    val badgeColor = when (resolvedBadge.tone) {
+                        CommunityBadgeTone.POSITIVE -> extendedColors.success
+                        CommunityBadgeTone.WARNING -> extendedColors.warning
+                        CommunityBadgeTone.NEGATIVE -> MaterialTheme.colorScheme.error
+                        CommunityBadgeTone.NEUTRAL -> MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    val badgeContainerColor = when (resolvedBadge.tone) {
+                        CommunityBadgeTone.NEUTRAL -> MaterialTheme.colorScheme.surfaceContainerHighest
+                        else -> badgeColor.copy(alpha = 0.14f)
+                    }
+                    val badgeText = when (val label = resolvedBadge.label) {
+                        is CommunityBadgeLabel.Resource -> stringResource(label.resId)
+                        is CommunityBadgeLabel.Literal -> label.text
+                        is CommunityBadgeLabel.ScoreFallback -> stringResource(R.string.trust_community_score_badge, label.score)
                     }
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = scoreColor.copy(alpha = 0.14f),
+                        color = badgeContainerColor,
                     ) {
                         Text(
-                            text = communityTrust.verdictBadge.ifBlank {
-                                stringResource(R.string.trust_community_score_badge, communityTrust.trustScore)
-                            },
+                            text = badgeText,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = scoreColor,
+                            color = badgeColor,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                         )
                     }

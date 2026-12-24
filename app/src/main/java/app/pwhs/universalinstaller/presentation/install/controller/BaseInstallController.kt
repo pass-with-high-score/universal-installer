@@ -126,6 +126,41 @@ abstract class BaseInstallController(
     private val originalFileUris = mutableMapOf<UUID, Uri>()
     private val deleteFlags = mutableMapOf<UUID, Boolean>()
     private val successHooks = mutableMapOf<UUID, suspend () -> Unit>()
+    private val stallWatchdogJobs = mutableMapOf<UUID, kotlinx.coroutines.Job>()
+
+    protected fun startCommitStallWatchdog(
+        sessionId: UUID,
+        scope: CoroutineScope,
+        sessionData: SessionData?,
+        method: String = telemetryMethod,
+    ) {
+        if (stallWatchdogJobs.containsKey(sessionId)) return
+        val pkg = sessionData?.packageName.orEmpty()
+        val timeoutSec = InstallStallWatchdog.DEFAULT_COMMIT_STALL_TIMEOUT_MS / 1000L
+        Timber.i(
+            "Install session %s (pkg=%s, mode=%s) committed — watching for verifier stall (%ds)",
+            sessionId, pkg, method, timeoutSec,
+        )
+        stallWatchdogJobs[sessionId] = InstallStallWatchdog.launchWatchdog(scope) {
+            val prefs = runCatching { context.dataStore.data.first() }.getOrNull()
+            val disableVerificationKey = if (method.equals("root", ignoreCase = true)) {
+                PreferencesKeys.ROOT_DISABLE_VERIFICATION
+            } else {
+                PreferencesKeys.SHIZUKU_DISABLE_VERIFICATION
+            }
+            val disableVerification = prefs?.get(disableVerificationKey) ?: false
+            Timber.w(
+                "Install session %s (pkg=%s, mode=%s, disableVerification=%s) stalled >=%ds after commit — likely Google Play Protect / OS verifier hang",
+                sessionId, pkg, method, disableVerification, timeoutSec,
+            )
+            val warning = InstallStallWatchdog.buildStalledWarning(context, method, disableVerification)
+            sessionDataRepository.setStalledWarning(sessionId, warning)
+        }
+    }
+
+    protected fun cancelCommitStallWatchdog(sessionId: UUID) {
+        stallWatchdogJobs.remove(sessionId)?.cancel()
+    }
 
     /**
      * @param allowDowngrade one-shot consent from the "downgrade detected" dialog. ORed with the
@@ -181,6 +216,7 @@ abstract class BaseInstallController(
     }
 
     fun cancel(id: UUID, scope: CoroutineScope) {
+        cancelCommitStallWatchdog(id)
         scope.launch {
             try {
                 activeSessions[id]?.cancel()
@@ -205,6 +241,7 @@ abstract class BaseInstallController(
      * cleared from the list — it previously had Retry and no way out at all (issue #93).
      */
     fun dismiss(id: UUID) {
+        cancelCommitStallWatchdog(id)
         activeSessions.remove(id)
         sessionUris.remove(id)
         originalFileUris.remove(id)
@@ -280,16 +317,18 @@ abstract class BaseInstallController(
                     sessionDataRepository.updateSessionProgress(session.id, progress)
                 }
                 .launchIn(this)
+            val sessionData = sessionDataRepository.sessions.value.find { it.id == session.id }
             session.state
                 .filterIsInstance<Session.State.Committed>()
                 .onEach {
                     sessionDataRepository.updateSessionIsCancellable(session.id, isCancellable = false)
+                    startCommitStallWatchdog(session.id, this, sessionData, telemetryMethod)
                 }
                 .launchIn(this)
-            val sessionData = sessionDataRepository.sessions.value.find { it.id == session.id }
             try {
                 when (val result = session.await()) {
                     Session.State.Succeeded -> {
+                        cancelCommitStallWatchdog(session.id)
                         reportInstallResult(TelemetryEvents.RESULT_SUCCESS, id = session.id)
                         saveHistory(sessionData, success = true)
                         // Hook runs BEFORE source deletion so the hook can still read the original
@@ -310,6 +349,7 @@ abstract class BaseInstallController(
                         deleteFlags.remove(session.id)
                     }
                     is Session.State.Failed -> {
+                        cancelCommitStallWatchdog(session.id)
                         // Reported before the null-context bail-out below, so failures on a
                         // session restored after a process death still show up in the numbers.
                         val errorCode = InstallErrorHelper.extractErrorCode(result.failure)
@@ -343,6 +383,7 @@ abstract class BaseInstallController(
                     }
                 }
             } catch (e: CancellationException) {
+                cancelCommitStallWatchdog(session.id)
                 reportInstallResult(TelemetryEvents.RESULT_CANCELLED, id = session.id)
                 sessionDataRepository.removeSessionData(session.id)
                 activeSessions.remove(session.id)
@@ -352,6 +393,7 @@ abstract class BaseInstallController(
                 successHooks.remove(session.id)
                 throw e
             } catch (e: Exception) {
+                cancelCommitStallWatchdog(session.id)
                 val classified = InstallHistoryRecorder.classifyException(e)
                 reportInstallResult(
                     TelemetryEvents.RESULT_FAILURE,

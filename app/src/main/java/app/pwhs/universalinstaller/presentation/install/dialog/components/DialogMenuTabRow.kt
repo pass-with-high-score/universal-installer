@@ -6,6 +6,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,9 +56,11 @@ fun DialogMenuTabRow(
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
         ),
     ) {
+        val isScrollable = tabs.size > 3
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .then(if (isScrollable) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -86,7 +90,7 @@ fun DialogMenuTabRow(
 
                 Box(
                     modifier = Modifier
-                        .weight(1f)
+                        .then(if (isScrollable) Modifier else Modifier.weight(1f))
                         .height(38.dp)
                         .clip(pillShape)
                         .background(animatedBg)
@@ -107,7 +111,7 @@ fun DialogMenuTabRow(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier.padding(horizontal = 6.dp),
+                        modifier = Modifier.padding(horizontal = if (isScrollable) 12.dp else 6.dp),
                     ) {
                         Icon(
                             imageVector = tab.icon,

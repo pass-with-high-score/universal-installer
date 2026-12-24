@@ -62,6 +62,7 @@ import app.pwhs.universalinstaller.domain.model.ApkInfo
 import app.pwhs.universalinstaller.presentation.composable.InstallerModeBadge
 import app.pwhs.universalinstaller.presentation.install.components.AbiIncompatibleBanner
 import app.pwhs.universalinstaller.presentation.install.components.UpdateDiffDialogPill
+import app.pwhs.universalinstaller.presentation.install.components.LegacyTargetSdkHintBanner
 import app.pwhs.universalinstaller.presentation.install.dialog.AbiIncompatibleDialog
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -299,6 +300,11 @@ fun DialogPrepareContent(
         TrackerScanCard(
             apkInfo = apkInfo,
             onShowTrackers = { showTrackersDialog = true },
+            modifier = Modifier.padding(bottom = 12.dp),
+        )
+
+        LegacyTargetSdkHintBanner(
+            targetSdkVersion = apkInfo.targetSdkVersion,
             modifier = Modifier.padding(bottom = 12.dp),
         )
 

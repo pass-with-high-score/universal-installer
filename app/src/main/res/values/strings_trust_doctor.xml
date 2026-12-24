@@ -12,6 +12,14 @@
     <!-- Phase 1: Community Trust & Voting -->
     <string name="trust_community_header">Community Trust</string>
     <string name="trust_community_score_badge">Trust %1$d/100</string>
+    <string name="trust_badge_trusted">Trusted</string>
+    <string name="trust_badge_very_positive">Very Positive</string>
+    <string name="trust_badge_mostly_positive">Mostly Positive</string>
+    <string name="trust_badge_mixed">Mixed</string>
+    <string name="trust_badge_caution">Caution</string>
+    <string name="trust_badge_mostly_negative">Mostly Negative</string>
+    <string name="trust_badge_flagged">Community Flagged</string>
+    <string name="trust_badge_no_data">Not Yet Rated</string>
     <string name="trust_safe_installs_count">✓ %1$s safe installs</string>
     <string name="trust_safe_installs_empty">Be the first to rate this build</string>
     <string name="trust_flags_warning_count">%1$d community flags</string>
@@ -64,7 +72,7 @@
     <string name="error_doctor_pro_teaser_title">Unlock OEM 1-Tap Fix with Pro</string>
     <string name="error_doctor_pro_teaser_desc">Get ROM-tailored step-by-step remediation and instant 1-Tap fixes for HyperOS, MIUI, OneUI, ColorOS, and Pixel restrictions.</string>
     <string name="error_doctor_one_tap_open_dev_options">1-Tap Fix: Open Developer Options</string>
-    <string name="error_doctor_one_tap_open_play_protect">1-Tap Fix: Open Play Protect Settings</string>
+    <string name="error_doctor_one_tap_open_play_protect">Open Security Settings</string>
     <string name="error_doctor_one_tap_bypass_low_sdk">1-Tap Fix: Enable Bypass Low Target SDK</string>
     <string name="error_doctor_one_tap_allow_downgrade">1-Tap Fix: Enable Downgrade Flag &amp; Retry</string>
     <string name="error_doctor_one_tap_uninstall_keep_data">1-Tap Fix: Uninstall (Keep Data) &amp; Retry</string>

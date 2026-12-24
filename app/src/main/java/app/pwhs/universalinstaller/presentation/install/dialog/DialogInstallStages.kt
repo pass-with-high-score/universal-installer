@@ -51,6 +51,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
+import app.pwhs.universalinstaller.presentation.composable.SessionStalledBanner
+import app.pwhs.universalinstaller.presentation.composable.openDeviceSecuritySettings
 import app.pwhs.universalinstaller.presentation.install.DialogTarget
 import kotlinx.coroutines.launch
 
@@ -89,6 +91,10 @@ fun DialogInstallingContent(
     target: DialogTarget,
     progressFraction: Float?,
     onBackground: () -> Unit,
+    stalledWarning: String = "",
+    onRetryStalled: (() -> Unit)? = null,
+    onDismissStalled: (() -> Unit)? = null,
+    onOpenSettings: (() -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier
@@ -143,6 +149,12 @@ fun DialogInstallingContent(
         }
 
         Spacer(modifier = Modifier.height(20.dp))
+
+        if (stalledWarning.isNotBlank()) {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            SessionStalledBanner(stalledWarning, onDismissStalled, onRetryStalled, onOpenSettings, { openDeviceSecuritySettings(ctx) })
+            Spacer(modifier = Modifier.height(12.dp))
+        }
 
         OutlinedButton(
             onClick = onBackground,

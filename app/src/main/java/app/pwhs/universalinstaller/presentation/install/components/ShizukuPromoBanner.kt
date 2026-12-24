@@ -32,7 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -320,7 +320,7 @@ fun ShizukuPromoBanner(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 repeat(2) { index ->
@@ -328,11 +328,11 @@ fun ShizukuPromoBanner(
                                     Box(
                                         modifier = Modifier
                                             .height(6.dp)
-                                            .width(if (isSelected) 16.dp else 6.dp)
+                                            .width(if (isSelected) 18.dp else 6.dp)
                                             .clip(RoundedCornerShape(3.dp))
                                             .background(
                                                 if (isSelected) MaterialTheme.colorScheme.primary
-                                                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                                             )
                                             .clickable {
                                                 scope.launch { pagerState.animateScrollToPage(index) }
@@ -341,11 +341,11 @@ fun ShizukuPromoBanner(
                                 }
                             }
 
-                            FilledTonalButton(
+                            Button(
                                 onClick = if (page == 0) step1ActionClick else step2ActionClick,
                                 shape = RoundedCornerShape(10.dp),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                modifier = Modifier.heightIn(min = 32.dp),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                                modifier = Modifier.heightIn(min = 34.dp),
                             ) {
                                 Text(
                                     text = if (page == 0) {
@@ -360,7 +360,7 @@ fun ShizukuPromoBanner(
                                         stringResource(R.string.shizuku_promo_action_connect)
                                     },
                                     style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Medium,
+                                    fontWeight = FontWeight.SemiBold,
                                 )
                             }
                         }

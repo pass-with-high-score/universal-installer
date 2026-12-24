@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -31,6 +32,7 @@ import app.pwhs.universalinstaller.domain.model.ApkInfo
 enum class ApkDetailSection {
     INFO,
     SECURITY,
+    CERTIFICATE,
     SPLITS_OBB,
     PERMISSIONS,
     OPTIONS,
@@ -56,6 +58,7 @@ internal fun ApkInfoDetailSectionBar(
 ) {
     val infoLabel = stringResource(R.string.dialog_tab_info)
     val securityLabel = stringResource(R.string.dialog_tab_security)
+    val certificateLabel = stringResource(R.string.apk_detail_section_certificate)
     val splitsBaseLabel = stringResource(R.string.apk_detail_section_splits)
     val permissionsBaseLabel = stringResource(R.string.manage_action_permissions)
     val optionsLabel = stringResource(R.string.dialog_tab_advanced)
@@ -65,6 +68,7 @@ internal fun ApkInfoDetailSectionBar(
         if (!vtDisabled || apkInfo.trackers.isNotEmpty()) {
             add(DetailChipSpec(ApkDetailSection.SECURITY, securityLabel, Icons.Rounded.Security))
         }
+        add(DetailChipSpec(ApkDetailSection.CERTIFICATE, certificateLabel, Icons.Rounded.VerifiedUser))
         val splitsLabel = if (apkInfo.splitEntries.size > 1) {
             "$splitsBaseLabel (${apkInfo.splitEntries.size})"
         } else {

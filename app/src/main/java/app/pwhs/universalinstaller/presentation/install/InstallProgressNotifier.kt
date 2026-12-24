@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -69,6 +70,7 @@ class InstallProgressNotifier(
         var progress: Int = 0,
         var indeterminate: Boolean = true,
         var sawInList: Boolean = false,
+        var stalledWarning: String = "",
         val trackedAt: Long = System.currentTimeMillis(),
     )
 
@@ -135,6 +137,7 @@ class InstallProgressNotifier(
                                     .coerceIn(0, 100)
                                 entry.indeterminate = false
                             }
+                            entry.stalledWarning = sd.stalledWarning.resolve(context)
                             val errMsg = sd.error.resolve(context)
                             if (errMsg.isNotBlank()) {
                                 finishTracked(entry, success = false, errorText = errMsg)
@@ -192,19 +195,45 @@ class InstallProgressNotifier(
                 indeterminate = active.any { it.indeterminate },
             )
         }
-        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.logo_no_gradient)
-            .setContentTitle(args.title)
-            .setContentText(args.text)
-            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setOnlyAlertOnce(true)
-            .setOngoing(true)
-            .setAutoCancel(false)
-            .setSilent(true)
-            .setProgress(args.max, args.progress, args.indeterminate)
-            .setContentIntent(buildOpenAppIntent(newest.sessionId))
-        loadIconBitmap(newest.iconPath)?.let { builder.setLargeIcon(it) }
+        val stalledEntries = active.filter { it.stalledWarning.isNotBlank() }
+        val stalledEntry = stalledEntries.lastOrNull()
+        val builder = if (stalledEntry != null) {
+            val guidance = stalledEntry.stalledWarning.substringAfter('\n', stalledEntry.stalledWarning).trim()
+            val title = if (active.size == 1) {
+                context.getString(R.string.install_notif_stalled_title, stalledEntry.appName.ifBlank { stalledEntry.packageName })
+            } else {
+                args.title
+            }
+            NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.logo_no_gradient)
+                .setContentTitle(title)
+                .setContentText(guidance)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(guidance))
+                .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setOnlyAlertOnce(true)
+                .setOngoing(true)
+                .setAutoCancel(false)
+                .setSilent(true)
+                .setProgress(args.max, args.progress, args.indeterminate)
+                .setContentIntent(buildOpenAppIntent(stalledEntry.sessionId))
+                .addAction(0, context.getString(R.string.session_stalled_open_security), buildSecuritySettingsIntent(stalledEntry.sessionId))
+                .addAction(0, context.getString(R.string.session_dismiss), buildDismissStalledIntent(stalledEntry.sessionId))
+        } else {
+            NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.logo_no_gradient)
+                .setContentTitle(args.title)
+                .setContentText(args.text)
+                .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setOnlyAlertOnce(true)
+                .setOngoing(true)
+                .setAutoCancel(false)
+                .setSilent(true)
+                .setProgress(args.max, args.progress, args.indeterminate)
+                .setContentIntent(buildOpenAppIntent(newest.sessionId))
+        }
+        loadIconBitmap((stalledEntry ?: newest).iconPath)?.let { builder.setLargeIcon(it) }
         return builder.build()
     }
 
@@ -251,6 +280,31 @@ class InstallProgressNotifier(
         return PendingIntent.getActivity(
             context,
             sessionId.hashCode(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private fun buildSecuritySettingsIntent(sessionId: UUID): PendingIntent {
+        val intent = Intent(Settings.ACTION_SECURITY_SETTINGS).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        return PendingIntent.getActivity(
+            context,
+            sessionId.hashCode() xor 0x3A3A,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private fun buildDismissStalledIntent(sessionId: UUID): PendingIntent {
+        val intent = Intent(context, InstallActionReceiver::class.java).apply {
+            action = InstallActionReceiver.ACTION_DISMISS_STALLED_INSTALL
+            putExtra(InstallActionReceiver.EXTRA_SESSION_ID, sessionId.toString())
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            sessionId.hashCode() xor 0x4D4D,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )

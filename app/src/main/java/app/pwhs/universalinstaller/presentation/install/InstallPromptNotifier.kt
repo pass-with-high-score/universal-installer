@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.pwhs.universalinstaller.R
+import app.pwhs.universalinstaller.presentation.install.components.isLegacyTargetSdk
 import timber.log.Timber
 import java.io.File
 
@@ -55,10 +56,11 @@ class InstallPromptNotifier(
         }
 
         val title = entry.appName.ifBlank { entry.fileName }
-        val body = if (entry.isDowngrade) {
-            context.getString(R.string.install_prompt_notif_downgrade)
-        } else {
-            context.getString(R.string.install_prompt_notif_text)
+        val targetSdk = entry.apkInfo?.targetSdkVersion ?: 0
+        val body = when {
+            entry.isDowngrade -> context.getString(R.string.install_prompt_notif_downgrade)
+            isLegacyTargetSdk(targetSdk) -> context.getString(R.string.install_prompt_notif_legacy_target, targetSdk)
+            else -> context.getString(R.string.install_prompt_notif_text)
         }
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -286,43 +287,61 @@ private fun AppActionSheetBody(
                 )
             }
 
+            Spacer(Modifier.height(12.dp))
+        }
+    }
+
+    val pinnedFooter: @Composable () -> Unit = {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding(),
+        ) {
             HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
             )
-
             AppActionDangerCard(
                 onUninstall = onUninstall,
                 onBlockPackage = onBlockPackage,
                 isBlocked = isBlocked,
+                modifier = Modifier.padding(top = 6.dp, bottom = 8.dp),
             )
-
-            Spacer(Modifier.height(16.dp))
         }
     }
 
     if (asInlinePane) {
-        BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-            val viewportHeight = maxHeight
+        Column(modifier = modifier.fillMaxSize()) {
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            ) {
+                val viewportHeight = maxHeight
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(min = viewportHeight),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    viewingArea()
+                    interactionArea()
+                }
+            }
+            pinnedFooter()
+        }
+    } else {
+        Column(modifier = modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .heightIn(min = viewportHeight),
-                verticalArrangement = Arrangement.SpaceBetween,
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
             ) {
                 viewingArea()
                 interactionArea()
             }
-        }
-    } else {
-        Column(
-            modifier = modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
-        ) {
-            viewingArea()
-            interactionArea()
+            pinnedFooter()
         }
     }
 }

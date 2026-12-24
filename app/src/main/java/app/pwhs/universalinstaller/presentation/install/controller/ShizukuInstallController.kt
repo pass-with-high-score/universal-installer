@@ -47,32 +47,35 @@ class ShizukuInstallController(
         onSuccess: (suspend () -> Unit)?,
         onSessionCreated: ((UUID) -> Unit)?,
     ) {
-        val abiOverride = AbiOverrideUtil.sanitize(sessionData.abiOverride)
-        if (abiOverride == null) {
-            super.install(
+        scope.launch {
+            val prefs = runCatching { application.dataStore.data.first() }.getOrNull()
+            val abiOverride = AbiOverrideUtil.sanitize(sessionData.abiOverride)
+            val useShell = ShizukuShellInstaller.requiresShellInstall(abiOverride, prefs) &&
+                (abiOverride != null || ShizukuShellInstaller.isAvailable)
+            if (!useShell) {
+                super.install(
+                    uris = uris,
+                    sessionData = sessionData,
+                    scope = scope,
+                    context = context,
+                    originalUri = originalUri,
+                    deleteAfterInstall = deleteAfterInstall,
+                    allowDowngrade = allowDowngrade,
+                    onSuccess = onSuccess,
+                    onSessionCreated = onSessionCreated,
+                )
+                return@launch
+            }
+
+            val sessionId = UUID.randomUUID()
+            val data = sessionData.copy(
+                id = sessionId,
                 uris = uris,
-                sessionData = sessionData,
-                scope = scope,
-                context = context,
                 originalUri = originalUri,
                 deleteAfterInstall = deleteAfterInstall,
                 allowDowngrade = allowDowngrade,
-                onSuccess = onSuccess,
-                onSessionCreated = onSessionCreated,
+                abiOverride = abiOverride,
             )
-            return
-        }
-
-        val sessionId = UUID.randomUUID()
-        val data = sessionData.copy(
-            id = sessionId,
-            uris = uris,
-            originalUri = originalUri,
-            deleteAfterInstall = deleteAfterInstall,
-            allowDowngrade = allowDowngrade,
-            abiOverride = abiOverride,
-        )
-        scope.launch {
             sessionDataRepository.addSessionData(data)
             onSessionCreated?.invoke(sessionId)
             reportInstallStarted(uris.size)
@@ -82,24 +85,30 @@ class ShizukuInstallController(
                     sessionId,
                     Progress((fraction * 100).toInt().coerceIn(0, 100), 100),
                 )
+                if (fraction >= 0.89f && fraction < 1f) {
+                    startCommitStallWatchdog(sessionId, scope, data, telemetryMethod)
+                }
             }
 
-            val prefs = runCatching { application.dataStore.data.first() }.getOrNull()
             val userId = when {
                 sessionData.targetUserId != null && sessionData.targetUserId >= 0 -> sessionData.targetUserId
                 prefs?.get(PreferencesKeys.SHIZUKU_ALL_USERS) == true -> -1
                 else -> android.os.Process.myUid() / 100000
             }
 
-            val result = ShizukuShellInstaller.install(
-                context = application,
-                uris = uris,
-                userId = userId,
-                packageName = sessionData.packageName,
-                allowDowngrade = allowDowngrade,
-                abiOverride = abiOverride,
-                onProgress = onProgress,
-            )
+            val result = try {
+                ShizukuShellInstaller.install(
+                    context = application,
+                    uris = uris,
+                    userId = userId,
+                    packageName = sessionData.packageName,
+                    allowDowngrade = allowDowngrade,
+                    abiOverride = abiOverride,
+                    onProgress = onProgress,
+                )
+            } finally {
+                cancelCommitStallWatchdog(sessionId)
+            }
             result.fold(
                 onSuccess = {
                     sessionDataRepository.updateSessionProgress(sessionId, Progress(100, 100))
@@ -114,7 +123,7 @@ class ShizukuInstallController(
                     sessionDataRepository.removeSessionData(sessionId)
                 },
                 onFailure = { e ->
-                    Timber.e(e, "Shizuku shell install with --abi %s failed", abiOverride)
+                    Timber.e(e, "Shizuku shell install (abi=%s) failed", abiOverride)
                     reportInstallResult(TelemetryEvents.RESULT_FAILURE)
                     saveHistory(data, success = false, errorMessage = e.message)
                     sessionDataRepository.setError(

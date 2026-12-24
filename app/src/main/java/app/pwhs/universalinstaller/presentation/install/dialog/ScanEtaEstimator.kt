@@ -84,6 +84,91 @@ internal object ScanEtaEstimator {
     }
 }
 
+internal class ScanEtaSmoother(val phaseStartMs: Long) {
+    private var lastPct: Int = -1
+    private var anchorTimeMs: Long = phaseStartMs
+    private var anchorRemainingSec: Long? = null
+    private var reachedAlmostDone: Boolean = false
+
+    fun update(
+        vt: VtResult?,
+        hasSha256: Boolean,
+        fileSizeBytes: Long,
+        nowMs: Long,
+    ): ScanEta {
+        if (reachedAlmostDone) return ScanEta.AlmostDone
+
+        val currentPct = (vt?.uploadProgress ?: 0).coerceIn(0, 100)
+        val phaseElapsedMs = (nowMs - phaseStartMs).coerceAtLeast(0L)
+        val currentLiveSec = anchorRemainingSec?.let { anchor ->
+            (anchor - ((nowMs - anchorTimeMs).coerceAtLeast(0L) / 1000L)).coerceAtLeast(0L)
+        }
+
+        if (currentPct != lastPct) {
+            lastPct = currentPct
+            val raw = ScanEtaEstimator.estimateRemaining(
+                vt = vt,
+                hasSha256 = hasSha256,
+                phaseElapsedMs = phaseElapsedMs,
+                fileSizeBytes = fileSizeBytes,
+            )
+            when (raw) {
+                ScanEta.AlmostDone -> {
+                    reachedAlmostDone = true
+                    return ScanEta.AlmostDone
+                }
+                is ScanEta.RemainingSeconds -> {
+                    val nextSec = if (currentLiveSec == null) {
+                        raw.seconds
+                    } else {
+                        minOf(currentLiveSec, raw.seconds)
+                    }
+                    if (nextSec <= 1L) {
+                        reachedAlmostDone = true
+                        return ScanEta.AlmostDone
+                    }
+                    anchorRemainingSec = nextSec
+                    anchorTimeMs = nowMs
+                    return ScanEta.RemainingSeconds(nextSec)
+                }
+                ScanEta.Estimating -> {
+                    if (currentLiveSec == null) return ScanEta.Estimating
+                }
+            }
+        }
+
+        val anchor = anchorRemainingSec
+        if (anchor == null) {
+            val raw = ScanEtaEstimator.estimateRemaining(
+                vt = vt,
+                hasSha256 = hasSha256,
+                phaseElapsedMs = phaseElapsedMs,
+                fileSizeBytes = fileSizeBytes,
+            )
+            return when (raw) {
+                is ScanEta.RemainingSeconds -> {
+                    anchorRemainingSec = raw.seconds
+                    anchorTimeMs = nowMs
+                    raw
+                }
+                ScanEta.AlmostDone -> {
+                    reachedAlmostDone = true
+                    raw
+                }
+                ScanEta.Estimating -> ScanEta.Estimating
+            }
+        }
+
+        val remaining = anchor - ((nowMs - anchorTimeMs).coerceAtLeast(0L) / 1000L)
+        return if (remaining <= 1L) {
+            reachedAlmostDone = true
+            ScanEta.AlmostDone
+        } else {
+            ScanEta.RemainingSeconds(remaining)
+        }
+    }
+}
+
 @Composable
 internal fun rememberLiveScanEta(
     vt: VtResult?,
@@ -92,8 +177,12 @@ internal fun rememberLiveScanEta(
 ): ScanEta {
     val inProgress = vt.isScanInProgress()
     val phaseKey = "${vt?.status}:${vt?.scanPhase}"
-    val phaseStartMs = remember(phaseKey) { SystemClock.elapsedRealtime() }
-    var nowMs by remember(phaseKey) { mutableLongStateOf(phaseStartMs) }
+    val smoother = remember(phaseKey, inProgress) {
+        ScanEtaSmoother(phaseStartMs = SystemClock.elapsedRealtime())
+    }
+    var nowMs by remember(phaseKey, inProgress) {
+        mutableLongStateOf(smoother.phaseStartMs)
+    }
 
     LaunchedEffect(phaseKey, inProgress) {
         if (!inProgress) return@LaunchedEffect
@@ -103,11 +192,11 @@ internal fun rememberLiveScanEta(
         }
     }
 
-    return ScanEtaEstimator.estimateRemaining(
+    return smoother.update(
         vt = vt,
         hasSha256 = hasSha256,
-        phaseElapsedMs = (nowMs - phaseStartMs).coerceAtLeast(0L),
         fileSizeBytes = fileSizeBytes,
+        nowMs = nowMs,
     )
 }
 

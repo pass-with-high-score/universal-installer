@@ -15,5 +15,6 @@ interface SessionDataRepository {
     fun updateSessionProgress(id: UUID, progress: Progress)
     fun updateSessionIsCancellable(id: UUID, isCancellable: Boolean)
     fun setError(id: UUID, error: ResolvableString)
+    fun setStalledWarning(id: UUID, warning: ResolvableString)
 
 }

@@ -80,6 +80,9 @@ class RootInstallController(
                     sessionId,
                     Progress((fraction * 100).toInt().coerceIn(0, 100), 100),
                 )
+                if (fraction >= 0.89f && fraction < 1f) {
+                    startCommitStallWatchdog(sessionId, scope, data, telemetryMethod)
+                }
             }
 
             val prefs = runCatching { application.dataStore.data.first() }.getOrNull()
@@ -88,15 +91,19 @@ class RootInstallController(
             val userId = if (prefs?.get(PreferencesKeys.ROOT_ALL_USERS) == true) -1
                 else android.os.Process.myUid() / 100000
 
-            val result = RootTargetedInstaller.install(
-                context = application,
-                uris = uris,
-                userId = userId,
-                packageName = sessionData.packageName,
-                allowDowngrade = allowDowngrade,
-                abiOverride = sessionData.abiOverride,
-                onProgress = onProgress,
-            )
+            val result = try {
+                RootTargetedInstaller.install(
+                    context = application,
+                    uris = uris,
+                    userId = userId,
+                    packageName = sessionData.packageName,
+                    allowDowngrade = allowDowngrade,
+                    abiOverride = sessionData.abiOverride,
+                    onProgress = onProgress,
+                )
+            } finally {
+                cancelCommitStallWatchdog(sessionId)
+            }
             result.fold(
                 onSuccess = {
                     sessionDataRepository.updateSessionProgress(sessionId, Progress(100, 100))

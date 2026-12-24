@@ -41,6 +41,33 @@ object ShizukuShellInstaller {
         }
     }
 
+    val isAvailable: Boolean
+        get() = newProcessMethod != null
+
+    /**
+     * Returns true when the requested install options include flags that Ackpine's Shizuku
+     * plugin does not expose and therefore require routing through `pm install-create`.
+     */
+    fun requiresShellInstall(
+        abiOverride: String?,
+        prefs: androidx.datastore.preferences.core.Preferences?,
+        sdkInt: Int = Build.VERSION.SDK_INT,
+    ): Boolean {
+        if (AbiOverrideUtil.sanitize(abiOverride) != null) return true
+        if (prefs == null) return false
+        if (prefs[PreferencesKeys.SHIZUKU_DONT_KILL_APP] == true) return true
+        if (prefs[PreferencesKeys.SHIZUKU_DISABLE_VERIFICATION] == true &&
+            sdkInt >= Build.VERSION_CODES.Q
+        ) return true
+        if (prefs[PreferencesKeys.SHIZUKU_ENABLE_ROLLBACK] == true &&
+            sdkInt >= Build.VERSION_CODES.Q
+        ) return true
+        if (prefs[PreferencesKeys.SHIZUKU_REQUEST_UPDATE_OWNERSHIP] == true &&
+            sdkInt >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+        ) return true
+        return false
+    }
+
     suspend fun install(
         context: Context,
         uris: List<Uri>,

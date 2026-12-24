@@ -17,6 +17,7 @@ data class SessionData(
     val oldVersionName: String? = null,
     val iconPath: String? = null,
     val error: ResolvableString = ResolvableString.empty(),
+    val stalledWarning: ResolvableString = ResolvableString.empty(),
     val isCancellable: Boolean = true,
     val uris: List<@RawValue Uri> = emptyList(),
     val originalUri: @RawValue Uri? = null,

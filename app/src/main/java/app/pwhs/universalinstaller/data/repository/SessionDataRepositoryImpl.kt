@@ -76,8 +76,21 @@ class SessionDataRepositoryImpl(private val savedStateHandle: SavedStateHandle) 
         val sessionDataIndex = sessions.indexOfFirst { it.id == id }
         if (sessionDataIndex != -1) {
             val sessionData = sessions[sessionDataIndex]
-            sessions[sessionDataIndex] = sessionData.copy(error = error)
+            sessions[sessionDataIndex] = sessionData.copy(
+                error = error,
+                stalledWarning = ResolvableString.empty(),
+            )
         }
+        _sessions = sessions
+    }
+
+    override fun setStalledWarning(id: UUID, warning: ResolvableString) {
+        val sessions = _sessions.toMutableList()
+        val sessionDataIndex = sessions.indexOfFirst { it.id == id }
+        if (sessionDataIndex == -1) return
+        val sessionData = sessions[sessionDataIndex]
+        if (sessionData.stalledWarning == warning) return
+        sessions[sessionDataIndex] = sessionData.copy(stalledWarning = warning)
         _sessions = sessions
     }
 }

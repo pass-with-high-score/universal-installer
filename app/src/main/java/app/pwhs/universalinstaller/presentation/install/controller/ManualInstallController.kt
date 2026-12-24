@@ -2,11 +2,14 @@ package app.pwhs.universalinstaller.presentation.install.controller
 
 import android.app.Application
 import android.net.Uri
+import app.pwhs.core.data.local.dataStore
 import app.pwhs.universalinstaller.data.local.InstallHistoryDao
 import app.pwhs.universalinstaller.domain.model.SessionData
 import app.pwhs.universalinstaller.domain.repository.SessionDataRepository
+import app.pwhs.universalinstaller.presentation.install.util.AbiOverrideUtil
 import app.pwhs.universalinstaller.telemetry.TelemetryEvents
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.solrudev.ackpine.installer.InstallFailure
 import ru.solrudev.ackpine.installer.PackageInstaller
@@ -86,23 +89,29 @@ class ManualInstallController(
             }
 
             val result: Result<Unit> = when (backend) {
-                TargetedBackend.SHIZUKU -> if (app.pwhs.universalinstaller.presentation.install.util.AbiOverrideUtil.sanitize(data.abiOverride) != null) {
-                    ShizukuShellInstaller.install(
-                        context = application,
-                        uris = uris,
-                        userId = userId,
-                        packageName = data.packageName,
-                        allowDowngrade = data.allowDowngrade,
-                        abiOverride = data.abiOverride,
-                        onProgress = onProgress,
-                    )
-                } else {
-                    ManualTargetedInstaller.install(
-                        context = application,
-                        uris = uris,
-                        userId = userId,
-                        onProgress = onProgress,
-                    )
+                TargetedBackend.SHIZUKU -> {
+                    val prefs = runCatching { application.dataStore.data.first() }.getOrNull()
+                    val abiOverride = AbiOverrideUtil.sanitize(data.abiOverride)
+                    val useShell = ShizukuShellInstaller.requiresShellInstall(abiOverride, prefs) &&
+                        (abiOverride != null || ShizukuShellInstaller.isAvailable)
+                    if (useShell) {
+                        ShizukuShellInstaller.install(
+                            context = application,
+                            uris = uris,
+                            userId = userId,
+                            packageName = data.packageName,
+                            allowDowngrade = data.allowDowngrade,
+                            abiOverride = abiOverride,
+                            onProgress = onProgress,
+                        )
+                    } else {
+                        ManualTargetedInstaller.install(
+                            context = application,
+                            uris = uris,
+                            userId = userId,
+                            onProgress = onProgress,
+                        )
+                    }
                 }
                 TargetedBackend.ROOT -> backendFactory.installTargetedViaRoot(
                     context = application,

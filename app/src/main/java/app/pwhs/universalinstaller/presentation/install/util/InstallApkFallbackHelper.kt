@@ -6,7 +6,11 @@ import android.graphics.drawable.Drawable
 import android.net.Uri
 import app.pwhs.core.install.ApkManifestFallbackParser
 import app.pwhs.core.install.BundleArchiveFallbackReader
+import app.pwhs.universalinstaller.presentation.manage.inspector.ApkBinaryMetadataReader
+import app.pwhs.universalinstaller.util.SignatureCertInfo
+import app.pwhs.universalinstaller.util.SignatureCheck
 import java.io.File
+import java.util.zip.ZipFile
 
 internal data class FallbackApkParsed(
     val appName: String? = null,
@@ -62,6 +66,37 @@ internal object InstallApkFallbackHelper {
     fun loadBundleIconDrawable(context: Context, originalUri: Uri): Drawable? =
         BundleArchiveFallbackReader.decodeBundleIcon(context, originalUri, maxSizePx = 256)
             ?.let { BitmapDrawable(context.resources, it) }
+
+    fun detectSigningSchemes(apkFile: File): List<String> {
+        if (!apkFile.exists() || !apkFile.isFile) return emptyList()
+        val hasV1 = runCatching {
+            ZipFile(apkFile).use { zip ->
+                val entries = zip.entries()
+                while (entries.hasMoreElements()) {
+                    val name = entries.nextElement().name.uppercase()
+                    if (name.startsWith("META-INF/") &&
+                        (name.endsWith(".RSA") || name.endsWith(".DSA") || name.endsWith(".EC"))
+                    ) {
+                        return@use true
+                    }
+                }
+                false
+            }
+        }.getOrDefault(false)
+        return ApkBinaryMetadataReader.detectSigningSchemes(apkFile, hasV1)
+    }
+
+    fun extractFallbackSignatureInfo(
+        apkFile: File,
+        signingSchemes: List<String>,
+    ): Pair<String, SignatureCertInfo?> {
+        if (!apkFile.exists() || !apkFile.isFile) return "" to null
+        val rawCert = ApkBinaryMetadataReader.extractSigningBlockCerts(apkFile).firstOrNull()
+            ?: return "" to null
+        val info = SignatureCheck.extractCertInfoFromBytes(rawCert, signingSchemes)
+            ?: return "" to null
+        return info.sha256 to info
+    }
 
     private val ABI_TOKENS = setOf(
         "armeabi_v7a", "arm64_v8a", "x86_64", "armeabi", "x86", "mips64", "mips",
