@@ -1,0 +1,4 @@
+• Adopted Material 3 Expressive UI, Warm Ivory light theme, and refreshed navigation bar
+• Added APK certificate details tab, installer mode options, stall watchdog, and Play In-App Updates
+• Improved APK/bundle parsing for newer Android SDKs, faster Recent APK preview, and .apk.1 open-with support
+• Upgraded Backup extraction (MediaStore/SAF), auto cache cleanup, AppShield reports, and updater variant memory

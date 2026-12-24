@@ -1,0 +1,2 @@
+• Added fallback APK and bundle metadata parsing for newer Android SDK packages
+• Improved AppShield scan reliability and shared core stability on Wear OS

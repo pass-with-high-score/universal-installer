@@ -1,0 +1,4 @@
+• Upgraded AppShield scan details and false-positive report upload flow on TV
+• Added fallback APK/bundle parsing for newer Android SDK packages
+• Remembered selected APK variant across app updates and improved self-update matching
+• Updated TV light palette to Warm Ivory and refined transfer dialogs
