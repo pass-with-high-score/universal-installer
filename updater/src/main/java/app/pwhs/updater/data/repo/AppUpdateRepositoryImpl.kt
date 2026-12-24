@@ -166,11 +166,24 @@ class AppUpdateRepositoryImpl(
                 IllegalArgumentException("No provider available for URL: ${currentApp.sourceUrl}")
             )
 
+        // Auto-migrate existing self-tracked rows (issue #253) so TV/Wear builds stop reporting
+        // releases that do not contain a matching form-factor APK and bypass stale ETags.
+        if (currentApp.packageName == app.pwhs.updater.domain.seed.DefaultAppSeeder.SELF_PACKAGE_NAME &&
+            app.pwhs.updater.domain.seed.DefaultAppSeeder.isSelfRepo(currentApp.sourceUrl) &&
+            currentApp.customRegexFilter.isNullOrBlank()
+        ) {
+            currentApp = currentApp.copy(
+                customRegexFilter = app.pwhs.updater.domain.seed.DefaultAppSeeder.defaultAssetRegex(context),
+                eTag = null,
+            )
+        }
+
         val releaseResult = provider.fetchLatestRelease(
             url = currentApp.sourceUrl,
             includePrereleases = currentApp.includePrereleases,
             eTag = currentApp.eTag,
             apiToken = apiToken,
+            assetFilterRegex = currentApp.customRegexFilter,
         )
 
         val now = System.currentTimeMillis()

@@ -14,5 +14,6 @@ interface UpdateSourceProvider {
         includePrereleases: Boolean = false,
         eTag: String? = null,
         apiToken: String? = null,
+        assetFilterRegex: String? = null,
     ): Result<ReleaseDetails?>
 }

@@ -41,6 +41,7 @@ class FDroidReleaseProvider(
         includePrereleases: Boolean,
         eTag: String?,
         apiToken: String?,
+        assetFilterRegex: String?,
     ): Result<ReleaseDetails?> = withContext(Dispatchers.IO) {
         val packageName = extractPackageName(url)
             ?: return@withContext Result.failure(IllegalArgumentException("Invalid F-Droid package URL: $url"))

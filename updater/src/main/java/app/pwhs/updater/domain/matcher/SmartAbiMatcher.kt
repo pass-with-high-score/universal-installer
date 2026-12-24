@@ -56,14 +56,14 @@ object SmartAbiMatcher {
         }
         if (packageAssets.isEmpty()) return null
 
-        // Apply custom user regex if present
+        // Apply custom user regex if present — return null if no asset matches so form-factor
+        // filters (e.g. TV/Wear builds) never fall back to an incompatible package.
         if (!customFilterRegex.isNullOrBlank()) {
             val regex = runCatching { Regex(customFilterRegex, RegexOption.IGNORE_CASE) }.getOrNull()
             if (regex != null) {
                 val filtered = packageAssets.filter { regex.containsMatchIn(it.name) }
-                if (filtered.isNotEmpty()) {
-                    packageAssets = filtered
-                }
+                if (filtered.isEmpty()) return null
+                packageAssets = filtered
             }
         }
 

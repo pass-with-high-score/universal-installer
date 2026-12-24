@@ -88,7 +88,7 @@ class UpdatesViewModel(
                 DefaultAppSeeder.markSeeded(context)
                 return@launch
             }
-            val seedApp = DefaultAppSeeder.defaultSeedApp()
+            val seedApp = DefaultAppSeeder.defaultSeedApp(context)
             repository.saveTrackedApp(seedApp)
             repository.syncInstalledVersions()
             DefaultAppSeeder.markSeeded(context)

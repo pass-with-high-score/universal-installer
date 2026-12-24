@@ -42,6 +42,7 @@ class GitLabReleaseProvider(
         includePrereleases: Boolean,
         eTag: String?,
         apiToken: String?,
+        assetFilterRegex: String?,
     ): Result<ReleaseDetails?> = withContext(Dispatchers.IO) {
         val (host, projectPath) = extractHostAndProjectPath(url)
             ?: return@withContext Result.failure(IllegalArgumentException("Invalid GitLab repository URL: $url"))

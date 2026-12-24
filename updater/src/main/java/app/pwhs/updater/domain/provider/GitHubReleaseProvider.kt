@@ -43,6 +43,7 @@ class GitHubReleaseProvider(
         includePrereleases: Boolean,
         eTag: String?,
         apiToken: String?,
+        assetFilterRegex: String?,
     ): Result<ReleaseDetails?> = withContext(Dispatchers.IO) {
         val repoPath = extractRepoPath(url)
             ?: return@withContext Result.failure(IllegalArgumentException("Invalid GitHub repository URL: $url"))
@@ -82,7 +83,24 @@ class GitHubReleaseProvider(
                 !isDraft
             }
 
-            val targetRelease = if (includePrereleases) {
+            val assetRegex = assetFilterRegex
+                ?.takeIf { it.isNotBlank() }
+                ?.let { runCatching { Regex(it, RegexOption.IGNORE_CASE) }.getOrNull() }
+
+            val targetRelease = if (assetRegex != null) {
+                val matched = if (includePrereleases) {
+                    candidates.firstOrNull { hasPackageAsset(it, assetRegex) }
+                } else {
+                    candidates.firstOrNull { obj ->
+                        val isPrerelease = obj["prerelease"]?.jsonPrimitive?.booleanOrNull ?: false
+                        !isPrerelease && hasPackageAsset(obj, assetRegex)
+                    }
+                }
+                if (matched == null) {
+                    return@withContext Result.success(null)
+                }
+                matched
+            } else if (includePrereleases) {
                 candidates.firstOrNull { hasPackageAsset(it) }
                     ?: candidates.firstOrNull()
                     ?: array.first().jsonObject
@@ -104,11 +122,12 @@ class GitHubReleaseProvider(
         }
     }
 
-    private fun hasPackageAsset(obj: JsonObject): Boolean {
+    private fun hasPackageAsset(obj: JsonObject, assetRegex: Regex? = null): Boolean {
         val assets = obj["assets"]?.jsonArray ?: return false
         return assets.any { item ->
             val name = (item as? JsonObject)?.get("name")?.jsonPrimitive?.content ?: ""
-            packageExtensions.any { ext -> name.endsWith(ext, ignoreCase = true) }
+            packageExtensions.any { ext -> name.endsWith(ext, ignoreCase = true) } &&
+                (assetRegex == null || assetRegex.containsMatchIn(name))
         }
     }
 

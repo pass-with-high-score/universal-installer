@@ -42,6 +42,7 @@ class CodebergReleaseProvider(
         includePrereleases: Boolean,
         eTag: String?,
         apiToken: String?,
+        assetFilterRegex: String?,
     ): Result<ReleaseDetails?> = withContext(Dispatchers.IO) {
         val (host, repoPath) = extractHostAndRepo(url)
             ?: return@withContext Result.failure(IllegalArgumentException("Invalid Codeberg/Gitea URL: $url"))

@@ -29,6 +29,7 @@ class DirectApkProvider(
         includePrereleases: Boolean,
         eTag: String?,
         apiToken: String?,
+        assetFilterRegex: String?,
     ): Result<ReleaseDetails?> = withContext(Dispatchers.IO) {
         try {
             val response = client.request(url) {
