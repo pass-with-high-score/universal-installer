@@ -61,6 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.install.util.PackageFileFilter
 import app.pwhs.universalinstaller.util.extension.getDisplayName
@@ -475,7 +476,10 @@ internal fun SendToTvScreen(
             uploadSpeed = 0L
             uploadEta = null
         }
-        Dialog(onDismissRequest = dismissSuccess) {
+        Dialog(
+            onDismissRequest = dismissSuccess,
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
             TvUploadSuccessCard(
                 fileName = currentFileName ?: "application.apk",
                 onSendAnother = {
