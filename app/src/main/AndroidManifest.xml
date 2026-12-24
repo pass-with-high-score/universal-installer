@@ -213,6 +213,35 @@
                 <data android:pathPattern=".*\\.ZIP" />
             </intent-filter>
 
+            <!-- QQ / WeChat renamed APKs (.apk.1) opened with unknown or arbitrary MIME types -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.INSTALL_PACKAGE" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+
+                <data android:pathSuffix=".apk.1" />
+                <data android:pathSuffix=".APK.1" />
+                <data android:pathPattern=".*\\.apk\\.1" />
+                <data android:pathPattern=".*\\..*\\.apk\\.1" />
+                <data android:pathPattern=".*\\..*\\..*\\.apk\\.1" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.apk\\.1" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.apk\\.1" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.apk\\.1" />
+                <data android:pathPattern=".*\\.APK\\.1" />
+                <data android:pathPattern=".*\\..*\\.APK\\.1" />
+                <data android:pathPattern=".*\\..*\\..*\\.APK\\.1" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.APK\\.1" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.APK\\.1" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.APK\\.1" />
+            </intent-filter>
+
             <!-- Package files opened by extension without explicit MIME type -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -302,6 +331,7 @@
                 <data android:mimeType="application/xapk-package-archive" />
                 <data android:mimeType="application/x-xapk" />
                 <data android:mimeType="application/apks" />
+                <data android:mimeType="application/octet-stream" />
                 <data android:mimeType="application/zip" />
                 <data android:mimeType="application/x-zip-compressed" />
                 <data android:mimeType="application/x-zip" />
