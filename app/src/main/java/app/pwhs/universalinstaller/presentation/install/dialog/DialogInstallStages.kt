@@ -25,9 +25,10 @@ import android.content.Intent
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ProgressIndicatorDefaults
@@ -86,6 +87,7 @@ private fun TargetIcon(iconPath: String?, sizeDp: Int = 64) {
  * dismisses the dialog (back/outside-tap), the install continues in the background;
  * progress is then visible only via the system notification.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DialogInstallingContent(
     target: DialogTarget,
@@ -133,7 +135,7 @@ fun DialogInstallingContent(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                LinearProgressIndicator(
+                LinearWavyProgressIndicator(
                     progress = { animatedProgress },
                     modifier = Modifier.weight(1f),
                 )
@@ -145,7 +147,7 @@ fun DialogInstallingContent(
                 )
             }
         } else {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -172,6 +174,7 @@ fun DialogInstallingContent(
 /**
  * Downloading stage — progress bar + speed + bytes downloaded for direct URL installations.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DialogDownloadingContent(
     progress: app.pwhs.core.network.DownloadProgress,
@@ -204,20 +207,12 @@ fun DialogDownloadingContent(
 
         val currentProgress = progress.progress
         if (currentProgress != null) {
-            LinearProgressIndicator(
+            LinearWavyProgressIndicator(
                 progress = { currentProgress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp)),
+                modifier = Modifier.fillMaxWidth(),
             )
         } else {
-            LinearProgressIndicator(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp)),
-            )
+            LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
 
         Spacer(modifier = Modifier.height(12.dp))

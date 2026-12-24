@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.core.data.local.dataStore
@@ -137,6 +138,7 @@ private fun AppNavigationRail(
         ) {
             destinations.forEach { destination ->
                 val isSelected = currentTab == destination
+                val iconVector = if (isSelected) destination.icon else destination.unselectedIcon
                 NavigationRailItem(
                     selected = isSelected,
                     colors = itemColors,
@@ -163,13 +165,13 @@ private fun AppNavigationRail(
                                 },
                             ) {
                                 Icon(
-                                    imageVector = destination.icon,
+                                    imageVector = iconVector,
                                     contentDescription = stringResource(destination.label),
                                 )
                             }
                         } else {
                             Icon(
-                                imageVector = destination.icon,
+                                imageVector = iconVector,
                                 contentDescription = stringResource(destination.label),
                             )
                         }
@@ -177,6 +179,7 @@ private fun AppNavigationRail(
                     label = {
                         Text(
                             text = stringResource(destination.label),
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

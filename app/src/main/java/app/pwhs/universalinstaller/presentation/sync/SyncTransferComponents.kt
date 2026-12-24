@@ -8,7 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,6 +28,7 @@ import app.pwhs.universalinstaller.R
  * Card displaying live progress, transfer speed, and remaining time estimation
  * for an active HTTP/LAN sync transfer.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SyncTransferProgressCard(
     progress: TransferProgress,
@@ -63,11 +65,9 @@ fun SyncTransferProgressCard(
                 )
             }
 
-            LinearProgressIndicator(
+            LinearWavyProgressIndicator(
                 progress = { progress.percentage / 100f },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp),
+                modifier = Modifier.fillMaxWidth(),
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             )
 

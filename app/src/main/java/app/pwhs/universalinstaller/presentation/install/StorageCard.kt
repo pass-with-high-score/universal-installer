@@ -15,12 +15,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.graphics.StrokeCap
@@ -44,6 +46,7 @@ import kotlinx.coroutines.launch
  * Compact card showing internal-storage usage and quick cache clearing. Stats come from `/data`
  * (where APKs install), not emulated external — that's what actually matters for install success.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun StorageCard(modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -109,14 +112,13 @@ internal fun StorageCard(modifier: Modifier = Modifier) {
                 FilledTonalButton(
                     onClick = onClearCache,
                     enabled = !isClearing,
+                    shapes = ButtonDefaults.shapes(),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     modifier = Modifier.heightIn(min = 32.dp),
-                    shape = MaterialTheme.shapes.small,
                 ) {
                     if (isClearing) {
-                        CircularProgressIndicator(
-                            strokeWidth = 2.dp,
-                            modifier = Modifier.size(14.dp),
+                        LoadingIndicator(
+                            modifier = Modifier.size(16.dp),
                             color = MaterialTheme.colorScheme.primary,
                         )
                     } else {

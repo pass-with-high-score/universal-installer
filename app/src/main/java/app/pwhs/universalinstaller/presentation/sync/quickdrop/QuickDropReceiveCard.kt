@@ -27,9 +27,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -226,7 +227,7 @@ fun QuickDropReceiveCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ResolvedDropDetailsCard(
     resolved: ResolvedDropUi,
@@ -310,7 +311,7 @@ private fun ResolvedDropDetailsCard(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    LinearProgressIndicator(
+                    LinearWavyProgressIndicator(
                         progress = { (downloadProgressPct / 100f).coerceIn(0f, 1f) },
                         modifier = Modifier.fillMaxWidth(),
                     )

@@ -26,9 +26,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -53,6 +55,7 @@ import app.pwhs.core.network.drop.DropQuota
 import app.pwhs.universalinstaller.R
 import org.koin.compose.koinInject
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun QuickDropSendCard(
     uiState: QuickDropUiState,
@@ -149,9 +152,8 @@ fun QuickDropSendCard(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp),
-                                    strokeWidth = 2.5.dp,
+                                LoadingIndicator(
+                                    modifier = Modifier.size(22.dp),
                                 )
                                 Text(
                                     text = if (uiState.isPreparingSend) {
@@ -164,12 +166,12 @@ fun QuickDropSendCard(
                                 )
                             }
                             if (uiState.isUploading) {
-                                LinearProgressIndicator(
+                                LinearWavyProgressIndicator(
                                     progress = { (uiState.uploadProgressPct / 100f).coerceIn(0f, 1f) },
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             } else {
-                                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                             }
                         }
                     }

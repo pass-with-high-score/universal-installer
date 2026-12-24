@@ -7,8 +7,10 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -28,16 +31,21 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -125,6 +133,7 @@ internal fun SourcePicker(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SourceTabRow(
     selected: SourceTab,
@@ -132,63 +141,42 @@ private fun SourceTabRow(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        SourceTabPill(
-            modifier = Modifier.weight(1f),
-            icon = Icons.Rounded.Storage,
-            label = stringResource(R.string.source_tab_local),
-            selected = selected == SourceTab.Local,
-            onClick = { onSelect(SourceTab.Local) },
+        val tabColors = ToggleButtonDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         )
-        SourceTabPill(
-            modifier = Modifier.weight(1f),
-            icon = Icons.Rounded.CloudDownload,
-            label = stringResource(R.string.source_tab_download),
-            selected = selected == SourceTab.Download,
-            onClick = { onSelect(SourceTab.Download) },
-        )
-    }
-}
-
-@Composable
-private fun SourceTabPill(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (selected) {
-        FilledTonalButton(
-            onClick = onClick,
-            modifier = modifier.heightIn(min = 52.dp),
-            shape = RoundedCornerShape(26.dp),
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ),
+        ToggleButton(
+            checked = selected == SourceTab.Local,
+            onCheckedChange = { onSelect(SourceTab.Local) },
+            shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+            colors = tabColors,
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            modifier = Modifier.weight(1f).height(52.dp),
         ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.size(8.dp))
-            Text(label, style = MaterialTheme.typography.titleMedium)
+            Icon(Icons.Rounded.Storage, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.source_tab_local), style = MaterialTheme.typography.titleMedium)
         }
-    } else {
-        OutlinedButton(
-            onClick = onClick,
-            modifier = modifier.heightIn(min = 52.dp),
-            shape = RoundedCornerShape(26.dp),
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
+        ToggleButton(
+            checked = selected == SourceTab.Download,
+            onCheckedChange = { onSelect(SourceTab.Download) },
+            shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+            colors = tabColors,
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            modifier = Modifier.weight(1f).height(52.dp),
         ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.size(8.dp))
-            Text(label, style = MaterialTheme.typography.titleMedium)
+            Icon(Icons.Rounded.CloudDownload, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.source_tab_download), style = MaterialTheme.typography.titleMedium)
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LocalSourceContent(
     isParsing: Boolean,
@@ -204,7 +192,9 @@ private fun LocalSourceContent(
         Text(
             text = stringResource(R.string.source_local_header),
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = 8.dp),
         )
         if (isParsing) {
             Row(
@@ -216,10 +206,7 @@ private fun LocalSourceContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                    )
+                    LoadingIndicator(modifier = Modifier.size(22.dp))
                     Text(
                         text = stringResource(R.string.file_picker_parsing),
                         style = MaterialTheme.typography.bodyMedium,
@@ -233,34 +220,41 @@ private fun LocalSourceContent(
                 }
             }
         }
-        LocalSourceAction(
-            icon = Icons.Rounded.Search,
-            title = stringResource(R.string.source_action_find_automatic),
-            subtitle = stringResource(R.string.source_action_find_automatic_sub),
-            enabled = !isParsing,
-            onClick = onFindAutomatic,
-        )
-        LocalSourceAction(
-            icon = Icons.Rounded.FolderZip,
-            title = stringResource(R.string.source_action_browse_packages),
-            subtitle = stringResource(R.string.source_action_browse_packages_sub),
-            enabled = !isParsing,
-            onClick = onBrowsePackages,
-        )
-        LocalSourceAction(
-            icon = Icons.Rounded.FolderOpen,
-            title = stringResource(R.string.source_action_browse_all),
-            subtitle = stringResource(R.string.source_action_browse_all_sub),
-            enabled = !isParsing,
-            onClick = onBrowseAll,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            val topShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 4.dp, bottomEnd = 4.dp)
+            val midShape = RoundedCornerShape(4.dp)
+            val botShape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
+            LocalSourceAction(
+                icon = Icons.Rounded.Search,
+                title = stringResource(R.string.source_action_find_automatic),
+                subtitle = stringResource(R.string.source_action_find_automatic_sub),
+                enabled = !isParsing,
+                shape = topShape,
+                onClick = onFindAutomatic,
+            )
+            LocalSourceAction(
+                icon = Icons.Rounded.FolderZip,
+                title = stringResource(R.string.source_action_browse_packages),
+                subtitle = stringResource(R.string.source_action_browse_packages_sub),
+                enabled = !isParsing,
+                shape = midShape,
+                onClick = onBrowsePackages,
+            )
+            LocalSourceAction(
+                icon = Icons.Rounded.FolderOpen,
+                title = stringResource(R.string.source_action_browse_all),
+                subtitle = stringResource(R.string.source_action_browse_all_sub),
+                enabled = !isParsing,
+                shape = botShape,
+                onClick = onBrowseAll,
+            )
+        }
     }
 }
 
 /**
- * List-style action row: leading icon · title over subtitle · chevron. Left-aligned so the
- * varying label lengths stay visually anchored — earlier center-wrapping looked ragged when
- * subtitles (e.g. the extension list) wrapped to a second line.
+ * M3 Expressive segmented list action row: leading icon · title over subtitle · chevron.
+ * Clips before clickable so ripples respect the exact outer/inner rounded corners.
  */
 @Composable
 private fun LocalSourceAction(
@@ -268,38 +262,36 @@ private fun LocalSourceAction(
     title: String,
     subtitle: String,
     enabled: Boolean,
+    shape: RoundedCornerShape,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(
-        onClick = onClick,
+    Surface(
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 64.dp),
-        enabled = enabled,
-        shape = RoundedCornerShape(16.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            horizontal = 16.dp, vertical = 12.dp,
-        ),
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
+            .clip(shape),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 64.dp)
+                .clickable(enabled = enabled, onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(22.dp),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
             )
             Spacer(Modifier.size(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     text = subtitle,

@@ -33,18 +33,20 @@ import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.SettingsBrightness
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -72,6 +74,7 @@ import app.pwhs.universalinstaller.presentation.setting.components.SettingsCardG
 import app.pwhs.universalinstaller.presentation.setting.components.SettingsSwitchRow
 import org.koin.androidx.compose.koinViewModel
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ThemeScreen(
     modifier: Modifier = Modifier,
@@ -163,7 +166,16 @@ private fun ThemeUi(
                         items = listOf(
                             {
                                 Column(modifier = Modifier.padding(16.dp)) {
-                                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                                    val modeColors = ToggleButtonDefaults.colors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                                    ) {
                                         ThemeMode.entries.forEachIndexed { index, mode ->
                                             val labelRes = when (mode) {
                                                 ThemeMode.System -> R.string.theme_mode_system
@@ -175,16 +187,21 @@ private fun ThemeUi(
                                                 ThemeMode.Light -> Icons.Rounded.LightMode
                                                 ThemeMode.Dark -> Icons.Rounded.DarkMode
                                             }
-                                            SegmentedButton(
-                                                selected = themeMode == mode,
-                                                onClick = { onThemeChanged(mode) },
-                                                shape = SegmentedButtonDefaults.itemShape(
-                                                    index = index,
-                                                    count = ThemeMode.entries.size,
-                                                ),
-                                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
-                                                icon = {},
+                                            val shapes = when (index) {
+                                                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                                                ThemeMode.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                                                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                                            }
+                                            ToggleButton(
+                                                checked = themeMode == mode,
+                                                onCheckedChange = { onThemeChanged(mode) },
+                                                shapes = shapes,
+                                                colors = modeColors,
+                                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                                modifier = Modifier.weight(1f).height(42.dp),
                                             ) {
+                                                Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
+                                                Spacer(Modifier.width(5.dp))
                                                 Text(
                                                     text = stringResource(labelRes),
                                                     style = MaterialTheme.typography.labelLarge,

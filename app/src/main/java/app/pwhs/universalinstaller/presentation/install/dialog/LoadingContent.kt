@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +25,7 @@ import app.pwhs.universalinstaller.ui.theme.Spacing
  * content doesn't shift focus — content fades in at roughly the position the
  * placeholders occupied.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LoadingContent(
     onSkipParse: (() -> Unit)? = null,
@@ -34,8 +37,8 @@ fun LoadingContent(
             .padding(horizontal = Spacing.XL, vertical = Spacing.XXL),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // Icon placeholder
-        ShimmerBox(modifier = Modifier.size(64.dp), shape = RoundedCornerShape(16.dp))
+        // Expressive morphing loading indicator
+        ContainedLoadingIndicator(modifier = Modifier.size(64.dp))
         Spacer(modifier = Modifier.height(Spacing.L))
         // Title line
         ShimmerBox(modifier = Modifier.width(180.dp).height(20.dp), shape = RoundedCornerShape(6.dp))
