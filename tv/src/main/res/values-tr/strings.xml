@@ -288,4 +288,6 @@
     <string name="tv_vt_report_fp_submitting">Gönderiliyor…</string>
     <string name="tv_vt_report_fp_uploading_sample">APK örneği yükleniyor (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Teşekkürler! Yanlış pozitif raporunuz incelenmek üzere AppShield\'a gönderildi.</string>
+    <string name="tv_min_sdk_incompatible_title">Daha yeni Android TV sürümü gerekiyor</string>
+    <string name="tv_min_sdk_incompatible_desc">Bu APK %1$s gerektiriyor, ancak bu TV\'de %2$s çalışıyor. Yüklemenin başarısız olması bekleniyor.</string>
 </resources>

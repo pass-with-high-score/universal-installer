@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">請先到「關於手機」連續輕觸「版本號碼」7 次以解鎖開發人員選項。</string>
     <string name="error_doctor_action_applied_toast">已套用修復！您現在可以重試安裝。</string>
     <string name="error_doctor_uninstall_manual_toast">正在開啟應用程式資訊，方便您解除安裝衝突的版本。</string>
+    <string name="trust_badge_trusted">受信任</string>
+    <string name="trust_badge_very_positive">極度好評</string>
+    <string name="trust_badge_mostly_positive">大多好評</string>
+    <string name="trust_badge_mixed">褒貶不一</string>
+    <string name="trust_badge_caution">謹慎</string>
+    <string name="trust_badge_mostly_negative">大多負評</string>
+    <string name="trust_badge_flagged">社群標記</string>
+    <string name="trust_badge_no_data">尚未評分</string>
 </resources>

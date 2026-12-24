@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">Desbloqueie as Opções do desenvolvedor tocando 7 vezes em Número da versão em Sobre o telefone.</string>
     <string name="error_doctor_action_applied_toast">Correção aplicada! Você já pode tentar instalar novamente.</string>
     <string name="error_doctor_uninstall_manual_toast">Abrindo informações do app para você desinstalar a versão conflitante.</string>
+    <string name="trust_badge_trusted">Confiável</string>
+    <string name="trust_badge_very_positive">Muito positivo</string>
+    <string name="trust_badge_mostly_positive">Majoritariamente positivo</string>
+    <string name="trust_badge_mixed">Misto</string>
+    <string name="trust_badge_caution">Cautela</string>
+    <string name="trust_badge_mostly_negative">Majoritariamente negativo</string>
+    <string name="trust_badge_flagged">Sinalizado pela comunidade</string>
+    <string name="trust_badge_no_data">Ainda não avaliado</string>
 </resources>

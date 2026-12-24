@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">Deblochează mai întâi Opțiunile dezvoltator atingând Numărul versiunii de 7 ori în Despre telefon.</string>
     <string name="error_doctor_action_applied_toast">Remediere aplicată! Poți reîncerca instalarea acum.</string>
     <string name="error_doctor_uninstall_manual_toast">Se deschid informațiile aplicației pentru a putea dezinstala versiunea conflictuală.</string>
+    <string name="trust_badge_trusted">De încredere</string>
+    <string name="trust_badge_very_positive">Foarte pozitiv</string>
+    <string name="trust_badge_mostly_positive">Preponderent pozitiv</string>
+    <string name="trust_badge_mixed">Mixt</string>
+    <string name="trust_badge_caution">Atenție</string>
+    <string name="trust_badge_mostly_negative">Preponderent negativ</string>
+    <string name="trust_badge_flagged">Semnalat de comunitate</string>
+    <string name="trust_badge_no_data">Încă neevaluat</string>
 </resources>

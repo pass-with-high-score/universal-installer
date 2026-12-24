@@ -275,4 +275,8 @@
     <string name="pro_link_email_reminder_desc">سجّل الدخول ببريدك الإلكتروني في المزامنة السحابية لنسخ إعداداتك احتياطيًا واستخدام Universal Installer Pro على ما يصل إلى 5 أجهزة (الهاتف، TV، Wear OS).</string>
     <string name="pro_link_email_reminder_action">ربط البريد الإلكتروني</string>
     <string name="pro_link_email_reminder_later">لاحقًا</string>
+    <string name="in_app_update_ready_title">التحديث جاهز للتثبيت</string>
+    <string name="in_app_update_ready_desc">تم تنزيل إصدار جديد من Universal Installer. أعد تشغيل التطبيق لإتمام التحديث.</string>
+    <string name="in_app_update_ready_restart">إعادة التشغيل</string>
+    <string name="in_app_update_ready_later">لاحقًا</string>
 </resources>

@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">Buka Opsi Developer terlebih dahulu dengan mengetuk Nomor Build 7 kali di Tentang Ponsel.</string>
     <string name="error_doctor_action_applied_toast">Perbaikan diterapkan! Anda dapat mencoba menginstal ulang sekarang.</string>
     <string name="error_doctor_uninstall_manual_toast">Membuka info aplikasi agar Anda dapat mencopot versi yang berkonflik.</string>
+    <string name="trust_badge_trusted">Tepercaya</string>
+    <string name="trust_badge_very_positive">Sangat Positif</string>
+    <string name="trust_badge_mostly_positive">Sebagian Besar Positif</string>
+    <string name="trust_badge_mixed">Beragam</string>
+    <string name="trust_badge_caution">Waspada</string>
+    <string name="trust_badge_mostly_negative">Sebagian Besar Negatif</string>
+    <string name="trust_badge_flagged">Dilaporkan Komunitas</string>
+    <string name="trust_badge_no_data">Belum Dinilai</string>
 </resources>

@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">Önce Telefon Hakkında bölümünde Derleme Numarasına 7 kez dokunarak Geliştirici Seçeneklerini açın.</string>
     <string name="error_doctor_action_applied_toast">Düzeltme uygulandı! Kurulumu şimdi yeniden deneyebilirsiniz.</string>
     <string name="error_doctor_uninstall_manual_toast">Çakışan sürümü kaldırabilmeniz için uygulama bilgileri açılıyor.</string>
+    <string name="trust_badge_trusted">Güvenilir</string>
+    <string name="trust_badge_very_positive">Çok Olumlu</string>
+    <string name="trust_badge_mostly_positive">Çoğunlukla Olumlu</string>
+    <string name="trust_badge_mixed">Karışık</string>
+    <string name="trust_badge_caution">Dikkat</string>
+    <string name="trust_badge_mostly_negative">Çoğunlukla Olumsuz</string>
+    <string name="trust_badge_flagged">Topluluk Tarafından İşaretlendi</string>
+    <string name="trust_badge_no_data">Henüz Derecelendirilmedi</string>
 </resources>

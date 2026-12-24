@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">먼저 휴대전화 정보에서 빌드 번호를 7번 탭하여 개발자 옵션을 잠금 해제하세요.</string>
     <string name="error_doctor_action_applied_toast">수정 적용 완료! 이제 설치를 다시 시도할 수 있습니다.</string>
     <string name="error_doctor_uninstall_manual_toast">충돌하는 버전을 제거할 수 있도록 앱 정보를 여는 중입니다.</string>
+    <string name="trust_badge_trusted">신뢰할 수 있음</string>
+    <string name="trust_badge_very_positive">매우 긍정적</string>
+    <string name="trust_badge_mostly_positive">대체로 긍정적</string>
+    <string name="trust_badge_mixed">복합적</string>
+    <string name="trust_badge_caution">주의</string>
+    <string name="trust_badge_mostly_negative">대체로 부정적</string>
+    <string name="trust_badge_flagged">커뮤니티 신고됨</string>
+    <string name="trust_badge_no_data">아직 평가 없음</string>
 </resources>

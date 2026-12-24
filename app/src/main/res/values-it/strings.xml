@@ -275,4 +275,8 @@
     <string name="pro_link_email_reminder_desc">Accedi con la tua email in Cloud Sync per salvare le impostazioni e usare Universal Installer Pro fino a 5 dispositivi (Telefono, TV, Wear OS).</string>
     <string name="pro_link_email_reminder_action">Collega email</string>
     <string name="pro_link_email_reminder_later">Più tardi</string>
+    <string name="in_app_update_ready_title">Aggiornamento pronto per l\'installazione</string>
+    <string name="in_app_update_ready_desc">È stata scaricata una nuova versione di Universal Installer. Riavvia l\'app per completare l\'aggiornamento.</string>
+    <string name="in_app_update_ready_restart">Riavvia</string>
+    <string name="in_app_update_ready_later">Più tardi</string>
 </resources>

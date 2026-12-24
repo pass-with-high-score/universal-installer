@@ -288,4 +288,6 @@
     <string name="tv_vt_report_fp_submitting">सबमिट हो रहा है…</string>
     <string name="tv_vt_report_fp_uploading_sample">APK नमूना अपलोड हो रहा है (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">धन्यवाद! आपकी फ़ॉल्स पॉज़िटिव रिपोर्ट समीक्षा के लिए AppShield को भेज दी गई है।</string>
+    <string name="tv_min_sdk_incompatible_title">नया Android TV वर्ज़न आवश्यक है</string>
+    <string name="tv_min_sdk_incompatible_desc">इस APK के लिए %1$s आवश्यक है, लेकिन इस TV पर %2$s चल रहा है। इंस्टॉलेशन विफल होने की संभावना है।</string>
 </resources>

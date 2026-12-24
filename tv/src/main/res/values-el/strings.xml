@@ -288,4 +288,6 @@
     <string name="tv_vt_report_fp_submitting">Υποβολή…</string>
     <string name="tv_vt_report_fp_uploading_sample">Μεταφόρτωση δείγματος APK (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Ευχαριστούμε! Η αναφορά ψευδούς θετικού στάλθηκε στο AppShield για έλεγχο.</string>
+    <string name="tv_min_sdk_incompatible_title">Απαιτείται νεότερη έκδοση Android TV</string>
+    <string name="tv_min_sdk_incompatible_desc">Αυτό το APK απαιτεί %1$s, αλλά αυτή η τηλεόραση εκτελεί %2$s. Η εγκατάσταση αναμένεται να αποτύχει.</string>
 </resources>

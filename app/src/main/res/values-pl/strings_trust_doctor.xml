@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">Najpierw odblokuj Opcje programistyczne, dotykając 7 razy Numer kompilacji w sekcji O telefonie.</string>
     <string name="error_doctor_action_applied_toast">Zastosowano poprawkę! Możesz teraz ponowić instalację.</string>
     <string name="error_doctor_uninstall_manual_toast">Otwieranie informacji o aplikacji, aby umożliwić odinstalowanie kolidującej wersji.</string>
+    <string name="trust_badge_trusted">Zaufana</string>
+    <string name="trust_badge_very_positive">Bardzo pozytywna</string>
+    <string name="trust_badge_mostly_positive">Głównie pozytywna</string>
+    <string name="trust_badge_mixed">Mieszana</string>
+    <string name="trust_badge_caution">Ostrożność</string>
+    <string name="trust_badge_mostly_negative">Głównie negatywna</string>
+    <string name="trust_badge_flagged">Zgłoszona przez społeczność</string>
+    <string name="trust_badge_no_data">Brak ocen</string>
 </resources>

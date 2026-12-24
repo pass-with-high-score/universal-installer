@@ -288,4 +288,6 @@
     <string name="tv_vt_report_fp_submitting">جارٍ الإرسال…</string>
     <string name="tv_vt_report_fp_uploading_sample">جارٍ رفع عينة APK (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">شكراً لك! تم إرسال بلاغ الإنذار الكاذب إلى AppShield للمراجعة.</string>
+    <string name="tv_min_sdk_incompatible_title">يتطلب إصدار Android TV أحدث</string>
+    <string name="tv_min_sdk_incompatible_desc">يتطلب ملف APK هذا %1$s، لكن هذا التلفاز يعمل بنظام %2$s. من المتوقع فشل التثبيت.</string>
 </resources>

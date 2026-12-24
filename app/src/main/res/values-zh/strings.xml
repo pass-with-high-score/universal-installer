@@ -275,4 +275,8 @@
     <string name="pro_link_email_reminder_desc">在云同步中使用邮箱登录即可备份设置，并在最多 5 台设备（手机、电视、Wear OS）上使用 Universal Installer Pro。</string>
     <string name="pro_link_email_reminder_action">绑定邮箱</string>
     <string name="pro_link_email_reminder_later">稍后</string>
+    <string name="in_app_update_ready_title">更新已准备就绪</string>
+    <string name="in_app_update_ready_desc">Universal Installer 的新版本已下载完成。请重启应用以完成更新。</string>
+    <string name="in_app_update_ready_restart">重启</string>
+    <string name="in_app_update_ready_later">稍后</string>
 </resources>

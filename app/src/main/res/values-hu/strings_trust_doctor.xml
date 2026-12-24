@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">Először oldd fel a Fejlesztői beállításokat A telefonról menüben a Build számra 7-szer koppintva.</string>
     <string name="error_doctor_action_applied_toast">Javítás alkalmazva! Most újrapróbálhatod a telepítést.</string>
     <string name="error_doctor_uninstall_manual_toast">Alkalmazásinformációk megnyitása, hogy eltávolíthasd az ütköző verziót.</string>
+    <string name="trust_badge_trusted">Megbízható</string>
+    <string name="trust_badge_very_positive">Nagyon pozitív</string>
+    <string name="trust_badge_mostly_positive">Többnyire pozitív</string>
+    <string name="trust_badge_mixed">Vegyes</string>
+    <string name="trust_badge_caution">Óvatosság</string>
+    <string name="trust_badge_mostly_negative">Többnyire negatív</string>
+    <string name="trust_badge_flagged">Közösség által jelzett</string>
+    <string name="trust_badge_no_data">Még nincs értékelve</string>
 </resources>

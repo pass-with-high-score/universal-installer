@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">Спочатку розблокуйте параметри розробника: натисніть 7 разів на номер збірки в розділі «Про телефон».</string>
     <string name="error_doctor_action_applied_toast">Виправлення застосовано! Тепер можна повторити встановлення.</string>
     <string name="error_doctor_uninstall_manual_toast">Відкриваємо відомості про програму, щоб ви могли видалити конфліктну версію.</string>
+    <string name="trust_badge_trusted">Надійно</string>
+    <string name="trust_badge_very_positive">Дуже позитивно</string>
+    <string name="trust_badge_mostly_positive">Здебільшого позитивно</string>
+    <string name="trust_badge_mixed">Змішано</string>
+    <string name="trust_badge_caution">Обережно</string>
+    <string name="trust_badge_mostly_negative">Здебільшого негативно</string>
+    <string name="trust_badge_flagged">Скарги спільноти</string>
+    <string name="trust_badge_no_data">Ще без оцінок</string>
 </resources>

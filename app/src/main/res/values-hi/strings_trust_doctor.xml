@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">पहले About Phone में Build Number पर 7 बार टैप करके Developer Options अनलॉक करें।</string>
     <string name="error_doctor_action_applied_toast">फ़िक्स लागू हो गया! अब आप इंस्टॉलेशन पुनः प्रयास कर सकते हैं।</string>
     <string name="error_doctor_uninstall_manual_toast">ऐप जानकारी खुल रही है ताकि आप टकराव वाला वर्ज़न अनइंस्टॉल कर सकें।</string>
+    <string name="trust_badge_trusted">विश्वसनीय</string>
+    <string name="trust_badge_very_positive">अत्यधिक सकारात्मक</string>
+    <string name="trust_badge_mostly_positive">अधिकतर सकारात्मक</string>
+    <string name="trust_badge_mixed">मिश्रित</string>
+    <string name="trust_badge_caution">सावधानी</string>
+    <string name="trust_badge_mostly_negative">अधिकतर नकारात्मक</string>
+    <string name="trust_badge_flagged">कम्युनिटी द्वारा फ़्लैग किया गया</string>
+    <string name="trust_badge_no_data">अभी तक रेट नहीं किया गया</string>
 </resources>

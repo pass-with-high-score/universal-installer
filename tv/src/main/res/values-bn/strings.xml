@@ -303,4 +303,6 @@
     <string name="tv_vt_report_fp_submitting">জমা দেওয়া হচ্ছে…</string>
     <string name="tv_vt_report_fp_uploading_sample">APK নমুনা আপলোড হচ্ছে (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">ধন্যবাদ! আপনার ভুল শনাক্তকরণ রিপোর্টটি পর্যালোচনার জন্য AppShield-এ পাঠানো হয়েছে।</string>
+    <string name="tv_min_sdk_incompatible_title">নতুন Android TV সংস্করণ প্রয়োজন</string>
+    <string name="tv_min_sdk_incompatible_desc">এই APK-টির জন্য %1$s প্রয়োজন, কিন্তু এই TV-তে %2$s চলছে। ইনস্টলেশন ব্যর্থ হওয়ার সম্ভাবনা রয়েছে।</string>
 </resources>

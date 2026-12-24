@@ -288,4 +288,6 @@
     <string name="tv_vt_report_fp_submitting">送信中…</string>
     <string name="tv_vt_report_fp_uploading_sample">APKサンプルをアップロード中 (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">ありがとうございます！誤検知の報告は確認のため AppShield に送信されました。</string>
+    <string name="tv_min_sdk_incompatible_title">新しい Android TV バージョンが必要です</string>
+    <string name="tv_min_sdk_incompatible_desc">この APK には %1$s が必要ですが、この TV では %2$s が動作しています。インストールは失敗する可能性があります。</string>
 </resources>

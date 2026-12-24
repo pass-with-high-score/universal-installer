@@ -288,4 +288,6 @@
     <string name="tv_vt_report_fp_submitting">Wird gesendet…</string>
     <string name="tv_vt_report_fp_uploading_sample">APK-Beispiel wird hochgeladen (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Vielen Dank! Deine Fehlalarm-Meldung wurde zur Überprüfung an AppShield gesendet.</string>
+    <string name="tv_min_sdk_incompatible_title">Erfordert eine neuere Android TV-Version</string>
+    <string name="tv_min_sdk_incompatible_desc">Diese APK erfordert %1$s, aber auf diesem TV läuft %2$s. Die Installation wird voraussichtlich fehlschlagen.</string>
 </resources>

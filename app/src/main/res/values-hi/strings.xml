@@ -275,4 +275,8 @@
     <string name="pro_link_email_reminder_desc">अपनी सेटिंग्स का बैकअप लेने और अधिकतम 5 डिवाइस (फ़ोन, TV, Wear OS) पर Universal Installer Pro उपयोग करने के लिए Cloud Sync में अपने ईमेल से साइन इन करें।</string>
     <string name="pro_link_email_reminder_action">ईमेल लिंक करें</string>
     <string name="pro_link_email_reminder_later">बाद में</string>
+    <string name="in_app_update_ready_title">अपडेट इंस्टॉल करने के लिए तैयार है</string>
+    <string name="in_app_update_ready_desc">Universal Installer का नया वर्ज़न डाउनलोड हो गया है। अपडेट पूरा करने के लिए ऐप को पुनः प्रारंभ करें।</string>
+    <string name="in_app_update_ready_restart">पुनः प्रारंभ करें</string>
+    <string name="in_app_update_ready_later">बाद में</string>
 </resources>

@@ -275,4 +275,8 @@
     <string name="pro_link_email_reminder_desc">Masuk dengan email Anda di Cloud Sync untuk mencadangkan pengaturan dan menggunakan Universal Installer Pro hingga di 5 perangkat (Ponsel, TV, Wear OS).</string>
     <string name="pro_link_email_reminder_action">Tautkan Email</string>
     <string name="pro_link_email_reminder_later">Nanti</string>
+    <string name="in_app_update_ready_title">Pembaruan siap diinstal</string>
+    <string name="in_app_update_ready_desc">Versi baru Universal Installer telah diunduh. Mulai ulang aplikasi untuk menyelesaikan pembaruan.</string>
+    <string name="in_app_update_ready_restart">Mulai ulang</string>
+    <string name="in_app_update_ready_later">Nanti</string>
 </resources>

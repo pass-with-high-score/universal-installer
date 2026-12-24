@@ -275,4 +275,8 @@
     <string name="pro_link_email_reminder_desc">Увійдіть за допомогою e-mail у Cloud Sync, щоб зберігати резервні копії налаштувань і користуватися Universal Installer Pro на 5 пристроях (телефон, ТВ, Wear OS).</string>
     <string name="pro_link_email_reminder_action">Прив\'язати e-mail</string>
     <string name="pro_link_email_reminder_later">Пізніше</string>
+    <string name="in_app_update_ready_title">Оновлення готове до встановлення</string>
+    <string name="in_app_update_ready_desc">Завантажено нову версію Universal Installer. Перезапустіть додаток, щоб завершити оновлення.</string>
+    <string name="in_app_update_ready_restart">Перезапустити</string>
+    <string name="in_app_update_ready_later">Пізніше</string>
 </resources>

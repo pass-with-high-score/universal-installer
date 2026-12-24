@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">Débloquez d\'abord les options pour les développeurs en appuyant 7 fois sur Numéro de build dans À propos du téléphone.</string>
     <string name="error_doctor_action_applied_toast">Correctif appliqué ! Vous pouvez réessayer l\'installation.</string>
     <string name="error_doctor_uninstall_manual_toast">Ouverture des infos de l\'app pour désinstaller la version en conflit.</string>
+    <string name="trust_badge_trusted">Fiable</string>
+    <string name="trust_badge_very_positive">Très positif</string>
+    <string name="trust_badge_mostly_positive">Plutôt positif</string>
+    <string name="trust_badge_mixed">Mitigé</string>
+    <string name="trust_badge_caution">Prudence</string>
+    <string name="trust_badge_mostly_negative">Plutôt négatif</string>
+    <string name="trust_badge_flagged">Signalé par la communauté</string>
+    <string name="trust_badge_no_data">Pas encore évalué</string>
 </resources>

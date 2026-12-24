@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">প্রথমে About Phone-এ Build Number ৭ বার ট্যাপ করে Developer Options আনলক করুন।</string>
     <string name="error_doctor_action_applied_toast">সমাধান প্রয়োগ হয়েছে! এখন আপনি আবার ইনস্টল করার চেষ্টা করতে পারেন।</string>
     <string name="error_doctor_uninstall_manual_toast">অ্যাপ তথ্য খোলা হচ্ছে যাতে আপনি দ্বন্দ্বপূর্ণ ভার্সনটি আনইনস্টল করতে পারেন।</string>
+    <string name="trust_badge_trusted">বিশ্বস্ত</string>
+    <string name="trust_badge_very_positive">অত্যন্ত ইতিবাচক</string>
+    <string name="trust_badge_mostly_positive">প্রধানত ইতিবাচক</string>
+    <string name="trust_badge_mixed">মিশ্র</string>
+    <string name="trust_badge_caution">সতর্কতা</string>
+    <string name="trust_badge_mostly_negative">প্রধানত নেতিবাচক</string>
+    <string name="trust_badge_flagged">কমিউনিটি ফ্ল্যাগড</string>
+    <string name="trust_badge_no_data">এখনও রেট করা হয়নি</string>
 </resources>

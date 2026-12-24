@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">ابتدا با 7 بار ضربه زدن روی شماره ساخت (Build Number) در «درباره تلفن»، گزینه‌های برنامه‌نویس را فعال کنید.</string>
     <string name="error_doctor_action_applied_toast">اصلاح اعمال شد! اکنون می‌توانید نصب را دوباره امتحان کنید.</string>
     <string name="error_doctor_uninstall_manual_toast">در حال باز کردن اطلاعات برنامه تا بتوانید نسخه متعارض را حذف کنید.</string>
+    <string name="trust_badge_trusted">مورد اعتماد</string>
+    <string name="trust_badge_very_positive">بسیار مثبت</string>
+    <string name="trust_badge_mostly_positive">عمدتاً مثبت</string>
+    <string name="trust_badge_mixed">ترکیبی</string>
+    <string name="trust_badge_caution">احتیاط</string>
+    <string name="trust_badge_mostly_negative">عمدتاً منفی</string>
+    <string name="trust_badge_flagged">علامت‌گذاری‌شده توسط جامعه</string>
+    <string name="trust_badge_no_data">هنوز امتیازدهی نشده</string>
 </resources>

@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">Сначала откройте режим разработчика: нажмите 7 раз на «Номер сборки» в разделе «О телефоне».</string>
     <string name="error_doctor_action_applied_toast">Исправление применено! Теперь можно повторить установку.</string>
     <string name="error_doctor_uninstall_manual_toast">Открытие сведений о приложении для удаления конфликтующей версии.</string>
+    <string name="trust_badge_trusted">Надёжно</string>
+    <string name="trust_badge_very_positive">Очень положительно</string>
+    <string name="trust_badge_mostly_positive">В основном положительно</string>
+    <string name="trust_badge_mixed">Смешанно</string>
+    <string name="trust_badge_caution">Осторожно</string>
+    <string name="trust_badge_mostly_negative">В основном отрицательно</string>
+    <string name="trust_badge_flagged">Жалобы сообщества</string>
+    <string name="trust_badge_no_data">Ещё без оценок</string>
 </resources>

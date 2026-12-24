@@ -288,4 +288,6 @@
     <string name="tv_vt_report_fp_submitting">正在提交…</string>
     <string name="tv_vt_report_fp_uploading_sample">正在上传 APK 样本 (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">感谢您！您的误报反馈已发送至 AppShield 等待审核。</string>
+    <string name="tv_min_sdk_incompatible_title">需要更新的 Android TV 版本</string>
+    <string name="tv_min_sdk_incompatible_desc">此 APK 需要 %1$s，但此电视运行的是 %2$s。安装预计将会失败。</string>
 </resources>

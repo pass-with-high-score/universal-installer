@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">请先在“关于手机”中连续点击“版本号”7 次以开启开发者选项。</string>
     <string name="error_doctor_action_applied_toast">修复已应用！您现在可以重试安装。</string>
     <string name="error_doctor_uninstall_manual_toast">正在打开应用信息，以便您卸载冲突版本。</string>
+    <string name="trust_badge_trusted">受信任</string>
+    <string name="trust_badge_very_positive">特别好评</string>
+    <string name="trust_badge_mostly_positive">多半好评</string>
+    <string name="trust_badge_mixed">褒贬不一</string>
+    <string name="trust_badge_caution">谨慎</string>
+    <string name="trust_badge_mostly_negative">多半差评</string>
+    <string name="trust_badge_flagged">社区标记</string>
+    <string name="trust_badge_no_data">尚未评分</string>
 </resources>

@@ -275,4 +275,8 @@
     <string name="pro_link_email_reminder_desc">Cloud Sync에서 이메일로 로그인하여 설정을 백업하고 최대 5대 기기(휴대전화, TV, Wear OS)에서 Universal Installer Pro를 사용하세요.</string>
     <string name="pro_link_email_reminder_action">이메일 연결</string>
     <string name="pro_link_email_reminder_later">나중에</string>
+    <string name="in_app_update_ready_title">업데이트 설치 준비 완료</string>
+    <string name="in_app_update_ready_desc">Universal Installer의 새 버전이 다운로드되었습니다. 업데이트를 완료하려면 앱을 다시 시작하세요.</string>
+    <string name="in_app_update_ready_restart">다시 시작</string>
+    <string name="in_app_update_ready_later">나중에</string>
 </resources>

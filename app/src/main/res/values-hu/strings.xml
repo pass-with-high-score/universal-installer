@@ -274,4 +274,8 @@
     <string name="pro_link_email_reminder_desc">Jelentkezz be az e-mail-címeddel a Cloud Sync szolgáltatásba a beállítások mentéséhez és a Universal Installer Pro használatához akár 5 eszközön (Telefon, TV, Wear OS).</string>
     <string name="pro_link_email_reminder_action">E-mail összekapcsolása</string>
     <string name="pro_link_email_reminder_later">Később</string>
+    <string name="in_app_update_ready_title">A frissítés telepítésre kész</string>
+    <string name="in_app_update_ready_desc">Letöltődött a Universal Installer új verziója. Indítsd újra az alkalmazást a frissítés befejezéséhez.</string>
+    <string name="in_app_update_ready_restart">Újraindítás</string>
+    <string name="in_app_update_ready_later">Később</string>
 </resources>

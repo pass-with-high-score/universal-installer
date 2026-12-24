@@ -288,4 +288,6 @@
     <string name="tv_vt_report_fp_submitting">Enviando…</string>
     <string name="tv_vt_report_fp_uploading_sample">Enviando amostra de APK (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Obrigado! Seu relato de falso positivo foi enviado ao AppShield para análise.</string>
+    <string name="tv_min_sdk_incompatible_title">Requer versão mais recente do Android TV</string>
+    <string name="tv_min_sdk_incompatible_desc">Este APK requer %1$s, mas esta TV executa %2$s. Espera-se que a instalação falhe.</string>
 </resources>

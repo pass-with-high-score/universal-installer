@@ -288,4 +288,6 @@
     <string name="tv_vt_report_fp_submitting">Отправка…</string>
     <string name="tv_vt_report_fp_uploading_sample">Загрузка образца APK (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Спасибо! Ваше сообщение о ложном срабатывании отправлено на проверку в AppShield.</string>
+    <string name="tv_min_sdk_incompatible_title">Требуется более новая версия Android TV</string>
+    <string name="tv_min_sdk_incompatible_desc">Этот APK требует %1$s, но на этом ТВ установлена %2$s. Ожидается, что установка не удастся.</string>
 </resources>

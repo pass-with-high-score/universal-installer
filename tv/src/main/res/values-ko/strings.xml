@@ -288,4 +288,6 @@
     <string name="tv_vt_report_fp_submitting">제출 중…</string>
     <string name="tv_vt_report_fp_uploading_sample">APK 샘플 업로드 중 (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">감사합니다! 오탐 신고가 검토를 위해 AppShield로 전송되었습니다.</string>
+    <string name="tv_min_sdk_incompatible_title">더 최신 Android TV 버전 필요</string>
+    <string name="tv_min_sdk_incompatible_desc">이 APK는 %1$s이(가) 필요하지만, 이 TV는 %2$s을(를) 실행 중입니다. 설치가 실패할 것으로 예상됩니다.</string>
 </resources>

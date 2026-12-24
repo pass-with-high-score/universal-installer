@@ -275,4 +275,8 @@
     <string name="pro_link_email_reminder_desc">Ayarlarınızı yedeklemek ve Universal Installer Pro\'yu en fazla 5 cihazda (Telefon, TV, Wear OS) kullanmak için Cloud Sync\'te e-postanızla oturum açın.</string>
     <string name="pro_link_email_reminder_action">E-posta Bağla</string>
     <string name="pro_link_email_reminder_later">Sonra</string>
+    <string name="in_app_update_ready_title">Güncelleme yüklemeye hazır</string>
+    <string name="in_app_update_ready_desc">Universal Installer\'ın yeni bir sürümü indirildi. Güncellemeyi tamamlamak için uygulamayı yeniden başlatın.</string>
+    <string name="in_app_update_ready_restart">Yeniden başlat</string>
+    <string name="in_app_update_ready_later">Daha sonra</string>
 </resources>

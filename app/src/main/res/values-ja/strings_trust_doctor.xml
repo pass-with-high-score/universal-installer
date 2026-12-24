@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">まず「デバイス情報」のビルド番号を7回タップして開発者向けオプションを有効にしてください。</string>
     <string name="error_doctor_action_applied_toast">修正を適用しました！インストールを再試行できます。</string>
     <string name="error_doctor_uninstall_manual_toast">競合するバージョンをアンインストールできるようアプリ情報画面を開きます。</string>
+    <string name="trust_badge_trusted">信頼済み</string>
+    <string name="trust_badge_very_positive">非常に好評</string>
+    <string name="trust_badge_mostly_positive">おおむね好評</string>
+    <string name="trust_badge_mixed">賛否両論</string>
+    <string name="trust_badge_caution">注意</string>
+    <string name="trust_badge_mostly_negative">おおむね不評</string>
+    <string name="trust_badge_flagged">コミュニティ報告あり</string>
+    <string name="trust_badge_no_data">未評価</string>
 </resources>

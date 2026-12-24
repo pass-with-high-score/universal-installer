@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">Ξεκλειδώστε πρώτα τις Επιλογές προγραμματιστή πατώντας 7 φορές τον Αριθμό έκδοσης στο «Σχετικά με το τηλέφωνο».</string>
     <string name="error_doctor_action_applied_toast">Η επιδιόρθωση εφαρμόστηκε! Μπορείτε να δοκιμάσετε ξανά την εγκατάσταση.</string>
     <string name="error_doctor_uninstall_manual_toast">Άνοιγμα πληροφοριών εφαρμογής ώστε να απεγκαταστήσετε την έκδοση που προκαλεί διένεξη.</string>
+    <string name="trust_badge_trusted">Αξιόπιστο</string>
+    <string name="trust_badge_very_positive">Πολύ θετικό</string>
+    <string name="trust_badge_mostly_positive">Κυρίως θετικό</string>
+    <string name="trust_badge_mixed">Μικτό</string>
+    <string name="trust_badge_caution">Προσοχή</string>
+    <string name="trust_badge_mostly_negative">Κυρίως αρνητικό</string>
+    <string name="trust_badge_flagged">Αναφέρθηκε από την κοινότητα</string>
+    <string name="trust_badge_no_data">Χωρίς αξιολόγηση ακόμη</string>
 </resources>

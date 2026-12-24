@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">Schalte zuerst die Entwickleroptionen frei, indem du unter „Über das Telefon“ 7-mal auf die Build-Nummer tippst.</string>
     <string name="error_doctor_action_applied_toast">Fix angewendet! Du kannst die Installation jetzt erneut versuchen.</string>
     <string name="error_doctor_uninstall_manual_toast">App-Info wird geöffnet, damit du die in Konflikt stehende Version deinstallieren kannst.</string>
+    <string name="trust_badge_trusted">Vertrauenswürdig</string>
+    <string name="trust_badge_very_positive">Sehr positiv</string>
+    <string name="trust_badge_mostly_positive">Überwiegend positiv</string>
+    <string name="trust_badge_mixed">Gemischt</string>
+    <string name="trust_badge_caution">Vorsicht</string>
+    <string name="trust_badge_mostly_negative">Überwiegend negativ</string>
+    <string name="trust_badge_flagged">Von der Community gemeldet</string>
+    <string name="trust_badge_no_data">Noch nicht bewertet</string>
 </resources>

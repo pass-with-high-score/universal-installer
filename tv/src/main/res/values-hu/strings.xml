@@ -290,4 +290,6 @@
     <string name="tv_vt_report_fp_submitting">Beküldés…</string>
     <string name="tv_vt_report_fp_uploading_sample">APK minta feltöltése (%1$d%%)…</string>
     <string name="tv_vt_report_fp_success">Köszönjük! A téves riasztásról szóló jelentésedet elküldtük az AppShieldnek felülvizsgálatra.</string>
+    <string name="tv_min_sdk_incompatible_title">Újabb Android TV-verzió szükséges</string>
+    <string name="tv_min_sdk_incompatible_desc">Ez az APK %1$s rendszert igényel, de ezen a TV-n %2$s fut. A telepítés várhatóan sikertelen lesz.</string>
 </resources>

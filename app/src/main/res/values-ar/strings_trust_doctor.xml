@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">فعّل خيارات المطور أولًا بالنقر 7 مرات على رقم الإصدار في حول الهاتف.</string>
     <string name="error_doctor_action_applied_toast">تم تطبيق الإصلاح! يمكنك إعادة محاولة التثبيت الآن.</string>
     <string name="error_doctor_uninstall_manual_toast">جارٍ فتح معلومات التطبيق لتتمكن من إلغاء تثبيت الإصدار المتعارض.</string>
+    <string name="trust_badge_trusted">موثوق</string>
+    <string name="trust_badge_very_positive">إيجابي جدًا</string>
+    <string name="trust_badge_mostly_positive">إيجابي في الغالب</string>
+    <string name="trust_badge_mixed">متباين</string>
+    <string name="trust_badge_caution">حذر</string>
+    <string name="trust_badge_mostly_negative">سلبي في الغالب</string>
+    <string name="trust_badge_flagged">مُبلَّغ عنه من المجتمع</string>
+    <string name="trust_badge_no_data">لم يُقيَّم بعد</string>
 </resources>

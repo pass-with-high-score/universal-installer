@@ -274,4 +274,8 @@
     <string name="pro_link_email_reminder_desc">با ایمیل خود در همگام‌سازی ابری وارد شوید تا از تنظیمات نسخه پشتیبان تهیه کنید و از Universal Installer Pro در حداکثر ۵ دستگاه (تلفن، تلویزیون، Wear OS) استفاده کنید.</string>
     <string name="pro_link_email_reminder_action">اتصال ایمیل</string>
     <string name="pro_link_email_reminder_later">بعداً</string>
+    <string name="in_app_update_ready_title">به‌روزرسانی آماده نصب است</string>
+    <string name="in_app_update_ready_desc">نسخه جدیدی از Universal Installer دانلود شده است. برای تکمیل به‌روزرسانی، برنامه را راه‌اندازی مجدد کنید.</string>
+    <string name="in_app_update_ready_restart">راه‌اندازی مجدد</string>
+    <string name="in_app_update_ready_later">بعداً</string>
 </resources>

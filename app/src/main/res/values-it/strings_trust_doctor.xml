@@ -67,4 +67,12 @@
     <string name="error_doctor_dev_options_fallback_toast">Sblocca prima le Opzioni sviluppatore toccando 7 volte Numero build in Info sul telefono.</string>
     <string name="error_doctor_action_applied_toast">Correzione applicata! Ora puoi riprovare l\'installazione.</string>
     <string name="error_doctor_uninstall_manual_toast">Apertura delle info app per disinstallare la versione in conflitto.</string>
+    <string name="trust_badge_trusted">Affidabile</string>
+    <string name="trust_badge_very_positive">Molto positivo</string>
+    <string name="trust_badge_mostly_positive">Prevalentemente positivo</string>
+    <string name="trust_badge_mixed">Misto</string>
+    <string name="trust_badge_caution">Attenzione</string>
+    <string name="trust_badge_mostly_negative">Prevalentemente negativo</string>
+    <string name="trust_badge_flagged">Segnalato dalla community</string>
+    <string name="trust_badge_no_data">Non ancora valutato</string>
 </resources>
