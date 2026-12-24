@@ -96,6 +96,13 @@ object InstalledAppsLoader {
             val isAaSupported = autoServicePackages.contains(appInfo.packageName) ||
                 AndroidAutoCompat.supportsAndroidAuto(context, appInfo.packageName)
 
+            val enabledSetting = runCatching { pm.getApplicationEnabledSetting(appInfo.packageName) }
+                .getOrDefault(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+            val isTrulyDisabled =
+                enabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
+                    enabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
+                    (!appInfo.enabled && enabledSetting != PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED)
+
             InstalledApp(
                 packageName = appInfo.packageName,
                 appName = appInfo.loadLabel(pm).toString(),
@@ -110,7 +117,7 @@ object InstalledAppsLoader {
                 lastUpdatedAt = pkgInfo?.lastUpdateTime ?: 0L,
                 lastUsedAt = lastUsedMap[appInfo.packageName] ?: 0L,
                 hasSplits = !appInfo.splitSourceDirs.isNullOrEmpty(),
-                enabled = appInfo.enabled,
+                enabled = !isTrulyDisabled,
                 installerPackage = installer,
                 initiatingPackage = initiating,
                 originatingPackage = originating,
