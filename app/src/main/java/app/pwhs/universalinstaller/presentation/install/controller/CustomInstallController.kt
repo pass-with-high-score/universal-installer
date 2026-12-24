@@ -90,6 +90,7 @@ class CustomInstallController(
                     if (deleteAfterInstall && originalUri != null) {
                         deleteSourceFileAndWarn(context ?: application, originalUri)
                     }
+                    app.pwhs.universalinstaller.presentation.install.util.AppCacheManager.deleteStagedCopy(application, originalUri)
                     autoOpenAppIfNeeded(data.packageName, context ?: application)
                     sessionDataRepository.removeSessionData(sessionId)
                 },

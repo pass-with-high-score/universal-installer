@@ -132,6 +132,7 @@ class ManualInstallController(
                     if (deleteAfterInstall && originalUri != null) {
                         deleteSourceFileAndWarn(application, originalUri)
                     }
+                    app.pwhs.universalinstaller.presentation.install.util.AppCacheManager.deleteStagedCopy(application, originalUri)
                     autoOpenAppIfNeeded(data.packageName, application)
                     sessionDataRepository.removeSessionData(sessionId)
                 },

@@ -341,6 +341,9 @@ abstract class BaseInstallController(
                             }
                         }
                         deleteSourceFileIfNeeded(session.id, context)
+                        originalFileUris[session.id]?.let {
+                            app.pwhs.universalinstaller.presentation.install.util.AppCacheManager.deleteStagedCopy(this@BaseInstallController.context, it)
+                        }
                         autoOpenAppIfNeeded(sessionData?.packageName, context)
                         sessionDataRepository.removeSessionData(session.id)
                         activeSessions.remove(session.id)

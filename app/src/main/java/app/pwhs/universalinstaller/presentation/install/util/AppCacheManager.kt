@@ -20,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap
 object AppCacheManager {
 
     private const val EXTERNAL_APKS_DIR = "external_apks"
-    private const val STAGED_MAX_AGE_MS = 24 * 60 * 60 * 1000L // 24 hours
+    private const val STAGED_MAX_AGE_MS = 2 * 60 * 60 * 1000L // 2 hours
 
     // Maps staged cache file path -> original external source URI (resolved to file:// when possible)
     // so delete-after-install removes the user's real APK instead of only deleting our cache copy.
@@ -55,8 +55,15 @@ object AppCacheManager {
                 .take(40)
             val dst = File(dir, "staged_${System.currentTimeMillis()}_$safeBaseName.$ext")
 
-            // Resolve real external file path while we still hold transient read permission on `uri`
+            // Resolve real external file path while we still hold transient read permission on `uri`.
+            // If it's already directly readable on disk, avoid duplicating it into cacheDir (issue #244).
             val resolvedPath = app.pwhs.core.util.SourceFileDeleter.resolveFilePathFromUri(context, uri)
+            if (resolvedPath != null) {
+                val direct = File(resolvedPath)
+                if (direct.exists() && direct.isFile && direct.canRead()) {
+                    return@withContext Uri.fromFile(direct)
+                }
+            }
             val sourceUri = if (resolvedPath != null) Uri.fromFile(File(resolvedPath)) else uri
 
             context.contentResolver.openInputStream(uri)?.use { input ->
@@ -70,6 +77,26 @@ object AppCacheManager {
         } catch (e: Exception) {
             Timber.e(e, "Failed to stage external content URI: $uri")
             null
+        }
+    }
+
+    /**
+     * Deletes a staged copy inside `cacheDir/external_apks` once install completes or preview is dismissed.
+     * Strictly guards canonical path so user files outside `external_apks` are never deleted.
+     */
+    fun deleteStagedCopy(context: Context, uri: Uri?) {
+        if (uri == null || uri.scheme != ContentResolver.SCHEME_FILE) return
+        val rawPath = uri.path?.takeIf { it.isNotBlank() } ?: return
+        runCatching {
+            val stagedRoot = File(context.cacheDir, EXTERNAL_APKS_DIR).canonicalPath + File.separator
+            val target = File(rawPath)
+            if (target.canonicalPath.startsWith(stagedRoot)) {
+                target.delete()
+                stagedToSource.remove(target.absolutePath)
+                stagedToSource.remove(rawPath)
+            }
+        }.onFailure {
+            Timber.w(it, "Failed to delete staged cache copy: $rawPath")
         }
     }
 
