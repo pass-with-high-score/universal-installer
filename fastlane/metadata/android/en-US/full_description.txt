@@ -1,49 +1,39 @@
-Universal Installer is a modern Android package manager and Split APK Installer built to sideload split APKs, bundled archives with OBB data, and install silently with Material 3 UI.
+Universal Installer is the 100% ad-free APK installer, XAPK installer for games, split APK installer, APK analyzer, and APK extractor for Android. Sideload complex packages your default package installer cannot handle—large OBB games, multi-split bundles, or direct URL downloads—across Phone, Android TV, and Wear OS with zero ads!
 
-Expressive & Customizable
-- Fluid animations: Living dialogs with bouncy spring physics.
-- Theme: High-contrast Orange theme by default with dynamic color support.
-- Installer Profiles: Save and reuse install flags, spoofed installers, and target users.
+━━━━━━━━━━━━━━━━━━━━━━━━
+🔥 WHAT'S NEW & KEY FEATURES
+━━━━━━━━━━━━━━━━━━━━━━━━
 
-Supported Formats
-- APK, APK+, APKS, XAPK, and APKM split bundles.
-- Zip archives containing Android packages.
+🔍 Deep APK Analyzer, APK Inspector & Manifest Viewer
+• AndroidManifest.xml Viewer: Inspect, search, copy, and save decoded manifests from any package or installed app.
+• 16 KB Page Size Checker (Android 15+): Verify 64-bit native .so ELF alignment for modern Android 15 and Android 16 devices.
+• Security Flags & Exodus Trackers: Audit debuggable, cleartext HTTP, exported components, and hidden DEX trackers before installing.
+• Certificate & Tech Stack Details: View signing schemes (v1–v4), certificate expiry, SHA-256/MD5 fingerprints, framework stack, and DEX/native/resource size breakdown.
 
-Install From Anywhere
-- Local file picker: Auto-scan storage, browse packages, or full filesystem browser.
-- Remote download: Paste a direct URL to download and install packages.
-- App integration: Open APKs from browsers, file managers, and messaging apps.
+📦 Complete Format Support & Reliable Sideloading
+• Standard Packages & Renamed Files: Install standard files, browser-renamed .apk.1 downloads, and octet-stream shares seamlessly.
+• Split Bundles (APKS, APKM, XAPK): Full compatibility with App Bundles, APKMirror bundles, manual split merging, and newer Android SDK fallback parsing.
+• Automatic Game OBB Installer: Extracts and moves OBB data directly to Android/obb without manual file copying.
+• ZIP & Archive Support: Auto-scan, verify, and sideload valid packages directly from archives.
 
-Preview Before Installing
-- Inspect app name, icon, version, package ID, file size, target SDK, CPU architectures, permissions, and split/OBB details before installing.
+⚡ Advanced Install Modes & Power Options
+• System, Shizuku, Root & Dhizuku: Choose clean standard dialogs or 1-click silent background installation (also works with Porter's Shizuku bridge).
+• Mode-Specific Advanced Controls: Allow app downgrade, bypass low target SDK restrictions, grant all permissions, or set custom installer source (-i).
+• Stall Watchdog & Integrity Check: Automatic corrupted file pre-check and stall protection keep Android 15+ installs reliable.
 
-OBB Support
-- Automatic extraction and copying of bundled OBB files in XAPK/APKM.
-- Manual Attachment: Attach standalone .obb files via the preview sheet.
-- Background worker with persistent copy notifications.
+💾 APK Extractor, Backup & APK Manager
+• 1-Tap APK Backup and Restore: Extract and back up installed apps directly to Downloads via MediaStore/SAF—no All-Files Access required.
+• App Manager & App Debloater: Filter user/system apps, inspect app info, batch uninstall, export debloat lists, and submit eligible local backups to APKMirror with duplicate-check history.
 
-Silent Installs: Shizuku, Root & Dhizuku
-- Shizuku: Silent installs via wireless debugging without root.
-- Root: Silent installs with advanced flags on rooted devices.
-- Dhizuku: Device Owner installation without root or ADB.
-- Targeted User Installs: Install to Work profile, cloned spaces, or all users.
-- Custom installer spoofing and downgrade flags.
+🚀 Fast Multi-Connection URL Downloader (Up to 8×)
+• Direct Package Downloader: Paste any package or XAPK link for dynamic multi-threaded downloads (1×/2×/4×/8×), parallel queues, and Pause/Resume.
 
-App Manager & Extractor
-- Detailed list with APK size, install date, and usage stats.
-- APK Backup: Extract and export installed apps to local storage.
-- Batch operations: Multi-select for batch uninstall.
+🛡️ AppShield 650 MB Security Scanner & Privacy First
+• VirusTotal & AppShield Integration: Fast MD5 & SHA-256 hash lookup plus deep bundle scanning up to 650 MB with 0–100 safety scores and transparent false-positive reporting.
+• 100% Ad-Free Material 3 Expressive UI: Zero banners, zero popups, Warm Ivory light theme.
 
-Sync & Share (LAN File Server)
-- Built-in HTTP server: Share packages across local Wi-Fi.
-- Web Dashboard: Transfer APKs between PC and phone without cables.
-- PIN protection for local file transfer sessions.
+📡 Quick Drop, APK Share & Send APK to TV / Wear OS
+• Quick Drop & Wi-Fi LAN APK Share: Transfer packages wirelessly between Phone, Android TV, and Wear OS using a 6-digit PIN or local browser dashboard.
+• Built for Every Screen: Native Android TV D-pad UI, Wear OS smartwatch companion, and 1-tap Cloud Sync across devices.
 
-Security & Privacy
-- VirusTotal integration: Hash lookup and scan reports with your free API key.
-- Offline-first: No internet required for core operations.
-- 100% open source: No ads, no account requirement, and privacy respecting.
-
-Device Utilities
-- Storage overview and comprehensive install history logs.
-- Multi-language support for 15+ languages.
+Download Universal Installer today — your all-in-one, ad-free XAPK installer, APK analyzer, and package manager for Android!

@@ -1,1 +1,1 @@
-APK/XAPK installer with silent installs via Shizuku, Root or Dhizuku.
+Ad-free APK, XAPK & split APK installer, extractor & analyzer. OBB, Shizuku, TV
