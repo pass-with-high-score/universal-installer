@@ -1,0 +1,2 @@
+• Improved low-storage detection during installation by checking Android allocatable storage and recognizing storage allocation errors
+• Fixed status tag chips wrapping mid-word in the "Packages on this device" sheet
