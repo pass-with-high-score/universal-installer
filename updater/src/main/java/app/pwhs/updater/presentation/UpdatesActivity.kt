@@ -43,6 +43,7 @@ import app.pwhs.updater.presentation.component.UpdaterNavigationRail
 import app.pwhs.updater.presentation.deeplink.UpdaterDeepLinkAction
 import app.pwhs.updater.presentation.deeplink.UpdaterDeepLinkParser
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -68,6 +69,18 @@ class UpdatesActivity : ComponentActivity() {
             var pendingDetailPkg by rememberSaveable { mutableStateOf<String?>(null) }
             val incomingDeepLink by pendingDeepLink.collectAsState()
 
+            val initialThemeConfig = remember {
+                kotlinx.coroutines.runBlocking {
+                    val prefs = dataStore.data.first()
+                    val modeName = prefs[SharedPrefsKeys.THEME_MODE] ?: ThemeMode.System.name
+                    val themeMode = runCatching { ThemeMode.valueOf(modeName) }.getOrDefault(ThemeMode.System)
+                    val presetName = prefs[SharedPrefsKeys.THEME_PRESET] ?: AppThemePreset.Orange.name
+                    val themePreset = runCatching { AppThemePreset.valueOf(presetName) }.getOrDefault(AppThemePreset.Orange)
+                    val dynamicColor = prefs[SharedPrefsKeys.DYNAMIC_COLOR] ?: false
+                    val amoledMode = prefs[SharedPrefsKeys.AMOLED_MODE] ?: false
+                    ThemeConfig(themeMode, themePreset, dynamicColor, amoledMode)
+                }
+            }
             val themeFlow = remember {
                 dataStore.data.map { prefs ->
                     val modeName = prefs[SharedPrefsKeys.THEME_MODE] ?: ThemeMode.System.name
@@ -79,7 +92,7 @@ class UpdatesActivity : ComponentActivity() {
                     ThemeConfig(themeMode, themePreset, dynamicColor, amoledMode)
                 }
             }
-            val themeConfig by themeFlow.collectAsState(initial = ThemeConfig())
+            val themeConfig by themeFlow.collectAsState(initial = initialThemeConfig)
 
             val systemDark = isSystemInDarkTheme()
             val darkTheme = when (themeConfig.mode) {

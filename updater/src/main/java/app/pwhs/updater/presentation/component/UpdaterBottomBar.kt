@@ -6,22 +6,26 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.MoveToInbox
+import androidx.compose.material.icons.outlined.RocketLaunch
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.MoveToInbox
 import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.core.R as CoreR
@@ -50,6 +55,7 @@ private enum class UpdaterBottomNavDestination(
     val targetActivityClassName: String?,
     val labelRes: Int,
     val icon: ImageVector,
+    val unselectedIcon: ImageVector,
     val isAlwaysVisible: Boolean = false,
 ) {
     INSTALL(
@@ -57,6 +63,7 @@ private enum class UpdaterBottomNavDestination(
         targetActivityClassName = "app.pwhs.universalinstaller.presentation.install.InstallActivity",
         labelRes = CoreR.string.nav_install,
         icon = Icons.Rounded.MoveToInbox,
+        unselectedIcon = Icons.Outlined.MoveToInbox,
         isAlwaysVisible = true,
     ),
     UPDATES(
@@ -64,6 +71,7 @@ private enum class UpdaterBottomNavDestination(
         targetActivityClassName = null,
         labelRes = CoreR.string.nav_updates,
         icon = Icons.Rounded.RocketLaunch,
+        unselectedIcon = Icons.Outlined.RocketLaunch,
         isAlwaysVisible = true,
     ),
     MANAGE(
@@ -71,12 +79,14 @@ private enum class UpdaterBottomNavDestination(
         targetActivityClassName = "app.pwhs.universalinstaller.presentation.manage.ManageActivity",
         labelRes = CoreR.string.nav_manage,
         icon = Icons.Rounded.Apps,
+        unselectedIcon = Icons.Outlined.Apps,
     ),
     SETTINGS(
         tabKey = "Settings",
         targetActivityClassName = "app.pwhs.universalinstaller.presentation.setting.SettingActivity",
         labelRes = CoreR.string.nav_settings,
         icon = Icons.Rounded.Settings,
+        unselectedIcon = Icons.Outlined.Settings,
         isAlwaysVisible = true,
     ),
 }
@@ -87,10 +97,11 @@ fun UpdaterBottomBar(
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
-    val itemColors = NavigationBarItemDefaults.colors(
+    val itemColors = ShortNavigationBarItemDefaults.colors(
         selectedIconColor = colors.onPrimaryContainer,
-        selectedTextColor = colors.primary,
-        indicatorColor = colors.primaryContainer,
+        selectedTextColorTopIconPosition = colors.primary,
+        selectedTextColorStartIconPosition = colors.primary,
+        selectedIndicatorColor = colors.primaryContainer,
         unselectedIconColor = colors.onSurfaceVariant,
         unselectedTextColor = colors.onSurfaceVariant,
     )
@@ -111,54 +122,66 @@ fun UpdaterBottomBar(
         }
     }
 
-    NavigationBar {
-        destinations.forEach { destination ->
-            val isSelected = destination == UpdaterBottomNavDestination.UPDATES
-            NavigationBarItem(
-                selected = isSelected,
-                colors = itemColors,
-                onClick = {
-                    if (!isSelected && destination.targetActivityClassName != null) {
-                        val intent = Intent().setClassName(context.packageName, destination.targetActivityClassName).apply {
-                            flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NO_ANIMATION
-                        }
-                        context.startActivity(intent)
-                        (context as? Activity)?.disableSceneTransition()
-                    }
-                },
-                icon = {
-                    val badgeCount = when (destination) {
-                        UpdaterBottomNavDestination.UPDATES -> updateCount
-                        else -> 0
-                    }
-                    if (badgeCount > 0) {
-                        BadgedBox(
-                            badge = {
-                                Badge {
-                                    Text(if (badgeCount > 99) "99+" else badgeCount.toString())
-                                }
+    val isAmoled = colors.background == Color.Black && colors.surface == Color.Black
+
+    Column {
+        HorizontalDivider(
+            thickness = 0.5.dp,
+            color = colors.outlineVariant.copy(alpha = 0.45f),
+        )
+        ShortNavigationBar(
+            containerColor = if (isAmoled) Color.Black else colors.surfaceContainer,
+        ) {
+            destinations.forEach { destination ->
+                val isSelected = destination == UpdaterBottomNavDestination.UPDATES
+                val iconVector = if (isSelected) destination.icon else destination.unselectedIcon
+                ShortNavigationBarItem(
+                    selected = isSelected,
+                    colors = itemColors,
+                    onClick = {
+                        if (!isSelected && destination.targetActivityClassName != null) {
+                            val intent = Intent().setClassName(context.packageName, destination.targetActivityClassName).apply {
+                                flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NO_ANIMATION
                             }
-                        ) {
+                            context.startActivity(intent)
+                            (context as? Activity)?.disableSceneTransition()
+                        }
+                    },
+                    icon = {
+                        val badgeCount = when (destination) {
+                            UpdaterBottomNavDestination.UPDATES -> updateCount
+                            else -> 0
+                        }
+                        if (badgeCount > 0) {
+                            BadgedBox(
+                                badge = {
+                                    Badge {
+                                        Text(if (badgeCount > 99) "99+" else badgeCount.toString())
+                                    }
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = iconVector,
+                                    contentDescription = stringResource(destination.labelRes),
+                                )
+                            }
+                        } else {
                             Icon(
-                                imageVector = destination.icon,
+                                imageVector = iconVector,
                                 contentDescription = stringResource(destination.labelRes),
                             )
                         }
-                    } else {
-                        Icon(
-                            imageVector = destination.icon,
-                            contentDescription = stringResource(destination.labelRes),
+                    },
+                    label = {
+                        Text(
+                            text = stringResource(destination.labelRes),
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                    }
-                },
-                label = {
-                    Text(
-                        text = stringResource(destination.labelRes),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-            )
+                    },
+                )
+            }
         }
     }
 }
@@ -206,6 +229,7 @@ fun UpdaterNavigationRail(
         ) {
             destinations.forEach { destination ->
                 val isSelected = destination == UpdaterBottomNavDestination.UPDATES
+                val iconVector = if (isSelected) destination.icon else destination.unselectedIcon
                 NavigationRailItem(
                     selected = isSelected,
                     colors = itemColors,
@@ -232,13 +256,13 @@ fun UpdaterNavigationRail(
                                 },
                             ) {
                                 Icon(
-                                    imageVector = destination.icon,
+                                    imageVector = iconVector,
                                     contentDescription = stringResource(destination.labelRes),
                                 )
                             }
                         } else {
                             Icon(
-                                imageVector = destination.icon,
+                                imageVector = iconVector,
                                 contentDescription = stringResource(destination.labelRes),
                             )
                         }
@@ -246,6 +270,7 @@ fun UpdaterNavigationRail(
                     label = {
                         Text(
                             text = stringResource(destination.labelRes),
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

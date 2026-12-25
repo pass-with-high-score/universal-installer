@@ -19,13 +19,14 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -42,7 +43,7 @@ import app.pwhs.core.R
 import app.pwhs.updater.presentation.AppSortOption
 import app.pwhs.updater.presentation.UpdatesUiState
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun UpdatesTopAppBar(
     uiState: UpdatesUiState,
@@ -112,10 +113,7 @@ fun UpdatesTopAppBar(
                         },
                     ) {
                         if (uiState.isUpdatingAll) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                strokeWidth = 2.dp,
-                            )
+                            LoadingIndicator(modifier = Modifier.size(20.dp))
                         } else {
                             Icon(
                                 imageVector = Icons.Rounded.SystemUpdate,
@@ -179,10 +177,7 @@ fun UpdatesTopAppBar(
                 enabled = !uiState.isChecking,
             ) {
                 if (uiState.isChecking) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                    )
+                    LoadingIndicator(modifier = Modifier.size(20.dp))
                 } else {
                     Icon(
                         imageVector = Icons.Rounded.Refresh,

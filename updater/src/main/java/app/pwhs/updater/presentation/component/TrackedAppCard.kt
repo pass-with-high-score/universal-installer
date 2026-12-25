@@ -30,14 +30,15 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.ui.platform.LocalContext
 import app.pwhs.core.util.TransferFormatter
 import app.pwhs.updater.presentation.AppDownloadProgress
 import app.pwhs.updater.presentation.util.InstallerUtils
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
@@ -59,6 +60,7 @@ import app.pwhs.core.ui.theme.LocalExtendedColors
 import app.pwhs.core.ui.theme.Spacing
 import app.pwhs.updater.domain.model.TrackedApp
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TrackedAppCard(
     app: TrackedApp,
@@ -285,12 +287,12 @@ fun TrackedAppCard(
                     }
                     Spacer(modifier = Modifier.height(Spacing.XS))
                     if (progress > 0f) {
-                        LinearProgressIndicator(
+                        LinearWavyProgressIndicator(
                             progress = { progress },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     } else {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -379,10 +381,7 @@ fun TrackedAppCard(
                     enabled = !isChecking,
                 ) {
                     if (isChecking) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                        )
+                        LoadingIndicator(modifier = Modifier.size(20.dp))
                     } else {
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
