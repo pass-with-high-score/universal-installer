@@ -186,6 +186,20 @@ object InstallExecutionCoordinator {
                 },
             )
         } else {
+            if (controller is app.pwhs.universalinstaller.presentation.install.controller.DefaultInstallController &&
+                app.pwhs.universalinstaller.presentation.setting.security.util.SystemInstallerManager.isSystemPackageInstallerDisabled(application)
+            ) {
+                val warning = application.getString(R.string.system_installer_frozen_warning)
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(application, warning, Toast.LENGTH_LONG).show()
+                }
+                if (onFailed != null) {
+                    onFailed(warning)
+                } else {
+                    onAbort?.invoke()
+                }
+                return
+            }
             InstallSessionManager.writeProfileFlags(application, profile)
             onStarted?.invoke()
             controller.install(

@@ -34,14 +34,11 @@ class DefaultInstallController(
         targetUserId: Int?,
     ): ProgressSession<InstallFailure> {
         if (SystemInstallerManager.isSystemPackageInstallerDisabled(context)) {
+            val warning = context.getString(R.string.system_installer_frozen_warning)
             withContext(Dispatchers.Main) {
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.system_installer_frozen_warning),
-                    Toast.LENGTH_LONG
-                ).show()
+                Toast.makeText(context, warning, Toast.LENGTH_LONG).show()
             }
-            throw IllegalStateException("System package installer is frozen. Please start Shizuku or restore it in Security settings.")
+            throw IllegalStateException(warning)
         }
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
             withContext(Dispatchers.Main) {

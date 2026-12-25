@@ -227,6 +227,16 @@ class SyncService : Service() {
         return builder.build()
     }
 
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        Timber.w("SyncService: system FGS timeout reached (startId=%d, fgsType=%d), stopping immediately", startId, fgsType)
+        try {
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to stop foreground on timeout for SyncService")
+        }
+        stopSelf()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         try {

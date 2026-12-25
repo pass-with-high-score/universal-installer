@@ -14,10 +14,39 @@ import app.pwhs.universalinstaller.review.ReviewGate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import ru.solrudev.ackpine.resources.ResolvableString
 import timber.log.Timber
 import java.util.Locale
 
 internal object InstallHistoryRecorder {
+
+    suspend fun handleCreateSessionFailure(
+        context: Context,
+        historyDao: InstallHistoryDao,
+        sessionData: SessionData,
+        uris: List<android.net.Uri>,
+        originalUri: android.net.Uri?,
+        deleteAfterInstall: Boolean,
+        allowDowngrade: Boolean,
+        e: Exception,
+        telemetryMethod: String,
+        reportFailure: (ClassifiedException) -> Unit,
+    ): SessionData {
+        Timber.e(e, "Failed to create install session (%s)", telemetryMethod)
+        val classified = classifyException(e)
+        reportFailure(classified)
+        val info = InstallErrorHelper.resolveException(context, e.message)
+        val userMessage = "${info.title}\n${info.guidance}"
+        val failedData = sessionData.copy(
+            uris = uris,
+            originalUri = originalUri,
+            deleteAfterInstall = deleteAfterInstall,
+            allowDowngrade = allowDowngrade,
+            error = ResolvableString.raw(userMessage),
+        )
+        saveHistory(context, historyDao, failedData, success = false, errorMessage = userMessage)
+        return failedData
+    }
 
     private fun isSplitFileName(fileName: String): Boolean {
         val lower = fileName.lowercase(Locale.ROOT)

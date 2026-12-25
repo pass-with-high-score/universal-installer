@@ -99,6 +99,35 @@ class InstallProgressNotifier(
                 finishTracked(current, success = true, errorText = null)
             }
         }
+
+        scope.launch {
+            delay(MAX_TRACKED_AGE_MS)
+            val current = tracked[sessionId]
+            if (current != null) {
+                Timber.w("Tracked install for %s exceeded max age — untracking to avoid FGS timeout", current.packageName)
+                untrack(sessionId)
+            }
+        }
+    }
+
+    fun onServiceTimeout() {
+        Timber.w("Clearing %d tracked install(s) after InstallProgressService timeout", tracked.size)
+        tracked.clear()
+        observerJob?.cancel()
+        observerJob = null
+        nm.cancel(NOTIF_ID_PROGRESS)
+    }
+
+    fun buildFallbackStoppingNotification(): Notification {
+        ensureChannel()
+        return NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.logo_no_gradient)
+            .setContentTitle(context.getString(R.string.install_notif_channel_name))
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .build()
     }
 
     fun untrack(sessionId: UUID) {
@@ -152,6 +181,12 @@ class InstallProgressNotifier(
                             // observer could see it. Clean up the stuck notification.
                             Timber.w("Stale tracked install for %s — auto-finishing", entry.packageName)
                             finishTracked(entry, success = true, errorText = null)
+                        }
+                        if (tracked.containsKey(entry.sessionId) &&
+                            System.currentTimeMillis() - entry.trackedAt > MAX_TRACKED_AGE_MS
+                        ) {
+                            Timber.w("Tracked install for %s exceeded max age — untracking", entry.packageName)
+                            untrack(entry.sessionId)
                         }
                     }
                     refreshProgressNotification()
@@ -374,6 +409,8 @@ class InstallProgressNotifier(
         const val NOTIF_ID_PROGRESS = 5000
         /** If a tracked session never appears in the repo within this window, clean it up. */
         private const val STALE_TIMEOUT_MS = 30_000L
+        /** Absolute upper bound a session may keep the progress FGS alive. */
+        private const val MAX_TRACKED_AGE_MS = 30L * 60L * 1000L
         private val resultIdSeq = AtomicInteger(5001)
         private fun nextResultId(): Int = resultIdSeq.incrementAndGet()
     }

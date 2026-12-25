@@ -46,9 +46,8 @@ class SyncTileService : TileService() {
 
         if (currentState == SyncState.RUNNING || currentState == SyncState.STARTING) {
             // Stop the server
-            intent.action = "STOP"
             try {
-                startService(intent)
+                stopService(intent)
             } catch (e: Exception) {
                 Timber.e(e, "Failed to stop SyncService from tile")
             }

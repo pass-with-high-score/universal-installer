@@ -120,9 +120,8 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                 SyncManager.state.value = SyncState.ERROR
             }
         } else {
-            intent.action = "STOP"
             try {
-                getApplication<Application>().startService(intent)
+                getApplication<Application>().stopService(intent)
             } catch (e: Exception) {
                 Timber.e(e, "Failed to stop SyncService")
             }

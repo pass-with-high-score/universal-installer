@@ -195,7 +195,17 @@ class WearTransferService : Service() {
         }.getOrDefault(0L)?.coerceAtLeast(0L) ?: 0L
     }
 
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        timber.log.Timber.w("WearTransferService: system FGS timeout reached (startId=%d, fgsType=%d), stopping immediately", startId, fgsType)
+        logResultOnce(status = TelemetryEvents.STATUS_WATCH_FAILED, errorReason = "fgs_timeout")
+        transferJob?.cancel()
+        WearTransferState.update(WatchSendState.Error("Transfer timed out"))
+        runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
+        stopSelf()
+    }
+
     override fun onDestroy() {
+        runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
         super.onDestroy()
         scope.cancel()
     }
@@ -289,7 +299,11 @@ class WearTransferService : Service() {
 
         fun cancel(context: Context) {
             val intent = Intent(context, WearTransferService::class.java).setAction(ACTION_CANCEL)
-            ContextCompat.startForegroundService(context, intent)
+            runCatching {
+                ContextCompat.startForegroundService(context, intent)
+            }.onFailure {
+                runCatching { context.stopService(Intent(context, WearTransferService::class.java)) }
+            }
         }
     }
 }

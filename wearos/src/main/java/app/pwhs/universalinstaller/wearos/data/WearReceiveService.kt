@@ -13,6 +13,13 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.pwhs.universalinstaller.wearos.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Keeps the process alive for the duration of a transfer, and nothing else.
@@ -25,6 +32,9 @@ import app.pwhs.universalinstaller.wearos.R
  */
 class WearReceiveService : Service() {
 
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var safetyTimeoutJob: Job? = null
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -34,8 +44,37 @@ class WearReceiveService : Service() {
             notification(),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
         )
-        if (intent?.action == ACTION_STOP) stopSelf()
+        if (intent?.action == ACTION_STOP) {
+            stopForegroundService()
+            return START_NOT_STICKY
+        }
+        safetyTimeoutJob?.cancel()
+        safetyTimeoutJob = serviceScope.launch {
+            delay(MAX_RUN_DURATION_MS)
+            Log.w(TAG, "Safety timeout reached, stopping WearReceiveService")
+            stopForegroundService()
+        }
         return START_NOT_STICKY
+    }
+
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        Log.w(TAG, "System FGS timeout reached (startId=$startId, fgsType=$fgsType), stopping immediately")
+        stopForegroundService()
+    }
+
+    private fun stopForegroundService() {
+        safetyTimeoutJob?.cancel()
+        safetyTimeoutJob = null
+        runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        safetyTimeoutJob?.cancel()
+        safetyTimeoutJob = null
+        serviceScope.cancel()
+        runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
+        super.onDestroy()
     }
 
     private fun notification(): Notification {
@@ -61,6 +100,7 @@ class WearReceiveService : Service() {
         private const val CHANNEL_ID = "wear_apk_receiving"
         private const val NOTIFICATION_ID = 2201
         private const val ACTION_STOP = "app.pwhs.universalinstaller.wearos.RECEIVE_STOP"
+        private const val MAX_RUN_DURATION_MS = 30L * 60L * 1000L
 
         /**
          * Android 12 forbids starting a foreground service from the background and a channel event
