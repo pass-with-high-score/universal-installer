@@ -165,7 +165,7 @@ internal object InstallViewModelHelper {
             return
         }
         val apkSize = apkInfo?.fileSizeBytes ?: 0L
-        if (!StorageUtil.hasSufficientStorage(apkSize)) {
+        if (!StorageUtil.hasSufficientStorage(apkSize, application)) {
             onStorageWarning(apkSize)
             return
         }

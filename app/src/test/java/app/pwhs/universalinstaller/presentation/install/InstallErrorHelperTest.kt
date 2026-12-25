@@ -88,4 +88,24 @@ class InstallErrorHelperTest {
         org.junit.Assert.assertFalse(InstallErrorHelper.isMiuiSuspect(InstallFailure.Incompatible("INSTALL_FAILED_CPU_ABI_INCOMPATIBLE")))
         org.junit.Assert.assertFalse(InstallErrorHelper.isMiuiSuspect(InstallFailure.Incompatible("Requires newer SDK version 35")))
     }
+
+    @Test
+    fun `isInsufficientStorageMessage detects allocate and ENOSPC errors`() {
+        val allocMsg = "Failed to allocate 5440033 because only 0 allocatable"
+        val enospcMsg = "write failed: ENOSPC (No space left on device)"
+        org.junit.Assert.assertTrue(InstallErrorHelper.isInsufficientStorageMessage(allocMsg))
+        org.junit.Assert.assertTrue(InstallErrorHelper.isInsufficientStorageMessage(enospcMsg))
+        org.junit.Assert.assertFalse(InstallErrorHelper.isInsufficientStorageMessage("INSTALL_FAILED_ABORTED"))
+
+        val allocFailure = InstallFailure.Generic(allocMsg)
+        val enospcFailure = InstallFailure.Generic(enospcMsg)
+        assertEquals("storage", InstallErrorHelper.failureKey(allocFailure))
+        assertEquals("storage", InstallErrorHelper.failureKey(enospcFailure))
+        assertEquals("INSTALL_FAILED_INSUFFICIENT_STORAGE", InstallErrorHelper.extractErrorCode(allocFailure))
+        assertEquals("INSTALL_FAILED_INSUFFICIENT_STORAGE", InstallErrorHelper.extractErrorCode(enospcFailure))
+        assertEquals("INSTALL_FAILED_INSUFFICIENT_STORAGE", InstallErrorClassifier.extractErrorCodeFromMessage(allocMsg))
+        assertEquals("INSTALL_FAILED_INSUFFICIENT_STORAGE", InstallErrorClassifier.extractErrorCodeFromMessage(enospcMsg))
+        org.junit.Assert.assertFalse(InstallErrorHelper.isMiuiSuspect(allocFailure))
+        org.junit.Assert.assertFalse(InstallErrorHelper.isMiuiSuspect(enospcFailure))
+    }
 }

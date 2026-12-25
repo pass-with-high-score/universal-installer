@@ -18,6 +18,11 @@ object InstallErrorClassifier {
         if (InstallErrorHelper.isFrpFailure(failure)) {
             return "security_frp"
         }
+        val isStorage = InstallErrorHelper.isInsufficientStorageMessage(failure.message) ||
+            (failure is InstallFailure.Exceptional && InstallErrorHelper.isInsufficientStorageMessage(failure.exception.message))
+        if (isStorage) {
+            return "storage"
+        }
         return when (failure) {
             is InstallFailure.Aborted -> "aborted"
             is InstallFailure.Blocked -> "blocked"
@@ -49,6 +54,11 @@ object InstallErrorClassifier {
         }
         if (InstallErrorHelper.isMissingSplitMessage(rawMessage)) {
             return "INSTALL_FAILED_MISSING_SPLIT"
+        }
+        val isStorage = InstallErrorHelper.isInsufficientStorageMessage(rawMessage) ||
+            (failure is InstallFailure.Exceptional && InstallErrorHelper.isInsufficientStorageMessage(failure.exception.message))
+        if (isStorage) {
+            return "INSTALL_FAILED_INSUFFICIENT_STORAGE"
         }
         if (InstallErrorHelper.isSecurityMessage(rawMessage)) {
             return "INSTALL_FAILED_SECURITY_EXCEPTION"
@@ -157,7 +167,7 @@ object InstallErrorClassifier {
                 "INSTALL_FAILED_VERSION_DOWNGRADE"
             "UPDATE_INCOMPATIBLE" in upper || "SIGNATURES DO NOT MATCH" in upper || "DIFFERENT KEY" in upper || "SIGNATURE" in upper ->
                 "INSTALL_FAILED_UPDATE_INCOMPATIBLE"
-            "INSUFFICIENT_STORAGE" in upper || "NOT ENOUGH STORAGE" in upper || "NO SPACE" in upper ->
+            InstallErrorHelper.isInsufficientStorageMessage(rawMessage) ->
                 "INSTALL_FAILED_INSUFFICIENT_STORAGE"
             "DEPRECATED_SDK_VERSION" in upper || "LOW TARGET SDK" in upper || "OLDER ANDROID" in upper ->
                 "INSTALL_FAILED_DEPRECATED_SDK_VERSION"

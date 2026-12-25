@@ -68,11 +68,14 @@ internal object InstallHistoryRecorder {
         val isSecurity = e is SecurityException || InstallErrorHelper.isSecurityMessage(e.message)
         val isNoCertificates = InstallErrorHelper.isNoCertificatesMessage(e.message)
         val isMissingSplit = InstallErrorHelper.isMissingSplitMessage(e.message)
+        val isStorage = InstallErrorHelper.isInsufficientStorageMessage(e.message) ||
+            InstallErrorHelper.isInsufficientStorageMessage(e.cause?.message)
         val errorCode = when {
             isFrp -> "INSTALL_FAILED_SECURITY_FRP"
             isAbi -> "INSTALL_FAILED_CPU_ABI_INCOMPATIBLE"
             isNoCertificates -> "INSTALL_PARSE_FAILED_NO_CERTIFICATES"
             isMissingSplit -> "INSTALL_FAILED_MISSING_SPLIT"
+            isStorage -> "INSTALL_FAILED_INSUFFICIENT_STORAGE"
             isSecurity -> "INSTALL_FAILED_SECURITY_EXCEPTION"
             else -> "INSTALL_FAILED_INTERNAL_ERROR"
         }
@@ -81,6 +84,7 @@ internal object InstallHistoryRecorder {
             isAbi -> "incompatible_device"
             isNoCertificates -> "corrupted_package"
             isMissingSplit -> "missing_split"
+            isStorage -> "insufficient_storage"
             isSecurity -> "permission_denied"
             else -> "internal_error"
         }
@@ -89,6 +93,7 @@ internal object InstallHistoryRecorder {
             isAbi -> "abi_incompatible"
             isNoCertificates -> "no_certificates"
             isMissingSplit -> "missing_split"
+            isStorage -> "insufficient_storage"
             isSecurity -> "SecurityException"
             else -> e.javaClass.simpleName
         }

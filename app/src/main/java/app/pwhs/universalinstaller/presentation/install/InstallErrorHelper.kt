@@ -180,9 +180,24 @@ object InstallErrorHelper {
                 "COLOROS" in upper
     }
 
+    fun isInsufficientStorageMessage(message: String?): Boolean {
+        val upper = message.orEmpty().uppercase()
+        return "INSUFFICIENT_STORAGE" in upper ||
+            "FAILED TO ALLOCATE" in upper ||
+            ("ALLOCATABLE" in upper && "ALLOCATE" in upper) ||
+            "ENOSPC" in upper ||
+            "NO SPACE LEFT" in upper ||
+            "NOT ENOUGH STORAGE" in upper ||
+            "NOT ENOUGH SPACE" in upper
+    }
+
     fun isMiuiSuspect(failure: InstallFailure): Boolean {
         if (isFrpFailure(failure)) return false
         val msg = failure.message.orEmpty()
+        if (isInsufficientStorageMessage(msg)) return false
+        if (failure is InstallFailure.Exceptional && isInsufficientStorageMessage(failure.exception.message)) {
+            return false
+        }
         if (isIsolationViolationMessage(msg)) return true
         if (failure is InstallFailure.Exceptional && isIsolationViolationMessage(failure.exception.message)) {
             return true
@@ -281,6 +296,12 @@ object InstallErrorHelper {
             return ErrorInfo(
                 title = context.getString(R.string.install_error_internal_title),
                 guidance = context.getString(R.string.install_error_internal_guidance),
+            )
+        }
+        if (isInsufficientStorageMessage(msg) || (failure is InstallFailure.Exceptional && isInsufficientStorageMessage(failure.exception.message))) {
+            return ErrorInfo(
+                title = context.getString(R.string.install_error_storage_title),
+                guidance = context.getString(R.string.install_error_storage_guidance),
             )
         }
         return when (failure) {
@@ -383,7 +404,7 @@ object InstallErrorHelper {
                 title = context.getString(R.string.install_error_conflict_title),
                 guidance = context.getString(R.string.install_error_conflict_signature_guidance),
             )
-            "INSUFFICIENT_STORAGE" in raw -> ErrorInfo(
+            isInsufficientStorageMessage(message) -> ErrorInfo(
                 title = context.getString(R.string.install_error_storage_title),
                 guidance = context.getString(R.string.install_error_storage_guidance),
             )
