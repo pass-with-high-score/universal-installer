@@ -1,0 +1,1 @@
+• Fixed potential Android 15+ foreground service timeout crash during background APK transfers on Wear OS

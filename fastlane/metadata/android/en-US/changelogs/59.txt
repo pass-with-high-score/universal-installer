@@ -1,0 +1,3 @@
+• Fixed Android 15+ crash caused by foreground service timeout during long or stalled installations
+• Fixed crash when installing while the system package installer is frozen without Shizuku or Root active
+• Refreshed the Updates tab with Material 3 Expressive navigation bar, outlined icons, and updated loading indicators
