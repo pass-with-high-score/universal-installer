@@ -26,7 +26,6 @@ import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -75,6 +74,7 @@ import coil3.compose.SubcomposeAsyncImageContent
 import coil3.request.ImageRequest
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.material.icons.rounded.Policy
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -257,7 +257,7 @@ fun AppInspectorScreen(
                                         )
                                         DropdownMenuItem(
                                             text = { Text(stringResource(R.string.inspector_action_permissions)) },
-                                            leadingIcon = { Icon(Icons.Rounded.Security, contentDescription = null) },
+                                            leadingIcon = { Icon(Icons.Rounded.Policy, contentDescription = null) },
                                             onClick = {
                                                 showMenu = false
                                                 AnalyticsHelper.logApkInspectorAction(TelemetryEvents.INSPECTOR_ACTION_OPEN_PERMISSIONS)

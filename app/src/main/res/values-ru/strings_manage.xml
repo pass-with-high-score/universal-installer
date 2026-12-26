@@ -84,6 +84,7 @@
     <string name="manage_action_disable_done">Отключено %1$s</string>
     <string name="manage_action_disable_failed">Не удалось отключить: %1$s</string>
     <string name="manage_action_disable_self_blocked">Невозможно отключить само себя</string>
+    <string name="manage_action_disable_system_installer_blocked">Нельзя заморозить системный установщик пакетов (риск бутлупа).</string>
     <string name="manage_action_enable">Включить</string>
     <string name="manage_action_enable_done">Включено %1$s</string>
     <string name="manage_action_enable_failed">Не удалось включить: %1$s</string>

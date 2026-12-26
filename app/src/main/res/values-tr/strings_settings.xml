@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">Çocukların uygulamayı kaldırmasını veya güvenliği atlamasını önleme</string>
     <string name="parental_guidance_card_btn">Kılavuzu Gör</string>
     <string name="parental_guidance_dialog_title">Kapsamlı Ebeveyn Koruması</string>
-    <string name="parental_guidance_dialog_content">Çocukların Universal Installer\'ı atlatmasını önlemek için:\n\n1. Kaldırmayı Engelleme:\nAndroid, Sistem Ayarlarından kaldırmaya izin verir. Cihazınızın yerleşik uygulama kilidini veya Google Family Link\'i kullanarak «Ayarlar» uygulamasını kilitleyin.\n\n2. Alternatif Yükleyicileri Engelleme:\nAşağıdaki «Sistem Paket Yükleyicisini Dondur» seçeneğini kullanarak (Shizuku veya Root gerekir) diğer uygulamaların sistem yükleyicisini açmasını önleyin.\n\n3. İzinleri İptal Etme:\nAşağıdaki «Diğer uygulamaların yükleme izinlerini iptal et» seçeneğini kullanarak yalnızca Universal Installer\'ın paket yükleyebilmesini sağlayın.</string>
+    <string name="parental_guidance_dialog_content">Çocukların Universal Installer\'ı atlatmasını önlemek için:\n\n1. Kaldırmayı önleyin:\nAndroid, Ayarlar üzerinden kaldırmaya izin verir. \"Ayarlar\" uygulamasını kilitlemek için dahili uygulama kilidini veya Google Family Link\'i kullanın.\n\n2. İzinleri iptal edin:\nYalnızca Universal Installer\'ın paket yükleyebilmesini sağlamak için aşağıdaki \"Diğer uygulamaların yükleme izinlerini iptal et\" seçeneğini kullanın.</string>
     <string name="setting_security_group_privileged">Gelişmiş Koruma (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Bu seçenekleri etkinleştirmek için Shizuku veya Root gereklidir</string>
     <string name="setting_disable_system_installer_title">Sistem Paket Yükleyicisini Dondur</string>
@@ -306,6 +306,8 @@
     <string name="setting_disable_system_installer_toast_disabled">Sistem yükleyicisi donduruldu</string>
     <string name="setting_disable_system_installer_toast_enabled">Sistem yükleyicisi geri yüklendi</string>
     <string name="setting_disable_system_installer_toast_failed">Sistem yükleyicisi durumu değiştirilemedi</string>
+    <string name="setting_restore_system_installer_title">Sistem paket yükleyicisini geri yükle</string>
+    <string name="setting_restore_system_installer_subtitle">Önyükleme sorunlarını önlemek için dondurulan Android sistem yükleyicisini yeniden etkinleştirin</string>
     <string name="setting_system_installer_frozen_cannot_select">Sistem yükleyicisi güvenlik ayarlarında donduruldu. Bu mod seçilemez.</string>
     <string name="setting_system_installer_frozen_badge_desc">Devre dışı (Güvenlik ayarlarında donduruldu)</string>
     <string name="setting_revoke_other_installers_title">Diğer uygulamaların yükleme izinlerini iptal et</string>

@@ -48,6 +48,7 @@ import app.pwhs.universalinstaller.domain.backup.CloudLinkedDeviceUi
 import app.pwhs.universalinstaller.domain.backup.CloudVaultMetaUi
 import org.json.JSONObject
 import kotlin.math.ceil
+import androidx.compose.ui.window.DialogProperties
 
 data class CloudSyncUiState(
     val isSignedIn: Boolean = false,
@@ -233,6 +234,8 @@ internal fun CloudSyncAccountSwitchBanners(
         val maskedOwner = state.proOwnerMaskedEmail.ifBlank { "•••" }
         AlertDialog(
             onDismissRequest = { showTransferConfirmDialog = false },
+            modifier = Modifier.padding(horizontal = 24.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             icon = { Icon(Icons.Rounded.SwapHoriz, contentDescription = null) },
             title = { Text(stringResource(R.string.cloud_sync_transfer_pro_dialog_title)) },
             text = {

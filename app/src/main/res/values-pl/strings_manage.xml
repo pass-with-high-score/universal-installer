@@ -21,6 +21,7 @@
     <string name="manage_action_disable_done">Wyłączono %1$s</string>
     <string name="manage_action_disable_failed">Wyłączenie nie powiodło się: %1$s</string>
     <string name="manage_action_disable_self_blocked">Nie można wyłączyć tej aplikacji z poziomu niej samej</string>
+    <string name="manage_action_disable_system_installer_blocked">Nie można zamrozić systemowego instalatora pakietów (ryzyko pętli uruchamiania).</string>
     <string name="manage_action_enable">Włącz</string>
     <string name="manage_action_enable_done">Włączono %1$s</string>
     <string name="manage_action_enable_failed">Włączenie nie powiodło się: %1$s</string>

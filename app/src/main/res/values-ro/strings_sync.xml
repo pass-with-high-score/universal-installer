@@ -97,6 +97,7 @@
     <string name="watch_send_not_watch_app_title">Nu este o aplicație pentru ceas</string>
     <string name="watch_send_not_watch_app_msg">%1$s nu declară compatibilitate cu Wear OS. S-ar putea totuși să se instaleze și să funcționeze pe ceas, dar probabil a fost creată pentru telefoane. Trimiți oricum?</string>
     <string name="watch_send_anyway">Trimite oricum</string>
+    <string name="watch_send_background">Rulează în fundal</string>
     <string name="watch_status_ready">Pregătit pentru primire</string>
     <string name="watch_status_none">Niciun ceas găsit</string>
     <string name="watch_status_none_hint">Asociază un ceas și instalează Universal Installer pe el.</string>

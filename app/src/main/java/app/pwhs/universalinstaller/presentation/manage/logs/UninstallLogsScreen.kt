@@ -70,6 +70,7 @@ import org.koin.androidx.compose.koinViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.window.DialogProperties
 
 
 @Composable
@@ -103,6 +104,8 @@ private fun UninstallLogsUi(
     if (showClearConfirm) {
         AlertDialog(
             onDismissRequest = { showClearConfirm = false },
+            modifier = Modifier.padding(horizontal = 24.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             confirmButton = {
                 TextButton(onClick = {
                     showClearConfirm = false

@@ -44,7 +44,6 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material.icons.rounded.Splitscreen
 import androidx.compose.material.icons.rounded.Store
@@ -115,6 +114,7 @@ import kotlinx.coroutines.launch
 import app.pwhs.universalinstaller.presentation.install.dialog.tabs.advancedTab
 import app.pwhs.universalinstaller.presentation.install.dialog.tabs.infoTab
 import app.pwhs.universalinstaller.presentation.install.dialog.tabs.securityTab
+import androidx.compose.material.icons.rounded.Shield
 
 /**
  * Stage 3: Extended Menu — full-featured option panel using a Tabbed Pager.
@@ -158,7 +158,7 @@ fun DialogMenuContent(
     
     val tabs = listOf(
         DialogTabItem(stringResource(R.string.dialog_tab_info), Icons.Rounded.Info),
-        DialogTabItem(stringResource(R.string.dialog_tab_security), Icons.Rounded.Security),
+        DialogTabItem(stringResource(R.string.dialog_tab_security), Icons.Rounded.Shield),
         DialogTabItem(stringResource(R.string.apk_detail_section_certificate), Icons.Rounded.VerifiedUser),
         DialogTabItem(stringResource(R.string.dialog_tab_advanced), Icons.Rounded.Tune),
     )

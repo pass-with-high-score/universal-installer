@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -45,6 +44,9 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import app.pwhs.tv.R
+import androidx.compose.material.icons.rounded.Android
+import androidx.compose.material.icons.rounded.Policy
+import androidx.compose.material.icons.rounded.VerifiedUser
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -89,7 +91,7 @@ fun ApkPermissionsPane(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        Icons.Rounded.Security,
+                        Icons.Rounded.Android,
                         contentDescription = null,
                         modifier = Modifier.size(28.dp),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer
@@ -105,7 +107,7 @@ fun ApkPermissionsPane(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        Icons.Rounded.Security,
+                        Icons.Rounded.Policy,
                         contentDescription = null,
                         modifier = Modifier.size(20.dp),
                         tint = MaterialTheme.colorScheme.primary
@@ -160,7 +162,7 @@ fun ApkPermissionsPane(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
-                        Icons.Rounded.Security,
+                        Icons.Rounded.VerifiedUser,
                         contentDescription = null,
                         modifier = Modifier.size(40.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
@@ -330,7 +332,7 @@ private fun PermissionCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Icon(
-                imageVector = if (isSensitive) Icons.Rounded.Security else Icons.Rounded.CheckCircle,
+                imageVector = if (isSensitive) Icons.Rounded.Policy else Icons.Rounded.CheckCircle,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp)
             )

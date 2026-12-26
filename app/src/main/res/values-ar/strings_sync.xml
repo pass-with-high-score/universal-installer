@@ -97,6 +97,7 @@
     <string name="watch_send_not_watch_app_title">ليس تطبيق ساعة</string>
     <string name="watch_send_not_watch_app_msg">لا يعلن %1$s دعم Wear OS. قد يُثبَّت ويعمل على ساعتك، لكنه على الأرجح مصمم للهواتف. هل تريد إرساله على أي حال؟</string>
     <string name="watch_send_anyway">إرسال على أي حال</string>
+    <string name="watch_send_background">تشغيل في الخلفية</string>
     <string name="watch_status_ready">جاهزة للاستقبال</string>
     <string name="watch_status_none">لم يتم العثور على ساعة</string>
     <string name="watch_status_none_hint">أقرن ساعة وثبّت عليها Universal Installer.</string>

@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,6 +42,7 @@ import app.pwhs.tv.presentation.settings.components.InstallSettingsPane
 import app.pwhs.tv.presentation.settings.components.SettingsCategorySidebar
 import app.pwhs.tv.util.LocaleHelper
 import kotlinx.coroutines.flow.map
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 
 enum class SettingsCategory(
     val title: String,
@@ -52,7 +52,7 @@ enum class SettingsCategory(
     Install(
         title = "Install & Security",
         description = "Root, Shizuku, permissions",
-        icon = Icons.Default.Security
+        icon = Icons.Rounded.AdminPanelSettings
     ),
     CloudSync(
         title = "Cloud Sync & Pro",

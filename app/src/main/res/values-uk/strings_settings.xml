@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">Як запобігти видаленню додатка або обходу захисту дітьми</string>
     <string name="parental_guidance_card_btn">Переглянути посібник</string>
     <string name="parental_guidance_dialog_title">Комплексний батьківський захист</string>
-    <string name="parental_guidance_dialog_content">Щоб діти не могли обійти Universal Installer:\n\n1. Запобігайте видаленню:\nAndroid дозволяє видаляти додатки через Налаштування. Використовуйте вбудоване блокування додатків або Google Family Link, щоб заблокувати «Налаштування».\n\n2. Блокуйте альтернативні інсталятори:\nУвімкніть «Заморозити системний інсталятор пакетів» нижче (потрібен Shizuku або Root), щоб інші додатки не запускали системний інсталятор.\n\n3. Скасуйте дозволи:\nСкористайтеся опцією «Скасувати дозволи на встановлення в інших додатків», щоб лише Universal Installer мав права встановлювати пакети.</string>
+    <string name="parental_guidance_dialog_content">Щоб діти не могли обійти Universal Installer:\n\n1. Запобігайте видаленню:\nAndroid дозволяє видаляти додатки через Налаштування. Використовуйте вбудоване блокування додатків або Google Family Link, щоб заблокувати «Налаштування».\n\n2. Скасуйте дозволи:\nСкористайтеся опцією «Скасувати дозволи на встановлення в інших додатків», щоб лише Universal Installer мав права встановлювати пакети.</string>
     <string name="setting_security_group_privileged">Розширений захист (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Для активації цих параметрів потрібен Shizuku або Root</string>
     <string name="setting_disable_system_installer_title">Заморозити системний інсталятор пакетів</string>
@@ -306,6 +306,8 @@
     <string name="setting_disable_system_installer_toast_disabled">Системний інсталятор заморожено</string>
     <string name="setting_disable_system_installer_toast_enabled">Системний інсталятор відновлено</string>
     <string name="setting_disable_system_installer_toast_failed">Не вдалося змінити стан системного інсталятора</string>
+    <string name="setting_restore_system_installer_title">Відновити системний інсталятор</string>
+    <string name="setting_restore_system_installer_subtitle">Увімкніть знову заморожений системний інсталятор Android, щоб уникнути проблем із запуском</string>
     <string name="setting_system_installer_frozen_cannot_select">Системний інсталятор заморожено в налаштуваннях безпеки. Цей режим недоступний.</string>
     <string name="setting_system_installer_frozen_badge_desc">Вимкнено (Заморожено в налаштуваннях безпеки)</string>
     <string name="setting_revoke_other_installers_title">Скасувати дозволи на встановлення в інших додатків</string>

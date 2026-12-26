@@ -12,7 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -123,7 +122,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.securityTab(
             icon = {
                 Icon(
                     imageVector = if (vtResult?.status == VtStatus.CLEAN && !isPrecheckClean)
-                        Icons.Rounded.CheckCircle else Icons.Rounded.Security,
+                        Icons.Rounded.CheckCircle else Icons.Rounded.Shield,
                     contentDescription = null,
                     modifier = Modifier.size(24.dp),
                     tint = vtColor,
@@ -180,7 +179,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.securityTab(
                 description = description,
                 icon = {
                     Icon(
-                        imageVector = Icons.Rounded.Security,
+                        imageVector = Icons.Rounded.Shield,
                         contentDescription = null,
                         modifier = Modifier.size(24.dp),
                     )

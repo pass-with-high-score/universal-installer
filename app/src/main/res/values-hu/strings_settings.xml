@@ -297,7 +297,7 @@
     <string name="parental_guidance_card_subtitle">Hogyan akadályozd meg, hogy a gyerekek eltávolítsák az alkalmazást vagy megkerüljék a védelmet</string>
     <string name="parental_guidance_card_btn">Útmutató megtekintése</string>
     <string name="parental_guidance_dialog_title">Átfogó szülői védelem</string>
-    <string name="parental_guidance_dialog_content">Hogy a gyerekek ne kerülhessék meg a Universal Installert:\n\n1. Az eltávolítás megakadályozása:\nAz Android engedi az eltávolítást a rendszer Beállításaiból. Használd a telefonod beépített alkalmazászárát (Samsung Biztonságos mappa / App Lock, Xiaomi App Lock) vagy a Google Family Linket a „Beállítások” alkalmazás zárolásához.\n\n2. Más telepítők megakadályozása:\nHasználd az alábbi „Rendszer csomagtelepítőjének fagyasztása” opciót (Shizuku, Porter vagy Root szükséges), hogy más alkalmazások (böngészők, fájlkezelők) ne indíthassák el a rendszertelepítőt.\n\n3. Engedélyek visszavonása:\nHasználd az alábbi „Telepítési engedélyek visszavonása más alkalmazásoktól” opciót, hogy csak a Universal Installer telepíthessen csomagokat.</string>
+    <string name="parental_guidance_dialog_content">Hogy a gyermekek ne kerülhessék meg a Universal Installert:\n\n1. Eltávolítás megakadályozása:\nAz Android lehetővé teszi az eltávolítást a Beállításokból. Használd a beépített alkalmazászárat vagy a Google Family Linket a \"Beállítások\" zárolásához.\n\n2. Jogosultságok visszavonása:\nHasználd lent a \"Más alkalmazások telepítési engedélyeinek visszavonása\" opciót, hogy csak a Universal Installer telepíthessen csomagokat.</string>
     <string name="setting_security_group_privileged">Speciális védelem (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Ezekhez az opciókhoz Shizuku, Porter vagy Root szükséges</string>
     <string name="setting_disable_system_installer_title">Rendszer csomagtelepítőjének fagyasztása</string>
@@ -305,6 +305,8 @@
     <string name="setting_disable_system_installer_toast_disabled">A rendszertelepítő lefagyasztva</string>
     <string name="setting_disable_system_installer_toast_enabled">Rendszertelepítő visszaállítva</string>
     <string name="setting_disable_system_installer_toast_failed">Nem sikerült módosítani a rendszertelepítő állapotát</string>
+    <string name="setting_restore_system_installer_title">Rendszertelepítő visszaállítása</string>
+    <string name="setting_restore_system_installer_subtitle">A lefagyasztott Android rendszertelepítő újraengedélyezése az indítási hibák elkerülése érdekében</string>
     <string name="setting_system_installer_frozen_cannot_select">A rendszer csomagtelepítője le van fagyasztva a Biztonsági beállításokban. Ez a mód nem választható.</string>
     <string name="setting_system_installer_frozen_badge_desc">Letiltva (lefagyasztva a Biztonsági beállításokban)</string>
     <string name="setting_revoke_other_installers_title">Telepítési engedélyek visszavonása más alkalmazásoktól</string>

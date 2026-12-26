@@ -84,6 +84,7 @@
     <string name="manage_action_disable_done">%1$s dinonaktifkan</string>
     <string name="manage_action_disable_failed">Gagal menonaktifkan: %1$s</string>
     <string name="manage_action_disable_self_blocked">Tidak dapat menonaktifkan aplikasi ini dari dirinya sendiri</string>
+    <string name="manage_action_disable_system_installer_blocked">Tidak dapat membekukan pemasang paket sistem (dapat menyebabkan bootloop).</string>
     <string name="manage_action_enable">Aktifkan</string>
     <string name="manage_action_enable_done">%1$s diaktifkan</string>
     <string name="manage_action_enable_failed">Gagal mengaktifkan: %1$s</string>

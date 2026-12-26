@@ -97,6 +97,7 @@
     <string name="watch_send_not_watch_app_title">Saat uygulaması değil</string>
     <string name="watch_send_not_watch_app_msg">%1$s, Wear OS desteği bildirmiyor. Saatinize kurulup çalışabilir ama büyük olasılıkla telefonlar için yapılmış. Yine de gönderilsin mi?</string>
     <string name="watch_send_anyway">Yine de gönder</string>
+    <string name="watch_send_background">Arka planda çalıştır</string>
     <string name="watch_status_ready">Almaya hazır</string>
     <string name="watch_status_none">Saat bulunamadı</string>
     <string name="watch_status_none_hint">Bir saat eşleştirin ve üzerine Universal Installer kurun.</string>

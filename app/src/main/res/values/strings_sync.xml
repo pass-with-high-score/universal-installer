@@ -100,6 +100,7 @@
     <string name="watch_send_not_watch_app_title">Not a watch app</string>
     <string name="watch_send_not_watch_app_msg">%1$s does not declare Wear OS support. It may still install and run on your watch, but it was probably built for phones. Send it anyway?</string>
     <string name="watch_send_anyway">Send anyway</string>
+    <string name="watch_send_background">Run in background</string>
     <string name="watch_status_ready">Ready to receive</string>
     <string name="watch_status_none">No watch found</string>
     <string name="watch_status_none_hint">Pair a watch and install Universal Installer on it.</string>

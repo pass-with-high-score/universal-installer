@@ -97,6 +97,7 @@
     <string name="watch_send_not_watch_app_title">Це не застосунок для годинника</string>
     <string name="watch_send_not_watch_app_msg">%1$s не декларує підтримку Wear OS. Він може встановитися й працювати на годиннику, але, найімовірніше, створений для телефонів. Усе одно надіслати?</string>
     <string name="watch_send_anyway">Усе одно надіслати</string>
+    <string name="watch_send_background">У фоновому режимі</string>
     <string name="watch_status_ready">Готовий приймати</string>
     <string name="watch_status_none">Годинник не знайдено</string>
     <string name="watch_status_none_hint">Спаруйте годинник і встановіть на нього Universal Installer.</string>

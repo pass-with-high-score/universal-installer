@@ -22,6 +22,7 @@
     <string name="manage_action_disable_done">Disabled %1$s</string>
     <string name="manage_action_disable_failed">Disable failed: %1$s</string>
     <string name="manage_action_disable_self_blocked">Can\'t disable this app from itself</string>
+    <string name="manage_action_disable_system_installer_blocked">Cannot freeze the system package installer (may cause bootloop).</string>
     <string name="manage_action_enable">Enable</string>
     <string name="manage_action_enable_done">Enabled %1$s</string>
     <string name="manage_action_enable_failed">Enable failed: %1$s</string>

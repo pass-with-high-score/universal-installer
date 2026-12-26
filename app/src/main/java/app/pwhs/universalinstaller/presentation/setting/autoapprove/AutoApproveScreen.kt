@@ -74,6 +74,7 @@ import coil3.request.ImageRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.window.DialogProperties
 
 data class SelectableApp(
     val appName: String,
@@ -370,6 +371,8 @@ private fun AddCustomAppDialog(
     var text by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.padding(horizontal = 24.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text(stringResource(R.string.setting_auto_approve_custom_dialog_title)) },
         text = {
             OutlinedTextField(

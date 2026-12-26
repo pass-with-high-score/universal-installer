@@ -12,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -32,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.ApkInfo
+import androidx.compose.material.icons.rounded.Shield
 
 enum class ApkDetailSection {
     INFO,
@@ -71,7 +71,7 @@ internal fun ApkInfoDetailSectionBar(
     val chips = buildList {
         add(DetailChipSpec(ApkDetailSection.INFO, infoLabel, Icons.Rounded.Info))
         if (!vtDisabled || apkInfo.trackers.isNotEmpty()) {
-            add(DetailChipSpec(ApkDetailSection.SECURITY, securityLabel, Icons.Rounded.Security))
+            add(DetailChipSpec(ApkDetailSection.SECURITY, securityLabel, Icons.Rounded.Shield))
         }
         add(DetailChipSpec(ApkDetailSection.CERTIFICATE, certificateLabel, Icons.Rounded.VerifiedUser))
         val splitsLabel = if (apkInfo.splitEntries.size > 1) {

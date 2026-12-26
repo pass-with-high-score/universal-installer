@@ -329,7 +329,7 @@
     <string name="parental_guidance_card_subtitle">How to prevent children from uninstalling the app or bypassing security</string>
     <string name="parental_guidance_card_btn">View Guide</string>
     <string name="parental_guidance_dialog_title">Comprehensive Parental Protection</string>
-    <string name="parental_guidance_dialog_content">To ensure children cannot bypass Universal Installer:\n\n1. Prevent Uninstallation:\nAndroid allows uninstallation via system Settings. Use your phone\'s built-in App Lock (Samsung Secure Folder / App Lock, Xiaomi App Lock) or Google Family Link to lock the \"Settings\" app.\n\n2. Prevent Alternate Installers:\nUse the \"Freeze System Package Installer\" option below (requires Shizuku, Porter, or Root) so that other apps (browsers, file managers) cannot trigger the system installer.\n\n3. Revoke Permissions:\nUse \"Revoke other apps\' install permissions\" below to ensure only Universal Installer can install packages.</string>
+    <string name="parental_guidance_dialog_content">To ensure children cannot bypass Universal Installer:\n\n1. Prevent Uninstallation:\nAndroid allows uninstallation via system Settings. Use your phone\'s built-in App Lock (Samsung Secure Folder / App Lock, Xiaomi App Lock) or Google Family Link to lock the \"Settings\" app.\n\n2. Revoke Permissions:\nUse \"Revoke other apps\' install permissions\" below to ensure only Universal Installer can install packages.</string>
     <string name="setting_security_group_privileged">Advanced Protection (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Shizuku, Porter, or Root is required to enable these options</string>
     <string name="setting_disable_system_installer_title">Freeze System Package Installer</string>
@@ -337,6 +337,8 @@
     <string name="setting_disable_system_installer_toast_disabled">System installer has been frozen</string>
     <string name="setting_disable_system_installer_toast_enabled">System installer restored</string>
     <string name="setting_disable_system_installer_toast_failed">Failed to change system installer state</string>
+    <string name="setting_restore_system_installer_title">Restore System Package Installer</string>
+    <string name="setting_restore_system_installer_subtitle">Re-enable the frozen Android system package installer to avoid boot issues</string>
     <string name="setting_system_installer_frozen_cannot_select">System package installer is frozen in Security settings. Cannot select this mode.</string>
     <string name="setting_system_installer_frozen_badge_desc">Disabled (Frozen in Security settings)</string>
     <string name="setting_revoke_other_installers_title">Revoke Install Permissions from Other Apps</string>

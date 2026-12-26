@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.LockReset
 import androidx.compose.material.icons.rounded.Password
+import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,6 +56,7 @@ import app.pwhs.universalinstaller.presentation.setting.security.components.Pare
 import app.pwhs.universalinstaller.presentation.setting.security.components.PinDialog
 import app.pwhs.universalinstaller.presentation.setting.security.components.PinDialogMode
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.window.DialogProperties
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -120,6 +122,8 @@ fun SecurityScreen(
     if (showRevokeConfirmDialog) {
         AlertDialog(
             onDismissRequest = { showRevokeConfirmDialog = false },
+            modifier = Modifier.padding(horizontal = 24.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             title = { Text(stringResource(R.string.setting_revoke_other_installers_dialog_title)) },
             text = { Text(stringResource(R.string.setting_revoke_other_installers_dialog_desc)) },
             confirmButton = {
@@ -345,28 +349,28 @@ fun SecurityScreen(
                     title = stringResource(R.string.setting_security_group_privileged),
                     icon = Icons.Rounded.AdminPanelSettings,
                 ) {
-                    SwitchPreference(
-                        title = stringResource(R.string.setting_disable_system_installer_title),
-                        subtitle = stringResource(R.string.setting_disable_system_installer_subtitle),
-                        checked = uiState.isSystemInstallerDisabled,
-                        onCheckedChange = { disable ->
-                            viewModel.toggleSystemInstaller(disable) { success ->
-                                if (success) {
-                                    val msg = if (disable) {
-                                        context.getString(R.string.setting_disable_system_installer_toast_disabled)
-                                    } else {
+                    if (uiState.isSystemInstallerDisabled) {
+                        ListItem(
+                            headlineContent = { Text(stringResource(R.string.setting_restore_system_installer_title)) },
+                            supportingContent = { Text(stringResource(R.string.setting_restore_system_installer_subtitle)) },
+                            leadingContent = {
+                                Icon(Icons.Rounded.Restore, null, tint = MaterialTheme.colorScheme.error)
+                            },
+                            modifier = Modifier.clickable(enabled = uiState.isPrivilegeAvailable) {
+                                viewModel.restoreSystemInstaller { success ->
+                                    val msg = if (success) {
                                         context.getString(R.string.setting_disable_system_installer_toast_enabled)
+                                    } else {
+                                        context.getString(R.string.setting_disable_system_installer_toast_failed)
                                     }
                                     Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                                } else {
-                                    Toast.makeText(context, context.getString(R.string.setting_disable_system_installer_toast_failed), Toast.LENGTH_SHORT).show()
                                 }
-                            }
-                        },
-                        enabled = uiState.isPrivilegeAvailable,
-                    )
+                            },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        )
 
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp)
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp)
+                    }
 
                     ListItem(
                         headlineContent = { Text(stringResource(R.string.setting_revoke_other_installers_title)) },

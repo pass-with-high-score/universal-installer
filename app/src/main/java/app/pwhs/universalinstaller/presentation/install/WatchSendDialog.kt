@@ -1,11 +1,17 @@
 package app.pwhs.universalinstaller.presentation.install
 
 import android.net.Uri
+import android.text.format.Formatter
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -13,44 +19,71 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Watch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
+import app.pwhs.core.util.TransferFormatter
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.ui.theme.UniversalInstallerTheme
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun WatchSendDialog(
     state: WatchSendState,
     onDismiss: () -> Unit,
     onCancel: () -> Unit = onDismiss,
     onConfirmSend: () -> Unit = {},
+    isMinimized: Boolean = false,
+    onMinimize: () -> Unit = {},
 ) {
-    if (state is WatchSendState.Idle) return
+    val isInFlight = state is WatchSendState.Sending || state is WatchSendState.CheckingWatch
+    if (state is WatchSendState.Idle || (isMinimized && isInFlight)) return
 
     AlertDialog(
-        // An in-flight transfer must not be dismissed by tapping outside.
-        onDismissRequest = { if (state !is WatchSendState.Sending) onDismiss() },
+        // Tapping outside or pressing Back while sending minimizes to background instead of cancelling.
+        onDismissRequest = { if (isInFlight) onMinimize() else onDismiss() },
+        modifier = Modifier.padding(horizontal = 24.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         icon = {
-            Icon(
-                imageVector = state.icon(),
-                contentDescription = null,
-                tint = state.iconTint(),
-                modifier = Modifier.size(32.dp),
-            )
+            val isError = state is WatchSendState.NoWatch ||
+                state is WatchSendState.Unsupported ||
+                state is WatchSendState.Error
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (isError) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f)
+                        else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = state.icon(),
+                    contentDescription = null,
+                    tint = state.iconTint(),
+                    modifier = Modifier.size(28.dp),
+                )
+            }
         },
         title = {
             Text(
@@ -61,6 +94,11 @@ fun WatchSendDialog(
         text = { WatchSendBody(state) },
         confirmButton = {
             when {
+                isInFlight ->
+                    Button(onClick = onMinimize) {
+                        Text(stringResource(R.string.watch_send_background))
+                    }
+
                 state is WatchSendState.ConfirmNotWatchApp ->
                     Button(onClick = onConfirmSend) {
                         Text(stringResource(R.string.watch_send_anyway))
@@ -78,6 +116,7 @@ fun WatchSendDialog(
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun WatchSendBody(state: WatchSendState) {
     when (state) {
@@ -86,7 +125,7 @@ private fun WatchSendBody(state: WatchSendState) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            CircularProgressIndicator(modifier = Modifier.size(24.dp))
+            LoadingIndicator(modifier = Modifier.size(32.dp))
             Text(
                 text = stringResource(R.string.watch_send_connecting),
                 style = MaterialTheme.typography.bodyMedium,
@@ -95,45 +134,76 @@ private fun WatchSendBody(state: WatchSendState) {
 
         is WatchSendState.Sending -> {
             val context = LocalContext.current
+            val animatedProgress by animateFloatAsState(
+                targetValue = state.progress.coerceIn(0f, 1f),
+                animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+                label = "watchDialogProgress",
+            )
+            val percent = (state.progress * 100).toInt().coerceIn(0, 100)
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                        Text(
+                            text = stringResource(R.string.watch_send_channel_name),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        if (state.fileName.isNotBlank()) {
+                            Text(
+                                text = state.fileName,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
                     Text(
-                        text = stringResource(R.string.watch_send_sending, (state.progress * 100).toInt()),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
+                        text = "$percent%",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
                     )
+                }
+                LinearWavyProgressIndicator(
+                    progress = { animatedProgress },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     if (state.totalBytes > 0) {
                         Text(
-                            text = "${android.text.format.Formatter.formatShortFileSize(context, state.bytesSent)} / ${android.text.format.Formatter.formatShortFileSize(context, state.totalBytes)}",
+                            text = "${Formatter.formatShortFileSize(context, state.bytesSent)} / ${Formatter.formatShortFileSize(context, state.totalBytes)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                }
-                LinearProgressIndicator(
-                    progress = { state.progress },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                val speedStr = app.pwhs.core.util.TransferFormatter.formatSpeed(state.speedBytesPerSec)
-                val etaStr = app.pwhs.core.util.TransferFormatter.formatEta(context, state.etaSeconds)
-                val statsText = listOfNotNull(
-                    speedStr.takeIf { it.isNotEmpty() },
-                    etaStr
-                ).joinToString(" • ")
-                if (statsText.isNotEmpty()) {
-                    Text(
-                        text = statsText,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Medium,
-                    )
+                    val speedStr = TransferFormatter.formatSpeed(state.speedBytesPerSec)
+                    val etaStr = TransferFormatter.formatEta(context, state.etaSeconds)
+                    val statsText = listOfNotNull(
+                        speedStr.takeIf { it.isNotEmpty() },
+                        etaStr,
+                    ).joinToString(" • ")
+                    if (statsText.isNotEmpty()) {
+                        Text(
+                            text = statsText,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
                 }
             }
         }

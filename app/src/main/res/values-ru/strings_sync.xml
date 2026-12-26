@@ -97,6 +97,7 @@
     <string name="watch_send_not_watch_app_title">Это не приложение для часов</string>
     <string name="watch_send_not_watch_app_msg">%1$s не заявляет поддержку Wear OS. Приложение может установиться и работать на часах, но, скорее всего, оно создано для телефонов. Всё равно отправить?</string>
     <string name="watch_send_anyway">Всё равно отправить</string>
+    <string name="watch_send_background">В фоновом режиме</string>
     <string name="watch_status_ready">Готовы к приёму</string>
     <string name="watch_status_none">Часы не найдены</string>
     <string name="watch_status_none_hint">Подключите часы и установите на них Universal Installer.</string>

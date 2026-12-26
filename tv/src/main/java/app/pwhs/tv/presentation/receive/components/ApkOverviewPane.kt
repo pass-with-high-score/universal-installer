@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +40,7 @@ import app.pwhs.core.util.AndroidVersionUtil
 import app.pwhs.tv.R
 import app.pwhs.tv.formatSize
 import app.pwhs.tv.presentation.install.TvVirusTotalCard
+import androidx.compose.material.icons.rounded.Policy
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -388,7 +388,7 @@ fun ApkOverviewPane(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(
-                        Icons.Rounded.Security,
+                        Icons.Rounded.Policy,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )

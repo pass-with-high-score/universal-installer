@@ -26,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
@@ -63,6 +62,7 @@ import app.pwhs.universalinstaller.presentation.install.components.SignatureMism
 import app.pwhs.universalinstaller.util.SignatureCertInfo
 import app.pwhs.universalinstaller.util.SignatureCheck
 import kotlinx.coroutines.launch
+import androidx.compose.material.icons.rounded.GppBad
 
 /**
  * A risk the user must explicitly confirm before installing. We surface only items
@@ -290,7 +290,7 @@ private fun RiskCard(
             stringResource(R.string.dialog_risk_downgrade, risk.installedVersionName, risk.newVersionName)
         is InstallRisk.SignatureMismatch -> Icons.Rounded.Key to
             stringResource(R.string.dialog_risk_signature_mismatch)
-        is InstallRisk.VtMalicious -> Icons.Rounded.Security to
+        is InstallRisk.VtMalicious -> Icons.Rounded.GppBad to
             stringResource(R.string.dialog_risk_vt_malicious, risk.engineCount)
         is InstallRisk.VtSuspicious -> Icons.Rounded.Warning to
             stringResource(R.string.dialog_risk_vt_suspicious, risk.engineCount)

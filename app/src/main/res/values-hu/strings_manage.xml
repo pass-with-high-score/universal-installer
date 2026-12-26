@@ -22,6 +22,7 @@
     <string name="manage_action_disable_done">%1$s letiltva</string>
     <string name="manage_action_disable_failed">Sikertelen letiltás: %1$s</string>
     <string name="manage_action_disable_self_blocked">Ez az alkalmazás nem tudja saját magát letiltani</string>
+    <string name="manage_action_disable_system_installer_blocked">A rendszertelepítő nem fagyasztható le (bootloop veszély).</string>
     <string name="manage_action_enable">Engedélyezés</string>
     <string name="manage_action_enable_done">%1$s engedélyezve</string>
     <string name="manage_action_enable_failed">Sikertelen engedélyezés: %1$s</string>

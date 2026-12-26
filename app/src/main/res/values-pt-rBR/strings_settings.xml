@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">Como evitar que crianças desinstalem o app ou contornem a segurança</string>
     <string name="parental_guidance_card_btn">Ver Guia</string>
     <string name="parental_guidance_dialog_title">Proteção Parental Completa</string>
-    <string name="parental_guidance_dialog_content">Para garantir que crianças não contornem o Universal Installer:\n\n1. Impedir desinstalação:\nO Android permite desinstalar pelas Configurações do sistema. Use o bloqueador de apps do aparelho ou o Google Family Link para bloquear o app «Configurações».\n\n2. Bloquear instaladores alternativos:\nUse a opção «Congelar instalador de pacotes do sistema» abaixo (requer Shizuku ou Root) para que outros apps não possam acionar o instalador do sistema.\n\n3. Revogar permissões:\nUse «Revogar permissões de instalação de outros apps» para garantir que apenas o Universal Installer possa instalar pacotes.</string>
+    <string name="parental_guidance_dialog_content">Para evitar que crianças burlem o Universal Installer:\n\n1. Evite a desinstalação:\nO Android permite desinstalar pelas Configurações. Use o bloqueio de apps integrado ou o Google Family Link para bloquear o app \"Configurações\".\n\n2. Revogue permissões:\nUse \"Revogar permissões de instalação de outros apps\" abaixo para garantir que apenas o Universal Installer possa instalar pacotes.</string>
     <string name="setting_security_group_privileged">Proteção Avançada (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Shizuku ou Root é necessário para ativar essas opções</string>
     <string name="setting_disable_system_installer_title">Congelar instalador de pacotes do sistema</string>
@@ -306,6 +306,8 @@
     <string name="setting_disable_system_installer_toast_disabled">O instalador do sistema foi congelado</string>
     <string name="setting_disable_system_installer_toast_enabled">O instalador do sistema foi restaurado</string>
     <string name="setting_disable_system_installer_toast_failed">Falha ao alterar o estado do instalador do sistema</string>
+    <string name="setting_restore_system_installer_title">Restaurar instalador do sistema</string>
+    <string name="setting_restore_system_installer_subtitle">Reative o instalador de pacotes do Android congelado para evitar problemas de inicialização</string>
     <string name="setting_system_installer_frozen_cannot_select">O instalador do sistema está congelado nas configurações de segurança. Não é possível selecionar este modo.</string>
     <string name="setting_system_installer_frozen_badge_desc">Desativado (Congelado nas configurações de segurança)</string>
     <string name="setting_revoke_other_installers_title">Revogar permissões de instalação de outros apps</string>

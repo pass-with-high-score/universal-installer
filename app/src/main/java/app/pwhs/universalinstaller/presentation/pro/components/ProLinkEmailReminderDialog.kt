@@ -20,6 +20,8 @@ import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
 import app.pwhs.universalinstaller.R
 import kotlinx.coroutines.flow.first
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.window.DialogProperties
 
 /**
  * Tracks exponential backoff (2d -> 4d -> 8d -> 16d -> 32d -> 64d) for reminding
@@ -62,6 +64,8 @@ fun ProLinkEmailReminderDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.padding(horizontal = 24.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         icon = {
             Icon(
                 imageVector = Icons.Rounded.CloudSync,

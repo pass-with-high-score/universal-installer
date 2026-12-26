@@ -189,6 +189,7 @@ sealed interface WatchSendState {
         val totalBytes: Long = 0L,
         val speedBytesPerSec: Long = 0L,
         val etaSeconds: Long? = null,
+        val fileName: String = "",
     ) : WatchSendState
     data object Success : WatchSendState
     data object NoWatch : WatchSendState

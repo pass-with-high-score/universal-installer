@@ -19,7 +19,6 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,6 +56,7 @@ import app.pwhs.tv.R
 import app.pwhs.tv.formatSize
 import app.pwhs.tv.presentation.receive.components.getAndroidVersion
 import kotlinx.coroutines.flow.map
+import androidx.compose.material.icons.rounded.Policy
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -382,7 +382,7 @@ internal fun ReadyView(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Security,
+                            imageVector = Icons.Rounded.Policy,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )

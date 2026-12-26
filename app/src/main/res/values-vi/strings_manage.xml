@@ -91,6 +91,7 @@
     <string name="manage_action_disable_done">Đã vô hiệu hóa %1$s</string>
     <string name="manage_action_disable_failed">Vô hiệu hóa thất bại: %1$s</string>
     <string name="manage_action_disable_self_blocked">Không thể tự vô hiệu hóa chính ứng dụng này</string>
+    <string name="manage_action_disable_system_installer_blocked">Không thể đóng băng trình cài đặt hệ thống (có thể gây treo máy/bootloop).</string>
     <string name="manage_action_enable">Kích hoạt</string>
     <string name="manage_action_enable_done">Đã kích hoạt %1$s</string>
     <string name="manage_action_enable_failed">Kích hoạt thất bại: %1$s</string>

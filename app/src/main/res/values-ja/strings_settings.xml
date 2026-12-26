@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">子どものアプリ削除やセキュリティ回避を防ぐ方法</string>
     <string name="parental_guidance_card_btn">ガイドを見る</string>
     <string name="parental_guidance_dialog_title">包括的なペアレンタル保護</string>
-    <string name="parental_guidance_dialog_content">子どもが Universal Installer を回避できないようにするには：\n\n1. アンインストールの防止：\nAndroid はシステム設定からアンインストール可能です。端末標準のアプリロック機能や Google ファミリーリンクを使用して「設定」アプリをロックしてください。\n\n2. 代替インストーラーの防止：\n下の「システムインストーラーの凍結」オプションを使用（Shizuku または Root が必要）し、他のアプリ（ブラウザやファイラー）からシステムインストーラーを起動できないようにします。\n\n3. 権限の取り消し：\n下の「他アプリのインストール権限を取り消す」を使用して、Universal Installer のみがインストールできるように設定します。</string>
+    <string name="parental_guidance_dialog_content">お子様が Universal Installer を回避できないようにするには:\n\n1. アンインストールを防ぐ:\nAndroid ではシステム設定からアンインストールできます。端末のアプリロック機能や Google Family Link で「設定」アプリをロックしてください。\n\n2. 権限を取り消す:\n下の「他のアプリのインストール権限を取り消す」を使用して、Universal Installer のみがパッケージをインストールできるようにしてください。</string>
     <string name="setting_security_group_privileged">高度な保護（Shizuku / Root）</string>
     <string name="setting_security_privileged_not_running">これらのオプションを有効にするには Shizuku または Root が必要です</string>
     <string name="setting_disable_system_installer_title">システムインストーラーを凍結</string>
@@ -306,6 +306,8 @@
     <string name="setting_disable_system_installer_toast_disabled">システムインストーラーを凍結しました</string>
     <string name="setting_disable_system_installer_toast_enabled">システムインストーラーを復元しました</string>
     <string name="setting_disable_system_installer_toast_failed">システムインストーラーの状態変更に失敗しました</string>
+    <string name="setting_restore_system_installer_title">システムパッケージインストーラーを復元</string>
+    <string name="setting_restore_system_installer_subtitle">起動時の問題を防ぐため、凍結された Android システムインストーラーを再度有効にします</string>
     <string name="setting_system_installer_frozen_cannot_select">システムインストーラーがセキュリティ設定で凍結されているため、このモードは選択できません。</string>
     <string name="setting_system_installer_frozen_badge_desc">無効（セキュリティ設定で凍結中）</string>
     <string name="setting_revoke_other_installers_title">他のアプリのインストール権限を取り消す</string>

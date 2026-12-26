@@ -20,6 +20,20 @@ object SystemInstallerManager {
         "com.samsung.android.packageinstaller",
     )
 
+    val SYSTEM_INSTALLER_PACKAGES: Set<String> = setOf(
+        "com.google.android.packageinstaller",
+        "com.android.packageinstaller",
+        "com.samsung.android.packageinstaller",
+        "com.miui.packageinstaller",
+        "com.oplus.appdetail",
+        "com.coloros.appdetail",
+        "com.vivo.appinstaller",
+        "com.huawei.appmarket.packageinstaller",
+    )
+
+    fun isProtectedSystemInstaller(packageName: String): Boolean =
+        packageName in SYSTEM_INSTALLER_PACKAGES
+
     /**
      * Resolves the primary system package installer on this device.
      */
@@ -38,66 +52,100 @@ object SystemInstallerManager {
     }
 
     /**
-     * Checks if the system package installer is currently disabled.
+     * Checks if any known system package installer on this device is currently disabled.
      */
     fun isSystemPackageInstallerDisabled(context: Context): Boolean {
-        val pkg = findSystemPackageInstaller(context) ?: return false
-        return try {
-            val state = context.packageManager.getApplicationEnabledSetting(pkg)
-            state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
-                state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-        } catch (_: Throwable) {
-            false
+        val pm = context.packageManager
+        for (pkg in CANDIDATE_INSTALLERS) {
+            val installed = try {
+                pm.getPackageInfo(pkg, PackageManager.MATCH_UNINSTALLED_PACKAGES)
+                true
+            } catch (_: PackageManager.NameNotFoundException) {
+                false
+            }
+            if (!installed) continue
+            val disabled = try {
+                val state = pm.getApplicationEnabledSetting(pkg)
+                state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
+                    state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            } catch (_: Throwable) {
+                false
+            }
+            if (disabled) return true
         }
+        return false
     }
 
     /**
-     * Enables or disables (freezes) the system package installer using Shizuku or Root.
-     * Returns true if the operation succeeded.
+     * Re-enables any frozen system package installer on this device using Shizuku or Root.
+     * Freezing the system package installer is intentionally no longer supported because it
+     * can cause bootloops on Android 13-15 OEM firmwares (e.g. Samsung One UI, Realme UI).
      */
-    suspend fun setSystemInstallerEnabled(
+    suspend fun restoreSystemInstaller(
         context: Context,
-        enabled: Boolean,
         isRoot: Boolean,
         isShizuku: Boolean,
     ): Boolean {
-        val pkg = findSystemPackageInstaller(context) ?: return false
-        val newState = if (enabled) {
-            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
-        } else {
-            PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
-        }
-
-        val cmd = if (enabled) {
-            "pm enable --user 0 $pkg"
-        } else {
-            "pm disable-user --user 0 $pkg"
-        }
-
-        if (isRoot && Shell.isAppGrantedRoot() == true) {
-            val result = Shell.cmd(cmd).exec()
-            if (result.isSuccess) {
-                Timber.i("System installer $pkg set enabled=$enabled via Root")
-                return true
+        val pm = context.packageManager
+        val targets = CANDIDATE_INSTALLERS.filter { pkg ->
+            val installed = try {
+                pm.getPackageInfo(pkg, PackageManager.MATCH_UNINSTALLED_PACKAGES)
+                true
+            } catch (_: PackageManager.NameNotFoundException) {
+                false
             }
+            if (!installed) return@filter false
+            try {
+                val state = pm.getApplicationEnabledSetting(pkg)
+                state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
+                    state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            } catch (_: Throwable) {
+                false
+            }
+        }.ifEmpty {
+            listOfNotNull(findSystemPackageInstaller(context))
         }
 
-        if (isShizuku && ShizukuShellExecutor.isReady()) {
-            try {
-                HiddenApiHacks.setApplicationEnabledSetting(pkg, newState, 0)
-                Timber.i("System installer $pkg set enabled=$enabled via Shizuku HiddenApi")
-                return true
-            } catch (t: Throwable) {
-                Timber.w(t, "HiddenApi failed, trying Shizuku shell")
-                val result = ShizukuShellExecutor.setEnabled(pkg, enabled)
+        if (targets.isEmpty()) return false
+
+        var allSucceeded = true
+        for (pkg in targets) {
+            var restored = false
+            val cmd = "pm enable --user 0 $pkg"
+
+            if (isRoot && Shell.isAppGrantedRoot() == true) {
+                val result = Shell.cmd(cmd).exec()
                 if (result.isSuccess) {
-                    Timber.i("System installer $pkg set enabled=$enabled via Shizuku shell")
-                    return true
+                    Timber.i("System installer $pkg restored via Root")
+                    restored = true
                 }
             }
+
+            if (!restored && isShizuku && ShizukuShellExecutor.isReady()) {
+                try {
+                    HiddenApiHacks.setApplicationEnabledSetting(
+                        pkg,
+                        PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,
+                        0,
+                    )
+                    Timber.i("System installer $pkg restored via Shizuku HiddenApi")
+                    restored = true
+                } catch (t: Throwable) {
+                    Timber.w(t, "HiddenApi failed, trying Shizuku shell")
+                    val result = ShizukuShellExecutor.setEnabled(pkg, true)
+                    if (result.isSuccess) {
+                        Timber.i("System installer $pkg restored via Shizuku shell")
+                        restored = true
+                    }
+                }
+            }
+
+            if (!restored) {
+                allSucceeded = false
+            }
         }
 
-        return false
+        return allSucceeded
     }
 
     /**

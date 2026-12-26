@@ -38,7 +38,6 @@ import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.SettingsApplications
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
@@ -70,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import app.pwhs.core.R as CoreR
 import app.pwhs.universalinstaller.BuildConfig
 import app.pwhs.universalinstaller.R
+import androidx.compose.material.icons.rounded.Shield
 
 private data class HelpTopic(
     val icon: ImageVector,
@@ -81,7 +81,7 @@ private val TOPICS = listOf(
     HelpTopic(Icons.Rounded.SettingsApplications, R.string.help_modes_title, R.string.help_modes_body),
     HelpTopic(Icons.Rounded.Tune, R.string.help_conflict_title, R.string.help_conflict_body),
     HelpTopic(Icons.Rounded.AdminPanelSettings, R.string.help_profiles_title, R.string.help_profiles_body),
-    HelpTopic(Icons.Rounded.Security, R.string.help_virustotal_title, R.string.help_virustotal_body),
+    HelpTopic(Icons.Rounded.Shield, R.string.help_virustotal_title, R.string.help_virustotal_body),
     HelpTopic(Icons.Rounded.DeleteSweep, R.string.help_delete_title, R.string.help_delete_body),
     HelpTopic(Icons.Rounded.Key, R.string.help_source_title, R.string.help_source_body),
 )

@@ -98,6 +98,7 @@
     <string name="watch_send_not_watch_app_title">ঘড়ির অ্যাপ নয়</string>
     <string name="watch_send_not_watch_app_msg">%1$s Wear OS সমর্থন ঘোষণা করে না। এটি এখনও আপনার ঘড়িতে ইনস্টল এবং চলতে পারে, তবে সম্ভবত এটি ফোনের জন্য তৈরি করা হয়েছিল। তবুও কি পাঠাবেন?</string>
     <string name="watch_send_anyway">তবুও পাঠান</string>
+    <string name="watch_send_background">ব্যাকগ্রাউন্ডে চালান</string>
     <string name="watch_status_ready">গ্রহণের জন্য প্রস্তুত</string>
     <string name="watch_status_none">কোনো ঘড়ি পাওয়া যায়নি</string>
     <string name="watch_status_none_hint">একটি ঘড়ি পেয়ার করুন এবং এতে Universal Installer ইনস্টল করুন।</string>

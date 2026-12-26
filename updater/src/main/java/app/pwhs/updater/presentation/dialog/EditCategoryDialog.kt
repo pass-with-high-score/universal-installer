@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.pwhs.core.ui.theme.Spacing
+import androidx.compose.ui.window.DialogProperties
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -43,6 +44,8 @@ fun EditCategoryDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.padding(horizontal = 24.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         icon = {
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.Label,

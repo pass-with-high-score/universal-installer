@@ -315,7 +315,7 @@
     <string name="parental_guidance_card_subtitle">Cách chống trẻ em gỡ app hoặc lách qua ứng dụng khác</string>
     <string name="parental_guidance_card_btn">Xem hướng dẫn</string>
     <string name="parental_guidance_dialog_title">Bảo vệ Toàn diện cho Phụ huynh</string>
-    <string name="parental_guidance_dialog_content">Để đảm bảo trẻ em không thể lách qua Universal Installer:\n\n1. Chống gỡ cài đặt app:\nAndroid cho phép gỡ ứng dụng qua Cài đặt hệ thống. Hãy dùng tính năng Khóa ứng dụng của máy (Samsung Thư mục bảo mật / Khóa ứng dụng, Xiaomi App Lock) hoặc Google Family Link để khóa app \"Cài đặt\" (Settings).\n\n2. Chặn trình cài đặt khác:\nBật tùy chọn \"Đóng băng trình cài đặt hệ thống\" bên dưới (yêu cầu Shizuku/Root) để các app khác (Chrome, Zalo, File Manager) không thể mở trình cài đặt mặc định của máy.\n\n3. Thu hồi quyền cài đặt:\nSử dụng nút \"Thu hồi quyền cài đặt của các app khác\" bên dưới để đảm bảo chỉ duy nhất Universal Installer được phép cài APK.</string>
+    <string name="parental_guidance_dialog_content">Để đảm bảo trẻ không thể bỏ qua Universal Installer:\n\n1. Ngăn gỡ cài đặt:\nAndroid cho phép gỡ ứng dụng qua Cài đặt hệ thống. Hãy dùng khóa ứng dụng có sẵn (Samsung Thư mục bảo mật / Khóa ứng dụng, Xiaomi Khóa ứng dụng) hoặc Google Family Link để khóa ứng dụng \"Cài đặt\".\n\n2. Thu hồi quyền:\nSử dụng mục \"Thu hồi quyền cài đặt của ứng dụng khác\" bên dưới để đảm bảo chỉ Universal Installer được phép cài đặt gói ứng dụng.</string>
     <string name="setting_security_group_privileged">Bảo vệ nâng cao (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Cần chạy Shizuku hoặc cấp quyền Root để dùng các tùy chọn này</string>
     <string name="setting_disable_system_installer_title">Đóng băng trình cài đặt hệ thống</string>
@@ -323,6 +323,8 @@
     <string name="setting_disable_system_installer_toast_disabled">Đã đóng băng trình cài đặt hệ thống</string>
     <string name="setting_disable_system_installer_toast_enabled">Đã khôi phục trình cài đặt hệ thống</string>
     <string name="setting_disable_system_installer_toast_failed">Không thể thay đổi trạng thái trình cài đặt hệ thống</string>
+    <string name="setting_restore_system_installer_title">Khôi phục trình cài đặt hệ thống</string>
+    <string name="setting_restore_system_installer_subtitle">Bật lại trình cài đặt gói hệ thống Android đã bị đóng băng để tránh lỗi khởi động</string>
     <string name="setting_system_installer_frozen_cannot_select">Trình cài đặt hệ thống đang bị đóng băng trong Cài đặt bảo mật. Không thể chọn chế độ này.</string>
     <string name="setting_system_installer_frozen_badge_desc">Vô hiệu hóa (Đã bị đóng băng trong Bảo mật)</string>
     <string name="setting_revoke_other_installers_title">Thu hồi quyền cài đặt của các app khác</string>

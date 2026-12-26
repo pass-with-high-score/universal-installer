@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.promo.promotedAppsSection
+import androidx.compose.ui.window.DialogProperties
 
 @Composable
 fun AboutScreen(modifier: Modifier = Modifier) {
@@ -408,6 +409,8 @@ private fun DeviceInfoDialog(onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.padding(horizontal = 24.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text(stringResource(R.string.about_device_info_title)) },
         text = {
             Box(Modifier.heightIn(max = 400.dp)) {

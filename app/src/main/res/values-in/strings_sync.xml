@@ -97,6 +97,7 @@
     <string name="watch_send_not_watch_app_title">Bukan aplikasi jam tangan</string>
     <string name="watch_send_not_watch_app_msg">%1$s tidak menyatakan dukungan Wear OS. Aplikasi mungkin tetap terpasang dan berjalan di jam tangan Anda, tetapi kemungkinan besar dibuat untuk ponsel. Tetap kirim?</string>
     <string name="watch_send_anyway">Tetap kirim</string>
+    <string name="watch_send_background">Jalankan di latar belakang</string>
     <string name="watch_status_ready">Siap menerima</string>
     <string name="watch_status_none">Jam tangan tidak ditemukan</string>
     <string name="watch_status_none_hint">Pasangkan jam tangan dan pasang Universal Installer di dalamnya.</string>

@@ -16,7 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.ApkInfo
 import app.pwhs.universalinstaller.domain.model.VtStatus
+import androidx.compose.material.icons.rounded.Radar
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -196,7 +196,7 @@ fun ApkInfoFooter(
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.scanning_progress), style = MaterialTheme.typography.labelMedium)
                 } else {
-                    Icon(Icons.Rounded.Security, null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Radar, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.scan_virustotal_btn), style = MaterialTheme.typography.labelMedium)
                 }

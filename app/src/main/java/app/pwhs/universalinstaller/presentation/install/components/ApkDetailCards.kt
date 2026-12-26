@@ -22,7 +22,6 @@ import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -60,6 +59,7 @@ import app.pwhs.universalinstaller.presentation.install.dialog.components.splitC
 import app.pwhs.universalinstaller.presentation.install.rememberDeviceUserProfiles
 import android.text.format.Formatter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.rounded.Policy
 
 @Composable
 fun sectionCardBorder() = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
@@ -264,7 +264,7 @@ fun PermissionsCard(
     var expanded by remember { mutableStateOf(defaultExpanded) }
     val visible = if (expanded) permissions else permissions.take(5)
     SectionCard(
-        icon = Icons.Rounded.Security,
+        icon = Icons.Rounded.Policy,
         title = stringResource(R.string.apk_info_section_permissions, permissions.size),
         badge = permissions.size.toString(),
         defaultExpanded = defaultExpanded,

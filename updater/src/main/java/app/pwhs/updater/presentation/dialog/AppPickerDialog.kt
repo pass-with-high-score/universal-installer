@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.core.ui.theme.Spacing
 import app.pwhs.updater.presentation.InstalledAppItem
+import androidx.compose.ui.window.DialogProperties
 
 @Composable
 fun AppPickerDialog(
@@ -66,6 +67,8 @@ fun AppPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.padding(horizontal = 24.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         icon = {
             Icon(
                 imageVector = Icons.Rounded.Apps,

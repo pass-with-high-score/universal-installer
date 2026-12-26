@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import app.pwhs.core.ui.theme.Spacing
+import androidx.compose.ui.window.DialogProperties
 
 @Composable
 fun SourceTokensDialog(
@@ -50,6 +51,8 @@ fun SourceTokensDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.padding(horizontal = 24.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         icon = {
             Icon(
                 imageVector = Icons.Rounded.Key,

@@ -99,6 +99,7 @@
     <string name="watch_send_not_watch_app_title">Nem órás alkalmazás</string>
     <string name="watch_send_not_watch_app_msg">A(z) %1$s nem jelez Wear OS-támogatást. Lehet, hogy telepíthető és fut az órádon, de valószínűleg telefonra készült. Mégis elküldöd?</string>
     <string name="watch_send_anyway">Küldés mégis</string>
+    <string name="watch_send_background">Futtatás a háttérben</string>
     <string name="watch_status_ready">Fogadásra kész</string>
     <string name="watch_status_none">Nem található óra</string>
     <string name="watch_status_none_hint">Párosíts egy órát és telepítsd rá a Universal Installert.</string>

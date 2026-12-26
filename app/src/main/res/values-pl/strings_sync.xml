@@ -96,6 +96,7 @@
     <string name="watch_send_not_watch_app_title">To nie jest aplikacja na zegarek</string>
     <string name="watch_send_not_watch_app_msg">%1$s nie deklaruje obsługi Wear OS. Aplikacja może się zainstalować i działać na zegarku, ale prawdopodobnie powstała z myślą o telefonach. Wysłać mimo to?</string>
     <string name="watch_send_anyway">Wyślij mimo to</string>
+    <string name="watch_send_background">Działaj w tle</string>
     <string name="watch_status_ready">Gotowy na odbiór</string>
     <string name="watch_status_none">Nie znaleziono zegarka</string>
     <string name="watch_status_none_hint">Sparuj zegarek i zainstaluj na nim Universal Installer.</string>

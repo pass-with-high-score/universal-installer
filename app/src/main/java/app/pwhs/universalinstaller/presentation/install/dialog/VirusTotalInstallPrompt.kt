@@ -25,7 +25,6 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.GppGood
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -59,6 +58,7 @@ import app.pwhs.universalinstaller.presentation.install.components.SecurityQuota
 import app.pwhs.universalinstaller.presentation.pro.UpgradeProBottomSheet
 import app.pwhs.universalinstaller.ui.theme.LocalExtendedColors
 import org.koin.compose.koinInject
+import androidx.compose.material.icons.rounded.Shield
 
 /**
  * Full-width security scan status card displayed on the installation prepare dialog.
@@ -213,7 +213,7 @@ fun VirusTotalInstallPrompt(
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SecurityStatusCard(
-                        icon = Icons.Rounded.Security,
+                        icon = Icons.Rounded.Shield,
                         title = stringResource(
                             if (isTooLarge) R.string.apk_info_vt_chip_precheck_too_large
                             else R.string.apk_info_vt_chip_precheck,
@@ -282,7 +282,7 @@ fun VirusTotalInstallPrompt(
 
             currentStatus == VtStatus.NOT_FOUND -> {
                 SecurityStatusCard(
-                    icon = Icons.Rounded.Security,
+                    icon = Icons.Rounded.Shield,
                     iconOverride = app.pwhs.core.R.drawable.ic_shield_unknown,
                     title = stringResource(R.string.apk_info_vt_btn_upload_and_scan),
                     subtitle = stringResource(R.string.apk_info_vt_desc_not_found),
@@ -342,7 +342,7 @@ fun VirusTotalInstallPrompt(
             else -> {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SecurityStatusCard(
-                        icon = Icons.Rounded.Security,
+                        icon = Icons.Rounded.Shield,
                         title = stringResource(R.string.scan_virustotal_btn),
                         subtitle = stringResource(R.string.apk_info_vt_scan_title),
                         accentColor = MaterialTheme.colorScheme.primary,

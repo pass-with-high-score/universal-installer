@@ -27,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.PhoneAndroid
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Watch
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,6 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.core.R
+import androidx.compose.material.icons.rounded.Policy
 
 internal data class OnboardingPage(
     val icon: ImageVector,
@@ -179,7 +179,7 @@ internal fun PageContent(
                 } else {
                     OutlinedButton(onClick = onRequestPermission) {
                         Icon(
-                            Icons.Rounded.Security,
+                            Icons.Rounded.Policy,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )

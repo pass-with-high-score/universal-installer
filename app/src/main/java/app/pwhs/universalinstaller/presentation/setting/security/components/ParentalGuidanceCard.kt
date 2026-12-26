@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
+import androidx.compose.ui.window.DialogProperties
 
 @Composable
 fun ParentalGuidanceCard(
@@ -103,6 +104,8 @@ fun ParentalGuidanceCard(
     if (showDetailsDialog) {
         AlertDialog(
             onDismissRequest = { showDetailsDialog = false },
+            modifier = Modifier.padding(horizontal = 24.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             icon = {
                 Icon(
                     imageVector = Icons.Rounded.FamilyRestroom,

@@ -16,7 +16,6 @@ import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Memory
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -40,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.TrackerInfo
 import app.pwhs.universalinstaller.ui.theme.LocalExtendedColors
+import androidx.compose.material.icons.rounded.GppGood
 
 internal enum class FlagSeverity { Safe, Info, Warning, Danger }
 
@@ -278,7 +278,7 @@ internal fun TrackersSection(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Icon(
-                    Icons.Rounded.Security,
+                    Icons.Rounded.GppGood,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp),

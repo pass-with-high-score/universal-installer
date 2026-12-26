@@ -12,6 +12,7 @@ import app.pwhs.universalinstaller.presentation.install.controller.InstallerBack
 import app.pwhs.universalinstaller.presentation.install.controller.ShizukuShellExecutor
 import app.pwhs.universalinstaller.presentation.install.controller.SystemAppMethod
 import app.pwhs.universalinstaller.presentation.manage.PrivilegedActionResult
+import app.pwhs.universalinstaller.presentation.setting.security.util.SystemInstallerManager
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -42,9 +43,7 @@ object DebloatPresetManager {
         "com.android.settings",
         "com.android.phone",
         "com.android.providers.settings",
-        "com.android.packageinstaller",
-        "com.google.android.packageinstaller",
-    )
+    ) + SystemInstallerManager.SYSTEM_INSTALLER_PACKAGES
 
     fun exportPresetJson(
         apps: List<InstalledApp>,

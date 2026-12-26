@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">Comment empêcher les enfants de désinstaller l\'application ou de contourner la sécurité</string>
     <string name="parental_guidance_card_btn">Consulter le guide</string>
     <string name="parental_guidance_dialog_title">Protection parentale complète</string>
-    <string name="parental_guidance_dialog_content">Pour éviter que les enfants ne contournent Universal Installer :\n\n1. Empêcher la désinstallation :\nAndroid permet la désinstallation via les paramètres système. Utilisez le verrouillage d\'applications intégré de votre appareil ou Google Family Link pour verrouiller l\'application « Paramètres ».\n\n2. Bloquer les autres installateurs :\nUtilisez l\'option « Geler l\'installateur de paquets système » ci-dessous (nécessite Shizuku ou Root) pour empêcher les autres applications de lancer l\'installateur système.\n\n3. Révoquer les autorisations :\nUtilisez « Révoquer les autorisations d\'installation des autres applications » ci-dessous pour faire d\'Universal Installer le seul installateur autorisé.</string>
+    <string name="parental_guidance_dialog_content">Pour empêcher les enfants de contourner Universal Installer :\n\n1. Empêcher la désinstallation :\nAndroid permet la désinstallation via les Paramètres. Utilisez le verrouillage d\'applications intégré ou Google Family Link pour verrouiller \"Paramètres\".\n\n2. Révoquer les autorisations :\nUtilisez \"Révoquer les droits d\'installation des autres apps\" ci-dessous pour que seul Universal Installer puisse installer des paquets.</string>
     <string name="setting_security_group_privileged">Protection avancée (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Shizuku ou Root est requis pour activer ces options</string>
     <string name="setting_disable_system_installer_title">Geler l\'installateur de paquets système</string>
@@ -306,6 +306,8 @@
     <string name="setting_disable_system_installer_toast_disabled">L\'installateur système a été gelé</string>
     <string name="setting_disable_system_installer_toast_enabled">L\'installateur système a été restauré</string>
     <string name="setting_disable_system_installer_toast_failed">Échec de modification de l\'état de l\'installateur système</string>
+    <string name="setting_restore_system_installer_title">Restaurer l\'installateur système</string>
+    <string name="setting_restore_system_installer_subtitle">Réactivez l\'installateur de paquets Android gelé pour éviter les problèmes de démarrage</string>
     <string name="setting_system_installer_frozen_cannot_select">L\'installateur système est gelé dans les paramètres de sécurité. Impossible de sélectionner ce mode.</string>
     <string name="setting_system_installer_frozen_badge_desc">Désactivé (Gelé dans les paramètres de sécurité)</string>
     <string name="setting_revoke_other_installers_title">Révoquer les autorisations d\'installation des autres applications</string>

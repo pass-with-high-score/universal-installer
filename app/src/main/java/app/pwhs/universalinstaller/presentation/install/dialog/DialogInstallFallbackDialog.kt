@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.window.DialogProperties
 
 @Composable
 fun DialogInstallFallbackDialog(
@@ -22,6 +24,8 @@ fun DialogInstallFallbackDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.padding(horizontal = 24.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         title = {
             Text(stringResource(R.string.install_fallback_dialog_title, backendName))
         },

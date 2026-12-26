@@ -20,6 +20,7 @@
     <string name="manage_action_disable_done">Απενεργοποιήθηκε το %1$s</string>
     <string name="manage_action_disable_failed">Η απενεργοποίηση απέτυχε: %1$s</string>
     <string name="manage_action_disable_self_blocked">Δεν είναι δυνατή η απενεργοποίηση αυτής της εφαρμογής από την ίδια</string>
+    <string name="manage_action_disable_system_installer_blocked">Δεν είναι δυνατή η παγοποίηση του προγράμματος εγκατάστασης συστήματος (κίνδυνος bootloop).</string>
     <string name="manage_action_enable">Ενεργοποίηση</string>
     <string name="manage_action_enable_done">Ενεργοποιήθηκε το %1$s</string>
     <string name="manage_action_enable_failed">Η ενεργοποίηση απέτυχε: %1$s</string>

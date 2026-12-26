@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">So verhindern Sie die Deinstallation oder Umgehung der Sicherheit durch Kinder</string>
     <string name="parental_guidance_card_btn">Leitfaden ansehen</string>
     <string name="parental_guidance_dialog_title">Umfassender Schutz durch Kindersicherung</string>
-    <string name="parental_guidance_dialog_content">Damit Kinder Universal Installer nicht umgehen können:\n\n1. Deinstallation verhindern:\nAndroid erlaubt die Deinstallation über die Systemeinstellungen. Verwenden Sie die integrierte App-Sperre Ihres Geräts oder Google Family Link, um die App „Einstellungen“ zu sperren.\n\n2. Alternative Installer blockieren:\nNutzen Sie unten die Option „System-Paket-Installer einfrieren“ (erfordert Shizuku oder Root), damit andere Apps nicht auf den Standard-Installer zugreifen können.\n\n3. Berechtigungen entziehen:\nNutzen Sie unten „Installationsberechtigungen anderer Apps entziehen“, damit ausschließlich Universal Installer Pakete installieren kann.</string>
+    <string name="parental_guidance_dialog_content">Damit Kinder Universal Installer nicht umgehen können:\n\n1. Deinstallation verhindern:\nAndroid erlaubt das Deinstallieren über die Einstellungen. Nutze die integrierte App-Sperre oder Google Family Link, um die App \"Einstellungen\" zu sperren.\n\n2. Berechtigungen entziehen:\nNutze unten \"Installationsberechtigungen anderer Apps entziehen\", damit nur Universal Installer Pakete installieren kann.</string>
     <string name="setting_security_group_privileged">Erweiterter Schutz (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Shizuku oder Root ist erforderlich, um diese Optionen zu aktivieren</string>
     <string name="setting_disable_system_installer_title">System-Paket-Installer einfrieren</string>
@@ -306,6 +306,8 @@
     <string name="setting_disable_system_installer_toast_disabled">System-Installer wurde eingefroren</string>
     <string name="setting_disable_system_installer_toast_enabled">System-Installer wiederhergestellt</string>
     <string name="setting_disable_system_installer_toast_failed">Status des System-Installers konnte nicht geändert werden</string>
+    <string name="setting_restore_system_installer_title">System-Paketinstaller wiederherstellen</string>
+    <string name="setting_restore_system_installer_subtitle">Den eingefrorenen Android-Systeminstaller wieder aktivieren, um Startprobleme zu vermeiden</string>
     <string name="setting_system_installer_frozen_cannot_select">Der System-Installer ist in den Sicherheitseinstellungen eingefroren. Dieser Modus kann nicht gewählt werden.</string>
     <string name="setting_system_installer_frozen_badge_desc">Deaktiviert (In Sicherheitseinstellungen eingefroren)</string>
     <string name="setting_revoke_other_installers_title">Installationsrechte anderer Apps entziehen</string>

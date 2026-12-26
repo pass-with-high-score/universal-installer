@@ -18,7 +18,6 @@ import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Store
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.WifiTethering
@@ -49,6 +48,7 @@ import app.pwhs.universalinstaller.presentation.manage.inspector.AppInspectorAct
 import app.pwhs.universalinstaller.presentation.manage.inspector.InspectorTab
 import app.pwhs.universalinstaller.presentation.manage.permissions.AppPermissionsActivity
 import app.pwhs.universalinstaller.util.AndroidAutoCompat
+import androidx.compose.material.icons.rounded.Policy
 
 @Composable
 internal fun AppUtilityActionsSection(
@@ -136,7 +136,7 @@ internal fun AppUtilityActionsSection(
         }
         add(
             AppActionItem(
-                icon = Icons.Rounded.Security,
+                icon = Icons.Rounded.Policy,
                 iconTint = MaterialTheme.colorScheme.primary,
                 label = stringResource(R.string.manage_action_permissions),
                 onClick = {

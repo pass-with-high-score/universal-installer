@@ -97,6 +97,7 @@
     <string name="watch_send_not_watch_app_title">ウォッチ用アプリではありません</string>
     <string name="watch_send_not_watch_app_msg">%1$s は Wear OS 対応を宣言していません。ウォッチにインストールして動作する可能性はありますが、おそらくスマートフォン向けです。それでも送信しますか？</string>
     <string name="watch_send_anyway">それでも送信</string>
+    <string name="watch_send_background">バックグラウンドで実行</string>
     <string name="watch_status_ready">受信できます</string>
     <string name="watch_status_none">ウォッチが見つかりません</string>
     <string name="watch_status_none_hint">ウォッチをペア設定し、Universal Installer をインストールしてください。</string>

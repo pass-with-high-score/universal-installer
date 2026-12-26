@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">Come impedire ai bambini di disinstallare l\'app o aggirare la sicurezza</string>
     <string name="parental_guidance_card_btn">Visualizza guida</string>
     <string name="parental_guidance_dialog_title">Protezione genitori completa</string>
-    <string name="parental_guidance_dialog_content">Per garantire che i bambini non aggirino Universal Installer:\n\n1. Impedisci la disinstallazione:\nAndroid consente la disinstallazione tramite le Impostazioni di sistema. Usa il blocco app integrato o Google Family Link per bloccare l\'app «Impostazioni».\n\n2. Blocca installer alternativi:\nUsa l\'opzione «Blocca installer di pacchetti di sistema» in basso (richiede Shizuku o Root) per impedire ad altre app di avviare l\'installer di sistema.\n\n3. Revoca permessi:\nUsa «Revoca permessi di installazione ad altre app» in basso per garantire che solo Universal Installer possa installare pacchetti.</string>
+    <string name="parental_guidance_dialog_content">Per evitare che i bambini aggirino Universal Installer:\n\n1. Impedisci la disinstallazione:\nAndroid consente la disinstallazione dalle Impostazioni. Usa il blocco app integrato o Google Family Link per bloccare \"Impostazioni\".\n\n2. Revoca le autorizzazioni:\nUsa \"Revoca autorizzazioni di installazione alle altre app\" qui sotto affinché solo Universal Installer possa installare pacchetti.</string>
     <string name="setting_security_group_privileged">Protezione avanzata (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Shizuku o Root è richiesto per attivare queste opzioni</string>
     <string name="setting_disable_system_installer_title">Blocca installer di pacchetti di sistema</string>
@@ -306,6 +306,8 @@
     <string name="setting_disable_system_installer_toast_disabled">L\'installer di sistema è stato bloccato</string>
     <string name="setting_disable_system_installer_toast_enabled">L\'installer di sistema è stato ripristinato</string>
     <string name="setting_disable_system_installer_toast_failed">Modifica dello stato dell\'installer di sistema non riuscita</string>
+    <string name="setting_restore_system_installer_title">Ripristina installatore di sistema</string>
+    <string name="setting_restore_system_installer_subtitle">Riattiva l\'installatore pacchetti Android congelato per evitare problemi di avvio</string>
     <string name="setting_system_installer_frozen_cannot_select">L\'installer di sistema è bloccato nelle impostazioni di sicurezza. Impossibile selezionare questa modalità.</string>
     <string name="setting_system_installer_frozen_badge_desc">Disattivato (Bloccato nelle impostazioni di sicurezza)</string>
     <string name="setting_revoke_other_installers_title">Revoca permessi di installazione ad altre app</string>

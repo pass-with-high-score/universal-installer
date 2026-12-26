@@ -97,6 +97,7 @@
     <string name="watch_send_not_watch_app_title">Pas une application pour montre</string>
     <string name="watch_send_not_watch_app_msg">%1$s ne déclare pas la prise en charge de Wear OS. L\'application peut malgré tout s\'installer et fonctionner sur votre montre, mais elle a probablement été conçue pour les téléphones. Envoyer quand même ?</string>
     <string name="watch_send_anyway">Envoyer quand même</string>
+    <string name="watch_send_background">Exécuter en arrière-plan</string>
     <string name="watch_status_ready">Prête à recevoir</string>
     <string name="watch_status_none">Aucune montre trouvée</string>
     <string name="watch_status_none_hint">Associez une montre et installez-y Universal Installer.</string>

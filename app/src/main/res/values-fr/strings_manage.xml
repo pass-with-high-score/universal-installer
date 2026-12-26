@@ -84,6 +84,7 @@
     <string name="manage_action_disable_done">%1$s désactivé(e)</string>
     <string name="manage_action_disable_failed">Échec de la désactivation : %1$s</string>
     <string name="manage_action_disable_self_blocked">Impossible de désactiver cette application depuis elle-même</string>
+    <string name="manage_action_disable_system_installer_blocked">Impossible de geler l\'installateur système (risque de boucle de démarrage).</string>
     <string name="manage_action_enable">Activer</string>
     <string name="manage_action_enable_done">%1$s activé(e)</string>
     <string name="manage_action_enable_failed">Échec de l\'activation : %1$s</string>

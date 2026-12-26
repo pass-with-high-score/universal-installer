@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">बच्चों को ऐप हटाने या सुरक्षा बायपास करने से कैसे रोकें</string>
     <string name="parental_guidance_card_btn">मार्गदर्शिका देखें</string>
     <string name="parental_guidance_dialog_title">व्यापक अभिभावकीय सुरक्षा</string>
-    <string name="parental_guidance_dialog_content">यह सुनिश्चित करने के लिए कि बच्चे Universal Installer को बायपास न कर सकें:\n\n1. अनइंस्टॉलेशन रोकें:\nAndroid सिस्टम सेटिंग्स के माध्यम से अनइंस्टॉल करने की अनुमति देता है। «सेटिंग्स» ऐप को लॉक करने के लिए अपने डिवाइस के ऐप लॉक या Google Family Link का उपयोग करें।\n\n2. अन्य इंस्टॉलर्स को रोकें:\nनीचे दिए गए «सिस्टम पैकेज इंस्टॉलर फ्रीज करें» विकल्प का उपयोग करें (Shizuku या Root आवश्यक) ताकि अन्य ऐप्स सिस्टम इंस्टॉलर को ट्रिगर न कर सकें।\n\n3. अनुमतियां रद्द करें:\nकेवल Universal Installer को पैकेज इंस्टॉल करने की अनुमति देने के लिए नीचे «अन्य ऐप्स की इंस्टॉलेशन अनुमतियां रद्द करें» का उपयोग करें।</string>
+    <string name="parental_guidance_dialog_content">बच्चे Universal Installer को बायपास न कर सकें इसके लिए:\n\n1. अनइंस्टॉल रोकें:\nAndroid सिस्टम सेटिंग्स से अनइंस्टॉल की अनुमति देता है। \"सेटिंग्स\" ऐप को लॉक करने के लिए बिल्ट-इन ऐप लॉक या Google Family Link का उपयोग करें।\n\n2. अनुमतियाँ वापस लें:\nयह सुनिश्चित करने के लिए कि केवल Universal Installer पैकेज इंस्टॉल कर सके, नीचे \"अन्य ऐप्स की इंस्टॉल अनुमति रद्द करें\" का उपयोग करें।</string>
     <string name="setting_security_group_privileged">उन्नत सुरक्षा (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">इन विकल्पों को सक्षम करने के लिए Shizuku या Root आवश्यक है</string>
     <string name="setting_disable_system_installer_title">सिस्टम पैकेज इंस्टॉलर फ्रीज करें</string>
@@ -306,6 +306,8 @@
     <string name="setting_disable_system_installer_toast_disabled">सिस्टम इंस्टॉलर फ्रीज कर दिया गया है</string>
     <string name="setting_disable_system_installer_toast_enabled">सिस्टम इंस्टॉलर पुनर्स्थापित किया गया</string>
     <string name="setting_disable_system_installer_toast_failed">सिस्टम इंस्टॉलर स्थिति बदलने में विफल</string>
+    <string name="setting_restore_system_installer_title">सिस्टम पैकेज इंस्टॉलर पुनर्स्थापित करें</string>
+    <string name="setting_restore_system_installer_subtitle">बूट समस्याओं से बचने के लिए फ़्रीज़ किए गए Android सिस्टम इंस्टॉलर को फिर से सक्षम करें</string>
     <string name="setting_system_installer_frozen_cannot_select">सुरक्षा सेटिंग्स में सिस्टम इंस्टॉलर फ्रीज है। यह मोड नहीं चुना जा सकता।</string>
     <string name="setting_system_installer_frozen_badge_desc">अक्षम (सुरक्षा सेटिंग्स में फ्रीज)</string>
     <string name="setting_revoke_other_installers_title">अन्य ऐप्स से इंस्टॉलेशन अनुमतियां रद्द करें</string>

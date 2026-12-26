@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.install.util.AbiCompatibilityHelper
+import androidx.compose.ui.window.DialogProperties
 
 @Composable
 fun AbiIncompatibleDialog(
@@ -49,6 +50,8 @@ fun AbiIncompatibleDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.padding(horizontal = 24.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         icon = {
             Icon(
                 imageVector = Icons.Rounded.Memory,

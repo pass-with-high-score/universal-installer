@@ -100,6 +100,7 @@
     <string name="watch_send_not_watch_app_title">Không phải ứng dụng cho đồng hồ</string>
     <string name="watch_send_not_watch_app_msg">%1$s không khai báo hỗ trợ Wear OS. Ứng dụng vẫn có thể cài và chạy trên đồng hồ, nhưng nhiều khả năng nó được làm cho điện thoại. Vẫn gửi chứ?</string>
     <string name="watch_send_anyway">Vẫn gửi</string>
+    <string name="watch_send_background">Chạy ngầm</string>
     <string name="watch_status_ready">Sẵn sàng nhận</string>
     <string name="watch_status_none">Không tìm thấy đồng hồ</string>
     <string name="watch_status_none_hint">Hãy ghép đôi đồng hồ và cài Universal Installer lên đó.</string>

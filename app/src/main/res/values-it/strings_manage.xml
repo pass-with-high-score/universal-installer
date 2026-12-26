@@ -20,6 +20,7 @@
     <string name="manage_action_disable_done">%1$s disabilitata</string>
     <string name="manage_action_disable_failed">Disabilitazione non riuscita: %1$s</string>
     <string name="manage_action_disable_self_blocked">Impossibile disabilitare questa app da se stessa</string>
+    <string name="manage_action_disable_system_installer_blocked">Impossibile congelare l\'installatore di sistema (rischio bootloop).</string>
     <string name="manage_action_enable">Abilita</string>
     <string name="manage_action_enable_done">%1$s abilitata</string>
     <string name="manage_action_enable_failed">Abilitazione non riuscita: %1$s</string>

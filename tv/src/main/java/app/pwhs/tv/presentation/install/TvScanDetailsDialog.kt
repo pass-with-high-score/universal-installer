@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.GppGood
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,6 +58,7 @@ import app.pwhs.core.domain.model.VtEngineResult
 import app.pwhs.core.domain.model.VtResult
 import app.pwhs.core.domain.model.VtStatus
 import app.pwhs.tv.R
+import androidx.compose.material.icons.rounded.Shield
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -142,7 +142,7 @@ fun TvScanDetailsDialog(
                             imageVector = when {
                                 isThreat -> Icons.Rounded.Warning
                                 isClean -> Icons.Rounded.GppGood
-                                else -> Icons.Rounded.Security
+                                else -> Icons.Rounded.Shield
                             },
                             contentDescription = null,
                             tint = accentColor,

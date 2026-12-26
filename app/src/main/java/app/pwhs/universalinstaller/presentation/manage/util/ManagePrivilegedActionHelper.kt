@@ -7,6 +7,7 @@ import app.pwhs.universalinstaller.domain.provider.PrivilegedProvider
 import app.pwhs.universalinstaller.presentation.install.controller.InstallerBackendFactory
 import app.pwhs.universalinstaller.presentation.install.controller.ShizukuShellExecutor
 import app.pwhs.universalinstaller.presentation.manage.PrivilegedActionResult
+import app.pwhs.universalinstaller.presentation.setting.security.util.SystemInstallerManager
 
 object ManagePrivilegedActionHelper {
 
@@ -70,6 +71,9 @@ object ManagePrivilegedActionHelper {
     ): PrivilegedActionResult {
         if (packageName == context.packageName) {
             return PrivilegedActionResult.Failure(context.getString(R.string.manage_action_disable_self_blocked))
+        }
+        if (!enabled && SystemInstallerManager.isProtectedSystemInstaller(packageName)) {
+            return PrivilegedActionResult.Failure(context.getString(R.string.manage_action_disable_system_installer_blocked))
         }
         val executor = privilegedProvider.resolveExecutor()
             ?: return PrivilegedActionResult.Failure(context.getString(R.string.manage_privileged_unavailable))
@@ -138,6 +142,12 @@ object ManagePrivilegedActionHelper {
         var failed = 0
         for (pkg in packages) {
             if (pkg == context.packageName) continue
+            if (actionLabelRes == R.string.manage_batch_action_disable &&
+                SystemInstallerManager.isProtectedSystemInstaller(pkg)
+            ) {
+                failed++
+                continue
+            }
             if (op(executor, pkg).isSuccess) success++ else failed++
         }
         val label = context.getString(actionLabelRes)

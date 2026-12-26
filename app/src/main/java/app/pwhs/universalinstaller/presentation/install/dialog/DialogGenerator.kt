@@ -36,12 +36,12 @@ import androidx.compose.ui.res.stringResource
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.install.dialog.components.DialogPill
 import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.Security
 import kotlinx.coroutines.launch
 import app.pwhs.universalinstaller.presentation.install.AttachedObb
 import app.pwhs.universalinstaller.presentation.install.DialogStage
 import app.pwhs.universalinstaller.presentation.install.DialogTarget
 import app.pwhs.universalinstaller.presentation.install.InstallUiState
+import androidx.compose.material.icons.rounded.Policy
 
 @Composable
 fun generateDialogParams(
@@ -447,7 +447,7 @@ fun generateDialogParams(
         DialogStage.PermissionRequired -> DialogParams(
             content = DialogInnerParams("permission_required") {
                 DialogProblemContent(
-                    icon = Icons.Rounded.Security,
+                    icon = Icons.Rounded.Policy,
                     title = stringResource(R.string.dialog_permission_title),
                     explanation = stringResource(R.string.dialog_permission_text),
                     actionLabel = stringResource(R.string.dialog_permission_grant),

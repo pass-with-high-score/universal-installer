@@ -42,6 +42,7 @@ import app.pwhs.core.R
 import app.pwhs.core.ui.theme.Spacing
 import app.pwhs.updater.domain.matcher.SmartAbiMatcher
 import app.pwhs.updater.domain.model.AssetArtifact
+import androidx.compose.ui.window.DialogProperties
 
 @Composable
 fun AppFilePickerDialog(
@@ -69,6 +70,8 @@ fun AppFilePickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.padding(horizontal = 24.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         icon = {
             Icon(
                 imageVector = Icons.Rounded.FileDownload,

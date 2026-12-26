@@ -124,6 +124,7 @@ class WearTransferService : Service() {
                             totalBytes = p.totalBytes,
                             speedBytesPerSec = p.speedBytesPerSec,
                             etaSeconds = p.etaSeconds,
+                            fileName = fileName,
                         )
                     )
                     updateNotification(p.progress, p.etaSeconds)

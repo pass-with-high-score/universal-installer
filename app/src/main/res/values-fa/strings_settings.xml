@@ -296,7 +296,7 @@
     <string name="parental_guidance_card_subtitle">نحوه جلوگیری از لغو نصب برنامه توسط کودکان یا دور زدن امنیت</string>
     <string name="parental_guidance_card_btn">مشاهده راهنما</string>
     <string name="parental_guidance_dialog_title">محافظت جامع والدین</string>
-    <string name="parental_guidance_dialog_content">برای اطمینان از اینکه کودکان نمی‌توانند Universal Installer را دور بزنند:\n\n۱. جلوگیری از لغو نصب:\nاندروید امکان لغو نصب را از طریق تنظیمات سیستم فراهم می‌کند. از قفل برنامه پیش‌فرض گوشی خود (مانند Secure Folder / App Lock سامسونگ، App Lock شیائومی) یا Google Family Link برای قفل کردن برنامه \"Settings\" استفاده کنید.\n\n۲. جلوگیری از نصب‌کننده‌های جایگزین:\nاز گزینه \"انجماد نصب‌کننده بسته سیستم\" در زیر استفاده کنید (نیازمند Shizuku، Porter یا Root) تا برنامه‌های دیگر (مرورگرها، مدیران فایل) نتوانند نصب‌کننده سیستم را فراخوانی کنند.\n\n۳. لغو مجوزها:\nاز گزینه \"لغو مجوزهای نصب سایر برنامه‌ها\" در زیر استفاده کنید تا اطمینان حاصل شود فقط Universal Installer می‌تواند بسته‌ها را نصب کند.</string>
+    <string name="parental_guidance_dialog_content">برای اطمینان از اینکه کودکان نمی‌توانند Universal Installer را دور بزنند:\n\n1. جلوگیری از حذف:\nاندروید اجازه حذف از طریق تنظیمات را می‌دهد. از قفل برنامه داخلی گوشی یا Google Family Link برای قفل کردن برنامه \"تنظیمات\" استفاده کنید.\n\n2. لغو مجوزها:\nاز گزینه \"لغو مجوز نصب سایر برنامه‌ها\" در پایین استفاده کنید تا فقط Universal Installer اجازه نصب بسته داشته باشد.</string>
     <string name="setting_security_group_privileged">محافظت پیشرفته (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">برای فعال‌سازی این گزینه‌ها Shizuku، Porter یا Root لازم است</string>
     <string name="setting_disable_system_installer_title">انجماد نصب‌کننده بسته سیستم</string>
@@ -304,6 +304,8 @@
     <string name="setting_disable_system_installer_toast_disabled">نصب‌کننده سیستم منجمد شد</string>
     <string name="setting_disable_system_installer_toast_enabled">نصب‌کننده سیستم بازیابی شد</string>
     <string name="setting_disable_system_installer_toast_failed">تغییر وضعیت نصب‌کننده سیستم با شکست مواجه شد</string>
+    <string name="setting_restore_system_installer_title">بازیابی نصب‌کننده سیستم</string>
+    <string name="setting_restore_system_installer_subtitle">برای جلوگیری از مشکلات راه‌اندازی، نصب‌کننده بسته‌های اندروید مسدود شده را دوباره فعال کنید</string>
     <string name="setting_system_installer_frozen_cannot_select">نصب‌کننده بسته سیستم در تنظیمات امنیت منجمد شده است. نمی‌توان این حالت را انتخاب کرد.</string>
     <string name="setting_system_installer_frozen_badge_desc">غیرفعال (منجمد در تنظیمات امنیت)</string>
     <string name="setting_revoke_other_installers_title">لغو مجوزهای نصب از سایر برنامه‌ها</string>

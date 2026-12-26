@@ -47,6 +47,7 @@ class SecurityViewModel(
     private val dataStore = application.dataStore
 
     private val isSettingsUnlockedState = MutableStateFlow(false)
+    private val installerStateRefresh = MutableStateFlow(0)
 
     // Current cached hash and salt for synchronous verification
     @Volatile
@@ -57,7 +58,8 @@ class SecurityViewModel(
     val uiState: StateFlow<SecurityUiState> = combine(
         dataStore.data,
         isSettingsUnlockedState,
-    ) { prefs, isUnlocked ->
+        installerStateRefresh,
+    ) { prefs, isUnlocked, _ ->
         val hash = prefs[PreferencesKeys.PIN_LOCK_HASH].orEmpty()
         val salt = prefs[PreferencesKeys.PIN_LOCK_SALT].orEmpty()
         cachedHash = hash
@@ -259,32 +261,20 @@ class SecurityViewModel(
         isSettingsUnlockedState.value = true
     }
 
-    fun toggleSystemInstaller(disable: Boolean, onResult: (Boolean) -> Unit) {
+    fun restoreSystemInstaller(onResult: (Boolean) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             val isRoot = runCatching { Shell.isAppGrantedRoot() == true }.getOrDefault(false)
             val isShizuku = runCatching { ShizukuShellExecutor.isReady() }.getOrDefault(false)
-            val success = SystemInstallerManager.setSystemInstallerEnabled(
+            val success = SystemInstallerManager.restoreSystemInstaller(
                 context = application,
-                enabled = !disable,
                 isRoot = isRoot,
                 isShizuku = isShizuku,
             )
             if (success) {
                 dataStore.edit { prefs ->
-                    prefs[PreferencesKeys.PIN_LOCK_DISABLE_SYSTEM_INSTALLER] = disable
-                    if (disable) {
-                        val hasElevated = prefs[PreferencesKeys.USE_SHIZUKU] == true ||
-                            prefs[PreferencesKeys.USE_ROOT] == true ||
-                            prefs[PreferencesKeys.USE_DHIZUKU] == true
-                        if (!hasElevated) {
-                            if (isShizuku) {
-                                prefs[PreferencesKeys.USE_SHIZUKU] = true
-                            } else if (isRoot) {
-                                prefs[PreferencesKeys.USE_ROOT] = true
-                            }
-                        }
-                    }
+                    prefs[PreferencesKeys.PIN_LOCK_DISABLE_SYSTEM_INSTALLER] = false
                 }
+                installerStateRefresh.value += 1
             }
             withContext(Dispatchers.Main) {
                 onResult(success)

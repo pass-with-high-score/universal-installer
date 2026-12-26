@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,6 +54,7 @@ import androidx.tv.material3.Text
 import app.pwhs.core.util.openUriSafely
 import app.pwhs.tv.R
 import app.pwhs.tv.ui.components.QrCode
+import androidx.compose.material.icons.rounded.PrivacyTip
 
 private const val TELEGRAM_URL = "https://t.me/blockads_android_chat"
 private const val TELEGRAM_CHANNEL_URL = "https://t.me/blockads_android"
@@ -375,7 +375,7 @@ fun AboutSettingsPane(
         TvSettingRow(
             title = stringResource(R.string.tv_settings_privacy_title),
             subtitle = stringResource(R.string.tv_settings_privacy_subtitle),
-            icon = Icons.Default.Security,
+            icon = Icons.Rounded.PrivacyTip,
             iconTint = Color(0xFF10B981),
             onClick = {
                 activeLinkDialog = LinkDialogInfo(

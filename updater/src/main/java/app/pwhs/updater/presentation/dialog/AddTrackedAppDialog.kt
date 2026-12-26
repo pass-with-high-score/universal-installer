@@ -31,6 +31,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.pwhs.core.R
 import app.pwhs.core.ui.theme.Spacing
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.window.DialogProperties
 
 @Composable
 fun AddTrackedAppDialog(
@@ -48,6 +50,8 @@ fun AddTrackedAppDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.padding(horizontal = 24.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         icon = {
             Icon(
                 imageVector = Icons.Rounded.AddLink,

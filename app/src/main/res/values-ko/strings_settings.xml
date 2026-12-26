@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">자녀가 앱을 삭제하거나 보안을 우회하지 못하도록 하는 방법</string>
     <string name="parental_guidance_card_btn">가이드 보기</string>
     <string name="parental_guidance_dialog_title">종합 자녀 보호 안내</string>
-    <string name="parental_guidance_dialog_content">자녀가 Universal Installer를 우회할 수 없도록 설정하는 방법:\n\n1. 앱 삭제 방지:\nAndroid는 시스템 설정을 통해 앱을 삭제할 수 있습니다. 기기 기본 앱 잠금 기능(삼성 보안 폴더/앱 잠금, 샤오미 앱 잠금) 또는 Google Family Link를 사용하여 \"설정\" 앱을 잠그세요.\n\n2. 대체 설치 프로그램 차단:\n아래의 \"시스템 패키지 설치 프로그램 동결\" 옵션을 사용(Shizuku 또는 Root 필요)하여 다른 앱(브라우저, 파일 탐색기)이 시스템 설치 프로그램을 실행하지 못하도록 하세요.\n\n3. 권한 취소:\n아래의 \"다른 앱의 설치 권한 취소\"를 사용하여 Universal Installer만 앱을 설치할 수 있도록 설정하세요.</string>
+    <string name="parental_guidance_dialog_content">자녀가 Universal Installer를 우회하지 못하도록 하려면:\n\n1. 삭제 방지:\nAndroid는 시스템 설정에서 삭제를 허용합니다. 기본 앱 잠금 또는 Google Family Link를 사용해 \"설정\" 앱을 잠그세요.\n\n2. 권한 해제:\n아래의 \"다른 앱의 설치 권한 취소\"를 사용해 Universal Installer만 패키지를 설치할 수 있도록 하세요.</string>
     <string name="setting_security_group_privileged">고급 보호 (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">이 옵션을 활성화하려면 Shizuku 또는 Root가 필요합니다</string>
     <string name="setting_disable_system_installer_title">시스템 패키지 설치 프로그램 동결</string>
@@ -306,6 +306,8 @@
     <string name="setting_disable_system_installer_toast_disabled">시스템 설치 프로그램이 동결되었습니다</string>
     <string name="setting_disable_system_installer_toast_enabled">시스템 설치 프로그램이 복원되었습니다</string>
     <string name="setting_disable_system_installer_toast_failed">시스템 설치 프로그램 상태 변경 실패</string>
+    <string name="setting_restore_system_installer_title">시스템 패키지 설치 관리자 복원</string>
+    <string name="setting_restore_system_installer_subtitle">부팅 문제를 방지하기 위해 동결된 Android 시스템 설치 관리자를 다시 활성화합니다</string>
     <string name="setting_system_installer_frozen_cannot_select">보안 설정에서 시스템 설치 프로그램이 동결되어 이 모드를 선택할 수 없습니다.</string>
     <string name="setting_system_installer_frozen_badge_desc">비활성화됨 (보안 설정에서 동결됨)</string>
     <string name="setting_revoke_other_installers_title">다른 앱의 설치 권한 취소</string>

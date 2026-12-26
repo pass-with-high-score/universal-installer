@@ -97,6 +97,7 @@
     <string name="watch_send_not_watch_app_title">No es una aplicación para reloj</string>
     <string name="watch_send_not_watch_app_msg">%1$s no declara compatibilidad con Wear OS. Puede que se instale y funcione en tu reloj, pero probablemente se creó para teléfonos. ¿Enviarlo de todos modos?</string>
     <string name="watch_send_anyway">Enviar de todos modos</string>
+    <string name="watch_send_background">Ejecutar en segundo plano</string>
     <string name="watch_status_ready">Lista para recibir</string>
     <string name="watch_status_none">No se encontró ningún reloj</string>
     <string name="watch_status_none_hint">Vincula un reloj e instala Universal Installer en él.</string>

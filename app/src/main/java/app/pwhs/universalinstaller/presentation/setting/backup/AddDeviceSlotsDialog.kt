@@ -39,6 +39,7 @@ import app.pwhs.core.billing.BillingManager
 import app.pwhs.core.billing.BillingPurchaseResult
 import app.pwhs.core.billing.DeviceSlotProduct
 import app.pwhs.universalinstaller.R
+import androidx.compose.ui.window.DialogProperties
 
 @Composable
 internal fun AddDeviceSlotsDialog(
@@ -56,6 +57,8 @@ internal fun AddDeviceSlotsDialog(
 
     AlertDialog(
         onDismissRequest = { if (purchasingProduct == null) onDismiss() },
+        modifier = Modifier.padding(horizontal = 24.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         icon = { Icon(Icons.Rounded.DevicesOther, contentDescription = null) },
         title = { Text(stringResource(R.string.cloud_sync_add_slots_title)) },
         text = {

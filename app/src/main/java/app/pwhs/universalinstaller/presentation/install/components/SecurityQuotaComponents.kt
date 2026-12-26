@@ -24,7 +24,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.AlertDialog
@@ -68,6 +67,7 @@ import app.pwhs.core.network.VtQuotaStatus
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.setting.virustotal.VirusTotalSettingActivity
 import kotlinx.coroutines.launch
+import androidx.compose.material.icons.rounded.Shield
 
 private const val VIRUSTOTAL_API_KEY_URL = "https://www.virustotal.com/gui/my-apikey"
 
@@ -96,7 +96,7 @@ fun AppShieldDailyQuotaBadge(
     val icon = when {
         quota.isProUser -> Icons.Rounded.WorkspacePremium
         quota.hasPersonalKey -> Icons.Rounded.Verified
-        else -> Icons.Rounded.Security
+        else -> Icons.Rounded.Shield
     }
     val label = when {
         quota.isProUser -> stringResource(R.string.quota_badge_pro_unlimited)

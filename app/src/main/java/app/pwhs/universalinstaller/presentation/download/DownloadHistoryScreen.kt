@@ -71,6 +71,7 @@ import org.koin.androidx.compose.koinViewModel
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
+import androidx.compose.ui.window.DialogProperties
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -336,6 +337,8 @@ private fun ConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.padding(horizontal = 24.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text(title) },
         text = { Text(message) },
         confirmButton = {

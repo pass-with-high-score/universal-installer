@@ -97,6 +97,7 @@
     <string name="watch_send_not_watch_app_title">워치 앱이 아님</string>
     <string name="watch_send_not_watch_app_msg">%1$s은(는) Wear OS 지원을 선언하지 않았습니다. 워치에 설치되어 실행될 수도 있지만 휴대전화용으로 만들어졌을 가능성이 큽니다. 그래도 보낼까요?</string>
     <string name="watch_send_anyway">그래도 보내기</string>
+    <string name="watch_send_background">백그라운드에서 실행</string>
     <string name="watch_status_ready">수신 준비됨</string>
     <string name="watch_status_none">워치를 찾을 수 없음</string>
     <string name="watch_status_none_hint">워치를 페어링하고 Universal Installer를 설치하세요.</string>

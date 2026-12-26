@@ -97,6 +97,7 @@
     <string name="watch_send_not_watch_app_title">Δεν είναι εφαρμογή ρολογιού</string>
     <string name="watch_send_not_watch_app_msg">Το %1$s δεν δηλώνει υποστήριξη Wear OS. Μπορεί να εγκατασταθεί και να λειτουργήσει στο ρολόι σας, αλλά πιθανότατα φτιάχτηκε για κινητά. Αποστολή ούτως ή άλλως;</string>
     <string name="watch_send_anyway">Αποστολή ούτως ή άλλως</string>
+    <string name="watch_send_background">Εκτέλεση στο παρασκήνιο</string>
     <string name="watch_status_ready">Έτοιμο για λήψη</string>
     <string name="watch_status_none">Δεν βρέθηκε ρολόι</string>
     <string name="watch_status_none_hint">Συζεύξτε ένα ρολόι και εγκαταστήστε σε αυτό το Universal Installer.</string>

@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">Πώς να αποτρέψετε τα παιδιά από την απεγκατάσταση ή την παράκαμψη της ασφάλειας</string>
     <string name="parental_guidance_card_btn">Προβολή οδηγού</string>
     <string name="parental_guidance_dialog_title">Ολοκληρωμένη γονική προστασία</string>
-    <string name="parental_guidance_dialog_content">Για να διασφαλίσετε ότι τα παιδιά δεν μπορούν να παρακάμψουν το Universal Installer:\n\n1. Αποτροπή απεγκατάστασης:\nΤο Android επιτρέπει την απεγκατάσταση μέσω των Ρυθμίσεων συστήματος. Χρησιμοποιήστε το κλείδωμα εφαρμογών της συσκευής σας ή το Google Family Link για να κλειδώσετε την εφαρμογή «Ρυθμίσεις».\n\n2. Αποτροπή εναλλακτικών προγραμμάτων εγκατάστασης:\nΧρησιμοποιήστε την επιλογή «Πάγωμα προγράμματος εγκατάστασης συστήματος» παρακάτω (απαιτείται Shizuku ή Root) για να αποτρέψετε άλλες εφαρμογές από το να το εκκινήσουν.\n\n3. Ανάκληση αδειών:\nΧρησιμοποιήστε την «Ανάκληση αδειών εγκατάστασης από άλλες εφαρμογές» παρακάτω για να διασφαλίσετε ότι μόνο το Universal Installer μπορεί να εγκαθιστά πακέτα.</string>
+    <string name="parental_guidance_dialog_content">Για να μην μπορούν τα παιδιά να παρακάμψουν το Universal Installer:\n\n1. Αποτροπή απεγκατάστασης:\nΤο Android επιτρέπει την απεγκατάσταση μέσω των Ρυθμίσεων. Χρησιμοποιήστε το ενσωματωμένο κλείδωμα εφαρμογών ή το Google Family Link για να κλειδώσετε τις \"Ρυθμίσεις\".\n\n2. Ανάκληση αδειών:\nΧρησιμοποιήστε την επιλογή \"Ανάκληση αδειών εγκατάστασης άλλων εφαρμογών\" παρακάτω ώστε μόνο το Universal Installer να εγκαθιστά πακέτα.</string>
     <string name="setting_security_group_privileged">Προηγμένη προστασία (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Απαιτείται Shizuku ή Root για την ενεργοποίηση αυτών των επιλογών</string>
     <string name="setting_disable_system_installer_title">Πάγωμα προγράμματος εγκατάστασης συστήματος</string>
@@ -306,6 +306,8 @@
     <string name="setting_disable_system_installer_toast_disabled">Το πρόγραμμα εγκατάστασης συστήματος πάγωσε</string>
     <string name="setting_disable_system_installer_toast_enabled">Το πρόγραμμα εγκατάστασης συστήματος αποκαταστάθηκε</string>
     <string name="setting_disable_system_installer_toast_failed">Αποτυχία αλλαγής κατάστασης του προγράμματος εγκατάστασης συστήματος</string>
+    <string name="setting_restore_system_installer_title">Επαναφορά προγράμματος εγκατάστασης συστήματος</string>
+    <string name="setting_restore_system_installer_subtitle">Ενεργοποιήστε ξανά το παγωμένο πρόγραμμα εγκατάστασης συστήματος Android για αποφυγή προβλημάτων εκκίνησης</string>
     <string name="setting_system_installer_frozen_cannot_select">Το πρόγραμμα εγκατάστασης συστήματος είναι παγωμένο. Δεν είναι δυνατή η επιλογή αυτής της λειτουργίας.</string>
     <string name="setting_system_installer_frozen_badge_desc">Απενεργοποιημένο (Παγωμένο στις ρυθμίσεις ασφαλείας)</string>
     <string name="setting_revoke_other_installers_title">Ανάκληση αδειών εγκατάστασης από άλλες εφαρμογές</string>

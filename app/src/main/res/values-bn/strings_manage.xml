@@ -21,6 +21,7 @@
     <string name="manage_action_disable_done">%1$s নিষ্ক্রিয় করা হয়েছে</string>
     <string name="manage_action_disable_failed">নিষ্ক্রিয়করণ ব্যর্থ হয়েছে: %1$s</string>
     <string name="manage_action_disable_self_blocked">এই অ্যাপটি নিজেকে নিষ্ক্রিয় করতে পারে না</string>
+    <string name="manage_action_disable_system_installer_blocked">সিস্টেম প্যাকেজ ইনস্টলার ফ্রিজ করা যাবে না (বুটলুপ হতে পারে)।</string>
     <string name="manage_action_enable">সক্রিয় করুন</string>
     <string name="manage_action_enable_done">%1$s সক্রিয় করা হয়েছে</string>
     <string name="manage_action_enable_failed">সক্রিয়করণ ব্যর্থ হয়েছে: %1$s</string>

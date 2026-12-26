@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
@@ -35,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 
 fun openDeviceSecuritySettings(context: Context) {
     val opened = runCatching {
@@ -123,7 +123,7 @@ fun SessionStalledBanner(
                         shape = RoundedCornerShape(12.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Security,
+                            imageVector = Icons.Rounded.AdminPanelSettings,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
                         )

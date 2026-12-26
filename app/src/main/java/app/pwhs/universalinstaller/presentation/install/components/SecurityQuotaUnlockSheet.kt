@@ -55,6 +55,7 @@ import app.pwhs.core.data.local.dataStore
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.setting.virustotal.VirusTotalSettingActivity
 import kotlinx.coroutines.launch
+import androidx.compose.ui.window.DialogProperties
 
 private const val VT_API_KEY_GUIDE_URL = "https://www.virustotal.com/gui/my-apikey"
 
@@ -276,6 +277,8 @@ fun VirusTotalQuickKeyDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.padding(horizontal = 24.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         icon = {
             Icon(
                 imageVector = Icons.Rounded.Key,

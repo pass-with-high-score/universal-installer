@@ -97,6 +97,7 @@
     <string name="watch_send_not_watch_app_title">यह घड़ी का ऐप नहीं है</string>
     <string name="watch_send_not_watch_app_msg">%1$s Wear OS सपोर्ट घोषित नहीं करता। यह आपकी घड़ी पर इंस्टॉल होकर चल सकता है, लेकिन संभवतः इसे फ़ोन के लिए बनाया गया है। फिर भी भेजें?</string>
     <string name="watch_send_anyway">फिर भी भेजें</string>
+    <string name="watch_send_background">बैकग्राउंड में चलाएँ</string>
     <string name="watch_status_ready">प्राप्त करने के लिए तैयार</string>
     <string name="watch_status_none">कोई घड़ी नहीं मिली</string>
     <string name="watch_status_none_hint">घड़ी पेयर करें और उस पर Universal Installer इंस्टॉल करें।</string>

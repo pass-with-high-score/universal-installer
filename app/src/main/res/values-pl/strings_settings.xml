@@ -283,7 +283,7 @@
     <string name="parental_guidance_card_subtitle">Jak zapobiec odinstalowaniu aplikacji lub obejściu zabezpieczeń przez dzieci</string>
     <string name="parental_guidance_card_btn">Zobacz poradnik</string>
     <string name="parental_guidance_dialog_title">Kompleksowa ochrona rodzicielska</string>
-    <string name="parental_guidance_dialog_content">Aby upewnić się, że dzieci nie ominą Universal Installer:\n\n1. Zapobiegaj odinstalowaniu:\nAndroid pozwala na odinstalowanie przez Ustawienia. Użyj wbudowanej blokady aplikacji lub Google Family Link, aby zablokować aplikację „Ustawienia”.\n\n2. Zablokuj alternatywne instalatory:\nUżyj opcji „Zamroź systemowy instalator pakietów” poniżej (wymaga Shizuku lub Root), aby inne aplikacje nie mogły go uruchomić.\n\n3. Cofnij uprawnienia:\nUżyj opcji „Cofnij uprawnienia instalacji innym aplikacjom”, aby tylko Universal Installer mógł instalować pakiety.</string>
+    <string name="parental_guidance_dialog_content">Aby upewnić się, że dzieci nie ominą Universal Installer:\n\n1. Zapobiegaj odinstalowaniu:\nAndroid pozwala na odinstalowanie przez Ustawienia. Użyj wbudowanej blokady aplikacji lub Google Family Link, aby zablokować aplikację „Ustawienia”.\n\n2. Cofnij uprawnienia:\nUżyj opcji „Cofnij uprawnienia instalacji innym aplikacjom”, aby tylko Universal Installer mógł instalować pakiety.</string>
     <string name="setting_security_group_privileged">Zaawansowana ochrona (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Wymagane jest Shizuku lub Root, aby włączyć te opcje</string>
     <string name="setting_disable_system_installer_title">Zamroź systemowy instalator pakietów</string>
@@ -291,6 +291,8 @@
     <string name="setting_disable_system_installer_toast_disabled">Systemowy instalator został zamrożony</string>
     <string name="setting_disable_system_installer_toast_enabled">Systemowy instalator został przywrócony</string>
     <string name="setting_disable_system_installer_toast_failed">Nie udało się zmienić stanu systemowego instalatora</string>
+    <string name="setting_restore_system_installer_title">Przywróć instalator systemowy</string>
+    <string name="setting_restore_system_installer_subtitle">Ponownie włącz zamrożony instalator pakietów Android, aby uniknąć problemów z uruchamianiem</string>
     <string name="setting_system_installer_frozen_cannot_select">Systemowy instalator jest zamrożony w ustawieniach. Nie można wybrać tego trybu.</string>
     <string name="setting_system_installer_frozen_badge_desc">Wyłączony (Zamrożony w ustawieniach)</string>
     <string name="setting_revoke_other_installers_title">Cofnij uprawnienia instalacji innym aplikacjom</string>

@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
 import java.io.File
+import androidx.compose.ui.window.DialogProperties
 
 /**
  * A built-in directory browser that walks the filesystem via the [File] API instead of SAF.
@@ -64,6 +65,8 @@ fun DirectoryPickerDialog(
     if (needsAllFiles) {
         AlertDialog(
             onDismissRequest = onDismiss,
+            modifier = Modifier.padding(horizontal = 24.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             icon = { Icon(Icons.Rounded.Folder, contentDescription = null) },
             title = { Text(stringResource(R.string.dir_picker_grant_title)) },
             text = { Text(stringResource(R.string.dir_picker_grant_message)) },
@@ -98,6 +101,8 @@ fun DirectoryPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.padding(horizontal = 24.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (canGoUp) {
@@ -177,6 +182,8 @@ fun DirectoryPickerDialog(
         var folderName by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showNewFolder = false },
+            modifier = Modifier.padding(horizontal = 24.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             title = { Text(stringResource(R.string.dir_picker_new_folder)) },
             text = {
                 OutlinedTextField(

@@ -84,6 +84,7 @@
     <string name="manage_action_disable_done">%1$s अक्षम किया गया</string>
     <string name="manage_action_disable_failed">अक्षम करना विफल: %1$s</string>
     <string name="manage_action_disable_self_blocked">इस ऐप को खुद से अक्षम नहीं किया जा सकता</string>
+    <string name="manage_action_disable_system_installer_blocked">सिस्टम पैकेज इंस्टॉलर को फ़्रीज़ नहीं किया जा सकता (बूटलूप हो सकता है)।</string>
     <string name="manage_action_enable">सक्षम करें</string>
     <string name="manage_action_enable_done">%1$s सक्षम किया गया</string>
     <string name="manage_action_enable_failed">सक्षम करना विफल: %1$s</string>

@@ -264,7 +264,7 @@
     <string name="parental_guidance_card_subtitle">শিশুরা যাতে অ্যাপটি আনইনস্টল করতে বা নিরাপত্তা বাইপাস করতে না পারে</string>
     <string name="parental_guidance_card_btn">নির্দেশিকা দেখুন</string>
     <string name="parental_guidance_dialog_title">ব্যাপক অভিভাবকীয় সুরক্ষা</string>
-    <string name="parental_guidance_dialog_content">শিশুরা যাতে Universal Installer বাইপাস করতে না পারে তা নিশ্চিত করতে:\n\n১. আনইনস্টলেশন প্রতিরোধ করুন:\nAndroid সিস্টেম সেটিংসের মাধ্যমে আনইনস্টল করার অনুমতি দেয়। \"Settings\" অ্যাপটি লক করতে আপনার ফোনের অন্তর্নির্মিত অ্যাপ লক (Samsung Secure Folder / App Lock, Xiaomi App Lock) বা Google Family Link ব্যবহার করুন।\n\n২. বিকল্প ইনস্টলার প্রতিরোধ করুন:\nনীচের \"সিস্টেম প্যাকেজ ইনস্টলার ফ্রিজ করুন\" বিকল্পটি ব্যবহার করুন (Shizuku বা Root প্রয়োজন) যাতে অন্যান্য অ্যাপ (ব্রাউজার, ফাইল ম্যানেজার) সিস্টেম ইনস্টলার চালু করতে না পারে।\n\n৩. অনুমতি প্রত্যাহার করুন:\nশুধুমাত্র Universal Installer যাতে প্যাকেজ ইনস্টল করতে পারে তা নিশ্চিত করতে নীচে \"অন্যান্য অ্যাপের ইনস্টল অনুমতি প্রত্যাহার করুন\" ব্যবহার করুন।</string>
+    <string name="parental_guidance_dialog_content">শিশুরা যাতে Universal Installer এড়িয়ে যেতে না পারে:\n\n1. আনইনস্টল প্রতিরোধ করুন:\nসিস্টেম সেটিংসের মাধ্যমে অ্যাপ আনইনস্টল করা যায়। \"Settings\" অ্যাপ লক করতে ফোনের অ্যাপ লক বা Google Family Link ব্যবহার করুন।\n\n2. অনুমতি প্রত্যাহার করুন:\nকেবল Universal Installer যেন প্যাকেজ ইনস্টল করতে পারে তা নিশ্চিত করতে নিচের \"অন্যান্য অ্যাপের ইনস্টল অনুমতি প্রত্যাহার করুন\" ব্যবহার করুন।</string>
     <string name="setting_security_group_privileged">উন্নত সুরক্ষা (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">এই বিকল্পগুলো সক্ষম করতে Shizuku বা Root প্রয়োজন</string>
     <string name="setting_disable_system_installer_title">সিস্টেম প্যাকেজ ইনস্টলার ফ্রিজ করুন</string>
@@ -272,6 +272,8 @@
     <string name="setting_disable_system_installer_toast_disabled">সিস্টেম ইনস্টলার ফ্রিজ করা হয়েছে</string>
     <string name="setting_disable_system_installer_toast_enabled">সিস্টেম ইনস্টলার পুনরুদ্ধার করা হয়েছে</string>
     <string name="setting_disable_system_installer_toast_failed">সিস্টেম ইনস্টলার স্থিতি পরিবর্তন করতে ব্যর্থ হয়েছে</string>
+    <string name="setting_restore_system_installer_title">সিস্টেম প্যাকেজ ইনস্টলার পুনরুদ্ধার করুন</string>
+    <string name="setting_restore_system_installer_subtitle">বুট সমস্যা এড়াতে ফ্রিজ করা Android সিস্টেম প্যাকেজ ইনস্টলার পুনরায় চালু করুন</string>
     <string name="setting_system_installer_frozen_cannot_select">সুরক্ষা সেটিংসে সিস্টেম প্যাকেজ ইনস্টলার ফ্রিজ করা আছে। এই মোডটি নির্বাচন করা যাবে না।</string>
     <string name="setting_system_installer_frozen_badge_desc">নিষ্ক্রিয় (সুরক্ষা সেটিংসে ফ্রিজ করা আছে)</string>
     <string name="setting_revoke_other_installers_title">অন্যান্য অ্যাপ থেকে ইনস্টল অনুমতি প্রত্যাহার করুন</string>

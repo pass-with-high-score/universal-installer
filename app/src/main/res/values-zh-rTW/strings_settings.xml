@@ -297,7 +297,7 @@
     <string name="parental_guidance_card_subtitle">如何防止孩子解除安裝應用程式或繞過安全防護</string>
     <string name="parental_guidance_card_btn">查看指南</string>
     <string name="parental_guidance_dialog_title">全面的家長保護</string>
-    <string name="parental_guidance_dialog_content">為確保孩子無法繞過 Universal Installer：\n\n1. 防止解除安裝：\nAndroid 允許透過系統「設定」解除安裝。請使用手機內建的應用程式鎖（Samsung 安全資料夾／應用程式鎖、Xiaomi 應用程式鎖）或 Google Family Link 鎖定「設定」應用程式。\n\n2. 防止其他安裝程式：\n使用下方的「凍結系統套件安裝程式」選項（需要 Shizuku、Porter 或 Root），讓其他應用程式（瀏覽器、檔案管理員）無法觸發系統安裝程式。\n\n3. 撤銷權限：\n使用下方的「撤銷其他應用程式的安裝權限」，確保只有 Universal Installer 能安裝套件。</string>
+    <string name="parental_guidance_dialog_content">為確保孩子無法繞過 Universal Installer：\n\n1. 防止解除安裝：\nAndroid 允許透過系統設定解除安裝。請使用手機內建的應用程式鎖（例如三星安全資料夾/應用程式鎖、小米應用程式鎖）或 Google Family Link 鎖定「設定」應用程式。\n\n2. 撤銷權限：\n使用下方的「撤銷其他應用程式的安裝權限」，確保只有 Universal Installer 可以安裝套件。</string>
     <string name="setting_security_group_privileged">進階保護（Shizuku / Root）</string>
     <string name="setting_security_privileged_not_running">需要 Shizuku、Porter 或 Root 才能啟用這些選項</string>
     <string name="setting_disable_system_installer_title">凍結系統套件安裝程式</string>
@@ -305,6 +305,8 @@
     <string name="setting_disable_system_installer_toast_disabled">系統安裝程式已凍結</string>
     <string name="setting_disable_system_installer_toast_enabled">已還原系統安裝程式</string>
     <string name="setting_disable_system_installer_toast_failed">無法變更系統安裝程式狀態</string>
+    <string name="setting_restore_system_installer_title">還原系統套件安裝程式</string>
+    <string name="setting_restore_system_installer_subtitle">重新啟用已凍結的 Android 系統安裝程式以避免開機問題</string>
     <string name="setting_system_installer_frozen_cannot_select">系統套件安裝程式已在安全性設定中凍結，無法選擇此模式。</string>
     <string name="setting_system_installer_frozen_badge_desc">已停用（在安全性設定中凍結）</string>
     <string name="setting_revoke_other_installers_title">撤銷其他應用程式的安裝權限</string>

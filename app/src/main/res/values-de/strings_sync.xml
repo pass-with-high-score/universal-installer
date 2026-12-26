@@ -97,6 +97,7 @@
     <string name="watch_send_not_watch_app_title">Keine Uhren-App</string>
     <string name="watch_send_not_watch_app_msg">%1$s gibt keine Wear OS-Unterstützung an. Die App lässt sich möglicherweise trotzdem installieren und ausführen, wurde aber wahrscheinlich für Smartphones entwickelt. Trotzdem senden?</string>
     <string name="watch_send_anyway">Trotzdem senden</string>
+    <string name="watch_send_background">Im Hintergrund ausführen</string>
     <string name="watch_status_ready">Empfangsbereit</string>
     <string name="watch_status_none">Keine Uhr gefunden</string>
     <string name="watch_status_none_hint">Koppele eine Uhr und installiere Universal Installer darauf.</string>

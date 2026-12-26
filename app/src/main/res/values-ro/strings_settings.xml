@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">Cum să împiedicați copiii să dezinstaleze aplicația sau să ocolească securitatea</string>
     <string name="parental_guidance_card_btn">Vezi ghidul</string>
     <string name="parental_guidance_dialog_title">Protecție parentală completă</string>
-    <string name="parental_guidance_dialog_content">Pentru a vă asigura că Universal Installer nu poate fi ocolit de copii:\n\n1. Preveniți dezinstalarea:\nAndroid permite dezinstalarea din Setările de sistem. Utilizați funcția de blocare a aplicațiilor sau Google Family Link pentru a bloca aplicația «Setări».\n\n2. Blocați instalatoarele alternative:\nUtilizați opțiunea «Înghețați instalatorul de pachete al sistemului» (necesită Shizuku sau Root) pentru a împiedica alte aplicații să îl pornească.\n\n3. Revocați permisiunile:\nUtilizați «Revocați permisiunile de instalare pentru alte aplicații» pentru a lăsa Universal Installer ca unic instalator.</string>
+    <string name="parental_guidance_dialog_content">Pentru a te asigura că cei mici nu pot ocoli Universal Installer:\n\n1. Previne dezinstalarea:\nAndroid permite dezinstalarea din Setări. Folosește blocarea aplicațiilor integrată sau Google Family Link pentru a bloca aplicația „Setări”.\n\n2. Revocă permisiunile:\nFolosește „Revocă permisiunile de instalare ale altor aplicații” de mai jos pentru ca doar Universal Installer să poată instala pachete.</string>
     <string name="setting_security_group_privileged">Protecție avansată (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Este necesar Shizuku sau Root pentru a activa aceste opțiuni</string>
     <string name="setting_disable_system_installer_title">Îngheață instalatorul de pachete de sistem</string>
@@ -306,6 +306,8 @@
     <string name="setting_disable_system_installer_toast_disabled">Instalatorul de sistem a fost înghețat</string>
     <string name="setting_disable_system_installer_toast_enabled">Instalatorul de sistem a fost restaurat</string>
     <string name="setting_disable_system_installer_toast_failed">Eșec la modificarea stării instalatorului de sistem</string>
+    <string name="setting_restore_system_installer_title">Restaurează instalatorul de sistem</string>
+    <string name="setting_restore_system_installer_subtitle">Reactivează instalatorul de pachete Android înghețat pentru a evita problemele de pornire</string>
     <string name="setting_system_installer_frozen_cannot_select">Instalatorul de sistem este înghețat în setările de securitate. Acest mod nu poate fi selectat.</string>
     <string name="setting_system_installer_frozen_badge_desc">Dezactivat (Înghețat în setările de securitate)</string>
     <string name="setting_revoke_other_installers_title">Revocați permisiunile de instalare ale altor aplicații</string>

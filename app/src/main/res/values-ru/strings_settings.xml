@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">Как предотвратить удаление приложения или обход защиты детьми</string>
     <string name="parental_guidance_card_btn">Смотреть руководство</string>
     <string name="parental_guidance_dialog_title">Комплексная родительская защита</string>
-    <string name="parental_guidance_dialog_content">Чтобы дети не могли обойти Universal Installer:\n\n1. Предотвратите удаление:\nAndroid позволяет удалять приложения через Настройки. Используйте встроенную блокировку приложений или Google Family Link, чтобы заблокировать приложение «Настройки».\n\n2. Заблокируйте альтернативные установщики:\nВключите функцию «Заморозить системный установщик пакетов» ниже (требуется Shizuku или Root), чтобы другие приложения не могли его запустить.\n\n3. Отозовите разрешения:\nИспользуйте пункт «Отозвать разрешения на установку у других приложений» ниже, чтобы только Universal Installer мог устанавливать пакеты.</string>
+    <string name="parental_guidance_dialog_content">Чтобы дети не могли обойти Universal Installer:\n\n1. Предотвратите удаление:\nAndroid позволяет удалять приложения через Настройки. Используйте встроенную блокировку приложений или Google Family Link, чтобы заблокировать «Настройки».\n\n2. Отзовите разрешения:\nИспользуйте «Отозвать права установки у других приложений» ниже, чтобы только Universal Installer мог устанавливать пакеты.</string>
     <string name="setting_security_group_privileged">Расширенная защита (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Для включения этих опций требуется Shizuku или Root</string>
     <string name="setting_disable_system_installer_title">Заморозить системный установщик пакетов</string>
@@ -306,6 +306,8 @@
     <string name="setting_disable_system_installer_toast_disabled">Системный установщик заморожен</string>
     <string name="setting_disable_system_installer_toast_enabled">Системный установщик восстановлен</string>
     <string name="setting_disable_system_installer_toast_failed">Не удалось изменить состояние системного установщика</string>
+    <string name="setting_restore_system_installer_title">Восстановить системный установщик</string>
+    <string name="setting_restore_system_installer_subtitle">Повторно включите замороженный системный установщик Android, чтобы избежать проблем с загрузкой</string>
     <string name="setting_system_installer_frozen_cannot_select">Системный установщик заморожен в настройках безопасности. Этот режим недоступен.</string>
     <string name="setting_system_installer_frozen_badge_desc">Отключен (Заморожен в настройках безопасности)</string>
     <string name="setting_revoke_other_installers_title">Отозвать разрешения на установку у других приложений</string>

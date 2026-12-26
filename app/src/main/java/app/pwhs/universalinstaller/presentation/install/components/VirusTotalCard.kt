@@ -20,7 +20,6 @@ import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Dangerous
 import androidx.compose.material.icons.rounded.GppGood
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -56,6 +55,7 @@ import app.pwhs.universalinstaller.domain.model.VtStatus
 import app.pwhs.universalinstaller.presentation.install.dialog.activeScanStepLabel
 import app.pwhs.universalinstaller.presentation.install.dialog.computeScanUiProgress
 import app.pwhs.universalinstaller.ui.theme.LocalExtendedColors
+import androidx.compose.material.icons.rounded.Radar
 
 @Composable
 fun VirusTotalCard(
@@ -372,7 +372,7 @@ fun VirusTotalCard(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Security,
+                        imageVector = Icons.Rounded.Radar,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
                     )

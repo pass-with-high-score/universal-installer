@@ -87,6 +87,7 @@ import coil3.compose.SubcomposeAsyncImageContent
 import coil3.request.ImageRequest
 import org.koin.androidx.compose.koinViewModel
 import java.io.File
+import androidx.compose.ui.window.DialogProperties
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -254,6 +255,8 @@ fun BackupsScreen(
     if (pendingCleanOld) {
         AlertDialog(
             onDismissRequest = { pendingCleanOld = false },
+            modifier = Modifier.padding(horizontal = 24.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             title = { Text(stringResource(R.string.backup_clean_old_title)) },
             text = {
                 Text(
@@ -283,6 +286,8 @@ fun BackupsScreen(
     if (pendingDeleteAll) {
         AlertDialog(
             onDismissRequest = { pendingDeleteAll = false },
+            modifier = Modifier.padding(horizontal = 24.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             title = { Text(stringResource(R.string.backup_delete_all_title)) },
             text = {
                 Text(
@@ -311,6 +316,8 @@ fun BackupsScreen(
     pendingDelete?.let { target ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
+            modifier = Modifier.padding(horizontal = 24.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             title = { Text(stringResource(R.string.backup_delete_one_title)) },
             text = { Text(target.name) },
             confirmButton = {

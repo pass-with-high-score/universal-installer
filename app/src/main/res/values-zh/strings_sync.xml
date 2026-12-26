@@ -97,6 +97,7 @@
     <string name="watch_send_not_watch_app_title">不是手表应用</string>
     <string name="watch_send_not_watch_app_msg">%1$s 未声明支持 Wear OS。它仍可能在手表上安装并运行，但很可能是为手机设计的。仍要发送吗？</string>
     <string name="watch_send_anyway">仍要发送</string>
+    <string name="watch_send_background">后台运行</string>
     <string name="watch_status_ready">可以接收</string>
     <string name="watch_status_none">未找到手表</string>
     <string name="watch_status_none_hint">请配对手表并在其上安装 Universal Installer。</string>

@@ -34,6 +34,7 @@ fun InstallTopBarActions(
     onOpenSendToTv: () -> Unit,
     onOpenSyncServer: () -> Unit,
     modifier: Modifier = Modifier,
+    isWatchSending: Boolean = false,
 ) {
     Row(
         modifier = modifier,
@@ -65,10 +66,17 @@ fun InstallTopBarActions(
         }
 
         if (showWatch) {
-            IconButton(onClick = onOpenWatch) {
+            IconButton(
+                onClick = onOpenWatch,
+                modifier = if (isWatchSending) Modifier.background(
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
+                    CircleShape,
+                ) else Modifier,
+            ) {
                 Icon(
                     imageVector = Icons.Rounded.Watch,
                     contentDescription = stringResource(R.string.watch_send_title),
+                    tint = if (isWatchSending) MaterialTheme.colorScheme.primary else LocalContentColor.current,
                 )
             }
         }

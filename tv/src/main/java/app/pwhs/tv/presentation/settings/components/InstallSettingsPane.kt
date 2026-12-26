@@ -16,7 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.VpnKey
@@ -53,6 +52,8 @@ import app.pwhs.tv.install.TvShizuku
 import app.pwhs.tv.presentation.settings.ShizukuSettingsViewModel
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import androidx.compose.material.icons.rounded.Policy
+import androidx.compose.material.icons.rounded.Shield
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -114,7 +115,7 @@ fun InstallSettingsPane(
         TvSettingRow(
             title = stringResource(R.string.tv_settings_allow_installs_title),
             subtitle = stringResource(R.string.tv_settings_allow_installs_subtitle),
-            icon = Icons.Default.Security,
+            icon = Icons.Rounded.Policy,
             onClick = {
                 runCatching {
                     context.startActivity(
@@ -218,7 +219,7 @@ fun InstallSettingsPane(
         TvSettingSwitchRow(
             title = stringResource(R.string.tv_settings_virustotal_enable_title),
             subtitle = stringResource(R.string.tv_settings_virustotal_enable_desc),
-            icon = Icons.Default.Security,
+            icon = Icons.Rounded.Shield,
             checked = !disableVirusTotal,
             badgeText = if (!disableVirusTotal) "ACTIVE" else null,
             badgeColor = MaterialTheme.colorScheme.primaryContainer,

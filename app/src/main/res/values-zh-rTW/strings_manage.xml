@@ -22,6 +22,7 @@
     <string name="manage_action_disable_done">已停用 %1$s</string>
     <string name="manage_action_disable_failed">停用失敗：%1$s</string>
     <string name="manage_action_disable_self_blocked">無法讓此應用程式停用自己</string>
+    <string name="manage_action_disable_system_installer_blocked">無法凍結系統套件安裝程式（可能導致無限重開機）。</string>
     <string name="manage_action_enable">啟用</string>
     <string name="manage_action_enable_done">已啟用 %1$s</string>
     <string name="manage_action_enable_failed">啟用失敗：%1$s</string>

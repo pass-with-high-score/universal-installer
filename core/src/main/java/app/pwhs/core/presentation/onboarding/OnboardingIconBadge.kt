@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,6 +41,7 @@ import androidx.compose.ui.res.painterResource
 import app.pwhs.core.R
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
+import androidx.compose.material.icons.rounded.Policy
 
 internal enum class OnboardingBadgeType {
     INSTALL,
@@ -343,7 +343,7 @@ private fun AnimatedBadgeIcon(
             )
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    imageVector = Icons.Rounded.Security,
+                    imageVector = Icons.Rounded.Policy,
                     contentDescription = null,
                     tint = primaryColor,
                     modifier = Modifier.size(48.dp),

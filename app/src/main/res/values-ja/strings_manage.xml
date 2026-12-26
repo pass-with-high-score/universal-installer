@@ -84,6 +84,7 @@
     <string name="manage_action_disable_done">%1$s を無効にしました</string>
     <string name="manage_action_disable_failed">無効化失敗: %1$s</string>
     <string name="manage_action_disable_self_blocked">このアプリから自身を無効にすることはできません</string>
+    <string name="manage_action_disable_system_installer_blocked">システムパッケージインストーラーは凍結できません（起動ループの恐れがあります）。</string>
     <string name="manage_action_enable">有効にする</string>
     <string name="manage_action_enable_done">%1$s を有効にしました</string>
     <string name="manage_action_enable_failed">有効化失敗: %1$s</string>

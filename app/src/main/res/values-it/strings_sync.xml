@@ -97,6 +97,7 @@
     <string name="watch_send_not_watch_app_title">Non è un\'app per orologio</string>
     <string name="watch_send_not_watch_app_msg">%1$s non dichiara il supporto per Wear OS. Potrebbe comunque installarsi e funzionare sull\'orologio, ma con ogni probabilità è stata creata per i telefoni. Inviarla lo stesso?</string>
     <string name="watch_send_anyway">Invia lo stesso</string>
+    <string name="watch_send_background">Esegui in background</string>
     <string name="watch_status_ready">Pronto a ricevere</string>
     <string name="watch_status_none">Nessun orologio trovato</string>
     <string name="watch_status_none_hint">Associa un orologio e installaci Universal Installer.</string>

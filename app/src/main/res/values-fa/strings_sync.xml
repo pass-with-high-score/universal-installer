@@ -99,6 +99,7 @@
     <string name="watch_send_not_watch_app_title">برنامه ساعت نیست</string>
     <string name="watch_send_not_watch_app_msg">%1$s پشتیبانی از Wear OS را اعلام نکرده است. ممکن است همچنان روی ساعت شما نصب و اجرا شود، اما احتمالاً برای گوشی‌ها ساخته شده است. در هر صورت ارسال شود؟</string>
     <string name="watch_send_anyway">ارسال در هر صورت</string>
+    <string name="watch_send_background">اجرا در پس‌زمینه</string>
     <string name="watch_status_ready">آماده دریافت</string>
     <string name="watch_status_none">هیچ ساعتی یافت نشد</string>
     <string name="watch_status_none_hint">یک ساعت را جفت کرده و Universal Installer را روی آن نصب کنید.</string>

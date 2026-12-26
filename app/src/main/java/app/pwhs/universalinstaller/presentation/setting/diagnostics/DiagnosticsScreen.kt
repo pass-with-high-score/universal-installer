@@ -65,6 +65,7 @@ import app.pwhs.universalinstaller.util.Diagnostics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.window.DialogProperties
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -278,6 +279,8 @@ fun DiagnosticsScreen(modifier: Modifier = Modifier) {
     if (showClearDialog) {
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
+            modifier = Modifier.padding(horizontal = 24.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             icon = {
                 Icon(
                     imageVector = Icons.Rounded.DeleteForever,
