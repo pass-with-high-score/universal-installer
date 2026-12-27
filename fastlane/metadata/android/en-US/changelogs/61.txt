@@ -1,0 +1,4 @@
+• Batch Install: automatic AppShield hash lookup, queued deep scan, and working detail-sheet scan
+• Watch transfer: Material 3 Expressive progress card with background minimize
+• Safety: removed system package installer freeze option to prevent bootloops
+• Fixes: auto-verify stalled installs, OkHttp & web fallback for GitHub Updates, persist onboarding Skip, dialog margins, and refreshed icons

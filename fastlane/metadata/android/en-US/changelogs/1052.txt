@@ -1,0 +1,3 @@
+• AppShield security scan on package detail with hash check, deep scan, threat warning dialog, and Settings toggle
+• Cleaner Home screen: compact PIN & URL action row, queue count header, and bottom storage summary
+• Refreshed vector icons across Home, Manage, and Settings

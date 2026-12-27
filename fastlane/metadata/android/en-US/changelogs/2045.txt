@@ -1,0 +1,3 @@
+• Visual refresh with new vector illustrations across Quick Drop, Cloud Sync, Guide, install results, and empty states
+• AppShield logo in security settings and clearer TV flavor telemetry
+• Stability and UI polish across install dialogs
