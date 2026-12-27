@@ -35,7 +35,7 @@ import kotlinx.coroutines.flow.map
 
 @Composable
 fun SplashScreen(
-    onNavigateToOnboarding: () -> Unit,
+    onNavigateToOnboarding: (startAtPermissionPage: Boolean) -> Unit,
     onNavigateToMain: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -52,10 +52,10 @@ fun SplashScreen(
 
     LaunchedEffect(Unit) {
         delay(1000)
-        val completed = context.dataStore.data
-            .map { it[SharedPrefsKeys.ONBOARDING_COMPLETED] ?: false }
-            .first()
-        if (completed) onNavigateToMain() else onNavigateToOnboarding()
+        val prefs = context.dataStore.data.first()
+        val completed = prefs[SharedPrefsKeys.ONBOARDING_COMPLETED] ?: false
+        val skipped = prefs[SharedPrefsKeys.ONBOARDING_SKIPPED] ?: false
+        if (completed) onNavigateToMain() else onNavigateToOnboarding(skipped)
     }
 
     Surface(

@@ -79,6 +79,7 @@ fun OnboardingScreen(
     showAnalyticsConsent: Boolean = false,
     onRestoreBackup: (() -> Unit)? = null,
     showXiaomiTip: Boolean = false,
+    startAtPermissionPage: Boolean = false,
 ) {
     val context = LocalContext.current
     val activity = context as? android.app.Activity
@@ -125,7 +126,10 @@ fun OnboardingScreen(
         )
     }
     val scope = rememberCoroutineScope()
-    val pagerState = rememberPagerState(pageCount = { pages.size })
+    val pagerState = rememberPagerState(
+        initialPage = if (startAtPermissionPage) pages.lastIndex else 0,
+        pageCount = { pages.size },
+    )
     val onboardingStartTime = remember { System.currentTimeMillis() }
     var isCompleting by remember { mutableStateOf(false) }
 
@@ -222,6 +226,9 @@ fun OnboardingScreen(
                     TextButton(onClick = {
                         AnalyticsHelper.logOnboardingSkipped(pageIndex = pagerState.currentPage + 1)
                         scope.launch {
+                            context.dataStore.edit {
+                                it[SharedPrefsKeys.ONBOARDING_SKIPPED] = true
+                            }
                             pagerState.animateScrollToPage(pages.lastIndex)
                         }
                     }) {
@@ -349,6 +356,7 @@ fun OnboardingScreen(
                                 )
                                 context.dataStore.edit {
                                     it[SharedPrefsKeys.ONBOARDING_COMPLETED] = true
+                                    it[SharedPrefsKeys.ONBOARDING_SKIPPED] = false
                                 }
                                 onFinish()
                             }

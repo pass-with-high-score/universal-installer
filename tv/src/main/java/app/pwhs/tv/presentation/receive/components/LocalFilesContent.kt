@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -48,6 +49,7 @@ import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import app.pwhs.core.R as CoreR
 import app.pwhs.core.domain.ApkFile
 import app.pwhs.tv.R
 import app.pwhs.tv.TvButtonNoScale
@@ -99,7 +101,11 @@ fun LocalFilesContent(
 
         downloads.isEmpty() -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(520.dp)) {
-                Icon(Icons.Rounded.Folder, contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Image(
+                    painter = painterResource(CoreR.drawable.ic_empty_not_found),
+                    contentDescription = null,
+                    modifier = Modifier.size(84.dp),
+                )
                 Spacer(Modifier.height(20.dp))
                 Text(stringResource(R.string.tv_receive_no_apks), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(28.dp))

@@ -103,4 +103,25 @@
     <string name="engine_param_all_users">Toți utilizatorii</string>
     <string name="engine_param_install_source">Setează sursa instalării</string>
     <string name="engine_param_source_pkg">Sursa instalatorului</string>
+
+    <!-- Wear OS AppShield & Home actions -->
+    <string name="wear_quick_drop_short">PIN</string>
+    <string name="wear_url_short">URL</string>
+    <string name="settings_security_scan">Scanare AppShield</string>
+    <string name="settings_security_scan_on">Auto la deschidere</string>
+    <string name="settings_security_scan_off">Dezactivat</string>
+    <string name="wear_scan_checking">Se verifică…</string>
+    <string name="wear_scan_uploading">Se încarcă %1$d%%</string>
+    <string name="wear_scan_analyzing">Se analizează…</string>
+    <string name="wear_scan_safe">Pare sigur</string>
+    <string name="wear_scan_suspicious">Suspect</string>
+    <string name="wear_scan_malicious">Amenințare detectată</string>
+    <string name="wear_scan_not_found">Niciun raport</string>
+    <string name="wear_scan_rate_limited">Limită zilnică atinsă</string>
+    <string name="wear_scan_error">Scanare eșuată</string>
+    <string name="wear_scan_risk_score">Risc %1$d/100</string>
+    <string name="wear_scan_precheck_hint">Doar metadate</string>
+    <string name="wear_scan_upload_btn">Scanare profundă</string>
+    <string name="wear_scan_malicious_confirm_title">Amenințare detectată</string>
+    <string name="wear_scan_malicious_confirm_msg">AppShield a marcat acest pachet. Instalați oricum?</string>
 </resources>

@@ -32,6 +32,9 @@ class SettingsViewModel(
     val keepAfterInstall: StateFlow<Boolean> =
         settings.keepAfterInstall.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    val securityScanEnabled: StateFlow<Boolean> =
+        settings.securityScanEnabled.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     val useShizuku: StateFlow<Boolean> =
         settings.useShizuku.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
@@ -143,6 +146,10 @@ class SettingsViewModel(
 
     fun setKeepAfterInstall(keep: Boolean) {
         viewModelScope.launch { settings.setKeepAfterInstall(keep) }
+    }
+
+    fun setSecurityScanEnabled(enabled: Boolean) {
+        viewModelScope.launch { settings.setSecurityScanEnabled(enabled) }
     }
 
     fun clearQueue() {

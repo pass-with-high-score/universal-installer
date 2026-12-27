@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import app.pwhs.universalinstaller.domain.model.InstallerProfile
+import app.pwhs.universalinstaller.presentation.install.components.ApkDetailSection
 import app.pwhs.universalinstaller.R
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -22,6 +23,9 @@ internal fun BatchDetailSheet(
     detailUri: Uri,
     onDismiss: () -> Unit,
     onSave: (Uri, List<Uri>) -> Unit,
+    initialSection: ApkDetailSection = ApkDetailSection.INFO,
+    onScanEntry: (Uri) -> Unit = {},
+    onUpgradeProClick: (() -> Unit)? = null,
     profiles: List<InstallerProfile> = emptyList(),
     appProfileMapping: Map<String, String> = emptyMap(),
     allUsers: Boolean = false,
@@ -55,6 +59,9 @@ internal fun BatchDetailSheet(
             ),
             onInstall = { onSave(detailUri, currentSplits.toList()) },
             onCancel = onDismiss,
+            onCheckVirusTotal = { onScanEntry(detailUri) },
+            onUpgradeProClick = onUpgradeProClick,
+            initialSection = initialSection,
             confirmText = "Done",
             cancelText = stringResource(R.string.cancel),
             onToggleSplit = { splitIndex ->

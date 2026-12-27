@@ -4,8 +4,6 @@ import android.content.Context
 import android.media.MediaScannerConnection
 import android.os.Environment
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
-import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.header
 import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsChannel
@@ -30,14 +28,7 @@ import java.net.URLDecoder
  */
 class AppDownloader(
     private val context: Context,
-    private val client: HttpClient = HttpClient(CIO) {
-        followRedirects = true
-        install(HttpTimeout) {
-            requestTimeoutMillis = 600_000 // 10 mins for large APKs
-            connectTimeoutMillis = 30_000
-            socketTimeoutMillis = 60_000
-        }
-    },
+    private val client: HttpClient = createUpdaterHttpClient(requestTimeoutMs = 600_000L),
 ) {
 
     suspend fun downloadApk(

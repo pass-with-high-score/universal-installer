@@ -84,6 +84,10 @@ class MainActivity : ComponentActivity() {
         val isDeepLink = intent?.data?.scheme == "universalinstaller"
         val showOnboarding = !isDeepLink &&
             intent?.getBooleanExtra(SplashActivity.EXTRA_SHOW_ONBOARDING, false) == true
+        val onboardingStartAtPermission = intent?.getBooleanExtra(
+            SplashActivity.EXTRA_ONBOARDING_START_LAST,
+            false,
+        ) == true
         setContent {
             val themeStateFlow = remember {
                 dataStore.data.map { prefs ->
@@ -164,6 +168,7 @@ class MainActivity : ComponentActivity() {
                             // there is no sink, so the page would be a question about nothing.
                             showAnalyticsConsent = Telemetry.isCollecting,
                             onRestoreBackup = { openRestorePicker?.invoke() },
+                            startAtPermissionPage = onboardingStartAtPermission,
                         )
 
                         app.pwhs.universalinstaller.presentation.setting.backup.BackupSheetsHost(

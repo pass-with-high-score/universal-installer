@@ -1,9 +1,9 @@
 package app.pwhs.updater.domain.provider
 
+import app.pwhs.updater.data.remote.createUpdaterHttpClient
 import app.pwhs.updater.domain.model.AssetArtifact
 import app.pwhs.updater.domain.model.ReleaseDetails
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
 import io.ktor.client.request.header
 import io.ktor.client.request.request
 import io.ktor.http.HttpMethod
@@ -16,7 +16,7 @@ import timber.log.Timber
  * Update source provider for direct APK links or self-hosted static files.
  */
 class DirectApkProvider(
-    private val client: HttpClient = HttpClient(CIO),
+    private val client: HttpClient = createUpdaterHttpClient(),
 ) : UpdateSourceProvider {
 
     override fun canHandle(url: String): Boolean {

@@ -77,6 +77,7 @@ class ShizukuInstallController(
                 abiOverride = abiOverride,
             )
             sessionDataRepository.addSessionData(data)
+            InstallStallWatchdog.recordPreInstallSnapshot(application, sessionId, sessionData.packageName)
             onSessionCreated?.invoke(sessionId)
             reportInstallStarted(uris.size)
 
@@ -108,6 +109,7 @@ class ShizukuInstallController(
                 )
             } finally {
                 cancelCommitStallWatchdog(sessionId)
+                InstallStallWatchdog.clearSession(sessionId)
             }
             result.fold(
                 onSuccess = {

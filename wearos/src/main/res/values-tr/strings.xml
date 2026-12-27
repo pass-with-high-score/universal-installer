@@ -103,4 +103,25 @@
     <string name="engine_param_all_users">Tüm kullanıcılar</string>
     <string name="engine_param_install_source">Kurulum kaynağını ayarla</string>
     <string name="engine_param_source_pkg">Yükleyici kaynağı</string>
+
+    <!-- Wear OS AppShield & Home actions -->
+    <string name="wear_quick_drop_short">PIN</string>
+    <string name="wear_url_short">URL</string>
+    <string name="settings_security_scan">AppShield taraması</string>
+    <string name="settings_security_scan_on">Açılışta otomatik kontrol</string>
+    <string name="settings_security_scan_off">Kapalı</string>
+    <string name="wear_scan_checking">Kontrol ediliyor…</string>
+    <string name="wear_scan_uploading">Yükleniyor %1$d%%</string>
+    <string name="wear_scan_analyzing">Analiz ediliyor…</string>
+    <string name="wear_scan_safe">Güvenli görünüyor</string>
+    <string name="wear_scan_suspicious">Şüpheli</string>
+    <string name="wear_scan_malicious">Tehdit algılandı</string>
+    <string name="wear_scan_not_found">Henüz rapor yok</string>
+    <string name="wear_scan_rate_limited">Günlük sınır doldu</string>
+    <string name="wear_scan_error">Tarama başarısız</string>
+    <string name="wear_scan_risk_score">Risk %1$d/100</string>
+    <string name="wear_scan_precheck_hint">Yalnızca meta veri</string>
+    <string name="wear_scan_upload_btn">Derin tarama</string>
+    <string name="wear_scan_malicious_confirm_title">Tehdit algılandı</string>
+    <string name="wear_scan_malicious_confirm_msg">AppShield bu paketi işaretledi. Yine de yüklensin mi?</string>
 </resources>

@@ -113,4 +113,25 @@
     <string name="engine_param_all_users">All users</string>
     <string name="engine_param_install_source">Set install source</string>
     <string name="engine_param_source_pkg">Installer source</string>
+
+    <!-- Wear OS AppShield & Home actions -->
+    <string name="wear_quick_drop_short">PIN</string>
+    <string name="wear_url_short">URL</string>
+    <string name="settings_security_scan">AppShield scan</string>
+    <string name="settings_security_scan_on">Auto check on open</string>
+    <string name="settings_security_scan_off">Disabled</string>
+    <string name="wear_scan_checking">Checking…</string>
+    <string name="wear_scan_uploading">Uploading %1$d%%</string>
+    <string name="wear_scan_analyzing">Analyzing…</string>
+    <string name="wear_scan_safe">Looks safe</string>
+    <string name="wear_scan_suspicious">Suspicious</string>
+    <string name="wear_scan_malicious">Threat detected</string>
+    <string name="wear_scan_not_found">No report yet</string>
+    <string name="wear_scan_rate_limited">Daily limit reached</string>
+    <string name="wear_scan_error">Scan failed</string>
+    <string name="wear_scan_risk_score">Risk %1$d/100</string>
+    <string name="wear_scan_precheck_hint">Metadata check only</string>
+    <string name="wear_scan_upload_btn">Deep scan</string>
+    <string name="wear_scan_malicious_confirm_title">Threat detected</string>
+    <string name="wear_scan_malicious_confirm_msg">AppShield flagged this package. Install anyway?</string>
 </resources>

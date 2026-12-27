@@ -103,4 +103,25 @@
     <string name="engine_param_all_users">모든 사용자</string>
     <string name="engine_param_install_source">설치 출처 설정</string>
     <string name="engine_param_source_pkg">설치 프로그램 출처</string>
+
+    <!-- Wear OS AppShield & Home actions -->
+    <string name="wear_quick_drop_short">PIN</string>
+    <string name="wear_url_short">URL</string>
+    <string name="settings_security_scan">AppShield 검사</string>
+    <string name="settings_security_scan_on">열 때 자동 확인</string>
+    <string name="settings_security_scan_off">사용 안 함</string>
+    <string name="wear_scan_checking">확인 중…</string>
+    <string name="wear_scan_uploading">업로드 %1$d%%</string>
+    <string name="wear_scan_analyzing">분석 중…</string>
+    <string name="wear_scan_safe">안전해 보임</string>
+    <string name="wear_scan_suspicious">의심스러움</string>
+    <string name="wear_scan_malicious">위협 감지됨</string>
+    <string name="wear_scan_not_found">보고서 없음</string>
+    <string name="wear_scan_rate_limited">일일 한도 도달</string>
+    <string name="wear_scan_error">검사 실패</string>
+    <string name="wear_scan_risk_score">위험도 %1$d/100</string>
+    <string name="wear_scan_precheck_hint">메타데이터만 검사</string>
+    <string name="wear_scan_upload_btn">정밀 검사</string>
+    <string name="wear_scan_malicious_confirm_title">위협 감지됨</string>
+    <string name="wear_scan_malicious_confirm_msg">AppShield가 이 패키지를 경고했습니다. 그래도 설치할까요?</string>
 </resources>

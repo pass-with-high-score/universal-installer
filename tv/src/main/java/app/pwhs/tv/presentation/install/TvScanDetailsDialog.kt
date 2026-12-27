@@ -1,6 +1,7 @@
 package app.pwhs.tv.presentation.install
 
 import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -21,8 +22,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Flag
-import androidx.compose.material.icons.rounded.GppGood
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +35,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -52,13 +52,13 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import app.pwhs.core.R as CoreR
 import app.pwhs.core.domain.model.Finding
 import app.pwhs.core.domain.model.SeverityLevel
 import app.pwhs.core.domain.model.VtEngineResult
 import app.pwhs.core.domain.model.VtResult
 import app.pwhs.core.domain.model.VtStatus
 import app.pwhs.tv.R
-import androidx.compose.material.icons.rounded.Shield
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -131,24 +131,17 @@ fun TvScanDetailsDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(accentColor.copy(alpha = 0.16f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = when {
-                                isThreat -> Icons.Rounded.Warning
-                                isClean -> Icons.Rounded.GppGood
-                                else -> Icons.Rounded.Shield
-                            },
-                            contentDescription = null,
-                            tint = accentColor,
-                            modifier = Modifier.size(26.dp),
-                        )
+                    val shieldRes = when {
+                        vtResult.status == VtStatus.MALICIOUS -> CoreR.drawable.ic_shield_danger
+                        vtResult.status == VtStatus.SUSPICIOUS -> CoreR.drawable.ic_shield_warning
+                        isClean -> CoreR.drawable.ic_shield_safe
+                        else -> CoreR.drawable.ic_shield_ready
                     }
+                    Image(
+                        painter = painterResource(shieldRes),
+                        contentDescription = null,
+                        modifier = Modifier.size(44.dp),
+                    )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.tv_vt_details_title),

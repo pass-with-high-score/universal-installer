@@ -72,6 +72,7 @@ class RootInstallController(
         )
         scope.launch {
             sessionDataRepository.addSessionData(data)
+            InstallStallWatchdog.recordPreInstallSnapshot(application, sessionId, sessionData.packageName)
             onSessionCreated?.invoke(sessionId)
             reportInstallStarted(uris.size)
 
@@ -103,6 +104,7 @@ class RootInstallController(
                 )
             } finally {
                 cancelCommitStallWatchdog(sessionId)
+                InstallStallWatchdog.clearSession(sessionId)
             }
             result.fold(
                 onSuccess = {

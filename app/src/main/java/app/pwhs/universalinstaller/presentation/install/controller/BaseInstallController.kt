@@ -133,6 +133,7 @@ abstract class BaseInstallController(
         scope: CoroutineScope,
         sessionData: SessionData?,
         method: String = telemetryMethod,
+        onVerifiedInstalled: (suspend () -> Unit)? = null,
     ) {
         if (stallWatchdogJobs.containsKey(sessionId)) return
         val pkg = sessionData?.packageName.orEmpty()
@@ -141,21 +142,31 @@ abstract class BaseInstallController(
             "Install session %s (pkg=%s, mode=%s) committed — watching for verifier stall (%ds)",
             sessionId, pkg, method, timeoutSec,
         )
-        stallWatchdogJobs[sessionId] = InstallStallWatchdog.launchWatchdog(scope) {
-            val prefs = runCatching { context.dataStore.data.first() }.getOrNull()
-            val disableVerificationKey = if (method.equals("root", ignoreCase = true)) {
-                PreferencesKeys.ROOT_DISABLE_VERIFICATION
-            } else {
-                PreferencesKeys.SHIZUKU_DISABLE_VERIFICATION
-            }
-            val disableVerification = prefs?.get(disableVerificationKey) ?: false
-            Timber.w(
-                "Install session %s (pkg=%s, mode=%s, disableVerification=%s) stalled >=%ds after commit — likely Google Play Protect / OS verifier hang",
-                sessionId, pkg, method, disableVerification, timeoutSec,
-            )
-            val warning = InstallStallWatchdog.buildStalledWarning(context, method, disableVerification)
-            sessionDataRepository.setStalledWarning(sessionId, warning)
-        }
+        stallWatchdogJobs[sessionId] = InstallStallWatchdog.launchWatchdogWithPackageVerify(
+            scope = scope,
+            isInstalledNow = { InstallStallWatchdog.isSessionInstalledSinceStart(context, sessionId, pkg) },
+            onAlreadyInstalled = {
+                Timber.i("Install session %s (pkg=%s) verified installed via PackageManager", sessionId, pkg)
+                onVerifiedInstalled?.invoke()
+            },
+            onStalled = {
+                val prefs = runCatching { context.dataStore.data.first() }.getOrNull()
+                val disableVerificationKey = if (method.equals("root", ignoreCase = true)) {
+                    PreferencesKeys.ROOT_DISABLE_VERIFICATION
+                } else {
+                    PreferencesKeys.SHIZUKU_DISABLE_VERIFICATION
+                }
+                val disableVerification = prefs?.get(disableVerificationKey) ?: false
+                Timber.w(
+                    "Install session %s (pkg=%s, mode=%s, disableVerification=%s) stalled >=%ds after commit",
+                    sessionId, pkg, method, disableVerification, timeoutSec,
+                )
+                sessionDataRepository.setStalledWarning(
+                    sessionId,
+                    InstallStallWatchdog.buildStalledWarning(context, method, disableVerification),
+                )
+            },
+        )
     }
 
     protected fun cancelCommitStallWatchdog(sessionId: UUID) {
@@ -206,6 +217,7 @@ abstract class BaseInstallController(
             if (originalUri != null) originalFileUris[session.id] = originalUri
             deleteFlags[session.id] = deleteAfterInstall
             if (onSuccess != null) successHooks[session.id] = onSuccess
+            InstallStallWatchdog.recordPreInstallSnapshot(context ?: this@BaseInstallController.context, session.id, sessionData.packageName)
             val data = sessionData.copy(
                 id = session.id,
                 uris = uris,
@@ -323,122 +335,83 @@ abstract class BaseInstallController(
         }
     }
 
+    private fun cleanupSessionMaps(sessionId: UUID) {
+        activeSessions.remove(sessionId); sessionUris.remove(sessionId)
+        originalFileUris.remove(sessionId); deleteFlags.remove(sessionId)
+        successHooks.remove(sessionId); InstallStallWatchdog.clearSession(sessionId)
+    }
+
+    private suspend fun finalizeSucceeded(sessionId: UUID, sessionData: SessionData?, context: Context?) {
+        if (!InstallStallWatchdog.tryFinalize(sessionId)) return
+        cancelCommitStallWatchdog(sessionId)
+        reportInstallResult(TelemetryEvents.RESULT_SUCCESS, id = sessionId)
+        saveHistory(sessionData, success = true)
+        successHooks.remove(sessionId)?.let { hook ->
+            runCatching { hook() }.onFailure { Timber.e(it, "Install success hook failed") }
+        }
+        deleteSourceFileIfNeeded(sessionId, context)
+        originalFileUris[sessionId]?.let {
+            app.pwhs.universalinstaller.presentation.install.util.AppCacheManager.deleteStagedCopy(this@BaseInstallController.context, it)
+        }
+        autoOpenAppIfNeeded(sessionData?.packageName, context)
+        sessionDataRepository.removeSessionData(sessionId)
+        cleanupSessionMaps(sessionId)
+    }
+
     private fun awaitSession(session: ProgressSession<InstallFailure>, scope: CoroutineScope, context: Context? = null) {
         scope.launch {
-            session.progress
-                .onEach { progress ->
-                    sessionDataRepository.updateSessionProgress(session.id, progress)
-                }
-                .launchIn(this)
+            session.progress.onEach { sessionDataRepository.updateSessionProgress(session.id, it) }.launchIn(this)
             val sessionData = sessionDataRepository.sessions.value.find { it.id == session.id }
-            session.state
-                .filterIsInstance<Session.State.Committed>()
-                .onEach {
-                    sessionDataRepository.updateSessionIsCancellable(session.id, isCancellable = false)
-                    startCommitStallWatchdog(session.id, this, sessionData, telemetryMethod)
+            session.state.filterIsInstance<Session.State.Committed>().onEach {
+                sessionDataRepository.updateSessionIsCancellable(session.id, isCancellable = false)
+                startCommitStallWatchdog(session.id, this, sessionData, telemetryMethod) {
+                    runCatching { activeSessions[session.id]?.cancel() }
+                    finalizeSucceeded(session.id, sessionData, context)
                 }
-                .launchIn(this)
+            }.launchIn(this)
             try {
                 when (val result = session.await()) {
-                    Session.State.Succeeded -> {
-                        cancelCommitStallWatchdog(session.id)
-                        reportInstallResult(TelemetryEvents.RESULT_SUCCESS, id = session.id)
-                        saveHistory(sessionData, success = true)
-                        // Hook runs BEFORE source deletion so the hook can still read the original
-                        // zip (e.g. to extract OBB entries). Errors are caller-reported; we don't
-                        // roll back the APK install here.
-                        val hook = successHooks.remove(session.id)
-                        if (hook != null) {
-                            runCatching { hook() }.onFailure {
-                                Timber.e(it, "Install success hook failed")
-                            }
-                        }
-                        deleteSourceFileIfNeeded(session.id, context)
-                        originalFileUris[session.id]?.let {
-                            app.pwhs.universalinstaller.presentation.install.util.AppCacheManager.deleteStagedCopy(this@BaseInstallController.context, it)
-                        }
-                        autoOpenAppIfNeeded(sessionData?.packageName, context)
-                        sessionDataRepository.removeSessionData(session.id)
-                        activeSessions.remove(session.id)
-                        sessionUris.remove(session.id)
-                        originalFileUris.remove(session.id)
-                        deleteFlags.remove(session.id)
-                    }
+                    Session.State.Succeeded -> finalizeSucceeded(session.id, sessionData, context)
                     is Session.State.Failed -> {
+                        if (!InstallStallWatchdog.tryFinalize(session.id)) return@launch
                         cancelCommitStallWatchdog(session.id)
-                        // Reported before the null-context bail-out below, so failures on a
-                        // session restored after a process death still show up in the numbers.
                         val errorCode = InstallErrorHelper.extractErrorCode(result.failure)
                         val errorType = InstallErrorHelper.classifyErrorType(result.failure, errorCode)
                         reportInstallResult(
                             TelemetryEvents.RESULT_FAILURE,
                             failureKey = InstallErrorHelper.failureKey(result.failure),
-                            errorCode = errorCode,
-                            errorType = errorType,
-                            errorReason = errorCode,
-                            id = session.id,
+                            errorCode = errorCode, errorType = errorType, errorReason = errorCode, id = session.id,
                         )
                         if (context == null) {
                             handleError(errorCode.ifBlank { "Installation failed" }, session.id)
-                            activeSessions.remove(session.id)
-                            sessionUris.remove(session.id)
-                            originalFileUris.remove(session.id)
-                            deleteFlags.remove(session.id)
-                            successHooks.remove(session.id)
-                            return@launch
+                        } else {
+                            val errorInfo = InstallErrorHelper.getErrorInfo(context, result.failure)
+                            saveHistory(sessionData, success = false, errorMessage = "${errorInfo.title}\n${errorInfo.guidance}")
+                            val shown = InstallErrorHelper.withDeviceHint(context, errorInfo, result.failure, telemetryMethod.equals("shizuku", true))
+                            handleError("${shown.title}\n${shown.guidance}", session.id)
                         }
-                        val errorInfo = InstallErrorHelper.getErrorInfo(context, result.failure)
-                        saveHistory(
-                            sessionData,
-                            success = false,
-                            errorMessage = "${errorInfo.title}\n${errorInfo.guidance}",
-                        )
-                        // Device-specific workarounds go to the live error only — history keeps
-                        // the plain diagnosis.
-                        val shown = InstallErrorHelper.withDeviceHint(
-                            context, errorInfo, result.failure, telemetryMethod.equals("shizuku", true)
-                        )
-                        handleError("${shown.title}\n${shown.guidance}", session.id)
-                        activeSessions.remove(session.id)
-                        sessionUris.remove(session.id)
-                        originalFileUris.remove(session.id)
-                        deleteFlags.remove(session.id)
-                        successHooks.remove(session.id)
+                        cleanupSessionMaps(session.id)
                     }
                 }
             } catch (e: CancellationException) {
+                if (!InstallStallWatchdog.tryFinalize(session.id)) throw e
                 cancelCommitStallWatchdog(session.id)
                 reportInstallResult(TelemetryEvents.RESULT_CANCELLED, id = session.id)
                 sessionDataRepository.removeSessionData(session.id)
-                activeSessions.remove(session.id)
-                sessionUris.remove(session.id)
-                originalFileUris.remove(session.id)
-                deleteFlags.remove(session.id)
-                successHooks.remove(session.id)
+                cleanupSessionMaps(session.id)
                 throw e
             } catch (e: Exception) {
+                if (!InstallStallWatchdog.tryFinalize(session.id)) return@launch
                 cancelCommitStallWatchdog(session.id)
                 val classified = InstallHistoryRecorder.classifyException(e)
-                reportInstallResult(
-                    TelemetryEvents.RESULT_FAILURE,
-                    errorCode = classified.errorCode,
-                    errorType = classified.errorType,
-                    errorReason = classified.errorReason,
-                    id = session.id,
-                )
+                reportInstallResult(TelemetryEvents.RESULT_FAILURE, errorCode = classified.errorCode, errorType = classified.errorType, errorReason = classified.errorReason, id = session.id)
                 val userMessage = if (context != null) {
                     val info = InstallErrorHelper.resolveException(context, e.message)
                     "${info.title}\n${info.guidance}"
-                } else {
-                    e.message
-                }
+                } else e.message
                 saveHistory(sessionData, success = false, errorMessage = userMessage)
                 handleError(userMessage, session.id)
-                activeSessions.remove(session.id)
-                sessionUris.remove(session.id)
-                originalFileUris.remove(session.id)
-                deleteFlags.remove(session.id)
-                successHooks.remove(session.id)
+                cleanupSessionMaps(session.id)
                 Timber.e(e, "Session error")
             }
         }

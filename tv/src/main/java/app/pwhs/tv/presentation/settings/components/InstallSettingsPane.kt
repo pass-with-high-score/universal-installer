@@ -44,6 +44,7 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import app.pwhs.core.R as CoreR
 import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
 import app.pwhs.core.util.RootShell
@@ -53,7 +54,6 @@ import app.pwhs.tv.presentation.settings.ShizukuSettingsViewModel
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.rounded.Policy
-import androidx.compose.material.icons.rounded.Shield
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -219,7 +219,7 @@ fun InstallSettingsPane(
         TvSettingSwitchRow(
             title = stringResource(R.string.tv_settings_virustotal_enable_title),
             subtitle = stringResource(R.string.tv_settings_virustotal_enable_desc),
-            icon = Icons.Rounded.Shield,
+            iconPainter = painterResource(CoreR.drawable.ic_virusdetec_logo),
             checked = !disableVirusTotal,
             badgeText = if (!disableVirusTotal) "ACTIVE" else null,
             badgeColor = MaterialTheme.colorScheme.primaryContainer,

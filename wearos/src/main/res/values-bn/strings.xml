@@ -112,4 +112,25 @@
     <string name="engine_param_all_users">সকল ব্যবহারকারী</string>
     <string name="engine_param_install_source">ইনস্টল উৎস নির্ধারণ করুন</string>
     <string name="engine_param_source_pkg">ইনস্টলার উৎস</string>
+
+    <!-- Wear OS AppShield & Home actions -->
+    <string name="wear_quick_drop_short">PIN</string>
+    <string name="wear_url_short">URL</string>
+    <string name="settings_security_scan">AppShield স্ক্যান</string>
+    <string name="settings_security_scan_on">খুললে স্বয়ংক্রিয় যাচাই</string>
+    <string name="settings_security_scan_off">বন্ধ</string>
+    <string name="wear_scan_checking">যাচাই হচ্ছে…</string>
+    <string name="wear_scan_uploading">আপলোড %1$d%%</string>
+    <string name="wear_scan_analyzing">বিশ্লেষণ হচ্ছে…</string>
+    <string name="wear_scan_safe">নিরাপদ মনে হচ্ছে</string>
+    <string name="wear_scan_suspicious">সন্দেহজনক</string>
+    <string name="wear_scan_malicious">হুমকি শনাক্ত</string>
+    <string name="wear_scan_not_found">কোনো রিপোর্ট নেই</string>
+    <string name="wear_scan_rate_limited">দৈনিক সীমা শেষ</string>
+    <string name="wear_scan_error">স্ক্যান ব্যর্থ</string>
+    <string name="wear_scan_risk_score">ঝুঁকি %1$d/100</string>
+    <string name="wear_scan_precheck_hint">শুধু মেটাডেটা যাচাই</string>
+    <string name="wear_scan_upload_btn">গভীর স্ক্যান</string>
+    <string name="wear_scan_malicious_confirm_title">হুমকি শনাক্ত</string>
+    <string name="wear_scan_malicious_confirm_msg">AppShield এই প্যাকেজটি চিহ্নিত করেছে। তবুও ইনস্টল করবেন?</string>
 </resources>

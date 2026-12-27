@@ -103,4 +103,25 @@
     <string name="engine_param_all_users">所有用户</string>
     <string name="engine_param_install_source">设置安装来源</string>
     <string name="engine_param_source_pkg">安装程序来源</string>
+
+    <!-- Wear OS AppShield & Home actions -->
+    <string name="wear_quick_drop_short">PIN</string>
+    <string name="wear_url_short">URL</string>
+    <string name="settings_security_scan">AppShield 扫描</string>
+    <string name="settings_security_scan_on">打开时自动检查</string>
+    <string name="settings_security_scan_off">已关闭</string>
+    <string name="wear_scan_checking">正在检查…</string>
+    <string name="wear_scan_uploading">正在上传 %1$d%%</string>
+    <string name="wear_scan_analyzing">正在分析…</string>
+    <string name="wear_scan_safe">看起来安全</string>
+    <string name="wear_scan_suspicious">可疑</string>
+    <string name="wear_scan_malicious">检测到威胁</string>
+    <string name="wear_scan_not_found">暂无报告</string>
+    <string name="wear_scan_rate_limited">已达每日上限</string>
+    <string name="wear_scan_error">扫描失败</string>
+    <string name="wear_scan_risk_score">风险 %1$d/100</string>
+    <string name="wear_scan_precheck_hint">仅元数据检查</string>
+    <string name="wear_scan_upload_btn">深度扫描</string>
+    <string name="wear_scan_malicious_confirm_title">检测到威胁</string>
+    <string name="wear_scan_malicious_confirm_msg">AppShield 标记了此安装包。仍要安装吗？</string>
 </resources>

@@ -1,6 +1,7 @@
 package app.pwhs.universalinstaller.wearos.presentation.home
 
 import android.text.format.Formatter
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -23,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +50,7 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
+import app.pwhs.core.R as CoreR
 import app.pwhs.universalinstaller.wearos.R
 import app.pwhs.universalinstaller.wearos.presentation.component.ThinProgressBar
 import app.pwhs.universalinstaller.wearos.presentation.theme.UniversalInstallerTheme
@@ -258,6 +262,11 @@ fun WearQuickDropSheet(
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
+                                Image(
+                                    painter = painterResource(CoreR.drawable.ic_feature_quick_drop),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(28.dp),
+                                )
                                 Text(
                                     text = resolved.appName.ifBlank { resolved.fileName },
                                     style = MaterialTheme.typography.titleSmall,

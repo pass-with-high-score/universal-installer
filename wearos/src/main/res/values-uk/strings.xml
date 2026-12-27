@@ -103,4 +103,25 @@
     <string name="engine_param_all_users">Усі користувачі</string>
     <string name="engine_param_install_source">Вказати джерело встановлення</string>
     <string name="engine_param_source_pkg">Джерело встановлення</string>
+
+    <!-- Wear OS AppShield & Home actions -->
+    <string name="wear_quick_drop_short">PIN</string>
+    <string name="wear_url_short">URL</string>
+    <string name="settings_security_scan">Перевірка AppShield</string>
+    <string name="settings_security_scan_on">Авто при відкритті</string>
+    <string name="settings_security_scan_off">Вимкнено</string>
+    <string name="wear_scan_checking">Перевірка…</string>
+    <string name="wear_scan_uploading">Завантаження %1$d%%</string>
+    <string name="wear_scan_analyzing">Аналіз…</string>
+    <string name="wear_scan_safe">Виглядає безпечно</string>
+    <string name="wear_scan_suspicious">Підозріло</string>
+    <string name="wear_scan_malicious">Виявлено загрозу</string>
+    <string name="wear_scan_not_found">Немає звіту</string>
+    <string name="wear_scan_rate_limited">Денний ліміт</string>
+    <string name="wear_scan_error">Помилка перевірки</string>
+    <string name="wear_scan_risk_score">Ризик %1$d/100</string>
+    <string name="wear_scan_precheck_hint">Лише метадані</string>
+    <string name="wear_scan_upload_btn">Глибокий скан</string>
+    <string name="wear_scan_malicious_confirm_title">Виявлено загрозу</string>
+    <string name="wear_scan_malicious_confirm_msg">AppShield позначив цей пакет. Усе одно встановити?</string>
 </resources>

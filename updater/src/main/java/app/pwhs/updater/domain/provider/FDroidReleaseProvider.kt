@@ -1,9 +1,9 @@
 package app.pwhs.updater.domain.provider
 
+import app.pwhs.updater.data.remote.createUpdaterHttpClient
 import app.pwhs.updater.domain.model.AssetArtifact
 import app.pwhs.updater.domain.model.ReleaseDetails
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
@@ -22,7 +22,7 @@ import timber.log.Timber
  * Update source provider for F-Droid and IzzyOnDroid repositories.
  */
 class FDroidReleaseProvider(
-    private val client: HttpClient = HttpClient(CIO),
+    private val client: HttpClient = createUpdaterHttpClient(),
 ) : UpdateSourceProvider {
 
     private val json = Json {

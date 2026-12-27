@@ -103,4 +103,25 @@
     <string name="engine_param_all_users">सभी उपयोगकर्ता</string>
     <string name="engine_param_install_source">इंस्टॉल स्रोत सेट करें</string>
     <string name="engine_param_source_pkg">इंस्टॉलर स्रोत</string>
+
+    <!-- Wear OS AppShield & Home actions -->
+    <string name="wear_quick_drop_short">PIN</string>
+    <string name="wear_url_short">URL</string>
+    <string name="settings_security_scan">AppShield स्कैन</string>
+    <string name="settings_security_scan_on">खुलने पर ऑटो जाँच</string>
+    <string name="settings_security_scan_off">बंद</string>
+    <string name="wear_scan_checking">जाँच हो रही है…</string>
+    <string name="wear_scan_uploading">अपलोड %1$d%%</string>
+    <string name="wear_scan_analyzing">विश्लेषण जारी…</string>
+    <string name="wear_scan_safe">सुरक्षित लगता है</string>
+    <string name="wear_scan_suspicious">संदिग्ध</string>
+    <string name="wear_scan_malicious">खतरा मिला</string>
+    <string name="wear_scan_not_found">कोई रिपोर्ट नहीं</string>
+    <string name="wear_scan_rate_limited">दैनिक सीमा समाप्त</string>
+    <string name="wear_scan_error">स्कैन विफल</string>
+    <string name="wear_scan_risk_score">जोखिम %1$d/100</string>
+    <string name="wear_scan_precheck_hint">केवल मेटाडेटा जाँच</string>
+    <string name="wear_scan_upload_btn">गहन स्कैन</string>
+    <string name="wear_scan_malicious_confirm_title">खतरा मिला</string>
+    <string name="wear_scan_malicious_confirm_msg">AppShield ने इस पैकेज को फ़्लैग किया है। फिर भी इंस्टॉल करें?</string>
 </resources>

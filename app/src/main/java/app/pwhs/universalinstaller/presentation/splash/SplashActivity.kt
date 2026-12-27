@@ -46,17 +46,22 @@ class SplashActivity : BaseActivity() {
 
         setContentWithTheme {
             SplashScreen(
-                onNavigateToOnboarding = { navigate(showOnboarding = true) },
+                onNavigateToOnboarding = { startAtLast ->
+                    navigate(showOnboarding = true, startAtPermissionPage = startAtLast)
+                },
                 onNavigateToMain = { navigate(showOnboarding = false) },
             )
         }
     }
 
-    private fun navigate(showOnboarding: Boolean) {
+    private fun navigate(showOnboarding: Boolean, startAtPermissionPage: Boolean = false) {
         startActivity(
             Intent(this, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NO_ANIMATION
                 putExtra(EXTRA_SHOW_ONBOARDING, showOnboarding)
+                if (startAtPermissionPage) {
+                    putExtra(EXTRA_ONBOARDING_START_LAST, true)
+                }
             },
         )
         disableSceneTransition()
@@ -65,5 +70,6 @@ class SplashActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_SHOW_ONBOARDING = "show_onboarding"
+        const val EXTRA_ONBOARDING_START_LAST = "onboarding_start_last"
     }
 }

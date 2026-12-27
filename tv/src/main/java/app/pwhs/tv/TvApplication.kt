@@ -16,7 +16,7 @@ import timber.log.Timber
 class TvApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        VirusDetecHttpHelper.defaultAppFlavor = BuildConfig.FLAVOR
+        VirusDetecHttpHelper.defaultAppFlavor = "tv_${BuildConfig.FLAVOR}"
         Timber.plant(if (BuildConfig.DEBUG) Timber.DebugTree() else Timber.DebugTree())
         startKoin {
             androidLogger()

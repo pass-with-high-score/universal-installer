@@ -46,4 +46,15 @@ class VirusDetecHttpHelperTest {
 
         assertEquals("opensource", builder.headers[VirusDetecHttpHelper.HEADER_APP_FLAVOR])
     }
+
+    @Test
+    fun attachCommonHeaders_supportsTvFlavorPrefix() = runBlocking {
+        VirusDetecHttpHelper.defaultAppFlavor = "tv_play"
+        val helper = VirusDetecHttpHelper()
+        val builder = HttpRequestBuilder()
+
+        helper.attachCommonHeaders(builder)
+
+        assertEquals("tv_play", builder.headers[VirusDetecHttpHelper.HEADER_APP_FLAVOR])
+    }
 }

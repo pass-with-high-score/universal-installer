@@ -1,5 +1,6 @@
 package app.pwhs.universalinstaller.wearos.presentation.home
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,10 +13,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
+import app.pwhs.core.R as CoreR
 import app.pwhs.universalinstaller.wearos.R
 import app.pwhs.universalinstaller.wearos.presentation.theme.UniversalInstallerTheme
 
@@ -29,11 +30,10 @@ fun HomeEmpty(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_notification),
+        Image(
+            painter = painterResource(CoreR.drawable.ic_empty_not_found),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(32.dp),
+            modifier = Modifier.size(48.dp),
         )
         Text(
             text = stringResource(R.string.home_empty_title),

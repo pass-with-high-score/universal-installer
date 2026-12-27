@@ -1,7 +1,9 @@
 package app.pwhs.universalinstaller.wearos.presentation.settings
 
 import android.text.format.Formatter
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -31,6 +33,7 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
+import app.pwhs.core.R as CoreR
 import app.pwhs.universalinstaller.wearos.R
 import app.pwhs.universalinstaller.wearos.install.WearShizuku
 import app.pwhs.universalinstaller.wearos.presentation.theme.UniversalInstallerTheme
@@ -45,6 +48,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val keep by viewModel.keepAfterInstall.collectAsState()
+    val securityScanEnabled by viewModel.securityScanEnabled.collectAsState()
     val useShizuku by viewModel.useShizuku.collectAsState()
     val useRoot by viewModel.useRoot.collectAsState()
     val shizukuStatus by viewModel.shizukuStatus.collectAsState()
@@ -65,10 +69,12 @@ fun SettingsScreen(
 
     SettingsScreenContent(
         keepAfterInstall = keep,
+        securityScanEnabled = securityScanEnabled,
         engineLabel = engineLabel,
         queueBytes = queueBytes,
         freeBytes = freeBytes,
         onKeepChange = viewModel::setKeepAfterInstall,
+        onSecurityScanChange = viewModel::setSecurityScanEnabled,
         onInstallEngineClick = onInstallEngineClick,
         onClearQueue = viewModel::clearQueue,
         onOpenInstallPermission = viewModel::openInstallPermission,
@@ -95,6 +101,8 @@ fun SettingsScreenContent(
     onAccentClick: () -> Unit,
     languageLabel: String,
     accentLabel: String,
+    securityScanEnabled: Boolean = true,
+    onSecurityScanChange: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     var confirmClear by remember { mutableStateOf(false) }
@@ -150,6 +158,33 @@ fun SettingsScreenContent(
                             stringResource(
                                 if (keepAfterInstall) R.string.settings_keep_after_install_on
                                 else R.string.settings_keep_after_install_off
+                            )
+                        )
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .transformedHeight(this, spec),
+                    transformation = SurfaceTransformation(spec),
+                )
+            }
+
+            item {
+                SwitchButton(
+                    checked = securityScanEnabled,
+                    onCheckedChange = onSecurityScanChange,
+                    icon = {
+                        Image(
+                            painter = painterResource(CoreR.drawable.ic_virusdetec_logo),
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    },
+                    label = { Text(stringResource(R.string.settings_security_scan)) },
+                    secondaryLabel = {
+                        Text(
+                            stringResource(
+                                if (securityScanEnabled) R.string.settings_security_scan_on
+                                else R.string.settings_security_scan_off
                             )
                         )
                     },

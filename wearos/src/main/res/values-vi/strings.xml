@@ -103,4 +103,25 @@
     <string name="engine_param_all_users">Tất cả người dùng</string>
     <string name="engine_param_install_source">Đặt nguồn cài đặt</string>
     <string name="engine_param_source_pkg">Nguồn cài đặt</string>
+
+    <!-- Wear OS AppShield & Home actions -->
+    <string name="wear_quick_drop_short">PIN</string>
+    <string name="wear_url_short">URL</string>
+    <string name="settings_security_scan">Quét AppShield</string>
+    <string name="settings_security_scan_on">Tự kiểm tra khi mở</string>
+    <string name="settings_security_scan_off">Đã tắt</string>
+    <string name="wear_scan_checking">Đang kiểm tra…</string>
+    <string name="wear_scan_uploading">Đang tải lên %1$d%%</string>
+    <string name="wear_scan_analyzing">Đang phân tích…</string>
+    <string name="wear_scan_safe">An toàn</string>
+    <string name="wear_scan_suspicious">Đáng ngờ</string>
+    <string name="wear_scan_malicious">Phát hiện rủi ro</string>
+    <string name="wear_scan_not_found">Chưa có báo cáo</string>
+    <string name="wear_scan_rate_limited">Hết lượt miễn phí</string>
+    <string name="wear_scan_error">Quét thất bại</string>
+    <string name="wear_scan_risk_score">Rủi ro %1$d/100</string>
+    <string name="wear_scan_precheck_hint">Chỉ kiểm tra metadata</string>
+    <string name="wear_scan_upload_btn">Quét sâu</string>
+    <string name="wear_scan_malicious_confirm_title">Phát hiện mối đe dọa</string>
+    <string name="wear_scan_malicious_confirm_msg">AppShield cảnh báo gói này. Vẫn cài đặt?</string>
 </resources>

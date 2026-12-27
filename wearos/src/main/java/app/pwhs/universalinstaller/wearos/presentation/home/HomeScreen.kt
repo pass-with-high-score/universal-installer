@@ -1,7 +1,11 @@
 package app.pwhs.universalinstaller.wearos.presentation.home
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -9,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -19,10 +24,11 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.EdgeButton
-import androidx.wear.compose.material3.FilledTonalButton
+import androidx.wear.compose.material3.FilledTonalIconButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ListHeaderDefaults
+import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
@@ -121,6 +127,11 @@ fun HomeScreenContent(
     val listState = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
 
+    val isStorageLow = usedFraction >= 0.85f
+    val headerTitle = stringResource(R.string.home_title).let { base ->
+        if (apks.isNotEmpty()) "$base · ${apks.size}" else base
+    }
+
     ScreenScaffold(
         scrollState = listState,
         // A persistent destination rather than a list item: the queue can be long and Manage
@@ -146,63 +157,41 @@ fun HomeScreenContent(
                         ),
                     transformation = SurfaceTransformation(spec),
                 ) {
-                    Text(text = stringResource(R.string.home_title))
+                    Text(text = headerTitle)
+                }
+            }
+
+            if (isStorageLow) {
+                item {
+                    StorageSummary(
+                        queueBytes = queueBytes,
+                        freeBytes = freeBytes,
+                        usedFraction = usedFraction,
+                        modifier = Modifier.transformedHeight(this, spec),
+                    )
                 }
             }
 
             item {
-                StorageSummary(
-                    queueBytes = queueBytes,
-                    freeBytes = freeBytes,
-                    usedFraction = usedFraction,
-                    modifier = Modifier.transformedHeight(this, spec),
-                )
-            }
-
-            item {
-                FilledTonalButton(
-                    onClick = onQuickDropClick,
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(vertical = 4.dp)
                         .transformedHeight(this, spec),
-                    transformation = SurfaceTransformation(spec),
-                    icon = {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_bolt),
-                            contentDescription = null,
-                        )
-                    },
-                    label = {
-                        Text(
-                            text = stringResource(R.string.wear_quick_drop_btn),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                )
-            }
-
-            item {
-                FilledTonalButton(
-                    onClick = onUrlDownloadClick,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .transformedHeight(this, spec),
-                    transformation = SurfaceTransformation(spec),
-                    icon = {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_link),
-                            contentDescription = null,
-                        )
-                    },
-                    label = {
-                        Text(
-                            text = stringResource(R.string.wear_url_download_btn),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                )
+                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    QuickActionButton(
+                        iconRes = R.drawable.ic_bolt,
+                        label = stringResource(R.string.wear_quick_drop_short),
+                        onClick = onQuickDropClick,
+                    )
+                    QuickActionButton(
+                        iconRes = R.drawable.ic_link,
+                        label = stringResource(R.string.wear_url_short),
+                        onClick = onUrlDownloadClick,
+                    )
+                }
             }
 
             if (receiveState !is WearReceiveState.Idle) {
@@ -241,7 +230,48 @@ fun HomeScreenContent(
                     }
                 }
             }
+
+            if (!isStorageLow) {
+                item {
+                    StorageSummary(
+                        queueBytes = queueBytes,
+                        freeBytes = freeBytes,
+                        usedFraction = usedFraction,
+                        modifier = Modifier
+                            .padding(top = 6.dp)
+                            .transformedHeight(this, spec),
+                    )
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun QuickActionButton(
+    iconRes: Int,
+    label: String,
+    onClick: () -> Unit,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.widthIn(min = 60.dp, max = 80.dp),
+    ) {
+        FilledTonalIconButton(onClick = onClick) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = label,
+            )
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

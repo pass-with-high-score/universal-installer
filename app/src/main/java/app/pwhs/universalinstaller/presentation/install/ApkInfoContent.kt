@@ -101,6 +101,7 @@ internal fun ApkInfoContent(
     onSelectUserId: (Int?) -> Unit = {},
     onSelectAbiOverride: (String?) -> Unit = {},
     startCompact: Boolean = true,
+    initialSection: ApkDetailSection = ApkDetailSection.INFO,
     onUnblock: (String) -> Unit = {},
     strictSecurity: Boolean = false,
     showKeepApkOption: Boolean = false,
@@ -116,7 +117,7 @@ internal fun ApkInfoContent(
     val uriHandler = LocalUriHandler.current
     val currentMappingProfileId = appProfileMapping[apkInfo.packageName]
     var isExpanded by rememberSaveable { mutableStateOf(!startCompact) }
-    var selectedSection by rememberSaveable { mutableStateOf(ApkDetailSection.INFO) }
+    var selectedSection by rememberSaveable(initialSection) { mutableStateOf(initialSection) }
     var showTrackersDialog by rememberSaveable { mutableStateOf(false) }
     var showAbiWarningDialog by rememberSaveable { mutableStateOf(false) }
     var showSupportSheet by rememberSaveable { mutableStateOf(false) }

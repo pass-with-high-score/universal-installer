@@ -1,14 +1,20 @@
 package app.pwhs.universalinstaller.wearos.presentation.manage
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -25,6 +31,7 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
+import app.pwhs.core.R as CoreR
 import app.pwhs.core.domain.InstalledApp
 import app.pwhs.core.network.apkmirror.ApkMirrorSubmitState
 import app.pwhs.universalinstaller.wearos.R
@@ -146,20 +153,43 @@ fun ManageScreenContent(
 
             if (apps.isEmpty()) {
                 item {
-                    Text(
-                        text = stringResource(
-                            if (isLoading) R.string.loading else R.string.manage_empty
-                        ),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp)
-                            .transformedHeight(this, spec)
-                            .minimumVerticalContentPadding(
-                                top = 0.dp,
-                                bottom = ButtonDefaults.minimumVerticalListContentPadding
-                            ),
-                    )
+                    if (isLoading) {
+                        Text(
+                            text = stringResource(R.string.loading),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp)
+                                .transformedHeight(this, spec)
+                                .minimumVerticalContentPadding(
+                                    top = 0.dp,
+                                    bottom = ButtonDefaults.minimumVerticalListContentPadding
+                                ),
+                        )
+                    } else {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp)
+                                .transformedHeight(this, spec)
+                                .minimumVerticalContentPadding(
+                                    top = 0.dp,
+                                    bottom = ButtonDefaults.minimumVerticalListContentPadding
+                                ),
+                        ) {
+                            Image(
+                                painter = painterResource(CoreR.drawable.ic_empty_not_found),
+                                contentDescription = null,
+                                modifier = Modifier.size(40.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.manage_empty),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
                 }
             }
         }

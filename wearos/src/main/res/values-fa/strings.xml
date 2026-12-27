@@ -103,4 +103,25 @@
     <string name="engine_param_all_users">همه کاربران</string>
     <string name="engine_param_install_source">تنظیم منبع نصب</string>
     <string name="engine_param_source_pkg">منبع نصب‌کننده</string>
+
+    <!-- Wear OS AppShield & Home actions -->
+    <string name="wear_quick_drop_short">PIN</string>
+    <string name="wear_url_short">URL</string>
+    <string name="settings_security_scan">اسکن AppShield</string>
+    <string name="settings_security_scan_on">بررسی خودکار هنگام باز کردن</string>
+    <string name="settings_security_scan_off">غیرفعال</string>
+    <string name="wear_scan_checking">در حال بررسی…</string>
+    <string name="wear_scan_uploading">در حال آپلود %1$d%%</string>
+    <string name="wear_scan_analyzing">در حال تحلیل…</string>
+    <string name="wear_scan_safe">ایمن به نظر می‌رسد</string>
+    <string name="wear_scan_suspicious">مشکوک</string>
+    <string name="wear_scan_malicious">تهدید شناسایی شد</string>
+    <string name="wear_scan_not_found">هنوز گزارشی نیست</string>
+    <string name="wear_scan_rate_limited">محدودیت روزانه تمام شد</string>
+    <string name="wear_scan_error">خطا در اسکن</string>
+    <string name="wear_scan_risk_score">ریسک %1$d/100</string>
+    <string name="wear_scan_precheck_hint">فقط بررسی متادیتا</string>
+    <string name="wear_scan_upload_btn">اسکن عمیق</string>
+    <string name="wear_scan_malicious_confirm_title">تهدید شناسایی شد</string>
+    <string name="wear_scan_malicious_confirm_msg">AppShield به این بسته هشدار داد. همچنان نصب شود؟</string>
 </resources>

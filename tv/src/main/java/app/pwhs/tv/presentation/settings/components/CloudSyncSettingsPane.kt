@@ -1,6 +1,7 @@
 package app.pwhs.tv.presentation.settings.components
 
 import android.os.Build
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -13,12 +14,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.WarningAmber
-import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -40,6 +40,7 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import app.pwhs.core.R as CoreR
 import app.pwhs.core.network.SyncTokenStore
 import app.pwhs.core.network.VirusDetecApiException
 import app.pwhs.tv.R
@@ -133,11 +134,13 @@ fun CloudSyncSettingsPane() {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(
-                        imageVector = if (state.isProDevice) Icons.Rounded.WorkspacePremium else Icons.Rounded.CheckCircle,
+                    Image(
+                        painter = painterResource(
+                            if (state.isProDevice) CoreR.drawable.ic_hero_pro
+                            else CoreR.drawable.ic_feature_cloud_sync
+                        ),
                         contentDescription = null,
-                        tint = if (state.isProDevice) MaterialTheme.colorScheme.primary else Color(0xFF4CAF50),
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(34.dp),
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
@@ -192,11 +195,10 @@ fun CloudSyncSettingsPane() {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.CloudSync,
+                    Image(
+                        painter = painterResource(CoreR.drawable.ic_feature_cloud_sync),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(32.dp),
                     )
                     Text(
                         text = stringResource(R.string.tv_settings_cloud_not_linked_title),

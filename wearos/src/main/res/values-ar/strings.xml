@@ -103,4 +103,25 @@
     <string name="engine_param_all_users">جميع المستخدمين</string>
     <string name="engine_param_install_source">تعيين مصدر التثبيت</string>
     <string name="engine_param_source_pkg">مصدر المثبّت</string>
+
+    <!-- Wear OS AppShield & Home actions -->
+    <string name="wear_quick_drop_short">PIN</string>
+    <string name="wear_url_short">URL</string>
+    <string name="settings_security_scan">فحص AppShield</string>
+    <string name="settings_security_scan_on">فحص تلقائي عند الفتح</string>
+    <string name="settings_security_scan_off">معطل</string>
+    <string name="wear_scan_checking">جارٍ الفحص…</string>
+    <string name="wear_scan_uploading">جارٍ الرفع %1$d%%</string>
+    <string name="wear_scan_analyzing">جارٍ التحليل…</string>
+    <string name="wear_scan_safe">يبدو آمنًا</string>
+    <string name="wear_scan_suspicious">مشبوه</string>
+    <string name="wear_scan_malicious">تم اكتشاف تهديد</string>
+    <string name="wear_scan_not_found">لا يوجد تقرير بعد</string>
+    <string name="wear_scan_rate_limited">تم بلوغ الحد اليومي</string>
+    <string name="wear_scan_error">فشل الفحص</string>
+    <string name="wear_scan_risk_score">الخطر %1$d/100</string>
+    <string name="wear_scan_precheck_hint">فحص البيانات الوصفية فقط</string>
+    <string name="wear_scan_upload_btn">فحص عميق</string>
+    <string name="wear_scan_malicious_confirm_title">تم اكتشاف تهديد</string>
+    <string name="wear_scan_malicious_confirm_msg">أبلغ AppShield عن هذه الحزمة. هل تريد التثبيت رغم ذلك؟</string>
 </resources>

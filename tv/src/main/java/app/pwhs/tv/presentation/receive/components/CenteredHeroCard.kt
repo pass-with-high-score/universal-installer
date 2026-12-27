@@ -1,5 +1,6 @@
 package app.pwhs.tv.presentation.receive.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -18,9 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -31,6 +30,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +47,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import app.pwhs.core.R as CoreR
 import app.pwhs.tv.R
 import app.pwhs.tv.TvButtonNoScale
 import app.pwhs.tv.ui.components.QrCode
@@ -171,20 +172,11 @@ fun TvReceiveHeroStage(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Bolt,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(34.dp),
-                    )
-                }
+                Image(
+                    painter = painterResource(CoreR.drawable.ic_feature_quick_drop),
+                    contentDescription = null,
+                    modifier = Modifier.size(72.dp),
+                )
 
                 Spacer(Modifier.height(16.dp))
 
@@ -261,11 +253,10 @@ fun TvHomeGuideDialog(onDismiss: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.HelpOutline,
+                    Image(
+                        painter = painterResource(CoreR.drawable.ic_feature_help_center),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(26.dp),
+                        modifier = Modifier.size(34.dp),
                     )
                     Text(
                         text = stringResource(R.string.tv_home_guide_title),
@@ -276,12 +267,12 @@ fun TvHomeGuideDialog(onDismiss: () -> Unit) {
                 }
 
                 GuideStepRow(
-                    icon = Icons.Rounded.Wifi,
+                    iconRes = CoreR.drawable.ic_feature_wifi_lan,
                     title = stringResource(R.string.tv_receive_from_phone),
                     description = "${stripLeadingEmoji(stringResource(R.string.tv_receive_step_app))}\n${stripLeadingEmoji(stringResource(R.string.tv_receive_step_web))}",
                 )
                 GuideStepRow(
-                    icon = Icons.Rounded.Bolt,
+                    iconRes = CoreR.drawable.ic_feature_quick_drop,
                     title = stringResource(R.string.tv_quick_drop_card_title),
                     description = stringResource(R.string.tv_quick_drop_card_subtitle),
                 )
@@ -314,9 +305,10 @@ fun TvHomeGuideDialog(onDismiss: () -> Unit) {
 
 @Composable
 private fun GuideStepRow(
-    icon: ImageVector,
     title: String,
     description: String,
+    iconRes: Int? = null,
+    icon: ImageVector? = null,
 ) {
     Row(
         modifier = Modifier
@@ -327,19 +319,27 @@ private fun GuideStepRow(
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = icon,
+        if (iconRes != null) {
+            Image(
+                painter = painterResource(iconRes),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(36.dp),
             )
+        } else if (icon != null) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(

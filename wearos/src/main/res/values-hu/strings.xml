@@ -103,4 +103,25 @@
     <string name="engine_param_all_users">Minden felhasználó</string>
     <string name="engine_param_install_source">Telepítési forrás beállítása</string>
     <string name="engine_param_source_pkg">Telepítő forrása</string>
+
+    <!-- Wear OS AppShield & Home actions -->
+    <string name="wear_quick_drop_short">PIN</string>
+    <string name="wear_url_short">URL</string>
+    <string name="settings_security_scan">AppShield vizsgálat</string>
+    <string name="settings_security_scan_on">Automatikus megnyitáskor</string>
+    <string name="settings_security_scan_off">Kikapcsolva</string>
+    <string name="wear_scan_checking">Ellenőrzés…</string>
+    <string name="wear_scan_uploading">Feltöltés %1$d%%</string>
+    <string name="wear_scan_analyzing">Elemzés…</string>
+    <string name="wear_scan_safe">Biztonságosnak tűnik</string>
+    <string name="wear_scan_suspicious">Gyanús</string>
+    <string name="wear_scan_malicious">Veszély észlelve</string>
+    <string name="wear_scan_not_found">Még nincs jelentés</string>
+    <string name="wear_scan_rate_limited">Napi limit elérve</string>
+    <string name="wear_scan_error">Sikertelen vizsgálat</string>
+    <string name="wear_scan_risk_score">Kockázat %1$d/100</string>
+    <string name="wear_scan_precheck_hint">Csak metaadat ellenőrzés</string>
+    <string name="wear_scan_upload_btn">Mélyvizsgálat</string>
+    <string name="wear_scan_malicious_confirm_title">Veszély észlelve</string>
+    <string name="wear_scan_malicious_confirm_msg">Az AppShield megjelölte ezt a csomagot. Mégis telepíti?</string>
 </resources>

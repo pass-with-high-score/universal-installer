@@ -28,6 +28,9 @@ class WearSettings(private val context: Context) {
     val keepAfterInstall: Flow<Boolean> =
         context.dataStore.data.map { it[KEEP_AFTER_INSTALL] ?: false }
 
+    val securityScanEnabled: Flow<Boolean> =
+        context.dataStore.data.map { it[SECURITY_SCAN_ENABLED] ?: true }
+
     val accentId: Flow<String> = context.dataStore.data.map { it[ACCENT] ?: "" }
 
     /** Empty means "follow the watch", which is what an unset preference should do. */
@@ -52,6 +55,10 @@ class WearSettings(private val context: Context) {
 
     suspend fun setKeepAfterInstall(keep: Boolean) {
         context.dataStore.edit { it[KEEP_AFTER_INSTALL] = keep }
+    }
+
+    suspend fun setSecurityScanEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[SECURITY_SCAN_ENABLED] = enabled }
     }
 
     suspend fun setUseShizuku(enabled: Boolean) {
@@ -104,6 +111,7 @@ class WearSettings(private val context: Context) {
 
     companion object {
         private val KEEP_AFTER_INSTALL = booleanPreferencesKey("wear_keep_apk_after_install")
+        private val SECURITY_SCAN_ENABLED = booleanPreferencesKey("wear_security_scan_enabled")
         private val ACCENT = stringPreferencesKey("wear_accent")
         private val LANGUAGE = stringPreferencesKey("wear_language")
         private val USE_SHIZUKU = booleanPreferencesKey("wear_shizuku_enabled")

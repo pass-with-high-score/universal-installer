@@ -103,4 +103,25 @@
     <string name="engine_param_all_users">全ユーザー対象</string>
     <string name="engine_param_install_source">インストール元を設定</string>
     <string name="engine_param_source_pkg">インストーラー元</string>
+
+    <!-- Wear OS AppShield & Home actions -->
+    <string name="wear_quick_drop_short">PIN</string>
+    <string name="wear_url_short">URL</string>
+    <string name="settings_security_scan">AppShield スキャン</string>
+    <string name="settings_security_scan_on">開くときに自動確認</string>
+    <string name="settings_security_scan_off">オフ</string>
+    <string name="wear_scan_checking">確認中…</string>
+    <string name="wear_scan_uploading">送信中 %1$d%%</string>
+    <string name="wear_scan_analyzing">解析中…</string>
+    <string name="wear_scan_safe">安全そうです</string>
+    <string name="wear_scan_suspicious">疑わしい</string>
+    <string name="wear_scan_malicious">脅威を検出</string>
+    <string name="wear_scan_not_found">レポートなし</string>
+    <string name="wear_scan_rate_limited">1日の上限に到達</string>
+    <string name="wear_scan_error">スキャン失敗</string>
+    <string name="wear_scan_risk_score">リスク %1$d/100</string>
+    <string name="wear_scan_precheck_hint">メタデータのみ確認</string>
+    <string name="wear_scan_upload_btn">詳細スキャン</string>
+    <string name="wear_scan_malicious_confirm_title">脅威を検出</string>
+    <string name="wear_scan_malicious_confirm_msg">AppShield が警告しました。それでもインストールしますか？</string>
 </resources>

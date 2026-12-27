@@ -103,4 +103,25 @@
     <string name="engine_param_all_users">Alle Nutzer</string>
     <string name="engine_param_install_source">Installationsquelle festlegen</string>
     <string name="engine_param_source_pkg">Installer-Quelle</string>
+
+    <!-- Wear OS AppShield & Home actions -->
+    <string name="wear_quick_drop_short">PIN</string>
+    <string name="wear_url_short">URL</string>
+    <string name="settings_security_scan">AppShield-Scan</string>
+    <string name="settings_security_scan_on">Automatisch beim Öffnen</string>
+    <string name="settings_security_scan_off">Deaktiviert</string>
+    <string name="wear_scan_checking">Prüfe…</string>
+    <string name="wear_scan_uploading">Hochladen %1$d%%</string>
+    <string name="wear_scan_analyzing">Analysiere…</string>
+    <string name="wear_scan_safe">Sieht sicher aus</string>
+    <string name="wear_scan_suspicious">Verdächtig</string>
+    <string name="wear_scan_malicious">Bedrohung erkannt</string>
+    <string name="wear_scan_not_found">Noch kein Bericht</string>
+    <string name="wear_scan_rate_limited">Tageslimit erreicht</string>
+    <string name="wear_scan_error">Scan fehlgeschlagen</string>
+    <string name="wear_scan_risk_score">Risiko %1$d/100</string>
+    <string name="wear_scan_precheck_hint">Nur Metadaten-Prüfung</string>
+    <string name="wear_scan_upload_btn">Tiefenscan</string>
+    <string name="wear_scan_malicious_confirm_title">Bedrohung erkannt</string>
+    <string name="wear_scan_malicious_confirm_msg">AppShield hat dieses Paket gemeldet. Trotzdem installieren?</string>
 </resources>

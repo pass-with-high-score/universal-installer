@@ -1,9 +1,9 @@
 package app.pwhs.updater.domain.provider
 
+import app.pwhs.updater.data.remote.createUpdaterHttpClient
 import app.pwhs.updater.domain.model.AssetArtifact
 import app.pwhs.updater.domain.model.ReleaseDetails
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
@@ -24,7 +24,7 @@ import java.net.URLEncoder
  * Supports gitlab.com and self-hosted GitLab instances.
  */
 class GitLabReleaseProvider(
-    private val client: HttpClient = HttpClient(CIO),
+    private val client: HttpClient = createUpdaterHttpClient(),
 ) : UpdateSourceProvider {
 
     private val json = Json {

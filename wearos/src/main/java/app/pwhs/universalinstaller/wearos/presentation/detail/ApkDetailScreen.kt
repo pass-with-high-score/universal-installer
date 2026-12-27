@@ -1,38 +1,38 @@
 package app.pwhs.universalinstaller.wearos.presentation.detail
 
-import android.content.Intent
-import android.provider.Settings
+import app.pwhs.core.domain.model.VtResult
+import app.pwhs.core.domain.model.VtStatus
 import app.pwhs.core.util.PermissionSettingsHelper
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.AlertDialog
+import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.Card
 import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.EdgeButton
@@ -45,6 +45,7 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
+import app.pwhs.core.R as CoreR
 import app.pwhs.universalinstaller.wearos.R
 import app.pwhs.universalinstaller.wearos.data.WearApkInfo
 import app.pwhs.universalinstaller.wearos.presentation.theme.UniversalInstallerTheme
@@ -60,6 +61,7 @@ fun ApkDetailScreen(
 ) {
     val apkInfo by viewModel.apkInfo.collectAsState()
     val installState by viewModel.installState.collectAsState()
+    val securityScanResult by viewModel.securityScanResult.collectAsState()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -83,8 +85,11 @@ fun ApkDetailScreen(
     ApkDetailContent(
         apkInfo = apkInfo,
         installState = installState,
+        securityScanResult = securityScanResult,
         onInstall = viewModel::install,
         onInstallAnyway = viewModel::installAnyway,
+        onUploadAndScan = viewModel::uploadAndScan,
+        onRetryScan = viewModel::retryScan,
         onOpenSettings = { openUnknownSourcesSettings(context) },
         onDelete = {
             viewModel.delete()
@@ -101,13 +106,20 @@ private fun openUnknownSourcesSettings(context: android.content.Context) {
 private fun ApkDetailContent(
     apkInfo: WearApkInfo?,
     installState: InstallState,
+    securityScanResult: VtResult?,
     onInstall: () -> Unit,
     onInstallAnyway: () -> Unit,
+    onUploadAndScan: () -> Unit,
+    onRetryScan: () -> Unit,
     onOpenSettings: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val listState = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
+    var showMalwareConfirm by remember { mutableStateOf(false) }
+
+    val showScanAboveInstall = securityScanResult?.status == VtStatus.MALICIOUS ||
+        securityScanResult?.status == VtStatus.SUSPICIOUS
 
     ScreenScaffold(
         scrollState = listState,
@@ -173,6 +185,16 @@ private fun ApkDetailContent(
                 }
             }
 
+            if (installState is InstallState.Failed) {
+                item {
+                    Image(
+                        painter = painterResource(CoreR.drawable.ic_status_install_failed),
+                        contentDescription = null,
+                        modifier = Modifier.size(36.dp).transformedHeight(this, spec),
+                    )
+                }
+            }
+
             if (installState.hasStatus()) {
                 item {
                     CenteredText(
@@ -182,12 +204,30 @@ private fun ApkDetailContent(
                 }
             }
 
+            if (showScanAboveInstall && apkInfo != null) {
+                item {
+                    WearSecurityScanCard(
+                        result = securityScanResult,
+                        onUploadAndScan = onUploadAndScan,
+                        onRetry = onRetryScan,
+                        modifier = Modifier.transformedHeight(this, spec),
+                        transformation = SurfaceTransformation(spec),
+                    )
+                }
+            }
+
             val action = installState.action()
             if (action != null && apkInfo != null) {
                 item {
                     Button(
                         onClick = when (action) {
-                            Action.INSTALL -> onInstall
+                            Action.INSTALL -> {
+                                if (securityScanResult?.status == VtStatus.MALICIOUS) {
+                                    { showMalwareConfirm = true }
+                                } else {
+                                    onInstall
+                                }
+                            }
                             Action.INSTALL_ANYWAY -> onInstallAnyway
                             Action.RETRY -> onInstall
                             Action.OPEN_SETTINGS -> onOpenSettings
@@ -199,6 +239,18 @@ private fun ApkDetailContent(
                     ) {
                         Text(stringResource(action.labelRes))
                     }
+                }
+            }
+
+            if (!showScanAboveInstall && securityScanResult != null && apkInfo != null) {
+                item {
+                    WearSecurityScanCard(
+                        result = securityScanResult,
+                        onUploadAndScan = onUploadAndScan,
+                        onRetry = onRetryScan,
+                        modifier = Modifier.transformedHeight(this, spec),
+                        transformation = SurfaceTransformation(spec),
+                    )
                 }
             }
 
@@ -246,127 +298,36 @@ private fun ApkDetailContent(
             }
         }
     }
-}
 
-@Composable
-private fun WearApkInfoCard(
-    info: WearApkInfo,
-    modifier: Modifier = Modifier,
-    transformation: SurfaceTransformation? = null,
-) {
-    Card(
-        onClick = {},
-        enabled = false,
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-        transformation = transformation,
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
+    AlertDialog(
+        visible = showMalwareConfirm,
+        onDismissRequest = { showMalwareConfirm = false },
+        title = {
             Text(
-                text = stringResource(R.string.detail_section_info),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                text = stringResource(R.string.wear_scan_malicious_confirm_title),
+                textAlign = TextAlign.Center,
             )
-            InfoLine(stringResource(R.string.detail_version_code), info.versionCode.toString())
-            if (info.minSdk > 0) {
-                InfoLine(stringResource(R.string.detail_min_sdk), "API ${info.minSdk}")
-            }
-            if (info.targetSdk > 0) {
-                InfoLine(stringResource(R.string.detail_target_sdk), "API ${info.targetSdk}")
-            }
-            InfoLine(
-                stringResource(R.string.detail_format),
-                stringResource(if (info.isBundle) R.string.detail_format_bundle else R.string.detail_format_apk),
-            )
-            InfoLine(
-                stringResource(R.string.detail_target_device),
-                stringResource(if (info.declaresWatchFeature) R.string.detail_device_watch else R.string.badge_phone_app),
-            )
-        }
-    }
-}
-
-@Composable
-private fun WearApkPermissionsCard(
-    permissions: List<String>,
-    modifier: Modifier = Modifier,
-    transformation: SurfaceTransformation? = null,
-) {
-    val shown = permissions.take(8)
-    val remaining = (permissions.size - shown.size).coerceAtLeast(0)
-    Card(
-        onClick = {},
-        enabled = false,
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-        transformation = transformation,
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
-        ) {
+        },
+        text = {
             Text(
-                text = stringResource(R.string.detail_permissions_count, permissions.size),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                text = stringResource(R.string.wear_scan_malicious_confirm_msg),
+                textAlign = TextAlign.Center,
             )
-            shown.forEach { perm ->
-                val shortName = perm.substringAfterLast('.')
-                Text(
-                    text = "• $shortName",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (remaining > 0) {
-                Text(
-                    text = stringResource(R.string.detail_permissions_more, remaining),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun InfoLine(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+        },
+        confirmButton = {
+            AlertDialogDefaults.ConfirmButton(
+                onClick = {
+                    showMalwareConfirm = false
+                    onInstall()
+                },
+            )
+        },
+        dismissButton = {
+            AlertDialogDefaults.DismissButton(
+                onClick = { showMalwareConfirm = false },
+            )
+        },
+    )
 }
 
 @Composable
@@ -393,7 +354,7 @@ private fun previewApk() = WearApkInfo(
 private fun ApkDetailIdlePreview() {
     UniversalInstallerTheme {
         AppScaffold {
-            ApkDetailContent(previewApk(), InstallState.Idle, {}, {}, {}, {})
+            ApkDetailContent(previewApk(), InstallState.Idle, null, {}, {}, {}, {}, {}, {})
         }
     }
 }
@@ -403,7 +364,7 @@ private fun ApkDetailIdlePreview() {
 private fun ApkDetailInstallingPreview() {
     UniversalInstallerTheme {
         AppScaffold {
-            ApkDetailContent(previewApk(), InstallState.Installing(0.6f), {}, {}, {}, {})
+            ApkDetailContent(previewApk(), InstallState.Installing(0.6f), null, {}, {}, {}, {}, {}, {})
         }
     }
 }
@@ -413,7 +374,7 @@ private fun ApkDetailInstallingPreview() {
 private fun ApkDetailFailedPreview() {
     UniversalInstallerTheme {
         AppScaffold {
-            ApkDetailContent(previewApk(), InstallState.Failed("INSTALL_FAILED_INVALID_APK"), {}, {}, {}, {})
+            ApkDetailContent(previewApk(), InstallState.Failed("INSTALL_FAILED_INVALID_APK"), null, {}, {}, {}, {}, {}, {})
         }
     }
 }
@@ -423,7 +384,7 @@ private fun ApkDetailFailedPreview() {
 private fun ApkDetailNeedsUnknownSourcesPreview() {
     UniversalInstallerTheme {
         AppScaffold {
-            ApkDetailContent(previewApk(), InstallState.NeedsUnknownSources, {}, {}, {}, {})
+            ApkDetailContent(previewApk(), InstallState.NeedsUnknownSources, null, {}, {}, {}, {}, {}, {})
         }
     }
 }
@@ -433,7 +394,7 @@ private fun ApkDetailNeedsUnknownSourcesPreview() {
 private fun ApkDetailIncompatiblePreview() {
     UniversalInstallerTheme {
         AppScaffold {
-            ApkDetailContent(previewApk(), InstallState.Incompatible("This is a phone app."), {}, {}, {}, {})
+            ApkDetailContent(previewApk(), InstallState.Incompatible("This is a phone app."), null, {}, {}, {}, {}, {}, {})
         }
     }
 }

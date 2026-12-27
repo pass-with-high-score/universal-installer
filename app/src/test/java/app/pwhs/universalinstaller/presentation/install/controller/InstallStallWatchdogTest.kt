@@ -56,4 +56,57 @@ class InstallStallWatchdogTest {
         delay(180L)
         assertEquals(0, fired)
     }
+
+    @Test
+    fun isPackageInstalledSince_handlesFreshUpdateUnchangedAndMissing() {
+        val missing = InstallStallWatchdog.PackageSnapshot(installed = false, lastUpdateTime = 0L, versionCode = 0L)
+        val installedOld = InstallStallWatchdog.PackageSnapshot(installed = true, lastUpdateTime = 1_000L, versionCode = 1L)
+        val installedNew = InstallStallWatchdog.PackageSnapshot(installed = true, lastUpdateTime = 5_000L, versionCode = 2L)
+
+        assertTrue(InstallStallWatchdog.isPackageInstalledSince(missing, installedOld, 2_000L))
+        assertTrue(InstallStallWatchdog.isPackageInstalledSince(installedOld, installedNew, 2_000L))
+        assertFalse(InstallStallWatchdog.isPackageInstalledSince(installedOld, installedOld, 2_000L))
+        assertFalse(InstallStallWatchdog.isPackageInstalledSince(installedOld, missing, 2_000L))
+        assertFalse(InstallStallWatchdog.isPackageInstalledSince(null, installedNew, 2_000L))
+    }
+
+    @Test
+    fun launchWatchdogWithPackageVerify_alreadyInstalledSkipsStalled() = runBlocking {
+        var stalled = 0
+        var verified = 0
+        val job = InstallStallWatchdog.launchWatchdogWithPackageVerify(
+            scope = this,
+            timeoutMs = 20L,
+            pollIntervalMs = 15L,
+            maxPollCount = 5,
+            isInstalledNow = { true },
+            onAlreadyInstalled = { verified++ },
+            onStalled = { stalled++ },
+        )
+        job.join()
+        assertEquals(0, stalled)
+        assertEquals(1, verified)
+    }
+
+    @Test
+    fun launchWatchdogWithPackageVerify_installedOnSecondPollFiresStalledThenVerified() = runBlocking {
+        var checks = 0
+        var stalled = 0
+        var verified = 0
+        val job = InstallStallWatchdog.launchWatchdogWithPackageVerify(
+            scope = this,
+            timeoutMs = 20L,
+            pollIntervalMs = 15L,
+            maxPollCount = 5,
+            isInstalledNow = {
+                checks++
+                checks >= 3 // 1st check after timeout = false, poll 1 = false, poll 2 = true
+            },
+            onAlreadyInstalled = { verified++ },
+            onStalled = { stalled++ },
+        )
+        job.join()
+        assertEquals(1, stalled)
+        assertEquals(1, verified)
+    }
 }
