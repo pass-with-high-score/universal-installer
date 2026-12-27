@@ -3,8 +3,7 @@ package app.pwhs.universalinstaller.presentation.install
 import android.net.Uri
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import app.pwhs.universalinstaller.domain.model.InstallerProfile
 import app.pwhs.universalinstaller.presentation.install.components.ApkDetailSection
 import app.pwhs.universalinstaller.R
+import app.pwhs.universalinstaller.presentation.composable.AppModalBottomSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,15 +40,15 @@ internal fun BatchDetailSheet(
     // We maintain a local set of active split URIs for this sheet.
     var currentSplits by remember(entry.splitUris) { mutableStateOf(entry.splitUris.toSet()) }
 
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true,
-        confirmValueChange = { targetValue ->
-            targetValue != SheetValue.Hidden
-        },
-    )
-    ModalBottomSheet(
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        sheetGesturesEnabled = false,
+        properties = ModalBottomSheetProperties(
+            shouldDismissOnBackPress = true,
+            shouldDismissOnClickOutside = false,
+        ),
         shape = MaterialTheme.shapes.extraLarge,
     ) {
         ApkInfoContent(

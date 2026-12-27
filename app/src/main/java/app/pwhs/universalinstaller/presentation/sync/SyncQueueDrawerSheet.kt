@@ -34,7 +34,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -52,6 +51,7 @@ import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.sync.quickdrop.QuickDropHistoryCard
 import app.pwhs.universalinstaller.presentation.sync.quickdrop.QuickDropHistoryItem
 import java.io.File
+import app.pwhs.universalinstaller.presentation.composable.AppModalBottomSheet
 
 /**
  * Compact docked peek bar anchored at the bottom of the Spatial Radar Stage.
@@ -149,7 +149,7 @@ fun SyncLanQueueSheet(
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         dragHandle = { BottomSheetDefaults.DragHandle() },
@@ -280,7 +280,7 @@ fun SyncQuickDropHistorySheet(
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         dragHandle = { BottomSheetDefaults.DragHandle() },
@@ -320,7 +320,7 @@ fun SyncQuickDropHistorySheet(
 @Composable
 fun SyncHelpBottomSheet(onDismiss: () -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         dragHandle = { BottomSheetDefaults.DragHandle() },

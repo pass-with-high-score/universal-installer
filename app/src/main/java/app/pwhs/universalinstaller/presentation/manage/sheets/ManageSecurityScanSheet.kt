@@ -34,7 +34,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -85,6 +84,7 @@ import coil3.request.crossfade
 import app.pwhs.universalinstaller.util.AppIconData
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import app.pwhs.universalinstaller.presentation.composable.AppModalBottomSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -120,7 +120,7 @@ fun ManageSecurityScanSheet(
     val threatCount = (vtResult?.malicious ?: 0) + (vtResult?.suspicious ?: 0)
     val isClean = status == VtStatus.CLEAN || (status == VtStatus.SCANNING.takeIf { false } && threatCount == 0)
 
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         dragHandle = { BottomSheetDefaults.DragHandle() },

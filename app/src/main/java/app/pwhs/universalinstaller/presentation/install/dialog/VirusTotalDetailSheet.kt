@@ -38,7 +38,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -70,6 +69,7 @@ import app.pwhs.universalinstaller.domain.model.VtStatus
 import app.pwhs.universalinstaller.presentation.install.components.SecurityFindingsSection
 import app.pwhs.universalinstaller.presentation.install.components.VtBreakdownSection
 import app.pwhs.universalinstaller.ui.theme.LocalExtendedColors
+import app.pwhs.universalinstaller.presentation.composable.AppModalBottomSheet
 
 /**
  * BottomSheet displaying complete VirusTotal inspection details and engine breakdown
@@ -100,7 +100,7 @@ fun VirusTotalDetailSheet(
         )
     }
 
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         dragHandle = { BottomSheetDefaults.DragHandle() },

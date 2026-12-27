@@ -23,7 +23,6 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,6 +41,7 @@ import app.pwhs.universalinstaller.presentation.composable.AntiSplitPromptDialog
 import app.pwhs.universalinstaller.presentation.install.DeviceUserProfile
 import app.pwhs.universalinstaller.presentation.install.isKnoxOrSecureFolder
 import app.pwhs.universalinstaller.presentation.install.rememberDeviceUserProfiles
+import app.pwhs.universalinstaller.presentation.composable.AppModalBottomSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -129,7 +129,7 @@ internal fun AppActionSheet(
     if (asInlinePane) {
         sheetBody(Modifier.fillMaxSize().padding(top = 12.dp))
     } else {
-        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+        AppModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
             sheetBody(Modifier)
         }
     }

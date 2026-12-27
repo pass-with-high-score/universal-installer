@@ -17,7 +17,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -41,6 +40,7 @@ import app.pwhs.universalinstaller.presentation.install.components.WatchPendingA
 import app.pwhs.universalinstaller.presentation.install.components.WatchStatusRow
 import app.pwhs.universalinstaller.presentation.install.components.WatchTransferProgressCard
 import app.pwhs.universalinstaller.ui.theme.UniversalInstallerTheme
+import app.pwhs.universalinstaller.presentation.composable.AppModalBottomSheet
 
 /**
  * Single entry point for sending a package to the watch: what it would go to, what can be sent,
@@ -74,7 +74,7 @@ fun WatchSendSheet(
         onPauseOrDispose {}
     }
 
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),

@@ -46,9 +46,8 @@ import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SheetValue
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -93,6 +92,7 @@ import ru.solrudev.ackpine.splits.SplitPackage
 import ru.solrudev.ackpine.splits.SplitPackage.Companion.toSplitPackage
 import ru.solrudev.ackpine.splits.ZippedApkSplits
 import timber.log.Timber
+import app.pwhs.universalinstaller.presentation.composable.AppModalBottomSheet
 
 @Composable
 fun InstallScreen(
@@ -781,15 +781,15 @@ private fun InstallUi(
 
     // APK Info Preview Bottom Sheet
     if (uiState.pendingApkInfo != null) {
-        val sheetState = rememberModalBottomSheetState(
-            skipPartiallyExpanded = true,
-            confirmValueChange = { targetValue ->
-                targetValue != SheetValue.Hidden
-            },
-        )
-        ModalBottomSheet(
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        AppModalBottomSheet(
             onDismissRequest = onDismissPreview,
             sheetState = sheetState,
+            sheetGesturesEnabled = false,
+            properties = ModalBottomSheetProperties(
+                shouldDismissOnBackPress = true,
+                shouldDismissOnClickOutside = false,
+            ),
             shape = MaterialTheme.shapes.extraLarge,
         ) {
             ApkInfoContent(

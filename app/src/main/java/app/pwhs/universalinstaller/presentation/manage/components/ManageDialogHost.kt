@@ -26,7 +26,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,6 +47,7 @@ import app.pwhs.universalinstaller.presentation.manage.BatchExtractState
 import app.pwhs.universalinstaller.presentation.manage.ExtractState
 import app.pwhs.universalinstaller.presentation.install.controller.SystemAppMethod
 import androidx.compose.ui.window.DialogProperties
+import app.pwhs.universalinstaller.presentation.composable.AppModalBottomSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,7 +82,7 @@ internal fun ManageDialogHost(
     }
 
     confirmClearDataTarget?.let { target ->
-        ModalBottomSheet(
+        AppModalBottomSheet(
             onDismissRequest = onDismissClearData,
             dragHandle = { BottomSheetDefaults.DragHandle() },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -338,7 +338,7 @@ internal fun ManageDialogHost(
     }
 
     if (showBatchClearDataConfirm) {
-        ModalBottomSheet(
+        AppModalBottomSheet(
             onDismissRequest = onDismissBatchClearDataConfirm,
             dragHandle = { BottomSheetDefaults.DragHandle() },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

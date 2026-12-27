@@ -34,7 +34,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,6 +62,7 @@ import app.pwhs.universalinstaller.util.SignatureCertInfo
 import app.pwhs.universalinstaller.util.SignatureCheck
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.rounded.GppBad
+import app.pwhs.universalinstaller.presentation.composable.AppModalBottomSheet
 
 /**
  * A risk the user must explicitly confirm before installing. We surface only items
@@ -168,7 +168,7 @@ fun RiskConfirmDialog(
     val proceedRes = if (severe) R.string.dialog_risk_proceed_severe else R.string.dialog_risk_proceed_warn
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onCancel,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

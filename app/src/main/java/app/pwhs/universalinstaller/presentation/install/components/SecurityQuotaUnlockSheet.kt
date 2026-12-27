@@ -28,7 +28,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,6 +55,7 @@ import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.setting.virustotal.VirusTotalSettingActivity
 import kotlinx.coroutines.launch
 import androidx.compose.ui.window.DialogProperties
+import app.pwhs.universalinstaller.presentation.composable.AppModalBottomSheet
 
 private const val VT_API_KEY_GUIDE_URL = "https://www.virustotal.com/gui/my-apikey"
 
@@ -86,7 +86,7 @@ fun SecurityQuotaUnlockSheet(
     val trimmed = keyInput.trim()
     val isValidLength = trimmed.isEmpty() || trimmed.length == 64
 
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = MaterialTheme.shapes.extraLarge,

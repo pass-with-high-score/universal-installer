@@ -32,7 +32,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -50,6 +49,7 @@ import app.pwhs.core.domain.model.SignatureStatus
 import app.pwhs.core.domain.model.Verdict
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.ui.theme.LocalExtendedColors
+import app.pwhs.universalinstaller.presentation.composable.AppModalBottomSheet
 
 @Composable
 internal fun CloudScanHistorySettingCard(
@@ -128,7 +128,7 @@ internal fun CloudScanHistoryPreviewSheet(
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),

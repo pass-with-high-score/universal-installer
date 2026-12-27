@@ -46,11 +46,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.SheetValue
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -96,6 +95,7 @@ import coil3.compose.SubcomposeAsyncImageContent
 import java.text.DateFormat
 import java.util.Date
 import androidx.compose.ui.window.DialogProperties
+import app.pwhs.universalinstaller.presentation.composable.AppModalBottomSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -112,25 +112,21 @@ internal fun FoundApksSheet(
     val context = LocalContext.current
     val activity = context as? android.app.Activity
     val isProtected = scanState is ScanState.Scanning || scanState is ScanState.Ready
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true,
-        confirmValueChange = { targetValue ->
-            if (targetValue == SheetValue.Hidden) {
-                !isProtected
-            } else {
-                true
-            }
-        },
-    )
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     LifecycleResumeEffect(Unit) {
         PermissionMonitor.stop()
         onPauseOrDispose {}
     }
 
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        sheetGesturesEnabled = !isProtected,
+        properties = ModalBottomSheetProperties(
+            shouldDismissOnBackPress = true,
+            shouldDismissOnClickOutside = !isProtected,
+        ),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
         // Intentionally no horizontal padding on the outer Column — each body applies its

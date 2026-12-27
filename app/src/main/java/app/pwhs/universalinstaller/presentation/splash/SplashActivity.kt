@@ -2,6 +2,7 @@ package app.pwhs.universalinstaller.presentation.splash
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import app.pwhs.universalinstaller.MainActivity
 import app.pwhs.universalinstaller.base.BaseActivity
@@ -22,15 +23,26 @@ class SplashActivity : BaseActivity() {
         // Must run before super.onCreate so the system splash window is in place
         // before the Activity attaches its content — otherwise we'd flash the Material
         // default grey before the first Compose frame on slower devices.
-        installSplashScreen()
-        super.onCreate(savedInstanceState)
-
-        OfficialCertContributor.contributeIfEligible(applicationContext)
+        val splashScreen = installSplashScreen()
+        val splashStartMs = SystemClock.uptimeMillis()
 
         val uri = intent?.data
         val isWebOrFile = uri != null && (uri.scheme in listOf("http", "https", "content", "file"))
         val isShare = intent?.action == Intent.ACTION_SEND || intent?.action == Intent.ACTION_SEND_MULTIPLE
-        if (isWebOrFile || isShare) {
+        val isExternalIntent = isWebOrFile || isShare
+
+        if (!isExternalIntent) {
+            // Keep Android 12+ system splash long enough for avd_splash_icon (800ms) to play smoothly.
+            splashScreen.setKeepOnScreenCondition {
+                SystemClock.uptimeMillis() - splashStartMs < 750L
+            }
+        }
+
+        super.onCreate(savedInstanceState)
+
+        OfficialCertContributor.contributeIfEligible(applicationContext)
+
+        if (isExternalIntent) {
             val dialogIntent = Intent(this, app.pwhs.universalinstaller.presentation.install.DialogInstallActivity::class.java).apply {
                 action = intent.action ?: Intent.ACTION_VIEW
                 data = intent.data

@@ -29,7 +29,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Switch
@@ -54,6 +53,7 @@ import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.composable.SettingsSection
 import app.pwhs.universalinstaller.presentation.manage.BackupsUiState
 import app.pwhs.universalinstaller.presentation.manage.DirectoryPickerDialog
+import app.pwhs.universalinstaller.presentation.composable.AppModalBottomSheet
 
 fun formatExtractorOutputPath(context: Context, raw: String): String {
     if (raw.isBlank()) return context.getString(R.string.backup_output_path_default)
@@ -98,7 +98,7 @@ fun BackupsSettingsSheet(
         )
     }
 
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
