@@ -4,9 +4,12 @@ import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import app.pwhs.core.R
 import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
+import app.pwhs.updater.worker.PeriodicUpdateCheckWorker
 import app.pwhs.updater.data.remote.AppDownloader
 import app.pwhs.updater.data.repo.AppUpdateRepository
 import app.pwhs.updater.domain.backup.TrackedAppsBackupHelper
@@ -53,6 +56,7 @@ class UpdatesViewModel(
     init {
         loadTrackedApps()
         observePreferences()
+        observeScheduledWork()
         seedDefaultApps()
     }
 
@@ -106,19 +110,73 @@ class UpdatesViewModel(
                 val gh = prefs[SharedPrefsKeys.GITHUB_PAT_TOKEN].orEmpty()
                 val gl = prefs[SharedPrefsKeys.GITLAB_PAT_TOKEN].orEmpty()
                 val cb = prefs[SharedPrefsKeys.CODEBERG_PAT_TOKEN].orEmpty()
+                val interval = PeriodicUpdateCheckWorker.parseIntervalHours(
+                    prefs[SharedPrefsKeys.UPDATE_CHECK_INTERVAL_HOURS]
+                )
+                val wifiOnly = prefs[SharedPrefsKeys.UPDATE_CHECK_WIFI_ONLY] ?: false
+                val notifications = prefs[SharedPrefsKeys.UPDATE_CHECK_NOTIFICATIONS_ENABLED] ?: true
+                val lastCheckAt = prefs[SharedPrefsKeys.UPDATE_CHECK_LAST_SUCCESS_AT] ?: 0L
                 _uiState.update {
                     it.copy(
                         githubToken = gh,
                         gitlabToken = gl,
                         codebergToken = cb,
+                        autoCheckIntervalHours = interval,
+                        autoCheckWifiOnly = wifiOnly,
+                        updateNotificationsEnabled = notifications,
+                        lastSuccessfulCheckAt = lastCheckAt,
                     )
                 }
             }
         }
     }
 
+    private fun observeScheduledWork() {
+        viewModelScope.launch {
+            WorkManager.getInstance(context)
+                .getWorkInfosForUniqueWorkFlow(PeriodicUpdateCheckWorker.WORK_NAME)
+                .collect { infos ->
+                    val active = infos.firstOrNull {
+                        it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING
+                    }
+                    val nextAt = active?.nextScheduleTimeMillis
+                        ?.takeIf { it > 0L && it != Long.MAX_VALUE }
+                    _uiState.update { it.copy(nextScheduledCheckAt = nextAt) }
+                }
+        }
+    }
+
     fun showSourceTokensDialog(show: Boolean) {
         _uiState.update { it.copy(showSourceTokensDialog = show) }
+    }
+
+    fun showUpdateSettingsDialog(show: Boolean) {
+        _uiState.update { it.copy(showUpdateSettingsDialog = show) }
+    }
+
+    fun saveUpdateCheckSettings(
+        enabled: Boolean,
+        intervalHours: Long,
+        wifiOnly: Boolean,
+        notificationsEnabled: Boolean,
+    ) {
+        val persistedInterval = if (enabled) intervalHours.coerceAtLeast(6L) else 0L
+        viewModelScope.launch {
+            context.dataStore.edit { prefs ->
+                prefs[SharedPrefsKeys.UPDATE_CHECK_INTERVAL_HOURS] = persistedInterval.toString()
+                prefs[SharedPrefsKeys.UPDATE_CHECK_WIFI_ONLY] = wifiOnly
+                prefs[SharedPrefsKeys.UPDATE_CHECK_NOTIFICATIONS_ENABLED] = notificationsEnabled
+            }
+            PeriodicUpdateCheckWorker.syncScheduleFromPreferences(context, replaceExisting = true)
+            _uiState.update {
+                it.copy(
+                    showUpdateSettingsDialog = false,
+                    autoCheckIntervalHours = persistedInterval,
+                    autoCheckWifiOnly = wifiOnly,
+                    updateNotificationsEnabled = notificationsEnabled,
+                )
+            }
+        }
     }
 
     fun saveSourceTokens(githubToken: String, gitlabToken: String, codebergToken: String) {
@@ -220,6 +278,9 @@ class UpdatesViewModel(
                     }.onFailure { err ->
                         Timber.w(err, "Update check failed for ${app.packageName}")
                     }
+                }
+                context.dataStore.edit { prefs ->
+                    prefs[SharedPrefsKeys.UPDATE_CHECK_LAST_SUCCESS_AT] = System.currentTimeMillis()
                 }
                 val freshApps = _uiState.value.trackedApps
                 val foundCount = freshApps.count { it.hasUpdate }

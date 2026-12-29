@@ -171,6 +171,12 @@ object SharedPrefsKeys {
     /** Only check for updates when connected to Wi-Fi. Default: false */
     val UPDATE_CHECK_WIFI_ONLY = booleanPreferencesKey("update_check_wifi_only")
 
+    /** Show notification when background update check finds new releases. Default: true */
+    val UPDATE_CHECK_NOTIFICATIONS_ENABLED = booleanPreferencesKey("update_check_notifications_enabled")
+
+    /** Epoch ms timestamp of the last successful update check. Default: 0L */
+    val UPDATE_CHECK_LAST_SUCCESS_AT = longPreferencesKey("update_check_last_success_at")
+
     /** Theme configuration keys */
     val THEME_MODE = stringPreferencesKey("theme_mode")
     val THEME_PRESET = stringPreferencesKey("theme_preset")

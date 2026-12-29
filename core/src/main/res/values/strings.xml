@@ -101,6 +101,21 @@
     <string name="updates_config_installed_match_group_placeholder">e.g. 1 or $1 (default: $1 or $0)</string>
     <string name="updates_config_category_label">Category</string>
     <string name="updates_config_category_placeholder">e.g. Tools, Social, Games</string>
+    <string name="updates_menu_auto_check_settings">Auto-check Settings</string>
+    <string name="updates_settings_title">Background Update Checks</string>
+    <string name="updates_settings_enable">Automatic background checks</string>
+    <string name="updates_settings_enable_desc">Periodically check tracked apps for new releases</string>
+    <string name="updates_settings_interval">Check interval</string>
+    <string name="updates_settings_interval_hours">Every %1$dh</string>
+    <string name="updates_settings_wifi_only">Wi-Fi only</string>
+    <string name="updates_settings_wifi_only_desc">Only check for updates on unmetered Wi-Fi</string>
+    <string name="updates_settings_notifications">Update notifications</string>
+    <string name="updates_settings_notifications_desc">Notify when new releases are available</string>
+    <string name="updates_settings_last_check">Last check</string>
+    <string name="updates_settings_next_check">Next scheduled</string>
+    <string name="updates_settings_never">Never</string>
+    <string name="updates_settings_disabled">Disabled</string>
+    <string name="updates_settings_scheduled">Scheduled</string>
 
     <!-- Bottom Navigation -->
     <string name="nav_install">Install</string>

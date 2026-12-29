@@ -109,6 +109,21 @@
     <string name="updates_config_installed_match_group_placeholder">VD: 1 hoặc $1 (mặc định: $1 hoặc $0)</string>
     <string name="updates_config_category_label">Danh mục</string>
     <string name="updates_config_category_placeholder">VD: Công cụ, Xã hội, Trò chơi</string>
+    <string name="updates_menu_auto_check_settings">Cài đặt kiểm tra tự động</string>
+    <string name="updates_settings_title">Kiểm tra cập nhật nền</string>
+    <string name="updates_settings_enable">Tự động kiểm tra nền</string>
+    <string name="updates_settings_enable_desc">Định kỳ kiểm tra phiên bản mới cho các ứng dụng đang theo dõi</string>
+    <string name="updates_settings_interval">Tần suất kiểm tra</string>
+    <string name="updates_settings_interval_hours">Mỗi %1$d giờ</string>
+    <string name="updates_settings_wifi_only">Chỉ qua Wi-Fi</string>
+    <string name="updates_settings_wifi_only_desc">Chỉ kiểm tra cập nhật khi kết nối Wi-Fi</string>
+    <string name="updates_settings_notifications">Thông báo cập nhật</string>
+    <string name="updates_settings_notifications_desc">Thông báo khi có phiên bản mới</string>
+    <string name="updates_settings_last_check">Kiểm tra gần nhất</string>
+    <string name="updates_settings_next_check">Lần kiểm tra tiếp theo</string>
+    <string name="updates_settings_never">Chưa kiểm tra</string>
+    <string name="updates_settings_disabled">Đã tắt</string>
+    <string name="updates_settings_scheduled">Đã lên lịch</string>
 
     <!-- Web Link Helper -->
     <string name="error_cannot_open_link_copied">Không thể mở liên kết. Đã sao chép vào bộ nhớ tạm</string>

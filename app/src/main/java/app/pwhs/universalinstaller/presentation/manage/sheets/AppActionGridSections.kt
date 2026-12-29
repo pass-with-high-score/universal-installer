@@ -3,13 +3,25 @@ package app.pwhs.universalinstaller.presentation.manage
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.CallMerge
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Extension
@@ -22,18 +34,23 @@ import androidx.compose.material.icons.rounded.Store
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
 import app.pwhs.core.telemetry.TelemetryEvents
 import kotlinx.coroutines.flow.map
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -74,43 +91,6 @@ internal fun AppUtilityActionsSection(
     val isAaInstalled = remember { AndroidAutoCompat.isAndroidAutoInstalled(context) }
 
     val utilityActions = buildList {
-        storeInfo?.let { info ->
-            if (info.intent != null) {
-                add(
-                    AppActionItem(
-                        icon = Icons.Rounded.Store,
-                        iconTint = MaterialTheme.colorScheme.primary,
-                        label = stringResource(R.string.manage_action_open_in_store, info.displayName),
-                        onClick = {
-                            runCatching {
-                                context.startActivity(
-                                    info.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                )
-                            }.onFailure {
-                                info.intent.dataString?.let { url ->
-                                    context.copyToClipboard(url)
-                                    Toast.makeText(
-                                        context,
-                                        context.getString(CoreR.string.error_cannot_open_link_copied),
-                                        Toast.LENGTH_SHORT,
-                                    ).show()
-                                }
-                            }
-                            onDismiss()
-                        },
-                    )
-                )
-            } else {
-                add(
-                    AppActionItem(
-                        icon = Icons.Rounded.Android,
-                        iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        label = stringResource(R.string.manage_action_installer_source, info.displayName),
-                        onClick = {},
-                    )
-                )
-            }
-        }
         add(
             AppActionItem(
                 icon = Icons.Rounded.Refresh,
@@ -282,6 +262,14 @@ internal fun AppUtilityActionsSection(
         }
     }
 
+    storeInfo?.let { info ->
+        InstallerSourceCard(
+            info = info,
+            context = context,
+            onDismiss = onDismiss,
+        )
+    }
+
     AppActionCardGrid(items = utilityActions)
 
     ApkMirrorContributeCard(
@@ -340,4 +328,100 @@ internal fun AppAdvancedActionsSection(
     )
 
     AppActionCardGrid(items = advancedActions)
+}
+
+@Composable
+private fun InstallerSourceCard(
+    info: InstallerInfo,
+    context: Context,
+    onDismiss: () -> Unit,
+) {
+    val hasIntent = info.intent != null
+    val iconTint = if (hasIntent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val label = stringResource(
+        if (hasIntent) R.string.manage_action_open_in_store else R.string.manage_action_installer_source,
+        info.displayName,
+    )
+    val rawPackage = info.packageName?.takeIf { it.isNotBlank() && it != info.displayName }
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable {
+                if (info.intent != null) {
+                    runCatching {
+                        context.startActivity(info.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }.onFailure {
+                        info.intent.dataString?.let { url ->
+                            context.copyToClipboard(url)
+                            Toast.makeText(
+                                context,
+                                context.getString(CoreR.string.error_cannot_open_link_copied),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    }
+                    onDismiss()
+                } else {
+                    val value = info.packageName ?: info.displayName
+                    context.copyToClipboard(value)
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.manage_copied_toast, value),
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            },
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(iconTint.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = if (hasIntent) Icons.Rounded.Store else Icons.Rounded.Android,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (rawPackage != null) {
+                    Text(
+                        text = rawPackage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Icon(
+                imageVector = if (hasIntent) Icons.AutoMirrored.Rounded.OpenInNew else Icons.Rounded.ContentCopy,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
 }

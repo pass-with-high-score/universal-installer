@@ -111,14 +111,45 @@ fun DialogPrepareContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
+                val oldVer = installedVersionName?.takeIf { it.isNotBlank() } ?: "?"
+                val useStacked = oldVer.length + newVersion.length > 26 || oldVer.length > 16 || newVersion.length > 16
                 when {
+                    useStacked && (update || downgrade) -> {
+                        val accent = if (downgrade) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                        Text(
+                            text = if (downgrade) "⚠ $oldVer" else oldVer,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (downgrade) accent.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth().basicMarquee(),
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                contentDescription = null,
+                                tint = accent,
+                                modifier = Modifier.padding(end = 4.dp).size(15.dp),
+                            )
+                            Text(
+                                text = newVersion,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = accent,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.basicMarquee(),
+                            )
+                        }
+                    }
                     downgrade -> {
                         Text(
-                            text = stringResource(
-                                R.string.dialog_version_downgrade,
-                                installedVersionName ?: "?",
-                                newVersion,
-                            ),
+                            text = stringResource(R.string.dialog_version_downgrade, oldVer, newVersion),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.error,
                             textAlign = TextAlign.Center,
@@ -127,39 +158,34 @@ fun DialogPrepareContent(
                         )
                     }
                     update -> {
-                        FlowRow(
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                            itemVerticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = installedVersionName ?: "?",
+                                text = oldVer,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
                             )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier
-                                        .padding(end = 4.dp)
-                                        .size(15.dp),
-                                )
-                                Text(
-                                    text = newVersion,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.SemiBold,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(horizontal = 4.dp).size(15.dp),
+                            )
+                            Text(
+                                text = newVersion,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
                         }
                     }
                     else -> {

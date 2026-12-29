@@ -71,6 +71,7 @@ import app.pwhs.updater.presentation.component.UpdatesTopAppBar
 import app.pwhs.updater.presentation.dialog.AppFilePickerDialog
 import app.pwhs.updater.presentation.dialog.EditCategoryDialog
 import app.pwhs.updater.presentation.dialog.SourceTokensDialog
+import app.pwhs.updater.presentation.dialog.UpdateCheckSettingsDialog
 import app.pwhs.updater.presentation.dialog.TrackedAppDetailBottomSheet
 import app.pwhs.updater.presentation.dialog.TrackedAppDetailContent
 import kotlinx.coroutines.launch
@@ -178,6 +179,7 @@ fun UpdatesScreen(
                     onUpdateAll = { viewModel.updateAll(context) },
                     onSortOptionChanged = viewModel::onSortOptionChanged,
                     onCheckAllUpdates = { viewModel.checkAllUpdates() },
+                    onUpdateSettingsClick = { viewModel.showUpdateSettingsDialog(true) },
                     onTokensClick = { viewModel.showSourceTokensDialog(true) },
                     onImportClick = { importLauncher.launch("*/*") },
                     onExportClick = {
@@ -448,6 +450,18 @@ fun UpdatesScreen(
             onSave = { gh, gl, cb ->
                 viewModel.saveSourceTokens(gh, gl, cb)
             },
+        )
+    }
+
+    if (uiState.showUpdateSettingsDialog) {
+        UpdateCheckSettingsDialog(
+            intervalHours = uiState.autoCheckIntervalHours,
+            wifiOnly = uiState.autoCheckWifiOnly,
+            notificationsEnabled = uiState.updateNotificationsEnabled,
+            lastSuccessfulCheckAt = uiState.lastSuccessfulCheckAt,
+            nextScheduledCheckAt = uiState.nextScheduledCheckAt,
+            onDismiss = { viewModel.showUpdateSettingsDialog(false) },
+            onSave = viewModel::saveUpdateCheckSettings,
         )
     }
 }

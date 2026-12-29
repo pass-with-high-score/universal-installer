@@ -13,6 +13,7 @@ import androidx.core.net.toUri
 data class InstallerInfo(
     val displayName: String,
     val intent: Intent? = null,
+    val packageName: String? = null,
 )
 
 /**
@@ -28,6 +29,7 @@ fun resolveInstallerInfo(installerPackage: String?, packageName: String): Instal
                 Intent.ACTION_VIEW,
                 "https://play.google.com/store/apps/details?id=$packageName".toUri(),
             ).setPackage("com.android.vending"),
+            packageName = installerPackage,
         )
         "org.fdroid.fdroid",
         "org.fdroid.basic" -> InstallerInfo(
@@ -36,6 +38,7 @@ fun resolveInstallerInfo(installerPackage: String?, packageName: String): Instal
                 Intent.ACTION_VIEW,
                 "https://f-droid.org/packages/$packageName/".toUri(),
             ).setPackage(installerPackage),
+            packageName = installerPackage,
         )
         "com.aurora.store" -> InstallerInfo(
             displayName = "Aurora Store",
@@ -43,15 +46,24 @@ fun resolveInstallerInfo(installerPackage: String?, packageName: String): Instal
                 Intent.ACTION_VIEW,
                 "https://play.google.com/store/apps/details?id=$packageName".toUri(),
             ),
+            packageName = installerPackage,
         )
-        "app.pwhs.universalinstaller" -> InstallerInfo(displayName = "Universal Installer")
-        "app.pwhs.universalinstaller.debug" -> InstallerInfo(displayName = "Universal Installer (Debug)")
-        "app.obtainium" -> InstallerInfo(displayName = "Obtainium")
-        "com.android.packageinstaller", "com.google.android.packageinstaller" -> InstallerInfo(displayName = "Package Installer")
-        "com.android.shell" -> InstallerInfo(displayName = "ADB (Shell)")
-        "com.termux" -> InstallerInfo(displayName = "Termux")
-        "com.google.android.apps.nbu.files", "com.android.documentsui", "com.marc.files" -> InstallerInfo(displayName = "File Manager")
+        "com.sec.android.app.samsungapps" -> InstallerInfo(displayName = "Galaxy Store", packageName = installerPackage)
+        "com.samsung.android.packageinstaller" -> InstallerInfo(displayName = "Samsung Package Installer", packageName = installerPackage)
+        "com.miui.packageinstaller" -> InstallerInfo(displayName = "MIUI Package Installer", packageName = installerPackage)
+        "com.xiaomi.mipicks" -> InstallerInfo(displayName = "GetApps", packageName = installerPackage)
+        "com.huawei.appmarket" -> InstallerInfo(displayName = "AppGallery", packageName = installerPackage)
+        "com.amazon.venezia" -> InstallerInfo(displayName = "Amazon Appstore", packageName = installerPackage)
+        "com.heytap.market", "com.oplus.appdetail" -> InstallerInfo(displayName = "App Market", packageName = installerPackage)
+        "com.android.chrome" -> InstallerInfo(displayName = "Chrome", packageName = installerPackage)
+        "app.pwhs.universalinstaller" -> InstallerInfo(displayName = "Universal Installer", packageName = installerPackage)
+        "app.pwhs.universalinstaller.debug" -> InstallerInfo(displayName = "Universal Installer (Debug)", packageName = installerPackage)
+        "app.obtainium" -> InstallerInfo(displayName = "Obtainium", packageName = installerPackage)
+        "com.android.packageinstaller", "com.google.android.packageinstaller" -> InstallerInfo(displayName = "Package Installer", packageName = installerPackage)
+        "com.android.shell" -> InstallerInfo(displayName = "ADB (Shell)", packageName = installerPackage)
+        "com.termux" -> InstallerInfo(displayName = "Termux", packageName = installerPackage)
+        "com.google.android.apps.nbu.files", "com.android.documentsui", "com.marc.files" -> InstallerInfo(displayName = "File Manager", packageName = installerPackage)
         null -> null
-        else -> InstallerInfo(displayName = installerPackage)
+        else -> InstallerInfo(displayName = installerPackage, packageName = installerPackage)
     }
 }
