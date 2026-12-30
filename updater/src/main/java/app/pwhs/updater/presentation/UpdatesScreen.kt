@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -90,6 +91,7 @@ fun UpdatesScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -117,7 +119,7 @@ fun UpdatesScreen(
                 if (jsonString.isNotBlank()) {
                     viewModel.importTrackedAppsFromJson(jsonString) { count ->
                         scope.launch {
-                            snackbarHostState.showSnackbar(context.getString(R.string.updates_import_success, count))
+                            snackbarHostState.showSnackbar(resources.getString(R.string.updates_import_success, count))
                         }
                     }
                 }

@@ -87,6 +87,7 @@ fun TrackedAppConfigurationSection(
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
+        val configSavedMsg = stringResource(R.string.updates_config_saved)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -131,7 +132,7 @@ fun TrackedAppConfigurationSection(
                     onSaveConfig(updated)
                     Toast.makeText(
                         context,
-                        context.getString(R.string.updates_config_saved),
+                        configSavedMsg,
                         Toast.LENGTH_SHORT,
                     ).show()
                 },

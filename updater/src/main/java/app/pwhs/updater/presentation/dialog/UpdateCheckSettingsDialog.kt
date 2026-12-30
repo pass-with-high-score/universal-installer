@@ -77,7 +77,11 @@ fun UpdateCheckSettingsDialog(
         notificationsState = granted
     }
 
-    val lastCheckText = remember(lastSuccessfulCheckAt) {
+    val neverLabel = stringResource(R.string.updates_settings_never)
+    val disabledLabel = stringResource(R.string.updates_settings_disabled)
+    val scheduledLabel = stringResource(R.string.updates_settings_scheduled)
+
+    val lastCheckText = remember(lastSuccessfulCheckAt, neverLabel) {
         if (lastSuccessfulCheckAt > 0L) {
             DateUtils.getRelativeTimeSpanString(
                 lastSuccessfulCheckAt,
@@ -85,13 +89,13 @@ fun UpdateCheckSettingsDialog(
                 DateUtils.MINUTE_IN_MILLIS,
             ).toString()
         } else {
-            context.getString(R.string.updates_settings_never)
+            neverLabel
         }
     }
 
-    val nextCheckText = remember(enabled, nextScheduledCheckAt) {
+    val nextCheckText = remember(enabled, nextScheduledCheckAt, disabledLabel, scheduledLabel) {
         when {
-            !enabled -> context.getString(R.string.updates_settings_disabled)
+            !enabled -> disabledLabel
             nextScheduledCheckAt != null && nextScheduledCheckAt > 0L -> {
                 DateUtils.getRelativeTimeSpanString(
                     nextScheduledCheckAt,
@@ -99,7 +103,7 @@ fun UpdateCheckSettingsDialog(
                     DateUtils.MINUTE_IN_MILLIS,
                 ).toString()
             }
-            else -> context.getString(R.string.updates_settings_scheduled)
+            else -> scheduledLabel
         }
     }
 

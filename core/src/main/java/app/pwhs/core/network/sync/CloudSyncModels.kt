@@ -2,9 +2,9 @@ package app.pwhs.core.network.sync
 
 import app.pwhs.core.network.optNullableString
 import app.pwhs.core.network.optSafeString
+import app.pwhs.core.util.IsoTimestampParser
 import org.json.JSONArray
 import org.json.JSONObject
-import java.time.Instant
 
 data class VaultMetaResponse(
     val exists: Boolean = false,
@@ -288,6 +288,6 @@ object CloudSyncJsonParser {
         str.toLongOrNull()?.let { parsed ->
             return if (parsed > 0L && parsed < 10_000_000_000L) parsed * 1000L else parsed
         }
-        return runCatching { Instant.parse(str).toEpochMilli() }.getOrDefault(0L)
+        return IsoTimestampParser.parseToEpochMillis(str) ?: 0L
     }
 }

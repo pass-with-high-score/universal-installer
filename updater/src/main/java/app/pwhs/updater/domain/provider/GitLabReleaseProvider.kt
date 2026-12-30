@@ -179,11 +179,7 @@ class GitLabReleaseProvider(
             return null
         }
 
-        private fun parseIsoDate(iso: String?): Long? {
-            if (iso.isNullOrBlank()) return null
-            return runCatching {
-                java.time.Instant.parse(iso).toEpochMilli()
-            }.getOrNull()
-        }
+        private fun parseIsoDate(iso: String?): Long? =
+            app.pwhs.core.util.IsoTimestampParser.parseToEpochMillis(iso)
     }
 }
