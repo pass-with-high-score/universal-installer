@@ -1,0 +1,3 @@
+• Background Updates: scheduled automatic checks on startup with configurable interval, Wi-Fi only, notification toggle, and last/next check status
+• UI Fixes: clean two-line layout for long update version strings, full-width installer source card with tap-to-copy package name, and smoother full-screen bottom sheets
+• Splash: refined animated splash icon and Android 13+ dark mode theme
