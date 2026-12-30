@@ -182,4 +182,19 @@
     <string name="apkmirror_status_pending">În așteptarea moderării</string>
     <string name="apkmirror_status_likely_received">Probabil primit</string>
     <string name="apkmirror_status_rejected">Neacceptat</string>
+    <string name="updates_menu_auto_check_settings">Setări verificare automată</string>
+    <string name="updates_settings_title">Verificări actualizări în fundal</string>
+    <string name="updates_settings_enable">Verificare automată în fundal</string>
+    <string name="updates_settings_enable_desc">Verifică periodic aplicațiile urmărite pentru versiuni noi</string>
+    <string name="updates_settings_interval">Interval de verificare</string>
+    <string name="updates_settings_interval_hours">La fiecare %1$d ore</string>
+    <string name="updates_settings_wifi_only">Doar Wi-Fi</string>
+    <string name="updates_settings_wifi_only_desc">Verifică actualizările doar pe Wi-Fi necontorizat</string>
+    <string name="updates_settings_notifications">Notificări actualizări</string>
+    <string name="updates_settings_notifications_desc">Notifică atunci când sunt disponibile versiuni noi</string>
+    <string name="updates_settings_last_check">Ultima verificare</string>
+    <string name="updates_settings_next_check">Următoarea programată</string>
+    <string name="updates_settings_never">Niciodată</string>
+    <string name="updates_settings_disabled">Dezactivat</string>
+    <string name="updates_settings_scheduled">Programat</string>
 </resources>

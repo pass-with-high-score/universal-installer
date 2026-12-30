@@ -184,4 +184,19 @@
     <string name="apkmirror_status_pending">در انتظار بررسی</string>
     <string name="apkmirror_status_likely_received">احتمالاً دریافت شده</string>
     <string name="apkmirror_status_rejected">پذیرفته نشد</string>
+    <string name="updates_menu_auto_check_settings">تنظیمات بررسی خودکار</string>
+    <string name="updates_settings_title">بررسی به‌روزرسانی‌ها در پس‌زمینه</string>
+    <string name="updates_settings_enable">بررسی خودکار در پس‌زمینه</string>
+    <string name="updates_settings_enable_desc">بررسی دوره‌ای برنامه‌های دنبال‌شده برای نسخه‌های جدید</string>
+    <string name="updates_settings_interval">فاصله بررسی</string>
+    <string name="updates_settings_interval_hours">هر %1$d ساعت</string>
+    <string name="updates_settings_wifi_only">فقط Wi-Fi</string>
+    <string name="updates_settings_wifi_only_desc">بررسی به‌روزرسانی‌ها فقط روی شبکه Wi-Fi نامحدود</string>
+    <string name="updates_settings_notifications">اعلان‌های به‌روزرسانی</string>
+    <string name="updates_settings_notifications_desc">اطلاع‌رسانی هنگام در دسترس بودن نسخه‌های جدید</string>
+    <string name="updates_settings_last_check">آخرین بررسی</string>
+    <string name="updates_settings_next_check">بررسی بعدی</string>
+    <string name="updates_settings_never">هرگز</string>
+    <string name="updates_settings_disabled">غیرفعال</string>
+    <string name="updates_settings_scheduled">زمان‌بندی‌شده</string>
 </resources>

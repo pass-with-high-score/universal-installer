@@ -182,4 +182,19 @@
     <string name="apkmirror_status_pending">Aguardando moderação</string>
     <string name="apkmirror_status_likely_received">Provavelmente recebido</string>
     <string name="apkmirror_status_rejected">Não aceito</string>
+    <string name="updates_menu_auto_check_settings">Configurações de verificação automática</string>
+    <string name="updates_settings_title">Verificações em segundo plano</string>
+    <string name="updates_settings_enable">Verificação automática em segundo plano</string>
+    <string name="updates_settings_enable_desc">Verificar periodicamente novas versões dos apps acompanhados</string>
+    <string name="updates_settings_interval">Intervalo de verificação</string>
+    <string name="updates_settings_interval_hours">A cada %1$d h</string>
+    <string name="updates_settings_wifi_only">Somente Wi-Fi</string>
+    <string name="updates_settings_wifi_only_desc">Verificar atualizações apenas em Wi-Fi sem limite</string>
+    <string name="updates_settings_notifications">Notificações de atualização</string>
+    <string name="updates_settings_notifications_desc">Notificar quando houver novas versões disponíveis</string>
+    <string name="updates_settings_last_check">Última verificação</string>
+    <string name="updates_settings_next_check">Próxima agendada</string>
+    <string name="updates_settings_never">Nunca</string>
+    <string name="updates_settings_disabled">Desativado</string>
+    <string name="updates_settings_scheduled">Agendado</string>
 </resources>

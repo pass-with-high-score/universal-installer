@@ -184,4 +184,19 @@
     <string name="apkmirror_status_pending">Moderálásra vár</string>
     <string name="apkmirror_status_likely_received">Valószínűleg megérkezett</string>
     <string name="apkmirror_status_rejected">Elutasítva</string>
+    <string name="updates_menu_auto_check_settings">Automatikus keresés beállításai</string>
+    <string name="updates_settings_title">Frissítések keresése a háttérben</string>
+    <string name="updates_settings_enable">Automatikus háttér-ellenőrzés</string>
+    <string name="updates_settings_enable_desc">Követett alkalmazások időszakos ellenőrzése új kiadásokért</string>
+    <string name="updates_settings_interval">Ellenőrzési időköz</string>
+    <string name="updates_settings_interval_hours">%1$d óránként</string>
+    <string name="updates_settings_wifi_only">Csak Wi-Fi</string>
+    <string name="updates_settings_wifi_only_desc">Frissítések keresése csak korlátlan Wi-Fi-n</string>
+    <string name="updates_settings_notifications">Frissítési értesítések</string>
+    <string name="updates_settings_notifications_desc">Értesítés új kiadások elérhetőségekor</string>
+    <string name="updates_settings_last_check">Utolsó ellenőrzés</string>
+    <string name="updates_settings_next_check">Következő ütemezett</string>
+    <string name="updates_settings_never">Soha</string>
+    <string name="updates_settings_disabled">Letiltva</string>
+    <string name="updates_settings_scheduled">Ütemezve</string>
 </resources>

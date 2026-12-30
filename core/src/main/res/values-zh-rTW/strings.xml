@@ -184,4 +184,19 @@
     <string name="apkmirror_status_pending">等待審核</string>
     <string name="apkmirror_status_likely_received">可能已收到</string>
     <string name="apkmirror_status_rejected">未通過</string>
+    <string name="updates_menu_auto_check_settings">自動檢查設定</string>
+    <string name="updates_settings_title">背景更新檢查</string>
+    <string name="updates_settings_enable">背景自動檢查</string>
+    <string name="updates_settings_enable_desc">定期檢查已追蹤應用程式的新版本</string>
+    <string name="updates_settings_interval">檢查間隔</string>
+    <string name="updates_settings_interval_hours">每 %1$d 小時</string>
+    <string name="updates_settings_wifi_only">僅限 Wi-Fi</string>
+    <string name="updates_settings_wifi_only_desc">僅在非計量 Wi-Fi 下檢查更新</string>
+    <string name="updates_settings_notifications">更新通知</string>
+    <string name="updates_settings_notifications_desc">有新版本可用時通知</string>
+    <string name="updates_settings_last_check">上次檢查</string>
+    <string name="updates_settings_next_check">下次排程</string>
+    <string name="updates_settings_never">從未</string>
+    <string name="updates_settings_disabled">已停用</string>
+    <string name="updates_settings_scheduled">已排程</string>
 </resources>

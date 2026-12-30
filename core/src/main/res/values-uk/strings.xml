@@ -182,4 +182,19 @@
     <string name="apkmirror_status_pending">Очікує модерації</string>
     <string name="apkmirror_status_likely_received">Імовірно отримано</string>
     <string name="apkmirror_status_rejected">Не прийнято</string>
+    <string name="updates_menu_auto_check_settings">Налаштування автоперевірки</string>
+    <string name="updates_settings_title">Фонова перевірка оновлень</string>
+    <string name="updates_settings_enable">Автоматична перевірка у фоні</string>
+    <string name="updates_settings_enable_desc">Періодично перевіряти відстежувані додатки на нові релізи</string>
+    <string name="updates_settings_interval">Інтервал перевірки</string>
+    <string name="updates_settings_interval_hours">Кожні %1$d год</string>
+    <string name="updates_settings_wifi_only">Лише Wi-Fi</string>
+    <string name="updates_settings_wifi_only_desc">Перевіряти оновлення лише через безлімітний Wi-Fi</string>
+    <string name="updates_settings_notifications">Сповіщення про оновлення</string>
+    <string name="updates_settings_notifications_desc">Сповіщати про появу нових релізів</string>
+    <string name="updates_settings_last_check">Остання перевірка</string>
+    <string name="updates_settings_next_check">Наступна перевірка</string>
+    <string name="updates_settings_never">Ніколи</string>
+    <string name="updates_settings_disabled">Вимкнено</string>
+    <string name="updates_settings_scheduled">Заплановано</string>
 </resources>

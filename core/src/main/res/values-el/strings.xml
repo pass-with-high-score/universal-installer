@@ -182,4 +182,19 @@
     <string name="apkmirror_status_pending">Σε αναμονή ελέγχου</string>
     <string name="apkmirror_status_likely_received">Πιθανώς ελήφθη</string>
     <string name="apkmirror_status_rejected">Δεν έγινε αποδεκτό</string>
+    <string name="updates_menu_auto_check_settings">Ρυθμίσεις αυτόματου ελέγχου</string>
+    <string name="updates_settings_title">Έλεγχος ενημερώσεων στο παρασκήνιο</string>
+    <string name="updates_settings_enable">Αυτόματος έλεγχος στο παρασκήνιο</string>
+    <string name="updates_settings_enable_desc">Περιοδικός έλεγχος παρακολουθούμενων εφαρμογών για νέες εκδόσεις</string>
+    <string name="updates_settings_interval">Διάστημα ελέγχου</string>
+    <string name="updates_settings_interval_hours">Κάθε %1$d ώρ.</string>
+    <string name="updates_settings_wifi_only">Μόνο μέσω Wi-Fi</string>
+    <string name="updates_settings_wifi_only_desc">Έλεγχος για ενημερώσεις μόνο σε Wi-Fi χωρίς χρέωση δεδομένων</string>
+    <string name="updates_settings_notifications">Ειδοποιήσεις ενημερώσεων</string>
+    <string name="updates_settings_notifications_desc">Ειδοποίηση όταν υπάρχουν διαθέσιμες νέες εκδόσεις</string>
+    <string name="updates_settings_last_check">Τελευταίος έλεγχος</string>
+    <string name="updates_settings_next_check">Επόμενος προγραμματισμένος</string>
+    <string name="updates_settings_never">Ποτέ</string>
+    <string name="updates_settings_disabled">Απενεργοποιημένο</string>
+    <string name="updates_settings_scheduled">Προγραμματισμένο</string>
 </resources>

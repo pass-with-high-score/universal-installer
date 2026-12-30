@@ -182,4 +182,19 @@
     <string name="apkmirror_status_pending">Menunggu moderasi</string>
     <string name="apkmirror_status_likely_received">Kemungkinan diterima</string>
     <string name="apkmirror_status_rejected">Tidak diterima</string>
+    <string name="updates_menu_auto_check_settings">Pengaturan Pemeriksaan Otomatis</string>
+    <string name="updates_settings_title">Pemeriksaan Pembaruan Latar Belakang</string>
+    <string name="updates_settings_enable">Pemeriksaan otomatis latar belakang</string>
+    <string name="updates_settings_enable_desc">Periksa rilis baru secara berkala untuk aplikasi yang dipantau</string>
+    <string name="updates_settings_interval">Interval pemeriksaan</string>
+    <string name="updates_settings_interval_hours">Setiap %1$d jam</string>
+    <string name="updates_settings_wifi_only">Hanya Wi-Fi</string>
+    <string name="updates_settings_wifi_only_desc">Hanya periksa pembaruan di Wi-Fi tanpa batas kuota</string>
+    <string name="updates_settings_notifications">Notifikasi pembaruan</string>
+    <string name="updates_settings_notifications_desc">Beri tahu saat rilis baru tersedia</string>
+    <string name="updates_settings_last_check">Pemeriksaan terakhir</string>
+    <string name="updates_settings_next_check">Jadwal berikutnya</string>
+    <string name="updates_settings_never">Belum pernah</string>
+    <string name="updates_settings_disabled">Dinonaktifkan</string>
+    <string name="updates_settings_scheduled">Dijadwalkan</string>
 </resources>

@@ -193,4 +193,19 @@
     <string name="apkmirror_status_pending">পর্যালোচনার অপেক্ষায়</string>
     <string name="apkmirror_status_likely_received">সম্ভবত গৃহীত হয়েছে</string>
     <string name="apkmirror_status_rejected">গৃহীত হয়নি</string>
+    <string name="updates_menu_auto_check_settings">স্বয়ংক্রিয় পরীক্ষা সেটিংস</string>
+    <string name="updates_settings_title">ব্যাকগ্রাউন্ডে আপডেট পরীক্ষা</string>
+    <string name="updates_settings_enable">ব্যাকগ্রাউন্ডে স্বয়ংক্রিয় পরীক্ষা</string>
+    <string name="updates_settings_enable_desc">ট্র্যাক করা অ্যাপগুলোর নতুন রিলিজ নিয়মিত পরীক্ষা করুন</string>
+    <string name="updates_settings_interval">পরীক্ষার বিরতি</string>
+    <string name="updates_settings_interval_hours">প্রতি %1$d ঘণ্টায়</string>
+    <string name="updates_settings_wifi_only">শুধুমাত্র Wi-Fi</string>
+    <string name="updates_settings_wifi_only_desc">শুধুমাত্র আনমিটার্ড Wi-Fi সংযোগে আপডেট পরীক্ষা করুন</string>
+    <string name="updates_settings_notifications">আপডেট বিজ্ঞপ্তি</string>
+    <string name="updates_settings_notifications_desc">নতুন রিলিজ উপলব্ধ হলে বিজ্ঞপ্তি দিন</string>
+    <string name="updates_settings_last_check">সর্বশেষ পরীক্ষা</string>
+    <string name="updates_settings_next_check">পরবর্তী নির্ধারিত</string>
+    <string name="updates_settings_never">কখনোই নয়</string>
+    <string name="updates_settings_disabled">নিষ্ক্রিয়</string>
+    <string name="updates_settings_scheduled">নির্ধারিত</string>
 </resources>

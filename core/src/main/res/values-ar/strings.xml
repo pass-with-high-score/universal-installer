@@ -182,4 +182,19 @@
     <string name="apkmirror_status_pending">بانتظار المراجعة</string>
     <string name="apkmirror_status_likely_received">من المرجح أنه تم الاستلام</string>
     <string name="apkmirror_status_rejected">غير مقبول</string>
+    <string name="updates_menu_auto_check_settings">إعدادات التحقق التلقائي</string>
+    <string name="updates_settings_title">التحقق من التحديثات في الخلفية</string>
+    <string name="updates_settings_enable">التحقق التلقائي في الخلفية</string>
+    <string name="updates_settings_enable_desc">التحقق دوريًا من الإصدارات الجديدة للتطبيقات المتابعة</string>
+    <string name="updates_settings_interval">الفاصل الزمني للتحقق</string>
+    <string name="updates_settings_interval_hours">كل %1$d ساعة</string>
+    <string name="updates_settings_wifi_only">عبر Wi-Fi فقط</string>
+    <string name="updates_settings_wifi_only_desc">التحقق من التحديثات فقط عبر شبكة Wi-Fi غير محدودة</string>
+    <string name="updates_settings_notifications">إشعارات التحديثات</string>
+    <string name="updates_settings_notifications_desc">إرسال إشعار عند توفر إصدارات جديدة</string>
+    <string name="updates_settings_last_check">آخر تحقق</string>
+    <string name="updates_settings_next_check">الموعد التالي</string>
+    <string name="updates_settings_never">أبدًا</string>
+    <string name="updates_settings_disabled">معطّل</string>
+    <string name="updates_settings_scheduled">مجدول</string>
 </resources>

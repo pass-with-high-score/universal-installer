@@ -182,4 +182,19 @@
     <string name="apkmirror_status_pending">मॉडरेशन की प्रतीक्षा में</string>
     <string name="apkmirror_status_likely_received">संभवतः प्राप्त हुआ</string>
     <string name="apkmirror_status_rejected">अस्वीकृत</string>
+    <string name="updates_menu_auto_check_settings">स्वतः जांच सेटिंग्स</string>
+    <string name="updates_settings_title">बैकग्राउंड अपडेट जांच</string>
+    <string name="updates_settings_enable">स्वतः बैकग्राउंड जांच</string>
+    <string name="updates_settings_enable_desc">ट्रैक किए गए ऐप के नए रिलीज़ की समय-समय पर जांच करें</string>
+    <string name="updates_settings_interval">जांच अंतराल</string>
+    <string name="updates_settings_interval_hours">हर %1$d घंटे में</string>
+    <string name="updates_settings_wifi_only">केवल Wi-Fi</string>
+    <string name="updates_settings_wifi_only_desc">केवल अनमीटर्ड Wi-Fi पर अपडेट जांचें</string>
+    <string name="updates_settings_notifications">अपडेट सूचनाएं</string>
+    <string name="updates_settings_notifications_desc">नए रिलीज़ उपलब्ध होने पर सूचित करें</string>
+    <string name="updates_settings_last_check">पिछली जांच</string>
+    <string name="updates_settings_next_check">अगली निर्धारित</string>
+    <string name="updates_settings_never">कभी नहीं</string>
+    <string name="updates_settings_disabled">अक्षम</string>
+    <string name="updates_settings_scheduled">निर्धारित</string>
 </resources>

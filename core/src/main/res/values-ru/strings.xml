@@ -182,4 +182,19 @@
     <string name="apkmirror_status_pending">На модерации</string>
     <string name="apkmirror_status_likely_received">Вероятно получено</string>
     <string name="apkmirror_status_rejected">Отклонено</string>
+    <string name="updates_menu_auto_check_settings">Настройки автопроверки</string>
+    <string name="updates_settings_title">Фоновая проверка обновлений</string>
+    <string name="updates_settings_enable">Автоматическая проверка в фоне</string>
+    <string name="updates_settings_enable_desc">Периодически проверять отслеживаемые приложения на новые релизы</string>
+    <string name="updates_settings_interval">Интервал проверки</string>
+    <string name="updates_settings_interval_hours">Каждые %1$d ч</string>
+    <string name="updates_settings_wifi_only">Только Wi-Fi</string>
+    <string name="updates_settings_wifi_only_desc">Проверять обновления только через безлимитный Wi-Fi</string>
+    <string name="updates_settings_notifications">Уведомления об обновлениях</string>
+    <string name="updates_settings_notifications_desc">Уведомлять о выходе новых релизов</string>
+    <string name="updates_settings_last_check">Последняя проверка</string>
+    <string name="updates_settings_next_check">Следующая проверка</string>
+    <string name="updates_settings_never">Никогда</string>
+    <string name="updates_settings_disabled">Отключено</string>
+    <string name="updates_settings_scheduled">Запланировано</string>
 </resources>

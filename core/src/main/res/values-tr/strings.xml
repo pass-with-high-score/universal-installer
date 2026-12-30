@@ -182,4 +182,19 @@
     <string name="apkmirror_status_pending">İnceleme bekliyor</string>
     <string name="apkmirror_status_likely_received">Muhtemelen alındı</string>
     <string name="apkmirror_status_rejected">Kabul edilmedi</string>
+    <string name="updates_menu_auto_check_settings">Otomatik Kontrol Ayarları</string>
+    <string name="updates_settings_title">Arka Plan Güncelleme Kontrolleri</string>
+    <string name="updates_settings_enable">Otomatik arka plan kontrolü</string>
+    <string name="updates_settings_enable_desc">İzlenen uygulamaların yeni sürümlerini düzenli kontrol et</string>
+    <string name="updates_settings_interval">Kontrol aralığı</string>
+    <string name="updates_settings_interval_hours">Her %1$d saatte</string>
+    <string name="updates_settings_wifi_only">Yalnızca Wi-Fi</string>
+    <string name="updates_settings_wifi_only_desc">Güncellemeleri yalnızca sınırsız Wi-Fi bağlantısında kontrol et</string>
+    <string name="updates_settings_notifications">Güncelleme bildirimleri</string>
+    <string name="updates_settings_notifications_desc">Yeni sürümler mevcut olduğunda bildir</string>
+    <string name="updates_settings_last_check">Son kontrol</string>
+    <string name="updates_settings_next_check">Sonraki planlanan</string>
+    <string name="updates_settings_never">Hiçbir zaman</string>
+    <string name="updates_settings_disabled">Devre dışı</string>
+    <string name="updates_settings_scheduled">Planlandı</string>
 </resources>

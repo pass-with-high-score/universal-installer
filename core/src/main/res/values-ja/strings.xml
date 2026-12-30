@@ -182,4 +182,19 @@
     <string name="apkmirror_status_pending">審査待ち</string>
     <string name="apkmirror_status_likely_received">受信済みの可能性あり</string>
     <string name="apkmirror_status_rejected">却下</string>
+    <string name="updates_menu_auto_check_settings">自動確認の設定</string>
+    <string name="updates_settings_title">バックグラウンド更新確認</string>
+    <string name="updates_settings_enable">バックグラウンド自動確認</string>
+    <string name="updates_settings_enable_desc">追跡中のアプリの新規リリースを定期的に確認します</string>
+    <string name="updates_settings_interval">確認間隔</string>
+    <string name="updates_settings_interval_hours">%1$d時間ごと</string>
+    <string name="updates_settings_wifi_only">Wi-Fi のみ</string>
+    <string name="updates_settings_wifi_only_desc">従量制でない Wi-Fi 接続時のみ更新を確認します</string>
+    <string name="updates_settings_notifications">更新通知</string>
+    <string name="updates_settings_notifications_desc">新しいリリースが利用可能になったら通知します</string>
+    <string name="updates_settings_last_check">前回の確認</string>
+    <string name="updates_settings_next_check">次回の予定</string>
+    <string name="updates_settings_never">未確認</string>
+    <string name="updates_settings_disabled">無効</string>
+    <string name="updates_settings_scheduled">予定済み</string>
 </resources>

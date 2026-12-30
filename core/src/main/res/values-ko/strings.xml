@@ -182,4 +182,19 @@
     <string name="apkmirror_status_pending">검수 대기 중</string>
     <string name="apkmirror_status_likely_received">접수됨으로 추정</string>
     <string name="apkmirror_status_rejected">거부됨</string>
+    <string name="updates_menu_auto_check_settings">자동 확인 설정</string>
+    <string name="updates_settings_title">백그라운드 업데이트 확인</string>
+    <string name="updates_settings_enable">백그라운드 자동 확인</string>
+    <string name="updates_settings_enable_desc">추적 중인 앱의 새 릴리스를 주기적으로 확인합니다</string>
+    <string name="updates_settings_interval">확인 주기</string>
+    <string name="updates_settings_interval_hours">%1$d시간마다</string>
+    <string name="updates_settings_wifi_only">Wi-Fi 전용</string>
+    <string name="updates_settings_wifi_only_desc">무제한 Wi-Fi에서만 업데이트를 확인합니다</string>
+    <string name="updates_settings_notifications">업데이트 알림</string>
+    <string name="updates_settings_notifications_desc">새 릴리스가 있으면 알림을 보냅니다</string>
+    <string name="updates_settings_last_check">마지막 확인</string>
+    <string name="updates_settings_next_check">다음 예정</string>
+    <string name="updates_settings_never">없음</string>
+    <string name="updates_settings_disabled">사용 안 함</string>
+    <string name="updates_settings_scheduled">예약됨</string>
 </resources>
