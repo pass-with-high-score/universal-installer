@@ -44,8 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.composable.AppModalBottomSheet
-
-private data class InstallerPreset(val packageName: String, val labelRes: Int)
+import app.pwhs.universalinstaller.presentation.install.dialog.components.INSTALLER_PRESETS
 
 /**
  * Bottom sheet for choosing the "installed by" package name. Offers common store
@@ -60,17 +59,6 @@ fun PackageNamePickerDialog(
 ) {
     var text by remember { mutableStateOf(initialValue) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val presets = remember {
-        listOf(
-            InstallerPreset("com.android.vending", R.string.setting_shizuku_installer_preset_play),
-            InstallerPreset("com.aurora.store", R.string.setting_shizuku_installer_preset_aurora),
-            InstallerPreset("org.fdroid.fdroid", R.string.setting_shizuku_installer_preset_fdroid),
-            InstallerPreset("com.amazon.venezia", R.string.setting_shizuku_installer_preset_amazon),
-            InstallerPreset("com.sec.android.app.samsungapps", R.string.setting_shizuku_installer_preset_samsung),
-            InstallerPreset("com.huawei.appmarket", R.string.setting_shizuku_installer_preset_huawei),
-            InstallerPreset("com.xiaomi.market", R.string.setting_shizuku_installer_preset_xiaomi),
-        )
-    }
 
     AppModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -139,7 +127,7 @@ fun PackageNamePickerDialog(
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState()),
                 ) {
-                    presets.forEachIndexed { index, preset ->
+                    INSTALLER_PRESETS.forEachIndexed { index, preset ->
                         val isSelected = text.trim() == preset.packageName
                         Row(
                             modifier = Modifier
@@ -187,7 +175,7 @@ fun PackageNamePickerDialog(
                                 )
                             }
                         }
-                        if (index < presets.lastIndex) {
+                        if (index < INSTALLER_PRESETS.lastIndex) {
                             HorizontalDivider(
                                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
                                 modifier = Modifier.padding(horizontal = 14.dp),

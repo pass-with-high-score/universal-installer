@@ -150,6 +150,7 @@
     <string name="setting_shizuku_installer_preset_samsung" translatable="false">Samsung Galaxy Store</string>
     <string name="setting_shizuku_installer_preset_huawei" translatable="false">Huawei AppGallery</string>
     <string name="setting_shizuku_installer_preset_xiaomi" translatable="false">Xiaomi GetApps</string>
+    <string name="setting_shizuku_installer_preset_adb" translatable="false">ADB (Shell)</string>
     <string name="setting_language_title">Language</string>
     <string name="setting_language_subtitle">Change app language</string>
     <string name="language_screen_title">Language</string>

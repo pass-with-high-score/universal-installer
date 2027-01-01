@@ -37,9 +37,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
 
-private data class InstallerPreset(val packageName: String, val labelRes: Int)
+internal data class InstallerPreset(val packageName: String, val labelRes: Int)
 
-private val INSTALLER_PRESETS = listOf(
+internal val INSTALLER_PRESETS = listOf(
     InstallerPreset("com.android.vending", R.string.setting_shizuku_installer_preset_play),
     InstallerPreset("com.aurora.store", R.string.setting_shizuku_installer_preset_aurora),
     InstallerPreset("org.fdroid.fdroid", R.string.setting_shizuku_installer_preset_fdroid),
@@ -47,6 +47,7 @@ private val INSTALLER_PRESETS = listOf(
     InstallerPreset("com.sec.android.app.samsungapps", R.string.setting_shizuku_installer_preset_samsung),
     InstallerPreset("com.huawei.appmarket", R.string.setting_shizuku_installer_preset_huawei),
     InstallerPreset("com.xiaomi.market", R.string.setting_shizuku_installer_preset_xiaomi),
+    InstallerPreset("com.android.shell", R.string.setting_shizuku_installer_preset_adb),
 )
 
 @Composable

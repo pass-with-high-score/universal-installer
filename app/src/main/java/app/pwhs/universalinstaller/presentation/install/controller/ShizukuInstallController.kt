@@ -6,6 +6,7 @@ import android.net.Uri
 import app.pwhs.universalinstaller.data.local.InstallHistoryDao
 import app.pwhs.universalinstaller.domain.model.SessionData
 import app.pwhs.universalinstaller.domain.repository.SessionDataRepository
+import app.pwhs.universalinstaller.presentation.install.InstallErrorHelper
 import app.pwhs.universalinstaller.presentation.install.dialog.InstallerOverrides
 import app.pwhs.universalinstaller.presentation.install.util.AbiOverrideUtil
 import app.pwhs.universalinstaller.presentation.setting.DEFAULT_INSTALLER_PACKAGE_NAME
@@ -127,11 +128,20 @@ class ShizukuInstallController(
                 },
                 onFailure = { e ->
                     Timber.e(e, "Shizuku shell install (abi=%s) failed", abiOverride)
-                    reportInstallResult(TelemetryEvents.RESULT_FAILURE)
-                    saveHistory(data, success = false, errorMessage = e.message)
+                    val classified = InstallHistoryRecorder.classifyException(e as? Exception ?: RuntimeException(e))
+                    reportInstallResult(
+                        TelemetryEvents.RESULT_FAILURE,
+                        errorCode = classified.errorCode,
+                        errorType = classified.errorType,
+                        errorReason = classified.errorReason,
+                    )
+                    val errCtx = context ?: application
+                    val info = InstallErrorHelper.resolveException(errCtx, e.message)
+                    saveHistory(data, success = false, errorMessage = "${info.title}\n${info.guidance}")
+                    val shown = InstallErrorHelper.withDeviceHint(errCtx, info, e.message, isShizuku = true)
                     sessionDataRepository.setError(
                         sessionId,
-                        ResolvableString.raw(e.message ?: "Installation failed"),
+                        ResolvableString.raw("${shown.title}\n${shown.guidance}"),
                     )
                 },
             )

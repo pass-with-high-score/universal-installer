@@ -1,5 +1,6 @@
 package app.pwhs.universalinstaller.presentation.install
 
+import app.pwhs.universalinstaller.presentation.install.controller.InstallHistoryRecorder
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import ru.solrudev.ackpine.installer.InstallFailure
@@ -107,5 +108,35 @@ class InstallErrorHelperTest {
         assertEquals("INSTALL_FAILED_INSUFFICIENT_STORAGE", InstallErrorClassifier.extractErrorCodeFromMessage(enospcMsg))
         org.junit.Assert.assertFalse(InstallErrorHelper.isMiuiSuspect(allocFailure))
         org.junit.Assert.assertFalse(InstallErrorHelper.isMiuiSuspect(enospcFailure))
+    }
+
+    @Test
+    fun `user restricted failures classify as blocked and permission denied instead of incompatible`() {
+        val raw = "INSTALL_FAILED_USER_RESTRICTED: Install canceled by user"
+        val incompatible = InstallFailure.Incompatible(raw)
+        val blocked = InstallFailure.Blocked(raw)
+        val exceptional = InstallFailure.Exceptional(RuntimeException(raw))
+
+        org.junit.Assert.assertTrue(InstallErrorHelper.isUserRestrictedMessage(raw))
+        org.junit.Assert.assertTrue(InstallErrorHelper.isUserRestrictedFailure(incompatible))
+        org.junit.Assert.assertTrue(InstallErrorHelper.isUserRestrictedFailure(blocked))
+        org.junit.Assert.assertTrue(InstallErrorHelper.isUserRestrictedFailure(exceptional))
+        org.junit.Assert.assertFalse(InstallErrorHelper.isUserRestrictedMessage("INSTALL_FAILED_CPU_ABI_INCOMPATIBLE"))
+        org.junit.Assert.assertFalse(InstallErrorHelper.isUserRestrictedFailure(InstallFailure.Aborted("Cancelled")))
+
+        org.junit.Assert.assertTrue(InstallErrorHelper.isMiuiSuspect(incompatible))
+        org.junit.Assert.assertTrue(InstallErrorHelper.isMiuiSuspectMessage(raw))
+        org.junit.Assert.assertFalse(InstallErrorHelper.isMiuiSuspectMessage("INSTALL_FAILED_CPU_ABI_INCOMPATIBLE"))
+
+        assertEquals("blocked", InstallErrorHelper.failureKey(incompatible))
+        assertEquals("INSTALL_FAILED_USER_RESTRICTED", InstallErrorHelper.extractErrorCode(incompatible))
+        assertEquals("permission_denied", InstallErrorHelper.classifyErrorType(incompatible))
+        assertEquals("INSTALL_FAILED_USER_RESTRICTED", InstallErrorClassifier.extractErrorCodeFromMessage(raw))
+
+        val shellEx = RuntimeException("pm install-commit failed: Failure [$raw]")
+        val classified = InstallHistoryRecorder.classifyException(shellEx)
+        assertEquals("INSTALL_FAILED_USER_RESTRICTED", classified.errorCode)
+        assertEquals("permission_denied", classified.errorType)
+        assertEquals("user_restricted", classified.errorReason)
     }
 }

@@ -44,6 +44,23 @@ object InstallErrorHelper {
         )
     }
 
+    fun withDeviceHint(
+        context: Context,
+        info: ErrorInfo,
+        rawMessage: String?,
+        isShizuku: Boolean = false,
+    ): ErrorInfo {
+        if (!DeviceCompat.isXiaomi || !isMiuiSuspectMessage(rawMessage)) return info
+        val hintRes = if (isShizuku) {
+            R.string.install_error_miui_shizuku_hint
+        } else {
+            R.string.install_error_miui_hint
+        }
+        return info.copy(
+            guidance = "${info.guidance}\n\n${context.getString(hintRes)}",
+        )
+    }
+
     /**
      * `Conflict` covers several unrelated `INSTALL_FAILED_*` codes — a version downgrade, a
      * signature mismatch and a plain duplicate all land here. The old single message named the
@@ -191,6 +208,27 @@ object InstallErrorHelper {
             "NOT ENOUGH SPACE" in upper
     }
 
+    fun isUserRestrictedMessage(message: String?): Boolean =
+        "USER_RESTRICTED" in message.orEmpty().uppercase()
+
+    fun isUserRestrictedFailure(failure: InstallFailure): Boolean =
+        isUserRestrictedMessage(failure.message) ||
+            (failure is InstallFailure.Exceptional && isUserRestrictedMessage(failure.exception.message))
+
+    fun isMiuiSuspectMessage(message: String?): Boolean {
+        if (isFrpMessage(message.orEmpty()) || isInsufficientStorageMessage(message)) return false
+        return isUserRestrictedMessage(message) || isIsolationViolationMessage(message)
+    }
+
+    private fun userRestrictedErrorInfo(context: Context, message: String?): ErrorInfo {
+        val baseGuidance = context.getString(R.string.install_error_blocked_guidance)
+        val detail = message?.trim()?.takeIf { it.isNotEmpty() }
+        return ErrorInfo(
+            title = context.getString(R.string.install_error_blocked_title),
+            guidance = if (detail != null) "$baseGuidance\n($detail)" else baseGuidance,
+        )
+    }
+
     fun isMiuiSuspect(failure: InstallFailure): Boolean {
         if (isFrpFailure(failure)) return false
         val msg = failure.message.orEmpty()
@@ -198,6 +236,7 @@ object InstallErrorHelper {
         if (failure is InstallFailure.Exceptional && isInsufficientStorageMessage(failure.exception.message)) {
             return false
         }
+        if (isUserRestrictedFailure(failure)) return true
         if (isIsolationViolationMessage(msg)) return true
         if (failure is InstallFailure.Exceptional && isIsolationViolationMessage(failure.exception.message)) {
             return true
@@ -291,6 +330,10 @@ object InstallErrorHelper {
                 title = context.getString(R.string.install_error_blocked_title),
                 guidance = msg.ifEmpty { failure.message.orEmpty() },
             )
+        }
+        if (isUserRestrictedFailure(failure)) {
+            val detail = msg.ifBlank { (failure as? InstallFailure.Exceptional)?.exception?.message }
+            return userRestrictedErrorInfo(context, detail)
         }
         if (isInternalErrorMessage(msg)) {
             return ErrorInfo(
@@ -387,6 +430,9 @@ object InstallErrorHelper {
                 title = context.getString(R.string.install_error_blocked_title),
                 guidance = message.orEmpty(),
             )
+        }
+        if (isUserRestrictedMessage(message)) {
+            return userRestrictedErrorInfo(context, message)
         }
         if (isInternalErrorMessage(message)) {
             return ErrorInfo(

@@ -23,6 +23,9 @@ object InstallErrorClassifier {
         if (isStorage) {
             return "storage"
         }
+        if (InstallErrorHelper.isUserRestrictedFailure(failure)) {
+            return "blocked"
+        }
         return when (failure) {
             is InstallFailure.Aborted -> "aborted"
             is InstallFailure.Blocked -> "blocked"
@@ -67,6 +70,10 @@ object InstallErrorClassifier {
             val match = PM_ERROR_CODE_REGEX.find(rawMessage)
             if (match != null) return match.groupValues[1]
             return "INSTALL_FAILED_HYPEROS_ISOLATION_VIOLATION"
+        }
+        if (InstallErrorHelper.isUserRestrictedFailure(failure)) {
+            val match = PM_ERROR_CODE_REGEX.find(rawMessage)
+            return match?.groupValues?.get(1) ?: "INSTALL_FAILED_USER_RESTRICTED"
         }
         val match = PM_ERROR_CODE_REGEX.find(rawMessage)
         if (match != null) {
@@ -122,10 +129,10 @@ object InstallErrorClassifier {
                 "insufficient_storage"
             "PARSE" in upperCode || "INVALID_APK" in upperCode || "BAD_MANIFEST" in upperCode || failure is InstallFailure.Invalid ->
                 "corrupted_package"
+            "RESTRICTED" in upperCode || "PERMISSION" in upperCode || InstallErrorHelper.isUserRestrictedFailure(failure) || failure is InstallFailure.Blocked ->
+                "permission_denied"
             "ABI" in upperCode || "SDK" in upperCode || "FEATURE" in upperCode || failure is InstallFailure.Incompatible ->
                 "incompatible_device"
-            "RESTRICTED" in upperCode || "PERMISSION" in upperCode || failure is InstallFailure.Blocked ->
-                "permission_denied"
             "ABORTED" in upperCode || failure is InstallFailure.Aborted ->
                 "system_aborted"
             "TIMEOUT" in upperCode || failure is InstallFailure.Timeout ->

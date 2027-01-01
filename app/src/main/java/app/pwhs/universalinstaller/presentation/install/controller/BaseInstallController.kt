@@ -405,12 +405,15 @@ abstract class BaseInstallController(
                 cancelCommitStallWatchdog(session.id)
                 val classified = InstallHistoryRecorder.classifyException(e)
                 reportInstallResult(TelemetryEvents.RESULT_FAILURE, errorCode = classified.errorCode, errorType = classified.errorType, errorReason = classified.errorReason, id = session.id)
-                val userMessage = if (context != null) {
+                val (historyMessage, displayMessage) = if (context != null) {
                     val info = InstallErrorHelper.resolveException(context, e.message)
-                    "${info.title}\n${info.guidance}"
-                } else e.message
-                saveHistory(sessionData, success = false, errorMessage = userMessage)
-                handleError(userMessage, session.id)
+                    val shown = InstallErrorHelper.withDeviceHint(context, info, e.message, telemetryMethod.equals("shizuku", true))
+                    "${info.title}\n${info.guidance}" to "${shown.title}\n${shown.guidance}"
+                } else {
+                    e.message to e.message
+                }
+                saveHistory(sessionData, success = false, errorMessage = historyMessage)
+                handleError(displayMessage, session.id)
                 cleanupSessionMaps(session.id)
                 Timber.e(e, "Session error")
             }
