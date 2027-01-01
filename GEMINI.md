@@ -2,6 +2,13 @@
 
 ## Workflows & Rules
 - **Build Verification:** Bắt buộc build test xong (`./gradlew assembleDebug`) mới được báo "done" hoặc xác nhận hoàn thành tác vụ. Đảm bảo project compile thành công và không có lỗi hồi quy.
+- **Auto-Install on Connected Device:** Sau khi sửa code và build thành công (`./gradlew assembleDebug`), **tự động** kiểm tra `radb devices` và cài bản debug của module vừa sửa lên thiết bị tương ứng đang kết nối bằng `radb` (không hỏi lại user; quy tắc này ưu tiên hơn *Explicit Instruction Only*):
+  - `:app` (hoặc `:core` / `:updater` ảnh hưởng phone) → cài `app/build/outputs/apk/play/debug/app-play-debug.apk` lên điện thoại (mở app sau khi cài).
+  - `:tv` → cài APK debug TV lên thiết bị Android TV đang kết nối.
+  - `:wearos` → cài APK debug Wear OS lên đồng hồ/emulator Wear OS đang kết nối.
+  - Nếu gặp `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (khác chữ ký), tự gỡ bản cũ rồi cài lại.
+  - Nếu không có thiết bị phù hợp đang kết nối (`radb devices` trống hoặc không khớp form factor), bỏ qua bước cài và báo ngắn gọn.
+  - Bỏ qua bước tự cài nếu tác vụ chỉ là câu hỏi, tài liệu, git/issue, hoặc thay đổi không đụng code Android.
 - **File Size & Reusability:** No source code file should exceed 500 lines. Proactively split files into logical components. Always prefer reusing or updating existing logic over writing new redundant code.
 - **Temporary Scripts Cleanup:** Nếu tạo file Python hoặc script tạm để code/parse data, bắt buộc phải xóa nó đi sau khi dùng xong để tránh rác project.
 - **Explicit Instruction Only:** Đảm bảo không tự ý làm hoặc thay đổi các logic không liên quan khi chưa nhận được yêu cầu rõ ràng từ user.
