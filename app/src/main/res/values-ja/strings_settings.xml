@@ -419,4 +419,26 @@
     <string name="help_device_info_copied">端末情報をクリップボードにコピーしました</string>
     <string name="setting_default_installer_open_settings_subtitle">システムのアプリ設定を開いてデフォルトの APK インストーラーを解除または変更します</string>
     <string name="setting_default_installer_current_subtitle">現在: %1$s · タップしてシステム設定を開きデフォルトを変更します</string>
+    <string name="setting_default_installer_already_subtitle">デフォルトに設定済み · タップして確認・管理</string>
+    <string name="setting_default_installer_not_set_subtitle">デフォルト未設定 · タップしてクイックガイドを表示</string>
+    <string name="default_installer_guide_status_active">デフォルトの APK インストーラーとして有効</string>
+    <string name="default_installer_guide_status_other">現在は %1$s が処理します</string>
+    <string name="default_installer_guide_status_ready">デフォルトに設定する準備が完了</string>
+    <string name="default_installer_guide_step_tab_1">1. デフォルトを解除</string>
+    <string name="default_installer_guide_step_tab_2">2. 「常に」を選択</string>
+    <string name="default_installer_guide_clear_step_1">下のボタンから %1$s の設定を開き、「デフォルトとして設定」から「デフォルトを消去」をタップします。</string>
+    <string name="default_installer_guide_clear_step_2">ファイルマネージャーやブラウザから任意の APK ファイルを開き、Universal Installer を選んで「常に」をタップします。</string>
+    <string name="default_installer_guide_ready_step_1">マイファイル、Chrome、またはダウンロード履歴から任意の APK ファイルを開きます。</string>
+    <string name="default_installer_guide_ready_step_2">「アプリで開く」ダイアログで Universal Installer を選択し、「常に」をタップします。</string>
+    <string name="default_installer_guide_already_desc">APK ファイルはすでに Universal Installer で直接開く設定になっています。リセットするには下のアプリ情報を開いて「デフォルトを消去」をタップしてください。</string>
+    <string name="default_installer_guide_btn_open_app">%1$s の設定を開く</string>
+    <string name="default_installer_guide_btn_open_system_fallback">まだ別のアプリで開きますか？システム設定を開く</string>
+    <string name="default_installer_guide_btn_open_self_settings">アプリ設定を開く</string>
+    <string name="default_installer_guide_btn_got_it">了解</string>
+    <string name="default_installer_guide_mock_set_default">デフォルトとして設定</string>
+    <string name="default_installer_guide_mock_clear_defaults">デフォルトを消去</string>
+    <string name="default_installer_guide_mock_open_with">アプリで開く</string>
+    <string name="default_installer_guide_mock_just_once">1回のみ</string>
+    <string name="default_installer_guide_mock_always">常に</string>
+    <string name="default_installer_guide_mock_system_installer">パッケージインストーラー</string>
 </resources>

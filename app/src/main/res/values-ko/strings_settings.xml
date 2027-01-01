@@ -419,4 +419,26 @@
     <string name="help_device_info_copied">기기 정보가 클립보드에 복사되었습니다</string>
     <string name="setting_default_installer_open_settings_subtitle">시스템 앱 설정을 열어 기본 APK 설치 프로그램을 해제하거나 변경합니다</string>
     <string name="setting_default_installer_current_subtitle">현재: %1$s · 탭하여 시스템 설정을 열고 기본값을 변경합니다</string>
+    <string name="setting_default_installer_already_subtitle">이미 기본값으로 설정됨 · 탭하여 확인 또는 관리</string>
+    <string name="setting_default_installer_not_set_subtitle">기본 앱이 설정되지 않음 · 탭하여 빠른 설정 가이드 보기</string>
+    <string name="default_installer_guide_status_active">기본 APK 설치 프로그램으로 활성</string>
+    <string name="default_installer_guide_status_other">현재 %1$s에서 처리 중</string>
+    <string name="default_installer_guide_status_ready">기본값으로 설정할 준비 완료</string>
+    <string name="default_installer_guide_step_tab_1">1. 기본값 삭제</string>
+    <string name="default_installer_guide_step_tab_2">2. 항상 선택</string>
+    <string name="default_installer_guide_clear_step_1">아래 버튼을 탭해 %1$s 설정을 연 뒤, 기본으로 설정으로 이동해 기본값 삭제를 탭하세요.</string>
+    <string name="default_installer_guide_clear_step_2">파일 관리자나 브라우저에서 APK 파일을 열고 Universal Installer를 선택한 다음 항상 을 탭하세요.</string>
+    <string name="default_installer_guide_ready_step_1">내 파일, Chrome 또는 다운로드 관리자에서 APK 파일을 여세요.</string>
+    <string name="default_installer_guide_ready_step_2">연결 프로그램 창에서 Universal Installer를 선택하고 항상을 탭하세요.</string>
+    <string name="default_installer_guide_already_desc">APK 파일이 이미 Universal Installer로 바로 열리도록 설정되어 있습니다. 초기화하려면 아래 앱 정보를 열고 기본값 삭제를 탭하세요.</string>
+    <string name="default_installer_guide_btn_open_app">%1$s 설정 열기</string>
+    <string name="default_installer_guide_btn_open_system_fallback">아직 다른 앱이 열리나요? 시스템 설정 열기</string>
+    <string name="default_installer_guide_btn_open_self_settings">앱 설정 열기</string>
+    <string name="default_installer_guide_btn_got_it">확인</string>
+    <string name="default_installer_guide_mock_set_default">기본으로 설정</string>
+    <string name="default_installer_guide_mock_clear_defaults">기본값 삭제</string>
+    <string name="default_installer_guide_mock_open_with">연결 프로그램</string>
+    <string name="default_installer_guide_mock_just_once">한 번만</string>
+    <string name="default_installer_guide_mock_always">항상</string>
+    <string name="default_installer_guide_mock_system_installer">패키지 설치 프로그램</string>
 </resources>

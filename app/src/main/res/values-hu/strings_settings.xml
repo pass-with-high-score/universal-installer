@@ -404,4 +404,26 @@
     <string name="help_device_info_copied">Eszközadatok a vágólapra másolva</string>
     <string name="setting_default_installer_open_settings_subtitle">Rendszerbeállítások megnyitása az alapértelmezett APK telepítő törléséhez vagy módosításához</string>
     <string name="setting_default_installer_current_subtitle">Jelenlegi: %1$s · Koppintson a rendszerbeállítások megnyitásához és az alapértelmezett módosításához</string>
+    <string name="setting_default_installer_already_subtitle">Már alapértelmezettként beállítva · Koppints a megtekintéshez</string>
+    <string name="setting_default_installer_not_set_subtitle">Nincs alapértelmezett alkalmazás · Koppints az útmutatóhoz</string>
+    <string name="default_installer_guide_status_active">Aktív alapértelmezett APK telepítőként</string>
+    <string name="default_installer_guide_status_other">Jelenleg a(z) %1$s kezeli</string>
+    <string name="default_installer_guide_status_ready">Készen áll az alapértelmezett beállításra</string>
+    <string name="default_installer_guide_step_tab_1">1. Alapért. törlése</string>
+    <string name="default_installer_guide_step_tab_2">2. Mindig választása</string>
+    <string name="default_installer_guide_clear_step_1">Koppints lent a(z) %1$s beállításainak megnyitásához, majd az Alapértelmezettként beállítás részen koppints az Alapértelmezések törlése gombra.</string>
+    <string name="default_installer_guide_clear_step_2">Nyiss meg egy APK fájlt a fájlkezelőben vagy böngészőben, válaszd a Universal Installer appot, majd koppints a Mindig gombra.</string>
+    <string name="default_installer_guide_ready_step_1">Nyiss meg bármilyen APK fájlt a Saját fájlok, Chrome vagy letöltéskezelő segítségével.</string>
+    <string name="default_installer_guide_ready_step_2">A Megnyitás ezzel ablakban válaszd a Universal Installer appot, majd koppints a Mindig gombra.</string>
+    <string name="default_installer_guide_already_desc">Az APK fájlok már közvetlenül a Universal Installer appal nyílnak meg. A visszaállításhoz nyisd meg lent az Alkalmazásadatok lapot és koppints az Alapértelmezések törlése gombra.</string>
+    <string name="default_installer_guide_btn_open_app">%1$s beállításainak megnyitása</string>
+    <string name="default_installer_guide_btn_open_system_fallback">Másik alkalmazás nyílik meg? Rendszerbeállítások megnyitása</string>
+    <string name="default_installer_guide_btn_open_self_settings">Alkalmazás beállításai</string>
+    <string name="default_installer_guide_btn_got_it">Értettem</string>
+    <string name="default_installer_guide_mock_set_default">Beállítás alapértelmezettként</string>
+    <string name="default_installer_guide_mock_clear_defaults">Alapértelmezések törlése</string>
+    <string name="default_installer_guide_mock_open_with">Megnyitás ezzel</string>
+    <string name="default_installer_guide_mock_just_once">Csak egyszer</string>
+    <string name="default_installer_guide_mock_always">Mindig</string>
+    <string name="default_installer_guide_mock_system_installer">Csomagtelepítő</string>
 </resources>

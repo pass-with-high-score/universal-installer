@@ -419,4 +419,26 @@
     <string name="help_device_info_copied">Дані пристрою скопійовано до буфера обміну</string>
     <string name="setting_default_installer_open_settings_subtitle">Відкрити системні налаштування програм, щоб скинути або змінити інсталятор APK за замовчуванням</string>
     <string name="setting_default_installer_current_subtitle">Поточний: %1$s · Торкніться, щоб відкрити системні налаштування та змінити стандартний</string>
+    <string name="setting_default_installer_already_subtitle">Вже встановлено за замовчуванням · Торкніться для перегляду</string>
+    <string name="setting_default_installer_not_set_subtitle">Стандартний додаток не вибрано · Торкніться для інструкції</string>
+    <string name="default_installer_guide_status_active">Активний як інсталятор APK за замовчуванням</string>
+    <string name="default_installer_guide_status_other">Зараз використовується %1$s</string>
+    <string name="default_installer_guide_status_ready">Готовий до встановлення за замовчуванням</string>
+    <string name="default_installer_guide_step_tab_1">1. Скинути стандартні</string>
+    <string name="default_installer_guide_step_tab_2">2. Вибрати Завжди</string>
+    <string name="default_installer_guide_clear_step_1">Торкніться кнопки нижче, щоб відкрити налаштування %1$s, перейдіть до «Встановити за замовчуванням» і натисніть «Очистити налаштування за замовчуванням».</string>
+    <string name="default_installer_guide_clear_step_2">Відкрийте будь-який APK-файл у файловому менеджері або браузері, виберіть Universal Installer та натисніть «Завжди».</string>
+    <string name="default_installer_guide_ready_step_1">Відкрийте будь-який APK-файл із «Моїх файлів», Chrome або менеджера завантажень.</string>
+    <string name="default_installer_guide_ready_step_2">У вікні «Відкрити за допомогою» виберіть Universal Installer та натисніть «Завжди».</string>
+    <string name="default_installer_guide_already_desc">APK-файли вже відкриваються напряму в Universal Installer. Щоб скинути цей вибір, відкрийте інформацію про програму нижче та натисніть «Очистити налаштування за замовчуванням».</string>
+    <string name="default_installer_guide_btn_open_app">Відкрити налаштування %1$s</string>
+    <string name="default_installer_guide_btn_open_system_fallback">Досі відкривається інша програма? Відкрити налаштування системи</string>
+    <string name="default_installer_guide_btn_open_self_settings">Відкрити налаштування програми</string>
+    <string name="default_installer_guide_btn_got_it">Зрозуміло</string>
+    <string name="default_installer_guide_mock_set_default">За замовчуванням</string>
+    <string name="default_installer_guide_mock_clear_defaults">Очистити стандартні</string>
+    <string name="default_installer_guide_mock_open_with">Відкрити за допомогою</string>
+    <string name="default_installer_guide_mock_just_once">Лише один раз</string>
+    <string name="default_installer_guide_mock_always">Завжди</string>
+    <string name="default_installer_guide_mock_system_installer">Інсталятор пакетів</string>
 </resources>

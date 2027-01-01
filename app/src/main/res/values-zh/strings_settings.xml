@@ -419,4 +419,26 @@
     <string name="help_device_info_copied">设备信息已复制到剪贴板</string>
     <string name="setting_default_installer_open_settings_subtitle">打开系统应用设置以清除或更改默认 APK 安装程序</string>
     <string name="setting_default_installer_current_subtitle">当前：%1$s · 点击打开系统设置并更改默认应用</string>
+    <string name="setting_default_installer_already_subtitle">已设为默认 · 点击查看或管理</string>
+    <string name="setting_default_installer_not_set_subtitle">未设置默认应用 · 点击查看快速设置指南</string>
+    <string name="default_installer_guide_status_active">已作为默认 APK 安装程序启用</string>
+    <string name="default_installer_guide_status_other">当前由 %1$s 处理</string>
+    <string name="default_installer_guide_status_ready">已准备好设为默认</string>
+    <string name="default_installer_guide_step_tab_1">1. 清除默认设置</string>
+    <string name="default_installer_guide_step_tab_2">2. 选择始终</string>
+    <string name="default_installer_guide_clear_step_1">点击下方按钮打开 %1$s 设置，进入“设为默认”并点击“清除默认设置”。</string>
+    <string name="default_installer_guide_clear_step_2">从文件管理器或浏览器打开任意 APK 文件，选择 Universal Installer 并点击“始终”。</string>
+    <string name="default_installer_guide_ready_step_1">从“我的文件”、Chrome 或下载管理器打开任意 APK 文件。</string>
+    <string name="default_installer_guide_ready_step_2">在“打开方式”弹窗中选择 Universal Installer 并点击“始终”。</string>
+    <string name="default_installer_guide_already_desc">APK 文件已设置为直接通过 Universal Installer 打开。如需重置此选择，请在下方打开应用信息并点击“清除默认设置”。</string>
+    <string name="default_installer_guide_btn_open_app">打开 %1$s 设置</string>
+    <string name="default_installer_guide_btn_open_system_fallback">仍在用其他应用打开？打开系统设置</string>
+    <string name="default_installer_guide_btn_open_self_settings">打开应用设置</string>
+    <string name="default_installer_guide_btn_got_it">知道了</string>
+    <string name="default_installer_guide_mock_set_default">设为默认</string>
+    <string name="default_installer_guide_mock_clear_defaults">清除默认设置</string>
+    <string name="default_installer_guide_mock_open_with">打开方式</string>
+    <string name="default_installer_guide_mock_just_once">仅此一次</string>
+    <string name="default_installer_guide_mock_always">始终</string>
+    <string name="default_installer_guide_mock_system_installer">软件包安装程序</string>
 </resources>

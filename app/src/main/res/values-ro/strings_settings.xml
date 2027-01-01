@@ -419,4 +419,26 @@
     <string name="help_device_info_copied">Informațiile dispozitivului au fost copiate în clipboard</string>
     <string name="setting_default_installer_open_settings_subtitle">Deschide setările de sistem ale aplicațiilor pentru a șterge sau schimba instalatorul APK prestabilit</string>
     <string name="setting_default_installer_current_subtitle">Actual: %1$s · Atinge pentru a deschide setările de sistem și a schimba aplicația prestabilită</string>
+    <string name="setting_default_installer_already_subtitle">Deja setat ca prestabilit · Atinge pentru a vedea sau gestiona</string>
+    <string name="setting_default_installer_not_set_subtitle">Nicio aplicație prestabilită · Atinge pentru ghidul rapid</string>
+    <string name="default_installer_guide_status_active">Activ ca instalator APK prestabilit</string>
+    <string name="default_installer_guide_status_other">Gestionat momentan de %1$s</string>
+    <string name="default_installer_guide_status_ready">Gata pentru a fi setat ca prestabilit</string>
+    <string name="default_installer_guide_step_tab_1">1. Șterge prestabilit</string>
+    <string name="default_installer_guide_step_tab_2">2. Alege Întotdeauna</string>
+    <string name="default_installer_guide_clear_step_1">Atinge butonul de mai jos pentru a deschide setările %1$s, mergi la Setează ca prestabilit și atinge Șterge valorile prestabilite.</string>
+    <string name="default_installer_guide_clear_step_2">Deschide orice fișier APK din managerul de fișiere sau browser, selectează Universal Installer și atinge Întotdeauna.</string>
+    <string name="default_installer_guide_ready_step_1">Deschide orice fișier APK din Fișierele mele, Chrome sau managerul de descărcări.</string>
+    <string name="default_installer_guide_ready_step_2">În fereastra Deschide cu, selectează Universal Installer și atinge Întotdeauna.</string>
+    <string name="default_installer_guide_already_desc">Fișierele APK sunt deja setate să se deschidă direct cu Universal Installer. Pentru a reseta alegerea, deschide informațiile aplicației mai jos și atinge Șterge valorile prestabilite.</string>
+    <string name="default_installer_guide_btn_open_app">Deschide setările %1$s</string>
+    <string name="default_installer_guide_btn_open_system_fallback">Se deschide tot altă aplicație? Deschide setările de sistem</string>
+    <string name="default_installer_guide_btn_open_self_settings">Deschide setările aplicației</string>
+    <string name="default_installer_guide_btn_got_it">Am înțeles</string>
+    <string name="default_installer_guide_mock_set_default">Setează ca prestabilit</string>
+    <string name="default_installer_guide_mock_clear_defaults">Șterge prestabilitele</string>
+    <string name="default_installer_guide_mock_open_with">Deschide cu</string>
+    <string name="default_installer_guide_mock_just_once">Doar o dată</string>
+    <string name="default_installer_guide_mock_always">Întotdeauna</string>
+    <string name="default_installer_guide_mock_system_installer">Instalator de pachete</string>
 </resources>

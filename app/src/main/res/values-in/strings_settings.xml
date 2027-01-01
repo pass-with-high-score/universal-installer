@@ -419,4 +419,26 @@
     <string name="help_device_info_copied">Info perangkat disalin ke papan klip</string>
     <string name="setting_default_installer_open_settings_subtitle">Buka pengaturan aplikasi sistem untuk menghapus atau mengubah penginstal APK default</string>
     <string name="setting_default_installer_current_subtitle">Saat ini: %1$s · Ketuk untuk membuka pengaturan sistem dan mengubah default</string>
+    <string name="setting_default_installer_already_subtitle">Sudah disetel sebagai default · Ketuk untuk melihat atau mengelola</string>
+    <string name="setting_default_installer_not_set_subtitle">Belum ada aplikasi default · Ketuk untuk panduan cepat</string>
+    <string name="default_installer_guide_status_active">Aktif sebagai penginstal APK default</string>
+    <string name="default_installer_guide_status_other">Saat ini ditangani oleh %1$s</string>
+    <string name="default_installer_guide_status_ready">Siap disetel sebagai default</string>
+    <string name="default_installer_guide_step_tab_1">1. Hapus default</string>
+    <string name="default_installer_guide_step_tab_2">2. Pilih Selalu</string>
+    <string name="default_installer_guide_clear_step_1">Ketuk tombol di bawah untuk membuka pengaturan %1$s, lalu buka Setel sebagai default dan ketuk Hapus default.</string>
+    <string name="default_installer_guide_clear_step_2">Buka file APK apa pun dari pengelola file atau browser, pilih Universal Installer, lalu ketuk Selalu.</string>
+    <string name="default_installer_guide_ready_step_1">Buka file APK apa pun dari File Saya, Chrome, atau pengelola unduhan.</string>
+    <string name="default_installer_guide_ready_step_2">Pada dialog Buka dengan, pilih Universal Installer lalu ketuk Selalu.</string>
+    <string name="default_installer_guide_already_desc">File APK sudah disetel terbuka langsung dengan Universal Installer. Untuk mengatur ulang pilihan ini, buka Info aplikasi di bawah dan ketuk Hapus default.</string>
+    <string name="default_installer_guide_btn_open_app">Buka pengaturan %1$s</string>
+    <string name="default_installer_guide_btn_open_system_fallback">Masih membuka aplikasi lain? Buka pengaturan sistem</string>
+    <string name="default_installer_guide_btn_open_self_settings">Buka pengaturan aplikasi</string>
+    <string name="default_installer_guide_btn_got_it">Mengerti</string>
+    <string name="default_installer_guide_mock_set_default">Setel sebagai default</string>
+    <string name="default_installer_guide_mock_clear_defaults">Hapus default</string>
+    <string name="default_installer_guide_mock_open_with">Buka dengan</string>
+    <string name="default_installer_guide_mock_just_once">Hanya sekali</string>
+    <string name="default_installer_guide_mock_always">Selalu</string>
+    <string name="default_installer_guide_mock_system_installer">Penginstal paket</string>
 </resources>

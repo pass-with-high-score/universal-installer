@@ -405,4 +405,26 @@
     <string name="help_device_info_copied">ডিভাইসের তথ্য ক্লিপবোর্ডে কপি করা হয়েছে</string>
     <string name="setting_default_installer_open_settings_subtitle">ডিফল্ট APK ইনস্টলার মুছে ফেলতে বা পরিবর্তন করতে সিস্টেম অ্যাপ সেটিংস খুলুন</string>
     <string name="setting_default_installer_current_subtitle">বর্তমান: %1$s · সিস্টেম সেটিংস খুলে ডিফল্ট পরিবর্তন করতে ট্যাপ করুন</string>
+    <string name="setting_default_installer_already_subtitle">ইতিমধ্যেই ডিফল্ট হিসেবে সেট করা আছে · দেখতে বা পরিচালনা করতে ট্যাপ করুন</string>
+    <string name="setting_default_installer_not_set_subtitle">কোনো ডিফল্ট অ্যাপ সেট করা নেই · দ্রুত সেটআপ গাইডের জন্য ট্যাপ করুন</string>
+    <string name="default_installer_guide_status_active">ডিফল্ট APK ইনস্টলার হিসেবে সক্রিয়</string>
+    <string name="default_installer_guide_status_other">বর্তমানে %1$s দ্বারা পরিচালিত</string>
+    <string name="default_installer_guide_status_ready">ডিফল্ট হিসেবে সেট করার জন্য প্রস্তুত</string>
+    <string name="default_installer_guide_step_tab_1">1. ডিফল্ট মুছুন</string>
+    <string name="default_installer_guide_step_tab_2">2. সর্বদা বেছে নিন</string>
+    <string name="default_installer_guide_clear_step_1">%1$s এর সেটিংস খুলতে নিচের বোতামে ট্যাপ করুন, তারপর ডিফল্ট হিসেবে সেট করুন-এ গিয়ে ডিফল্ট মুছুন-এ ট্যাপ করুন।</string>
+    <string name="default_installer_guide_clear_step_2">আপনার ফাইল ম্যানেজার বা ব্রাউজার থেকে যেকোনো APK ফাইল খুলুন, Universal Installer নির্বাচন করুন এবং সর্বদা ট্যাপ করুন।</string>
+    <string name="default_installer_guide_ready_step_1">আমার ফাইল, Chrome বা ডাউনলোড ম্যানেজার থেকে যেকোনো APK ফাইল খুলুন।</string>
+    <string name="default_installer_guide_ready_step_2">ওপেন উইথ ডায়ালগে Universal Installer নির্বাচন করুন এবং সর্বদা ট্যাপ করুন।</string>
+    <string name="default_installer_guide_already_desc">APK ফাইলগুলি ইতিমধ্যেই সরাসরি Universal Installer দিয়ে খোলার জন্য সেট করা আছে। আপনি যদি এই পছন্দটি রিসেট করতে চান, তবে নিচের অ্যাপ তথ্য খুলে ডিফল্ট মুছুন-এ ট্যাপ করুন।</string>
+    <string name="default_installer_guide_btn_open_app">%1$s সেটিংস খুলুন</string>
+    <string name="default_installer_guide_btn_open_system_fallback">এখনও অন্য অ্যাপ খুলছে? সিস্টেম সেটিংস খুলুন</string>
+    <string name="default_installer_guide_btn_open_self_settings">অ্যাপ সেটিংস খুলুন</string>
+    <string name="default_installer_guide_btn_got_it">বুঝেছি</string>
+    <string name="default_installer_guide_mock_set_default">ডিফল্ট হিসেবে সেট করুন</string>
+    <string name="default_installer_guide_mock_clear_defaults">ডিফল্ট মুছুন</string>
+    <string name="default_installer_guide_mock_open_with">এটি দিয়ে খুলুন</string>
+    <string name="default_installer_guide_mock_just_once">শুধু একবার</string>
+    <string name="default_installer_guide_mock_always">সর্বদা</string>
+    <string name="default_installer_guide_mock_system_installer">প্যাকেজ ইনস্টলার</string>
 </resources>

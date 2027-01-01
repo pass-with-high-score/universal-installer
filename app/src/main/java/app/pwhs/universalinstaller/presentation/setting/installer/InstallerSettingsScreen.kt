@@ -79,7 +79,8 @@ fun InstallerSettingsScreen(
 
     var showInstallOptionsSheet by remember { mutableStateOf(false) }
     var showInstallPrioritySheet by remember { mutableStateOf(false) }
-    var currentDefaultInstaller by remember { mutableStateOf(resolveCurrentDefaultInstaller(context)) }
+    var showDefaultInstallerGuideSheet by remember { mutableStateOf(false) }
+    var defaultInstallerStatus by remember { mutableStateOf(resolveDefaultInstallerStatus(context)) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -88,7 +89,7 @@ fun InstallerSettingsScreen(
                 viewModel.updateShizukuState()
                 viewModel.refreshDhizukuState()
                 viewModel.refreshRootState()
-                currentDefaultInstaller = resolveCurrentDefaultInstaller(context)
+                defaultInstallerStatus = resolveDefaultInstallerStatus(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -219,13 +220,19 @@ fun InstallerSettingsScreen(
                         title = stringResource(R.string.setting_group_defaults),
                         items = listOf(
                             {
+                                val status = defaultInstallerStatus
                                 SettingsNavRow(
                                     title = stringResource(R.string.setting_default_installer_title),
-                                    subtitle = currentDefaultInstaller?.let {
-                                        stringResource(R.string.setting_default_installer_current_subtitle, it.appLabel)
-                                    } ?: stringResource(R.string.setting_default_installer_open_settings_subtitle),
+                                    subtitle = when (status) {
+                                        DefaultInstallerStatus.AlreadyDefault ->
+                                            stringResource(R.string.setting_default_installer_already_subtitle)
+                                        is DefaultInstallerStatus.OtherAppDefault ->
+                                            stringResource(R.string.setting_default_installer_current_subtitle, status.appLabel)
+                                        DefaultInstallerStatus.NoDefaultSet ->
+                                            stringResource(R.string.setting_default_installer_not_set_subtitle)
+                                    },
                                     icon = Icons.Rounded.InstallMobile,
-                                    onClick = { openDefaultInstallerSystemSettings(context) },
+                                    onClick = { showDefaultInstallerGuideSheet = true },
                                 )
                             },
                         ),
@@ -249,6 +256,16 @@ fun InstallerSettingsScreen(
     if (showInstallPrioritySheet) {
         InstallPriorityBottomSheet(
             onDismissRequest = { showInstallPrioritySheet = false },
+        )
+    }
+
+    if (showDefaultInstallerGuideSheet) {
+        DefaultInstallerGuideSheet(
+            status = defaultInstallerStatus,
+            onOpenAppSettings = { pkg ->
+                openAppDetailsSettings(context, pkg)
+            },
+            onDismiss = { showDefaultInstallerGuideSheet = false },
         )
     }
 }

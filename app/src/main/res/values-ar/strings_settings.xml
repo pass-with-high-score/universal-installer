@@ -419,4 +419,26 @@
     <string name="help_device_info_copied">تم نسخ معلومات الجهاز إلى الحافظة</string>
     <string name="setting_default_installer_open_settings_subtitle">افتح إعدادات تطبيقات النظام لمسح أو تغيير مثبت APK الافتراضي</string>
     <string name="setting_default_installer_current_subtitle">الحالي: %1$s · انقر لفتح إعدادات النظام وتغيير الافتراضي</string>
+    <string name="setting_default_installer_already_subtitle">تم التعيين كافتراضي بالفعل · انقر للعرض أو الإدارة</string>
+    <string name="setting_default_installer_not_set_subtitle">لم يتم تعيين تطبيق افتراضي · انقر لدليل الإعداد السريع</string>
+    <string name="default_installer_guide_status_active">نشط كمثبت APK افتراضي</string>
+    <string name="default_installer_guide_status_other">تتم إدارته حاليًا بواسطة %1$s</string>
+    <string name="default_installer_guide_status_ready">جاهز للتعيين كافتراضي</string>
+    <string name="default_installer_guide_step_tab_1">1. مسح الافتراضي</string>
+    <string name="default_installer_guide_step_tab_2">2. اختر دوماً</string>
+    <string name="default_installer_guide_clear_step_1">انقر على الزر أدناه لفتح إعدادات %1$s، ثم انتقل إلى التعيين كافتراضي وانقر على مسح الإعدادات الافتراضية.</string>
+    <string name="default_installer_guide_clear_step_2">افتح أي ملف APK من مدير الملفات أو المتصفح، واختر Universal Installer ثم انقر على دوماً.</string>
+    <string name="default_installer_guide_ready_step_1">افتح أي ملف APK من ملفاتي أو Chrome أو مدير التنزيلات.</string>
+    <string name="default_installer_guide_ready_step_2">في نافذة الفتح باستخدام، اختر Universal Installer وانقر على دوماً.</string>
+    <string name="default_installer_guide_already_desc">تم تعيين ملفات APK بالفعل للفتح مباشرة باستخدام Universal Installer. إذا أردت إعادة تعيين هذا الاختيار، افتح معلومات التطبيق أدناه وانقر على مسح الإعدادات الافتراضية.</string>
+    <string name="default_installer_guide_btn_open_app">فتح إعدادات %1$s</string>
+    <string name="default_installer_guide_btn_open_system_fallback">هل لا يزال يفتح تطبيقاً آخر؟ افتح إعدادات النظام</string>
+    <string name="default_installer_guide_btn_open_self_settings">فتح إعدادات التطبيق</string>
+    <string name="default_installer_guide_btn_got_it">فهمت</string>
+    <string name="default_installer_guide_mock_set_default">التعيين كافتراضي</string>
+    <string name="default_installer_guide_mock_clear_defaults">مسح الإعدادات الافتراضية</string>
+    <string name="default_installer_guide_mock_open_with">فتح باستخدام</string>
+    <string name="default_installer_guide_mock_just_once">مرة واحدة فقط</string>
+    <string name="default_installer_guide_mock_always">دوماً</string>
+    <string name="default_installer_guide_mock_system_installer">مثبّت الحزم</string>
 </resources>

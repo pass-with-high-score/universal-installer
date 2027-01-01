@@ -419,4 +419,26 @@
     <string name="help_device_info_copied">Informazioni del dispositivo copiate negli appunti</string>
     <string name="setting_default_installer_open_settings_subtitle">Apri le impostazioni di sistema per rimuovere o cambiare l\'installer APK predefinito</string>
     <string name="setting_default_installer_current_subtitle">Attuale: %1$s · Tocca per aprire le impostazioni di sistema e cambiare l\'app predefinita</string>
+    <string name="setting_default_installer_already_subtitle">Già impostato come predefinito · Tocca per visualizzare o gestire</string>
+    <string name="setting_default_installer_not_set_subtitle">Nessuna app predefinita · Tocca per la guida rapida</string>
+    <string name="default_installer_guide_status_active">Attivo come installer APK predefinito</string>
+    <string name="default_installer_guide_status_other">Attualmente gestito da %1$s</string>
+    <string name="default_installer_guide_status_ready">Pronto per essere impostato come predefinito</string>
+    <string name="default_installer_guide_step_tab_1">1. Cancella predefinito</string>
+    <string name="default_installer_guide_step_tab_2">2. Scegli Sempre</string>
+    <string name="default_installer_guide_clear_step_1">Tocca il pulsante qui sotto per aprire le impostazioni di %1$s, vai su Imposta come predefinita e tocca Cancella predefinite.</string>
+    <string name="default_installer_guide_clear_step_2">Apri un file APK dal gestore file o dal browser, seleziona Universal Installer e tocca Sempre.</string>
+    <string name="default_installer_guide_ready_step_1">Apri un file APK da Archivio, Chrome o dal gestore download.</string>
+    <string name="default_installer_guide_ready_step_2">Nella finestra Apri con, seleziona Universal Installer e tocca Sempre.</string>
+    <string name="default_installer_guide_already_desc">I file APK si aprono già direttamente con Universal Installer. Per reimpostare questa scelta, apri Informazioni app qui sotto e tocca Cancella predefinite.</string>
+    <string name="default_installer_guide_btn_open_app">Apri impostazioni di %1$s</string>
+    <string name="default_installer_guide_btn_open_system_fallback">Si apre ancora un\'altra app? Apri impostazioni di sistema</string>
+    <string name="default_installer_guide_btn_open_self_settings">Apri impostazioni app</string>
+    <string name="default_installer_guide_btn_got_it">Ho capito</string>
+    <string name="default_installer_guide_mock_set_default">Imposta come predefinita</string>
+    <string name="default_installer_guide_mock_clear_defaults">Cancella predefinite</string>
+    <string name="default_installer_guide_mock_open_with">Apri con</string>
+    <string name="default_installer_guide_mock_just_once">Solo questa volta</string>
+    <string name="default_installer_guide_mock_always">Sempre</string>
+    <string name="default_installer_guide_mock_system_installer">Programma di installazione</string>
 </resources>

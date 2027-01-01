@@ -9,17 +9,17 @@ import android.provider.Settings
 import androidx.core.net.toUri
 import app.pwhs.universalinstaller.presentation.setting.security.util.SystemInstallerManager
 
-data class ResolvedDefaultInstaller(
-    val packageName: String,
-    val appLabel: String,
-)
+sealed interface DefaultInstallerStatus {
+    data object AlreadyDefault : DefaultInstallerStatus
+    data class OtherAppDefault(val packageName: String, val appLabel: String) : DefaultInstallerStatus
+    data object NoDefaultSet : DefaultInstallerStatus
+}
 
 /**
  * Resolves the app currently set as the default handler for APK files via standard
  * Android intent resolution (no Shizuku, Root, or hidden APIs).
- * Returns null when the system chooser is active or no single default is set.
  */
-fun resolveCurrentDefaultInstaller(context: Context): ResolvedDefaultInstaller? {
+fun resolveDefaultInstallerStatus(context: Context): DefaultInstallerStatus {
     val probe = Intent(Intent.ACTION_VIEW).apply {
         addCategory(Intent.CATEGORY_DEFAULT)
         setDataAndType(
@@ -32,20 +32,22 @@ fun resolveCurrentDefaultInstaller(context: Context): ResolvedDefaultInstaller? 
         pm.resolveActivity(probe, PackageManager.MATCH_DEFAULT_ONLY)
     }.getOrNull()
     val pkg = resolved?.activityInfo?.packageName
-    if (pkg.isNullOrBlank() || pkg == "android") return null
+    if (pkg.isNullOrBlank() || pkg == "android") return DefaultInstallerStatus.NoDefaultSet
+    if (pkg == context.packageName) return DefaultInstallerStatus.AlreadyDefault
     val label = runCatching {
         val info = pm.getApplicationInfo(pkg, 0)
         pm.getApplicationLabel(info).toString().ifBlank { pkg }
     }.getOrDefault(pkg)
-    return ResolvedDefaultInstaller(packageName = pkg, appLabel = label)
+    return DefaultInstallerStatus.OtherAppDefault(packageName = pkg, appLabel = label)
 }
 
 /**
- * Opens Android's App Info screen for the current default APK installer so the user
- * can clear or change defaults safely through the OS settings.
+ * Opens Android's App Info screen for [packageName] (or the system package installer if null)
+ * so the user can clear or change defaults safely through the OS settings.
  */
-fun openDefaultInstallerSystemSettings(context: Context) {
-    val targetPackage = resolveCurrentDefaultInstaller(context)?.packageName
+fun openAppDetailsSettings(context: Context, packageName: String? = null) {
+    val targetPackage = packageName
+        ?: (resolveDefaultInstallerStatus(context) as? DefaultInstallerStatus.OtherAppDefault)?.packageName
         ?: SystemInstallerManager.findSystemPackageInstaller(context)
 
     val candidates = buildList {
@@ -75,3 +77,5 @@ fun openDefaultInstallerSystemSettings(context: Context) {
         }
     }
 }
+
+fun openDefaultInstallerSystemSettings(context: Context) = openAppDetailsSettings(context, null)

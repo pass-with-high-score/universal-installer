@@ -419,4 +419,26 @@
     <string name="help_device_info_copied">Τα στοιχεία συσκευής αντιγράφηκαν στο πρόχειρο</string>
     <string name="setting_default_installer_open_settings_subtitle">Άνοιγμα ρυθμίσεων εφαρμογών συστήματος για εκκαθάριση ή αλλαγή του προεπιλεγμένου προγράμματος εγκατάστασης APK</string>
     <string name="setting_default_installer_current_subtitle">Τρέχον: %1$s · Πατήστε για άνοιγμα ρυθμίσεων συστήματος και αλλαγή προεπιλογής</string>
+    <string name="setting_default_installer_already_subtitle">Ήδη ορισμένο ως προεπιλογή · Πατήστε για προβολή ή διαχείριση</string>
+    <string name="setting_default_installer_not_set_subtitle">Δεν έχει οριστεί προεπιλογή · Πατήστε για γρήγορο οδηγό</string>
+    <string name="default_installer_guide_status_active">Ενεργό ως προεπιλεγμένο πρόγραμμα εγκατάστασης APK</string>
+    <string name="default_installer_guide_status_other">Τρέχουσα διαχείριση από %1$s</string>
+    <string name="default_installer_guide_status_ready">Έτοιμο για ορισμό ως προεπιλογή</string>
+    <string name="default_installer_guide_step_tab_1">1. Εκκαθάριση προεπιλογής</string>
+    <string name="default_installer_guide_step_tab_2">2. Επιλέξτε Πάντα</string>
+    <string name="default_installer_guide_clear_step_1">Πατήστε το παρακάτω κουμπί για να ανοίξετε τις ρυθμίσεις του %1$s, μεταβείτε στο Ορισμός ως προεπιλογή και πατήστε Εκκαθάριση προεπιλογών.</string>
+    <string name="default_installer_guide_clear_step_2">Ανοίξτε οποιοδήποτε αρχείο APK από τη διαχείριση αρχείων ή το πρόγραμμα περιήγησης, επιλέξτε Universal Installer και πατήστε Πάντα.</string>
+    <string name="default_installer_guide_ready_step_1">Ανοίξτε οποιοδήποτε αρχείο APK από τα Αρχεία μου, το Chrome ή τη διαχείριση λήψεων.</string>
+    <string name="default_installer_guide_ready_step_2">Στο παράθυρο Άνοιγμα με, επιλέξτε Universal Installer και πατήστε Πάντα.</string>
+    <string name="default_installer_guide_already_desc">Τα αρχεία APK ανοίγουν ήδη απευθείας με το Universal Installer. Για επαναφορά, ανοίξτε τις πληροφορίες εφαρμογής παρακάτω και πατήστε Εκκαθάριση προεπιλογών.</string>
+    <string name="default_installer_guide_btn_open_app">Άνοιγμα ρυθμίσεων %1$s</string>
+    <string name="default_installer_guide_btn_open_system_fallback">Ανοίγει ακόμα άλλη εφαρμογή; Άνοιγμα ρυθμίσεων συστήματος</string>
+    <string name="default_installer_guide_btn_open_self_settings">Άνοιγμα ρυθμίσεων εφαρμογής</string>
+    <string name="default_installer_guide_btn_got_it">Κατάλαβα</string>
+    <string name="default_installer_guide_mock_set_default">Ορισμός ως προεπιλογή</string>
+    <string name="default_installer_guide_mock_clear_defaults">Εκκαθάριση προεπιλογών</string>
+    <string name="default_installer_guide_mock_open_with">Άνοιγμα με</string>
+    <string name="default_installer_guide_mock_just_once">Μόνο μία φορά</string>
+    <string name="default_installer_guide_mock_always">Πάντα</string>
+    <string name="default_installer_guide_mock_system_installer">Πρόγραμμα εγκατάστασης πακέτων</string>
 </resources>
