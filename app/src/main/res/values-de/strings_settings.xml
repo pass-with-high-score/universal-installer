@@ -417,4 +417,6 @@
     <string name="help_report_bug">Auf GitHub melden</string>
     <string name="help_copy_device_info">Geräteinfos kopieren</string>
     <string name="help_device_info_copied">Geräteinfos in die Zwischenablage kopiert</string>
+    <string name="setting_default_installer_open_settings_subtitle">System-App-Einstellungen öffnen, um den Standard-APK-Installer zu ändern oder zurückzusetzen</string>
+    <string name="setting_default_installer_current_subtitle">Aktuell: %1$s · Tippen, um die Systemeinstellungen zu öffnen und den Standard zu ändern</string>
 </resources>

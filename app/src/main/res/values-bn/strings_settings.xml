@@ -403,4 +403,6 @@
     <string name="help_report_bug">GitHub-এ রিপোর্ট করুন</string>
     <string name="help_copy_device_info">ডিভাইস তথ্য কপি করুন</string>
     <string name="help_device_info_copied">ডিভাইসের তথ্য ক্লিপবোর্ডে কপি করা হয়েছে</string>
+    <string name="setting_default_installer_open_settings_subtitle">ডিফল্ট APK ইনস্টলার মুছে ফেলতে বা পরিবর্তন করতে সিস্টেম অ্যাপ সেটিংস খুলুন</string>
+    <string name="setting_default_installer_current_subtitle">বর্তমান: %1$s · সিস্টেম সেটিংস খুলে ডিফল্ট পরিবর্তন করতে ট্যাপ করুন</string>
 </resources>

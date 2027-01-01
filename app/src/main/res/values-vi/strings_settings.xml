@@ -200,6 +200,8 @@
     <string name="setting_default_installer_enabled">Universal Installer hiện là trình cài đặt mặc định</string>
     <string name="setting_default_installer_disabled">Đã khôi phục trình cài đặt hệ thống</string>
     <string name="setting_default_installer_failed">Thay đổi trình cài đặt mặc định thất bại</string>
+    <string name="setting_default_installer_open_settings_subtitle">Mở cài đặt ứng dụng hệ thống để xóa hoặc đổi trình cài đặt APK mặc định</string>
+    <string name="setting_default_installer_current_subtitle">Hiện tại: %1$s · Chạm để mở cài đặt hệ thống và đổi mặc định</string>
     <string name="setting_default_uninstaller_title">Đặt làm trình gỡ cài đặt mặc định</string>
     <string name="setting_default_uninstaller_subtitle">Đặt Universal Installer làm trình xử lý gỡ cài đặt mặc định (yêu cầu Shizuku hoặc Root)</string>
     <string name="setting_default_uninstaller_needs_backend">Hãy bật Shizuku hoặc Root trước để thay đổi trình gỡ cài đặt mặc định</string>
@@ -315,7 +317,7 @@
     <string name="parental_guidance_card_subtitle">Cách chống trẻ em gỡ app hoặc lách qua ứng dụng khác</string>
     <string name="parental_guidance_card_btn">Xem hướng dẫn</string>
     <string name="parental_guidance_dialog_title">Bảo vệ Toàn diện cho Phụ huynh</string>
-    <string name="parental_guidance_dialog_content">Để đảm bảo trẻ không thể bỏ qua Universal Installer:\n\n1. Ngăn gỡ cài đặt:\nAndroid cho phép gỡ ứng dụng qua Cài đặt hệ thống. Hãy dùng khóa ứng dụng có sẵn (Samsung Thư mục bảo mật / Khóa ứng dụng, Xiaomi Khóa ứng dụng) hoặc Google Family Link để khóa ứng dụng \"Cài đặt\".\n\n2. Thu hồi quyền:\nSử dụng mục \"Thu hồi quyền cài đặt của ứng dụng khác\" bên dưới để đảm bảo chỉ Universal Installer được phép cài đặt gói ứng dụng.</string>
+    <string name="parental_guidance_dialog_content">Để đảm bảo trẻ không thể bỏ qua Universal Installer:\n\n1. Ngăn gỡ cài đặt:\nAndroid cho phép gỡ ứng dụng qua Cài đặt hệ thống. Hãy dùng khóa ứng dụng có sẵn (Samsung Thư mục bảo mật / Khóa ứng dụng, Xiaomi Khóa ứng dụng) hoặc Google Family Link để khóa ứng dụng \"Cài đặt\".\n\n2. Quản lý quyền cài đặt:\nMở Cài đặt Android &gt; Ứng dụng &gt; Quyền truy cập đặc biệt &gt; Cài đặt ứng dụng không xác định để tắt quyền cài đặt của các trình duyệt hoặc trình quản lý tệp không mong muốn.</string>
     <string name="setting_security_group_privileged">Bảo vệ nâng cao (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Cần chạy Shizuku hoặc cấp quyền Root để dùng các tùy chọn này</string>
     <string name="setting_disable_system_installer_title">Đóng băng trình cài đặt hệ thống</string>

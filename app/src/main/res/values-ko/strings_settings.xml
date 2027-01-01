@@ -417,4 +417,6 @@
     <string name="help_report_bug">GitHub에 제보</string>
     <string name="help_copy_device_info">기기 정보 복사</string>
     <string name="help_device_info_copied">기기 정보가 클립보드에 복사되었습니다</string>
+    <string name="setting_default_installer_open_settings_subtitle">시스템 앱 설정을 열어 기본 APK 설치 프로그램을 해제하거나 변경합니다</string>
+    <string name="setting_default_installer_current_subtitle">현재: %1$s · 탭하여 시스템 설정을 열고 기본값을 변경합니다</string>
 </resources>

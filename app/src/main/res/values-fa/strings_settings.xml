@@ -402,4 +402,6 @@
     <string name="help_report_bug">گزارش در GitHub</string>
     <string name="help_copy_device_info">کپی مشخصات دستگاه</string>
     <string name="help_device_info_copied">مشخصات دستگاه در کلیپ‌بورد کپی شد</string>
+    <string name="setting_default_installer_open_settings_subtitle">تنظیمات برنامه‌های سیستم را برای پاک کردن یا تغییر نصب‌کننده پیش‌فرض APK باز کنید</string>
+    <string name="setting_default_installer_current_subtitle">فعلی: %1$s · برای باز کردن تنظیمات سیستم و تغییر پیش‌فرض ضربه بزنید</string>
 </resources>

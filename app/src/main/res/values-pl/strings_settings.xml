@@ -402,4 +402,6 @@
     <string name="help_report_bug">Zgłoś na GitHubie</string>
     <string name="help_copy_device_info">Kopiuj dane urządzenia</string>
     <string name="help_device_info_copied">Dane urządzenia skopiowano do schowka</string>
+    <string name="setting_default_installer_open_settings_subtitle">Otwórz ustawienia aplikacji systemowych, aby wyczyścić lub zmienić domyślny instalator APK</string>
+    <string name="setting_default_installer_current_subtitle">Obecnie: %1$s · Dotknij, aby otworzyć ustawienia systemowe i zmienić domyślny</string>
 </resources>

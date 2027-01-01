@@ -144,8 +144,6 @@ fun SettingScreen(
         onSyncServerPortChanged = viewModel::setSyncServerPort,
         onAutoConfirmExternalInstallChanged = viewModel::setAutoConfirmExternalInstall,
         onShowDownloadTabChanged = viewModel::setShowDownloadTab,
-        onDefaultInstallerChanged = viewModel::toggleDefaultInstaller,
-        onDefaultUninstallerChanged = viewModel::toggleDefaultUninstaller,
         onProfilesClick = {
             context.startActivity(android.content.Intent(context, app.pwhs.universalinstaller.presentation.setting.profile.ProfileActivity::class.java))
         },
@@ -188,8 +186,6 @@ private fun SettingUi(
     onSyncServerPortChanged: (String) -> Unit = {},
     onAutoConfirmExternalInstallChanged: (Boolean) -> Unit = {},
     onShowDownloadTabChanged: (Boolean) -> Unit = {},
-    onDefaultInstallerChanged: (Boolean) -> Unit = {},
-    onDefaultUninstallerChanged: (Boolean) -> Unit = {},
     onProfilesClick: () -> Unit = {},
     analyticsEnabled: Boolean = true,
     onAnalyticsEnabledChanged: (Boolean) -> Unit = {},

@@ -417,4 +417,6 @@
     <string name="help_report_bug">Reportar en GitHub</string>
     <string name="help_copy_device_info">Copiar info del equipo</string>
     <string name="help_device_info_copied">Información del dispositivo copiada al portapapeles</string>
+    <string name="setting_default_installer_open_settings_subtitle">Abre los ajustes de aplicaciones del sistema para borrar o cambiar el instalador de APK predeterminado</string>
+    <string name="setting_default_installer_current_subtitle">Actual: %1$s · Toca para abrir los ajustes del sistema y cambiar el predeterminado</string>
 </resources>

@@ -16,14 +16,12 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.LockReset
 import androidx.compose.material.icons.rounded.Password
 import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -34,7 +32,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -56,7 +53,6 @@ import app.pwhs.universalinstaller.presentation.setting.security.components.Pare
 import app.pwhs.universalinstaller.presentation.setting.security.components.PinDialog
 import app.pwhs.universalinstaller.presentation.setting.security.components.PinDialogMode
 import org.koin.androidx.compose.koinViewModel
-import androidx.compose.ui.window.DialogProperties
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,7 +67,6 @@ fun SecurityScreen(
 
     // Dialog state
     var activePinDialog by remember { mutableStateOf<PinDialogMode?>(null) }
-    var showRevokeConfirmDialog by remember { mutableStateOf(false) }
 
     // If settings are protected by PIN and not yet unlocked in this session
     val isLockedOut = uiState.hasPinSet && uiState.pinLockProtectSettings && !uiState.isSettingsUnlocked
@@ -116,38 +111,6 @@ fun SecurityScreen(
                 }
                 activePinDialog = null
             },
-        )
-    }
-
-    if (showRevokeConfirmDialog) {
-        AlertDialog(
-            onDismissRequest = { showRevokeConfirmDialog = false },
-            modifier = Modifier.padding(horizontal = 24.dp),
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-            title = { Text(stringResource(R.string.setting_revoke_other_installers_dialog_title)) },
-            text = { Text(stringResource(R.string.setting_revoke_other_installers_dialog_desc)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showRevokeConfirmDialog = false
-                        viewModel.revokeOtherAppsInstallPermissions { count ->
-                            val msg = if (count > 0) {
-                                context.getString(R.string.setting_revoke_other_installers_toast_success, count)
-                            } else {
-                                context.getString(R.string.setting_revoke_other_installers_toast_none)
-                            }
-                            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                ) {
-                    Text(stringResource(android.R.string.ok))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showRevokeConfirmDialog = false }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            }
         )
     }
 
@@ -342,14 +305,14 @@ fun SecurityScreen(
                 }
             }
 
-            // ── Advanced Protection Group (Shizuku / Root) ────────────
-            item {
-                Spacer(modifier = Modifier.height(16.dp))
-                SettingsSection(
-                    title = stringResource(R.string.setting_security_group_privileged),
-                    icon = Icons.Rounded.AdminPanelSettings,
-                ) {
-                    if (uiState.isSystemInstallerDisabled) {
+            // ── Recovery Group (only shown if a legacy freeze left components disabled) ──
+            if (uiState.isSystemInstallerDisabled) {
+                item {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    SettingsSection(
+                        title = stringResource(R.string.setting_security_group_privileged),
+                        icon = Icons.Rounded.AdminPanelSettings,
+                    ) {
                         ListItem(
                             headlineContent = { Text(stringResource(R.string.setting_restore_system_installer_title)) },
                             supportingContent = { Text(stringResource(R.string.setting_restore_system_installer_subtitle)) },
@@ -369,28 +332,14 @@ fun SecurityScreen(
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         )
 
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp)
-                    }
-
-                    ListItem(
-                        headlineContent = { Text(stringResource(R.string.setting_revoke_other_installers_title)) },
-                        supportingContent = { Text(stringResource(R.string.setting_revoke_other_installers_subtitle)) },
-                        leadingContent = {
-                            Icon(Icons.Rounded.DeleteSweep, null, tint = MaterialTheme.colorScheme.primary)
-                        },
-                        modifier = Modifier.clickable(enabled = uiState.isPrivilegeAvailable) {
-                            showRevokeConfirmDialog = true
-                        },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    )
-
-                    if (!uiState.isPrivilegeAvailable) {
-                        Text(
-                            text = stringResource(R.string.setting_security_privileged_not_running),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        )
+                        if (!uiState.isPrivilegeAvailable) {
+                            Text(
+                                text = stringResource(R.string.setting_security_privileged_not_running),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            )
+                        }
                     }
                 }
             }

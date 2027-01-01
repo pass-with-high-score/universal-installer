@@ -20,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.RocketLaunch
@@ -80,6 +79,7 @@ fun InstallerSettingsScreen(
 
     var showInstallOptionsSheet by remember { mutableStateOf(false) }
     var showInstallPrioritySheet by remember { mutableStateOf(false) }
+    var currentDefaultInstaller by remember { mutableStateOf(resolveCurrentDefaultInstaller(context)) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -88,8 +88,7 @@ fun InstallerSettingsScreen(
                 viewModel.updateShizukuState()
                 viewModel.refreshDhizukuState()
                 viewModel.refreshRootState()
-                viewModel.updateDefaultInstallerStatus()
-                viewModel.updateDefaultUninstallerStatus()
+                currentDefaultInstaller = resolveCurrentDefaultInstaller(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -220,21 +219,13 @@ fun InstallerSettingsScreen(
                         title = stringResource(R.string.setting_group_defaults),
                         items = listOf(
                             {
-                                SettingsSwitchRow(
+                                SettingsNavRow(
                                     title = stringResource(R.string.setting_default_installer_title),
-                                    subtitle = stringResource(R.string.setting_default_installer_subtitle),
+                                    subtitle = currentDefaultInstaller?.let {
+                                        stringResource(R.string.setting_default_installer_current_subtitle, it.appLabel)
+                                    } ?: stringResource(R.string.setting_default_installer_open_settings_subtitle),
                                     icon = Icons.Rounded.InstallMobile,
-                                    checked = uiState.isDefaultInstaller,
-                                    onCheckedChange = viewModel::toggleDefaultInstaller,
-                                )
-                            },
-                            {
-                                SettingsSwitchRow(
-                                    title = stringResource(R.string.setting_default_uninstaller_title),
-                                    subtitle = stringResource(R.string.setting_default_uninstaller_subtitle),
-                                    icon = Icons.Rounded.DeleteSweep,
-                                    checked = uiState.isDefaultUninstaller,
-                                    onCheckedChange = viewModel::toggleDefaultUninstaller,
+                                    onClick = { openDefaultInstallerSystemSettings(context) },
                                 )
                             },
                         ),

@@ -417,4 +417,6 @@
     <string name="help_report_bug">الإبلاغ على GitHub</string>
     <string name="help_copy_device_info">نسخ معلومات الجهاز</string>
     <string name="help_device_info_copied">تم نسخ معلومات الجهاز إلى الحافظة</string>
+    <string name="setting_default_installer_open_settings_subtitle">افتح إعدادات تطبيقات النظام لمسح أو تغيير مثبت APK الافتراضي</string>
+    <string name="setting_default_installer_current_subtitle">الحالي: %1$s · انقر لفتح إعدادات النظام وتغيير الافتراضي</string>
 </resources>

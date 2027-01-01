@@ -51,13 +51,11 @@ object SettingUiStateBuilder {
         val mappingJson = extractorAndProfiles[3]
         val autoApproveCount = extractorAndProfiles.getOrNull(4)?.toIntOrNull() ?: 0
         val selectedLang = flows[13] as String
-        val isDefault = flows[14] as Boolean
-        val useCustomAuthorizer = flows.getOrNull(15) as? Boolean ?: false
-        val customAuthorizerCommand = flows.getOrNull(16) as? String ?: ""
-        val useMicroG = flows.getOrNull(17) as? Boolean ?: false
-        val isDefaultUninstaller = flows.getOrNull(18) as? Boolean ?: false
+        val useCustomAuthorizer = flows.getOrNull(14) as? Boolean ?: false
+        val customAuthorizerCommand = flows.getOrNull(15) as? String ?: ""
+        val useMicroG = flows.getOrNull(16) as? Boolean ?: false
         @Suppress("UNCHECKED_CAST")
-        val backendPriority = flows.getOrNull(19) as? List<app.pwhs.universalinstaller.domain.model.InstallBackend>
+        val backendPriority = flows.getOrNull(17) as? List<app.pwhs.universalinstaller.domain.model.InstallBackend>
             ?: app.pwhs.universalinstaller.domain.model.InstallBackend.DEFAULT_ORDER
 
         val versionName = try {
@@ -103,8 +101,6 @@ object SettingUiStateBuilder {
             installerProfiles = ProfileManager.parseProfiles(profilesJson),
             appProfileMapping = ProfileManager.parseMapping(mappingJson),
             selectedLanguage = selectedLang,
-            isDefaultInstaller = isDefault,
-            isDefaultUninstaller = isDefaultUninstaller,
             useCustomAuthorizer = useCustomAuthorizer,
             customAuthorizerCommand = customAuthorizerCommand,
             useMicroG = useMicroG && app.pwhs.universalinstaller.util.MicroGCompat.isAvailable(application),

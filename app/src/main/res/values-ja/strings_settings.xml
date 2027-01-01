@@ -417,4 +417,6 @@
     <string name="help_report_bug">GitHubで報告</string>
     <string name="help_copy_device_info">端末情報をコピー</string>
     <string name="help_device_info_copied">端末情報をクリップボードにコピーしました</string>
+    <string name="setting_default_installer_open_settings_subtitle">システムのアプリ設定を開いてデフォルトの APK インストーラーを解除または変更します</string>
+    <string name="setting_default_installer_current_subtitle">現在: %1$s · タップしてシステム設定を開きデフォルトを変更します</string>
 </resources>

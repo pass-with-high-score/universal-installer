@@ -417,4 +417,6 @@
     <string name="help_report_bug">Laporkan di GitHub</string>
     <string name="help_copy_device_info">Salin info perangkat</string>
     <string name="help_device_info_copied">Info perangkat disalin ke papan klip</string>
+    <string name="setting_default_installer_open_settings_subtitle">Buka pengaturan aplikasi sistem untuk menghapus atau mengubah penginstal APK default</string>
+    <string name="setting_default_installer_current_subtitle">Saat ini: %1$s · Ketuk untuk membuka pengaturan sistem dan mengubah default</string>
 </resources>

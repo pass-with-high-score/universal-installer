@@ -402,4 +402,6 @@
     <string name="help_report_bug">Jelentés GitHubon</string>
     <string name="help_copy_device_info">Eszközadatok másolása</string>
     <string name="help_device_info_copied">Eszközadatok a vágólapra másolva</string>
+    <string name="setting_default_installer_open_settings_subtitle">Rendszerbeállítások megnyitása az alapértelmezett APK telepítő törléséhez vagy módosításához</string>
+    <string name="setting_default_installer_current_subtitle">Jelenlegi: %1$s · Koppintson a rendszerbeállítások megnyitásához és az alapértelmezett módosításához</string>
 </resources>

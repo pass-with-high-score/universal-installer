@@ -6,7 +6,9 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.IBinder
 import android.widget.Toast
+import java.util.concurrent.atomic.AtomicBoolean
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -46,8 +48,15 @@ class DialogUninstallActivity : ComponentActivity() {
     private val privilegedProvider: PrivilegedProvider by inject()
     private val backendFactory: InstallerBackendFactory by inject()
 
+    private var targetPackageName: String? = null
+    private val callbackDispatched = AtomicBoolean(false)
+
     companion object {
         private const val EXTRA_UNINSTALL_ALL_USERS_FALLBACK = "android.intent.extra.UNINSTALL_ALL_USERS"
+        private const val EXTRA_CALLBACK = "android.content.pm.extra.CALLBACK"
+        private const val DELETE_SUCCEEDED = 1
+        private const val DELETE_FAILED_INTERNAL_ERROR = -1
+        private const val DELETE_FAILED_ABORTED = -5
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -67,6 +76,7 @@ class DialogUninstallActivity : ComponentActivity() {
             finish()
             return
         }
+        targetPackageName = targetPackage
 
         val pm = packageManager
         val appInfo = runCatching {
@@ -80,8 +90,7 @@ class DialogUninstallActivity : ComponentActivity() {
 
         if (appInfo == null) {
             Toast.makeText(this, getString(R.string.uninstall_no_apps_found), Toast.LENGTH_SHORT).show()
-            setResult(RESULT_CANCELED)
-            finish()
+            finishWithOutcome(success = false, aborted = false, returnResult = true)
             return
         }
 
@@ -140,8 +149,7 @@ class DialogUninstallActivity : ComponentActivity() {
                     defaultDeleteSystemApp = defaultDeleteSystemApp,
                     isPrivileged = isPrivileged,
                     onCancel = {
-                        if (returnResult) setResult(RESULT_CANCELED)
-                        finish()
+                        finishWithOutcome(success = false, aborted = true, returnResult = returnResult)
                     },
                     onConfirmUninstall = { keepData, allUsers, deleteSystemApp ->
                         executeUninstall(
@@ -161,6 +169,52 @@ class DialogUninstallActivity : ComponentActivity() {
         }
     }
 
+    override fun onDestroy() {
+        if (isFinishing) {
+            targetPackageName?.let {
+                dispatchDeleteCallback(it, DELETE_FAILED_ABORTED, "Aborted by user")
+            }
+        }
+        super.onDestroy()
+    }
+
+    private fun dispatchDeleteCallback(packageName: String, returnCode: Int, message: String?) {
+        if (!callbackDispatched.compareAndSet(false, true)) return
+        val binder = intent?.extras?.getBinder(EXTRA_CALLBACK) ?: return
+        runCatching {
+            val stubClass = Class.forName("android.content.pm.IPackageDeleteObserver2\$Stub")
+            val observer = stubClass.getMethod("asInterface", IBinder::class.java).invoke(null, binder) ?: return
+            observer.javaClass.getMethod(
+                "onPackageDeleted",
+                String::class.java,
+                Int::class.javaPrimitiveType,
+                String::class.java,
+            ).invoke(observer, packageName, returnCode, message)
+        }.onFailure {
+            Timber.w(it, "Failed to dispatch delete callback for %s", packageName)
+        }
+    }
+
+    private fun finishWithOutcome(success: Boolean, aborted: Boolean = false, returnResult: Boolean = false) {
+        if (returnResult) {
+            setResult(if (success) RESULT_OK else RESULT_CANCELED)
+        }
+        targetPackageName?.let { pkg ->
+            val code = when {
+                success -> DELETE_SUCCEEDED
+                aborted -> DELETE_FAILED_ABORTED
+                else -> DELETE_FAILED_INTERNAL_ERROR
+            }
+            val msg = when {
+                success -> null
+                aborted -> "Aborted by user"
+                else -> "Uninstall failed"
+            }
+            dispatchDeleteCallback(pkg, code, msg)
+        }
+        finish()
+    }
+
     private fun executeUninstall(
         packageName: String,
         appName: String,
@@ -177,6 +231,35 @@ class DialogUninstallActivity : ComponentActivity() {
             val effectiveUseShizuku = useShizuku || executor == PrivilegedExecutor.Shizuku
             val effectiveUseRoot = useRoot || executor == PrivilegedExecutor.Root
 
+            if (!effectiveUseShizuku && !effectiveUseRoot &&
+                ManageUninstallHelper.isSelfDefaultUninstaller(this@DialogUninstallActivity)
+            ) {
+                val fallback = ManageUninstallHelper.findFallbackUninstallerComponent(this@DialogUninstallActivity)
+                if (fallback != null) {
+                    val forwardIntent = Intent(intent).apply {
+                        component = fallback
+                        flags = flags and Intent.FLAG_ACTIVITY_NEW_TASK.inv()
+                        if (returnResult) addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT)
+                    }
+                    callbackDispatched.set(true)
+                    runCatching {
+                        startActivity(forwardIntent)
+                        finish()
+                        return@launch
+                    }.onFailure {
+                        callbackDispatched.set(false)
+                        Timber.w(it, "Failed to forward uninstall to %s", fallback.flattenToShortString())
+                    }
+                }
+                Toast.makeText(
+                    this@DialogUninstallActivity,
+                    getString(R.string.setting_default_uninstaller_needs_backend),
+                    Toast.LENGTH_LONG,
+                ).show()
+                finishWithOutcome(success = false, aborted = false, returnResult = returnResult)
+                return@launch
+            }
+
             val success = if (isSystemApp && executor != null) {
                 if (!deleteSystemApp) {
                     Toast.makeText(
@@ -184,8 +267,7 @@ class DialogUninstallActivity : ComponentActivity() {
                         getString(R.string.uninstall_notif_single_failed),
                         Toast.LENGTH_SHORT,
                     ).show()
-                    if (returnResult) setResult(RESULT_CANCELED)
-                    finish()
+                    finishWithOutcome(success = false, aborted = false, returnResult = returnResult)
                     return@launch
                 }
                 ManageUninstallHelper.performSystemUninstall(
@@ -205,6 +287,7 @@ class DialogUninstallActivity : ComponentActivity() {
                     allUsers = allUsers,
                 )
                 ManageUninstallHelper.performUninstall(
+                    context = this@DialogUninstallActivity,
                     packageName = packageName,
                     appName = appName,
                     opts = opts,
@@ -220,16 +303,15 @@ class DialogUninstallActivity : ComponentActivity() {
                     getString(R.string.uninstall_notif_single_success),
                     Toast.LENGTH_SHORT,
                 ).show()
-                if (returnResult) setResult(RESULT_OK)
+                finishWithOutcome(success = true, returnResult = returnResult)
             } else {
                 Toast.makeText(
                     this@DialogUninstallActivity,
                     getString(R.string.uninstall_notif_single_failed),
                     Toast.LENGTH_SHORT,
                 ).show()
-                if (returnResult) setResult(RESULT_CANCELED)
+                finishWithOutcome(success = false, returnResult = returnResult)
             }
-            finish()
         }
     }
 }

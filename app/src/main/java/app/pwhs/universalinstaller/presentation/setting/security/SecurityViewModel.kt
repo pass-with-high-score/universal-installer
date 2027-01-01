@@ -81,7 +81,8 @@ class SecurityViewModel(
         val isRoot = runCatching { Shell.isAppGrantedRoot() == true }.getOrDefault(false)
         val isShizuku = runCatching { ShizukuShellExecutor.isReady() }.getOrDefault(false)
         val isPrivilege = isRoot || isShizuku
-        val isInstallerDisabled = SystemInstallerManager.isSystemPackageInstallerDisabled(application)
+        val isInstallerDisabled = SystemInstallerManager.isSystemPackageInstallerDisabled(application) ||
+            SystemInstallerManager.isSystemUninstallerComponentDisabled(application)
 
         SecurityUiState(
             pinLockEnabled = pinEnabled && hasPin,
@@ -278,21 +279,6 @@ class SecurityViewModel(
             }
             withContext(Dispatchers.Main) {
                 onResult(success)
-            }
-        }
-    }
-
-    fun revokeOtherAppsInstallPermissions(onResult: (Int) -> Unit) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val isRoot = runCatching { Shell.isAppGrantedRoot() == true }.getOrDefault(false)
-            val isShizuku = runCatching { ShizukuShellExecutor.isReady() }.getOrDefault(false)
-            val count = SystemInstallerManager.revokeOtherAppsInstallPermission(
-                context = application,
-                isRoot = isRoot,
-                isShizuku = isShizuku,
-            )
-            withContext(Dispatchers.Main) {
-                onResult(count)
             }
         }
     }

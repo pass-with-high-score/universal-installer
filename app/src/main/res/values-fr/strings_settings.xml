@@ -417,4 +417,6 @@
     <string name="help_report_bug">Signaler sur GitHub</string>
     <string name="help_copy_device_info">Copier les infos</string>
     <string name="help_device_info_copied">Informations de l\'appareil copiées dans le presse-papiers</string>
+    <string name="setting_default_installer_open_settings_subtitle">Ouvrir les paramètres système pour effacer ou changer le programme d\'installation APK par défaut</string>
+    <string name="setting_default_installer_current_subtitle">Actuel : %1$s · Appuyez pour ouvrir les paramètres système et changer la valeur par défaut</string>
 </resources>

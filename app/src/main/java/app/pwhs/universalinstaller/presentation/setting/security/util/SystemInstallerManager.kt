@@ -1,6 +1,6 @@
 package app.pwhs.universalinstaller.presentation.setting.security.util
 
-import android.Manifest
+import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import app.pwhs.universalinstaller.presentation.install.controller.ShizukuShellExecutor
@@ -13,6 +13,8 @@ import timber.log.Timber
  * installation permissions using Shizuku or Root privileges.
  */
 object SystemInstallerManager {
+
+    private const val SYSTEM_UNINSTALLER_ACTIVITY = "com.android.packageinstaller.UninstallerActivity"
 
     private val CANDIDATE_INSTALLERS = listOf(
         "com.google.android.packageinstaller",
@@ -77,7 +79,35 @@ object SystemInstallerManager {
     }
 
     /**
-     * Re-enables any frozen system package installer on this device using Shizuku or Root.
+     * Checks if the system `UninstallerActivity` component inside any known system package
+     * installer is currently disabled (e.g. left behind by the removed "Default uninstaller"
+     * feature in older releases).
+     */
+    fun isSystemUninstallerComponentDisabled(context: Context): Boolean {
+        val pm = context.packageManager
+        for (pkg in CANDIDATE_INSTALLERS) {
+            val installed = try {
+                pm.getPackageInfo(pkg, PackageManager.MATCH_UNINSTALLED_PACKAGES)
+                true
+            } catch (_: PackageManager.NameNotFoundException) {
+                false
+            }
+            if (!installed) continue
+            val disabled = try {
+                val state = pm.getComponentEnabledSetting(ComponentName(pkg, SYSTEM_UNINSTALLER_ACTIVITY))
+                state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
+                    state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            } catch (_: Throwable) {
+                false
+            }
+            if (disabled) return true
+        }
+        return false
+    }
+
+    /**
+     * Re-enables any frozen system package installer (and its `UninstallerActivity` component)
+     * on this device using Shizuku or Root.
      * Freezing the system package installer is intentionally no longer supported because it
      * can cause bootloops on Android 13-15 OEM firmwares (e.g. Samsung One UI, Realme UI).
      */
@@ -95,13 +125,21 @@ object SystemInstallerManager {
                 false
             }
             if (!installed) return@filter false
-            try {
+            val pkgDisabled = try {
                 val state = pm.getApplicationEnabledSetting(pkg)
                 state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
                     state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
             } catch (_: Throwable) {
                 false
             }
+            val uninstallerDisabled = try {
+                val state = pm.getComponentEnabledSetting(ComponentName(pkg, SYSTEM_UNINSTALLER_ACTIVITY))
+                state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
+                    state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            } catch (_: Throwable) {
+                false
+            }
+            pkgDisabled || uninstallerDisabled
         }.ifEmpty {
             listOfNotNull(findSystemPackageInstaller(context))
         }
@@ -112,9 +150,11 @@ object SystemInstallerManager {
         for (pkg in targets) {
             var restored = false
             val cmd = "pm enable --user 0 $pkg"
+            val uninstallerCmd = "pm enable --user 0 $pkg/$SYSTEM_UNINSTALLER_ACTIVITY"
 
             if (isRoot && Shell.isAppGrantedRoot() == true) {
                 val result = Shell.cmd(cmd).exec()
+                Shell.cmd(uninstallerCmd).exec()
                 if (result.isSuccess) {
                     Timber.i("System installer $pkg restored via Root")
                     restored = true
@@ -128,11 +168,13 @@ object SystemInstallerManager {
                         PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,
                         0,
                     )
+                    runCatching { ShizukuShellExecutor.setComponentEnabled(pkg, SYSTEM_UNINSTALLER_ACTIVITY, true) }
                     Timber.i("System installer $pkg restored via Shizuku HiddenApi")
                     restored = true
                 } catch (t: Throwable) {
                     Timber.w(t, "HiddenApi failed, trying Shizuku shell")
                     val result = ShizukuShellExecutor.setEnabled(pkg, true)
+                    runCatching { ShizukuShellExecutor.setComponentEnabled(pkg, SYSTEM_UNINSTALLER_ACTIVITY, true) }
                     if (result.isSuccess) {
                         Timber.i("System installer $pkg restored via Shizuku shell")
                         restored = true
@@ -146,51 +188,5 @@ object SystemInstallerManager {
         }
 
         return allSucceeded
-    }
-
-    /**
-     * Revokes `REQUEST_INSTALL_PACKAGES` permission from all third-party apps on the device
-     * using `appops set <pkg> REQUEST_INSTALL_PACKAGES ignore`.
-     * Returns the count of affected packages.
-     */
-    suspend fun revokeOtherAppsInstallPermission(
-        context: Context,
-        isRoot: Boolean,
-        isShizuku: Boolean,
-    ): Int {
-        val pm = context.packageManager
-        val packages = pm.getInstalledPackages(PackageManager.GET_PERMISSIONS)
-        val targetPackages = mutableListOf<String>()
-
-        for (info in packages) {
-            if (info.packageName == context.packageName) continue
-            val requested = info.requestedPermissions ?: continue
-            if (Manifest.permission.REQUEST_INSTALL_PACKAGES in requested) {
-                targetPackages.add(info.packageName)
-            }
-        }
-
-        if (targetPackages.isEmpty()) return 0
-
-        var revokedCount = 0
-        for (pkg in targetPackages) {
-            var success = false
-
-            if (isRoot && Shell.isAppGrantedRoot() == true) {
-                val cmd = "appops set $pkg REQUEST_INSTALL_PACKAGES ignore"
-                val res = Shell.cmd(cmd).exec()
-                success = res.isSuccess
-            } else if (isShizuku && ShizukuShellExecutor.isReady()) {
-                val res = ShizukuShellExecutor.setAppOp(pkg, "REQUEST_INSTALL_PACKAGES", "ignore")
-                success = res.isSuccess
-            }
-
-            if (success) {
-                revokedCount++
-            }
-        }
-
-        Timber.i("Revoked REQUEST_INSTALL_PACKAGES from $revokedCount / ${targetPackages.size} apps")
-        return revokedCount
     }
 }

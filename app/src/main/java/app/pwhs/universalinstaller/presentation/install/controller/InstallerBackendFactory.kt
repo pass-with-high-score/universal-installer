@@ -109,28 +109,6 @@ interface InstallerBackendFactory {
     ): Result<Unit>
 
     /**
-     * Toggles preferred-activity registration via libsu RootService so [component] becomes
-     * the default APK installer. lock=false clears our own preferred activities, restoring
-     * the chooser. Store flavor returns failure — Shizuku path is handled separately by
-     * [app.pwhs.universalinstaller.util.ShizukuDefaultInstaller].
-     */
-    suspend fun setDefaultInstallerViaRoot(
-        context: android.content.Context,
-        component: android.content.ComponentName,
-        lock: Boolean,
-    ): Result<Unit>
-
-    /**
-     * Toggles preferred-activity registration via libsu RootService so [component] becomes
-     * the default package uninstaller.
-     */
-    suspend fun setDefaultUninstallerViaRoot(
-        context: android.content.Context,
-        component: android.content.ComponentName,
-        lock: Boolean,
-    ): Result<Unit>
-
-    /**
      * Shell-out wrapper for general package uninstallation via root shell.
      * Used when privileged flags (-k, --all-users) are requested or as a fallback.
      */

@@ -417,4 +417,6 @@
     <string name="help_report_bug">Сообщить на GitHub</string>
     <string name="help_copy_device_info">Копировать данные</string>
     <string name="help_device_info_copied">Данные устройства скопированы в буфер обмена</string>
+    <string name="setting_default_installer_open_settings_subtitle">Открыть системные настройки приложений, чтобы сбросить или изменить установщик APK по умолчанию</string>
+    <string name="setting_default_installer_current_subtitle">Текущий: %1$s · Нажмите, чтобы открыть системные настройки и изменить приложение по умолчанию</string>
 </resources>

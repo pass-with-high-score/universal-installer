@@ -71,22 +71,6 @@ class SettingPrivilegeDelegate(
     )
     val rootState: StateFlow<RootState> = _rootState.asStateFlow()
 
-    private val defaultRoleDelegate = SettingDefaultRoleDelegate(
-        application = application,
-        scope = scope,
-        backendFactory = backendFactory,
-        shizukuState = { _shizukuState.value },
-        rootState = { _rootState.value },
-        updateShizukuState = { updateShizukuState() },
-        requestShizukuPermission = { requestShizukuPermission() },
-        startShizukuService = ::startShizukuService,
-        onRootStateUpdated = { _rootState.value = it },
-        emitEvent = emitEvent,
-    )
-
-    val isDefaultInstaller: StateFlow<Boolean> = defaultRoleDelegate.isDefaultInstaller
-    val isDefaultUninstaller: StateFlow<Boolean> = defaultRoleDelegate.isDefaultUninstaller
-
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
         Timber.d("Shizuku binder received")
         app.pwhs.core.telemetry.AnalyticsHelper.logShizukuStatusChanged(app.pwhs.core.telemetry.TelemetryEvents.SHIZUKU_CONNECTED)
@@ -114,7 +98,6 @@ class SettingPrivilegeDelegate(
                         prefs[PreferencesKeys.USE_SHIZUKU] = true
                         prefs[PreferencesKeys.USE_DHIZUKU] = keepDhizuku
                     }
-                    defaultRoleDelegate.onShizukuPermissionGranted()
                 }
             } else {
                 app.pwhs.core.telemetry.AnalyticsHelper.logShizukuStatusChanged(app.pwhs.core.telemetry.TelemetryEvents.SHIZUKU_PERMISSION_DENIED)
@@ -168,8 +151,6 @@ class SettingPrivilegeDelegate(
                 }
             }
         }
-        defaultRoleDelegate.updateDefaultInstallerStatus()
-        defaultRoleDelegate.updateDefaultUninstallerStatus()
     }
 
     fun cleanUp() {
@@ -210,7 +191,6 @@ class SettingPrivilegeDelegate(
                     prefs[PreferencesKeys.USE_SHIZUKU] = true
                     prefs[PreferencesKeys.USE_DHIZUKU] = keepDhizuku
                 }
-                defaultRoleDelegate.onShizukuPermissionGranted()
             }
         }
     }
@@ -488,9 +468,4 @@ class SettingPrivilegeDelegate(
             }
         }
     }
-
-    fun toggleDefaultInstaller(enabled: Boolean) = defaultRoleDelegate.toggleDefaultInstaller(enabled)
-    fun updateDefaultInstallerStatus() = defaultRoleDelegate.updateDefaultInstallerStatus()
-    fun toggleDefaultUninstaller(enabled: Boolean) = defaultRoleDelegate.toggleDefaultUninstaller(enabled)
-    fun updateDefaultUninstallerStatus() = defaultRoleDelegate.updateDefaultUninstallerStatus()
 }

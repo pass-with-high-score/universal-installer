@@ -103,6 +103,8 @@
     <string name="setting_default_installer_enabled">Universal Installer is now the default</string>
     <string name="setting_default_installer_disabled">System installer restored</string>
     <string name="setting_default_installer_failed">Failed to change default installer</string>
+    <string name="setting_default_installer_open_settings_subtitle">Open system app settings to clear or change the default APK installer</string>
+    <string name="setting_default_installer_current_subtitle">Current: %1$s · Tap to open system settings and change default</string>
     <string name="setting_default_uninstaller_title">Set as default uninstaller</string>
     <string name="setting_default_uninstaller_subtitle">Set Universal Installer as default handler for uninstalls (requires Shizuku, Porter, or Root)</string>
     <string name="setting_default_uninstaller_needs_backend">Enable Shizuku or Root first to change the default uninstaller</string>
@@ -330,7 +332,7 @@
     <string name="parental_guidance_card_subtitle">How to prevent children from uninstalling the app or bypassing security</string>
     <string name="parental_guidance_card_btn">View Guide</string>
     <string name="parental_guidance_dialog_title">Comprehensive Parental Protection</string>
-    <string name="parental_guidance_dialog_content">To ensure children cannot bypass Universal Installer:\n\n1. Prevent Uninstallation:\nAndroid allows uninstallation via system Settings. Use your phone\'s built-in App Lock (Samsung Secure Folder / App Lock, Xiaomi App Lock) or Google Family Link to lock the \"Settings\" app.\n\n2. Revoke Permissions:\nUse \"Revoke other apps\' install permissions\" below to ensure only Universal Installer can install packages.</string>
+    <string name="parental_guidance_dialog_content">To ensure children cannot bypass Universal Installer:\n\n1. Prevent Uninstallation:\nAndroid allows uninstallation via system Settings. Use your phone\'s built-in App Lock (Samsung Secure Folder / App Lock, Xiaomi App Lock) or Google Family Link to lock the \"Settings\" app.\n\n2. Manage Install Permissions:\nOpen Android Settings &gt; Apps &gt; Special access &gt; Install unknown apps to turn off install permissions for browsers or file managers you don\'t want installing apps.</string>
     <string name="setting_security_group_privileged">Advanced Protection (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Shizuku, Porter, or Root is required to enable these options</string>
     <string name="setting_disable_system_installer_title">Freeze System Package Installer</string>

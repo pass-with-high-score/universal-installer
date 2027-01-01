@@ -417,4 +417,6 @@
     <string name="help_report_bug">GitHub\'da Bildir</string>
     <string name="help_copy_device_info">Cihaz bilgisini kopyala</string>
     <string name="help_device_info_copied">Cihaz bilgileri panoya kopyalandı</string>
+    <string name="setting_default_installer_open_settings_subtitle">Varsayılan APK yükleyicisini temizlemek veya değiştirmek için sistem uygulama ayarlarını açın</string>
+    <string name="setting_default_installer_current_subtitle">Mevcut: %1$s · Sistem ayarlarını açıp varsayılanı değiştirmek için dokunun</string>
 </resources>

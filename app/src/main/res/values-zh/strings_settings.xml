@@ -417,4 +417,6 @@
     <string name="help_report_bug">在 GitHub 反馈</string>
     <string name="help_copy_device_info">复制设备信息</string>
     <string name="help_device_info_copied">设备信息已复制到剪贴板</string>
+    <string name="setting_default_installer_open_settings_subtitle">打开系统应用设置以清除或更改默认 APK 安装程序</string>
+    <string name="setting_default_installer_current_subtitle">当前：%1$s · 点击打开系统设置并更改默认应用</string>
 </resources>

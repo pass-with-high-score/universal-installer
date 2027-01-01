@@ -36,20 +36,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.datastore.preferences.core.edit
-import app.pwhs.core.data.local.SharedPrefsKeys
-import app.pwhs.core.data.local.dataStore
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.bridge.AntiSplitBridge
 import app.pwhs.universalinstaller.presentation.composable.AntiSplitPromptDialog
-import app.pwhs.universalinstaller.presentation.install.components.DefaultInstallerPromptCard
 import app.pwhs.universalinstaller.presentation.install.components.InAppUpdateReadyCard
-import app.pwhs.universalinstaller.presentation.install.controller.RootState
 import app.pwhs.universalinstaller.update.InAppUpdateManager
 import app.pwhs.universalinstaller.update.InAppUpdateState
 import app.pwhs.universalinstaller.update.createInAppUpdateManager
-import app.pwhs.universalinstaller.presentation.setting.SettingViewModel
-import app.pwhs.universalinstaller.presentation.setting.ShizukuState
 import kotlinx.coroutines.delay
 import ru.solrudev.ackpine.splits.SplitPackage.Companion.toSplitPackage
 
@@ -122,11 +115,9 @@ class InstallActivity : BaseActivity() {
     }
 
     private val viewModel: InstallViewModel by viewModel()
-    private val settingViewModel: SettingViewModel by viewModel()
 
-    // Prompt Priority Arbiter state: max 1 prompt per install session (#1 Review > #2 Default Installer)
+    // Prompt Priority Arbiter state: max 1 prompt per install session
     private var promptClaimedInSession by mutableStateOf(false)
-    private var showDefaultInstallerPrompt by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -155,31 +146,6 @@ class InstallActivity : BaseActivity() {
                     InstallScreen(
                         viewModel = viewModel,
                         onMergeSplits = { uri -> requestMergeExternalFile(uri) },
-                    )
-                    DefaultInstallerPromptCard(
-                        visible = showDefaultInstallerPrompt &&
-                            inAppUpdateState != InAppUpdateState.Downloaded,
-                        onSetDefaultClick = {
-                            showDefaultInstallerPrompt = false
-                            lifecycleScope.launch {
-                                runCatching {
-                                    dataStore.edit { it[SharedPrefsKeys.DEFAULT_INSTALLER_PROMPT_DISMISSED] = true }
-                                }
-                            }
-                            settingViewModel.toggleDefaultInstaller(true)
-                        },
-                        onDismissClick = {
-                            showDefaultInstallerPrompt = false
-                            app.pwhs.core.telemetry.AnalyticsHelper.logDefaultInstallerAction(
-                                app.pwhs.core.telemetry.TelemetryEvents.DEFAULT_INSTALLER_CANCELLED,
-                            )
-                            lifecycleScope.launch {
-                                runCatching {
-                                    dataStore.edit { it[SharedPrefsKeys.DEFAULT_INSTALLER_PROMPT_DISMISSED] = true }
-                                }
-                            }
-                        },
-                        modifier = Modifier.align(Alignment.BottomCenter),
                     )
                     InAppUpdateReadyCard(
                         visible = inAppUpdateState == InAppUpdateState.Downloaded,
@@ -220,34 +186,12 @@ class InstallActivity : BaseActivity() {
         }
     }
 
-    private suspend fun maybeShowDefaultInstallerPrompt() {
-        if (promptClaimedInSession) return
-        val prefs = runCatching { dataStore.data.first() }.getOrNull() ?: return
-        if (prefs[SharedPrefsKeys.DEFAULT_INSTALLER_PROMPT_DISMISSED] == true) return
-        val successInstalls = ReviewGate.getSuccessfulInstallCount(this)
-        if (successInstalls < 1) return
-        settingViewModel.updateShizukuState()
-        settingViewModel.refreshRootState()
-        settingViewModel.updateDefaultInstallerStatus()
-        delay(400L)
-        val settings = settingViewModel.uiState.value
-        val privilegedReady = settings.shizukuState == ShizukuState.READY || settings.rootState == RootState.READY
-        if (!privilegedReady || settings.isDefaultInstaller) return
-        if (promptClaimedInSession) return
-        promptClaimedInSession = true
-        showDefaultInstallerPrompt = true
-        app.pwhs.core.telemetry.AnalyticsHelper.logDefaultInstallerAction(
-            app.pwhs.core.telemetry.TelemetryEvents.DEFAULT_INSTALLER_PROMPT_SHOWN,
-        )
-    }
-
     private fun observeReviewOpportunities() {
         lifecycleScope.launch {
             if (AppReview.isAvailable && ReviewGate.isEligible(this@InstallActivity)) {
                 AppReview.prepare()
             }
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                // Priority Arbiter on RESUMED: #1 Pending Review > #2 Default Installer
                 launch {
                     if (!promptClaimedInSession && AppReview.isAvailable && ReviewGate.hasPendingPrompt(this@InstallActivity)) {
                         AppReview.prepare()
@@ -258,8 +202,6 @@ class InstallActivity : BaseActivity() {
                             return@launch
                         }
                     }
-                    delay(1_000L)
-                    maybeShowDefaultInstallerPrompt()
                 }
                 // Live install completion observer while InstallActivity is in the foreground.
                 if (AppReview.isAvailable) {

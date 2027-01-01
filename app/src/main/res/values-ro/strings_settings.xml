@@ -417,4 +417,6 @@
     <string name="help_report_bug">Raportează pe GitHub</string>
     <string name="help_copy_device_info">Copiază info dispozitiv</string>
     <string name="help_device_info_copied">Informațiile dispozitivului au fost copiate în clipboard</string>
+    <string name="setting_default_installer_open_settings_subtitle">Deschide setările de sistem ale aplicațiilor pentru a șterge sau schimba instalatorul APK prestabilit</string>
+    <string name="setting_default_installer_current_subtitle">Actual: %1$s · Atinge pentru a deschide setările de sistem și a schimba aplicația prestabilită</string>
 </resources>
