@@ -42,27 +42,33 @@ class AppUpdateRepositoryImpl(
         return dao.getAllTrackedApps().map { list ->
             list.map { entity ->
                 val domain = entity.toDomain()
-                val installedVer = InstalledAppMatcher.getInstalledVersion(context.packageManager, domain.packageName)
+                val installedVer = InstalledAppMatcher.getInstalledVersionInfo(context.packageManager, domain.packageName)
                 if (installedVer != null) {
                     val realLabel = getInstalledAppLabel(domain.packageName)
                     val effectiveName = if (!realLabel.isNullOrBlank()) realLabel else domain.appName
-                    if (installedVer.first != domain.currentVersionName ||
-                        installedVer.second != domain.currentVersionCode ||
+                    if (installedVer.versionName != domain.currentVersionName ||
+                        installedVer.versionCode != domain.currentVersionCode ||
+                        installedVer.lastUpdateTime != domain.currentInstalledAt ||
                         effectiveName != domain.appName
                     ) {
                         domain.copy(
-                            currentVersionName = installedVer.first,
-                            currentVersionCode = installedVer.second,
+                            currentVersionName = installedVer.versionName,
+                            currentVersionCode = installedVer.versionCode,
+                            currentInstalledAt = installedVer.lastUpdateTime,
                             appName = effectiveName,
                         )
                     } else {
                         domain
                     }
                 } else {
-                    if (domain.currentVersionName != "Not Installed" || domain.currentVersionCode != 0L) {
+                    if (domain.currentVersionName != "Not Installed" ||
+                        domain.currentVersionCode != 0L ||
+                        domain.currentInstalledAt != 0L
+                    ) {
                         domain.copy(
                             currentVersionName = "Not Installed",
                             currentVersionCode = 0L,
+                            currentInstalledAt = 0L,
                         )
                     } else {
                         domain
@@ -75,27 +81,33 @@ class AppUpdateRepositoryImpl(
     override fun getTrackedApp(packageName: String): Flow<TrackedApp?> {
         return dao.getByPackageNameFlow(packageName).map { entity ->
             val domain = entity?.toDomain() ?: return@map null
-            val installedVer = InstalledAppMatcher.getInstalledVersion(context.packageManager, domain.packageName)
+            val installedVer = InstalledAppMatcher.getInstalledVersionInfo(context.packageManager, domain.packageName)
             if (installedVer != null) {
                 val realLabel = getInstalledAppLabel(domain.packageName)
                 val effectiveName = if (!realLabel.isNullOrBlank()) realLabel else domain.appName
-                if (installedVer.first != domain.currentVersionName ||
-                    installedVer.second != domain.currentVersionCode ||
+                if (installedVer.versionName != domain.currentVersionName ||
+                    installedVer.versionCode != domain.currentVersionCode ||
+                    installedVer.lastUpdateTime != domain.currentInstalledAt ||
                     effectiveName != domain.appName
                 ) {
                     domain.copy(
-                        currentVersionName = installedVer.first,
-                        currentVersionCode = installedVer.second,
+                        currentVersionName = installedVer.versionName,
+                        currentVersionCode = installedVer.versionCode,
+                        currentInstalledAt = installedVer.lastUpdateTime,
                         appName = effectiveName,
                     )
                 } else {
                     domain
                 }
             } else {
-                if (domain.currentVersionName != "Not Installed" || domain.currentVersionCode != 0L) {
+                if (domain.currentVersionName != "Not Installed" ||
+                    domain.currentVersionCode != 0L ||
+                    domain.currentInstalledAt != 0L
+                ) {
                     domain.copy(
                         currentVersionName = "Not Installed",
                         currentVersionCode = 0L,
+                        currentInstalledAt = 0L,
                     )
                 } else {
                     domain
@@ -109,7 +121,7 @@ class AppUpdateRepositoryImpl(
     }
 
     override suspend fun saveTrackedApp(app: TrackedApp) = withContext(Dispatchers.IO) {
-        val installedVer = InstalledAppMatcher.getInstalledVersion(context.packageManager, app.packageName)
+        val installedVer = InstalledAppMatcher.getInstalledVersionInfo(context.packageManager, app.packageName)
         val normalizedApp = if (app.latestReleaseTag != null) {
             val effectiveVersion = VersionParser.extractVersion(
                 tagName = app.latestReleaseTag,
@@ -124,13 +136,15 @@ class AppUpdateRepositoryImpl(
         }
         val toSave = if (installedVer != null) {
             normalizedApp.copy(
-                currentVersionName = installedVer.first,
-                currentVersionCode = installedVer.second,
+                currentVersionName = installedVer.versionName,
+                currentVersionCode = installedVer.versionCode,
+                currentInstalledAt = installedVer.lastUpdateTime,
             )
         } else {
             normalizedApp.copy(
                 currentVersionName = "Not Installed",
                 currentVersionCode = 0L,
+                currentInstalledAt = 0L,
             )
         }
         dao.insertOrUpdate(TrackedAppEntity.fromDomain(toSave))
@@ -148,16 +162,18 @@ class AppUpdateRepositoryImpl(
             ?: return@withContext Result.failure(NoSuchElementException("App $packageName not tracked"))
 
         var currentApp = entity.toDomain()
-        val installedVer = InstalledAppMatcher.getInstalledVersion(context.packageManager, currentApp.packageName)
+        val installedVer = InstalledAppMatcher.getInstalledVersionInfo(context.packageManager, currentApp.packageName)
         currentApp = if (installedVer != null) {
             currentApp.copy(
-                currentVersionName = installedVer.first,
-                currentVersionCode = installedVer.second,
+                currentVersionName = installedVer.versionName,
+                currentVersionCode = installedVer.versionCode,
+                currentInstalledAt = installedVer.lastUpdateTime,
             )
         } else {
             currentApp.copy(
                 currentVersionName = "Not Installed",
                 currentVersionCode = 0L,
+                currentInstalledAt = 0L,
             )
         }
 
@@ -269,18 +285,18 @@ class AppUpdateRepositoryImpl(
                 }
             }
 
-            val installedVer = InstalledAppMatcher.getInstalledVersion(context.packageManager, currentEntity.packageName)
+            val installedVer = InstalledAppMatcher.getInstalledVersionInfo(context.packageManager, currentEntity.packageName)
             if (installedVer != null) {
                 val realLabel = getInstalledAppLabel(currentEntity.packageName)
                 val effectiveName = if (!realLabel.isNullOrBlank()) realLabel else currentEntity.appName
-                if (installedVer.first != currentEntity.currentVersionName ||
-                    installedVer.second != currentEntity.currentVersionCode ||
+                if (installedVer.versionName != currentEntity.currentVersionName ||
+                    installedVer.versionCode != currentEntity.currentVersionCode ||
                     effectiveName != currentEntity.appName
                 ) {
                     dao.update(
                         currentEntity.copy(
-                            currentVersionName = installedVer.first,
-                            currentVersionCode = installedVer.second,
+                            currentVersionName = installedVer.versionName,
+                            currentVersionCode = installedVer.versionCode,
                             appName = effectiveName,
                         )
                     )

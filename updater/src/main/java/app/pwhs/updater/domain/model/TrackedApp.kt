@@ -11,6 +11,7 @@ data class TrackedApp(
     val sourceUrl: String,
     val currentVersionName: String,
     val currentVersionCode: Long,
+    val currentInstalledAt: Long = 0L,
     val latestVersionName: String? = null,
     val latestVersionCode: Long? = null,
     val latestReleaseTag: String? = null,
@@ -56,8 +57,16 @@ data class TrackedApp(
             if (latestDownloadUrl.isNullOrBlank()) return false // Fix #133: Release without APK cannot be updated
             if (isVersionIgnored) return false
             if (isLatestVersionNameBackedByCurrentVersionCode()) return false
-            return SemVerComparator.isNewer(effectiveCurrentVersionName, latestVersionName)
+            if (SemVerComparator.isNewer(effectiveCurrentVersionName, latestVersionName)) return true
+            return isNewerPrereleaseOnSameBaseVersion()
         }
+
+    private fun isNewerPrereleaseOnSameBaseVersion(): Boolean {
+        if (!includePrereleases) return false
+        val releasedAt = publishedAt ?: return false
+        if (releasedAt <= 0L || currentInstalledAt <= 0L || releasedAt <= currentInstalledAt) return false
+        return SemVerComparator.isPrereleaseOfSameBaseVersion(effectiveCurrentVersionName, latestVersionName)
+    }
 
     private fun isLatestVersionNameBackedByCurrentVersionCode(): Boolean {
         if (currentVersionCode <= 0L || latestVersionName.isNullOrBlank()) return false

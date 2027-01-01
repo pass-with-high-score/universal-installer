@@ -65,20 +65,63 @@ object SemVerComparator {
                 if (p1.numValue != p2.numValue) {
                     return p1.numValue.compareTo(p2.numValue)
                 }
-            } else {
-                val strCompare = p1.rawValue.compareTo(p2.rawValue, ignoreCase = true)
-                if (strCompare != 0) {
-                    // Numeric components always rank higher than pre-release tags (e.g. 1.0.0 > 1.0.0-alpha)
-                    return when {
-                        p1.isNumeric -> 1
-                        p2.isNumeric -> -1
-                        else -> strCompare
+            } else if (!p1.isNumeric && !p2.isNumeric) {
+                val rank1 = prereleaseChannelRank(p1.rawValue)
+                val rank2 = prereleaseChannelRank(p2.rawValue)
+                if (rank1 != null && rank2 != null) {
+                    if (rank1 != rank2) {
+                        return rank1.compareTo(rank2)
+                    }
+                } else {
+                    val strCompare = p1.rawValue.compareTo(p2.rawValue, ignoreCase = true)
+                    if (strCompare != 0) {
+                        return strCompare
                     }
                 }
+            } else {
+                // Numeric components always rank higher than pre-release tags (e.g. 1.0.0 > 1.0.0-alpha)
+                return if (p1.isNumeric) 1 else -1
             }
         }
 
         return 0
+    }
+
+    /**
+     * Returns true when [baseVersion] is a plain numeric version (e.g. "6.2.2") and
+     * [candidate] is a pre-release on that exact same numeric base version (e.g. "v6.2.2.b6",
+     * "6.2.2-beta.6", "6.2.2-rc1"). Used when an installed pre-release APK omits its beta
+     * suffix from `PackageInfo.versionName`.
+     */
+    fun isPrereleaseOfSameBaseVersion(baseVersion: String?, candidate: String?): Boolean {
+        if (baseVersion.isNullOrBlank() || candidate.isNullOrBlank()) return false
+
+        val baseParts = splitVersionParts(cleanVersion(baseVersion))
+        val candParts = splitVersionParts(cleanVersion(candidate))
+
+        if (baseParts.isEmpty() || baseParts.any { !it.isNumeric }) return false
+
+        val candNumericPrefix = candParts.takeWhile { it.isNumeric }
+        val candSuffix = candParts.drop(candNumericPrefix.size)
+
+        if (candNumericPrefix.isEmpty() || candSuffix.isEmpty()) return false
+
+        val maxLen = maxOf(baseParts.size, candNumericPrefix.size)
+        for (i in 0 until maxLen) {
+            val baseNum = baseParts.getOrNull(i)?.numValue ?: 0L
+            val candNum = candNumericPrefix.getOrNull(i)?.numValue ?: 0L
+            if (baseNum != candNum) return false
+        }
+        return true
+    }
+
+    private fun prereleaseChannelRank(token: String): Int? = when (token.lowercase()) {
+        "dev", "nightly", "canary", "snapshot" -> 1
+        "a", "alpha" -> 2
+        "b", "beta" -> 3
+        "pre", "preview" -> 4
+        "rc" -> 5
+        else -> null
     }
 
     private fun cleanVersion(version: String): String {

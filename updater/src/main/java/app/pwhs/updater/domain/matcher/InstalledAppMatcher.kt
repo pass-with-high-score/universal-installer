@@ -12,13 +12,19 @@ data class InstalledAppMatchResult(
     val versionCode: Long,
 )
 
+data class InstalledPackageVersion(
+    val versionName: String,
+    val versionCode: Long,
+    val lastUpdateTime: Long,
+)
+
 object InstalledAppMatcher {
 
     private fun normalize(text: String): String {
         return text.lowercase().replace(Regex("[^a-z0-9]"), "")
     }
 
-    fun getInstalledVersion(pm: PackageManager, packageName: String): Pair<String, Long>? {
+    fun getInstalledVersionInfo(pm: PackageManager, packageName: String): InstalledPackageVersion? {
         return runCatching {
             val pkgInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 pm.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
@@ -32,8 +38,17 @@ object InstalledAppMatcher {
                 @Suppress("DEPRECATION")
                 pkgInfo.versionCode.toLong()
             }
-            Pair(pkgInfo.versionName ?: "1.0", vCode)
+            InstalledPackageVersion(
+                versionName = pkgInfo.versionName ?: "1.0",
+                versionCode = vCode,
+                lastUpdateTime = pkgInfo.lastUpdateTime,
+            )
         }.getOrNull()
+    }
+
+    fun getInstalledVersion(pm: PackageManager, packageName: String): Pair<String, Long>? {
+        val info = getInstalledVersionInfo(pm, packageName) ?: return null
+        return Pair(info.versionName, info.versionCode)
     }
 
     fun findMatch(

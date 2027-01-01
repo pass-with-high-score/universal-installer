@@ -1,5 +1,6 @@
 package app.pwhs.updater.domain
 
+import app.pwhs.updater.domain.matcher.SemVerComparator
 import app.pwhs.updater.domain.model.TrackedApp
 import app.pwhs.updater.domain.model.UpdateSourceType
 import org.junit.Assert.assertFalse
@@ -142,11 +143,94 @@ class TrackedAppTest {
         assertFalse(app.hasUpdate)
     }
 
+    @Test
+    fun hasUpdate_hiddifyPrereleaseNewerThanInstalledTime_returnsTrue() {
+        val app = trackedApp(
+            currentVersionName = "6.2.2",
+            currentVersionCode = 60202L,
+            currentInstalledAt = 1_700_000_000_000L,
+            latestVersionName = "v6.2.2.b6",
+            publishedAt = 1_700_100_000_000L,
+            includePrereleases = true,
+        )
+
+        assertTrue(app.hasUpdate)
+    }
+
+    @Test
+    fun hasUpdate_hiddifyPrereleaseAlreadyInstalled_returnsFalse() {
+        val app = trackedApp(
+            currentVersionName = "6.2.2",
+            currentVersionCode = 60202L,
+            currentInstalledAt = 1_700_200_000_000L,
+            latestVersionName = "v6.2.2.b6",
+            publishedAt = 1_700_100_000_000L,
+            includePrereleases = true,
+        )
+
+        assertFalse(app.hasUpdate)
+    }
+
+    @Test
+    fun hasUpdate_hiddifyPrereleaseDisabled_returnsFalse() {
+        val app = trackedApp(
+            currentVersionName = "6.2.2",
+            currentVersionCode = 60202L,
+            currentInstalledAt = 1_700_000_000_000L,
+            latestVersionName = "v6.2.2.b6",
+            publishedAt = 1_700_100_000_000L,
+            includePrereleases = false,
+        )
+
+        assertFalse(app.hasUpdate)
+    }
+
+    @Test
+    fun hasUpdate_olderBasePrerelease_returnsFalse() {
+        val app = trackedApp(
+            currentVersionName = "6.2.2",
+            currentVersionCode = 60202L,
+            currentInstalledAt = 1_700_000_000_000L,
+            latestVersionName = "v6.1.0.b9",
+            publishedAt = 1_700_100_000_000L,
+            includePrereleases = true,
+        )
+
+        assertFalse(app.hasUpdate)
+    }
+
+    @Test
+    fun hasUpdate_ignoredPrerelease_returnsFalse() {
+        val app = trackedApp(
+            currentVersionName = "6.2.2",
+            currentVersionCode = 60202L,
+            currentInstalledAt = 1_700_000_000_000L,
+            latestVersionName = "v6.2.2.b6",
+            publishedAt = 1_700_100_000_000L,
+            includePrereleases = true,
+            ignoredVersion = "v6.2.2.b6",
+        )
+
+        assertFalse(app.hasUpdate)
+    }
+
+    @Test
+    fun semVerComparator_normalizesPrereleaseChannels() {
+        assertTrue(SemVerComparator.isNewer("6.2.2-beta.3", "v6.2.2.b6"))
+        assertTrue(SemVerComparator.isNewer("6.2.2-alpha.9", "v6.2.2.b1"))
+        assertTrue(SemVerComparator.isNewer("6.2.2.b6", "6.2.2-rc1"))
+        assertFalse(SemVerComparator.isNewer("6.2.2-rc1", "6.2.2.b6"))
+    }
+
     private fun trackedApp(
         currentVersionName: String,
         currentVersionCode: Long,
+        currentInstalledAt: Long = 0L,
         latestVersionName: String? = "1.0.0",
         latestDownloadUrl: String? = "https://example.com/app.apk",
+        publishedAt: Long? = null,
+        includePrereleases: Boolean = false,
+        ignoredVersion: String? = null,
         installedVersionRegex: String? = null,
         installedVersionMatchGroup: String? = null,
     ) = TrackedApp(
@@ -156,8 +240,12 @@ class TrackedAppTest {
         sourceUrl = "https://github.com/KaringX/karing",
         currentVersionName = currentVersionName,
         currentVersionCode = currentVersionCode,
+        currentInstalledAt = currentInstalledAt,
         latestVersionName = latestVersionName,
         latestDownloadUrl = latestDownloadUrl,
+        publishedAt = publishedAt,
+        includePrereleases = includePrereleases,
+        ignoredVersion = ignoredVersion,
         installedVersionRegex = installedVersionRegex,
         installedVersionMatchGroup = installedVersionMatchGroup,
     )
