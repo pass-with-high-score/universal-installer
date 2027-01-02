@@ -62,14 +62,17 @@ object InstallExecutionCoordinator {
         val iconPath = InstallSessionManager.cacheIcon(application, apkInfo)
         val deleteAfterInstall = InstallSessionManager.readDeleteApkPref(application) && !keepApk
         val controller = resolveActiveController(currentProfileId)
-        val configuredBackend = profile?.preferredBackend ?: when {
-            prefs?.get(PreferencesKeys.USE_SHIZUKU) == true || prefs?.get(PreferencesKeys.SHIZUKU_SET_INSTALL_SOURCE) == true -> "Shizuku"
-            prefs?.get(PreferencesKeys.USE_ROOT) == true || prefs?.get(PreferencesKeys.ROOT_SET_INSTALL_SOURCE) == true -> "Root"
-            prefs?.get(PreferencesKeys.USE_DHIZUKU) == true -> "Dhizuku"
-            prefs?.get(PreferencesKeys.USE_CUSTOM_AUTHORIZER) == true -> "Custom"
-            prefs?.get(PreferencesKeys.USE_MICROG) == true -> "MicroG"
-            else -> "Default"
-        }
+        val configuredBackend = InstallSessionManager.resolveConfiguredBackendName(
+            useShizuku = prefs?.get(PreferencesKeys.USE_SHIZUKU) == true,
+            useRoot = prefs?.get(PreferencesKeys.USE_ROOT) == true,
+            useDhizuku = prefs?.get(PreferencesKeys.USE_DHIZUKU) == true,
+            useCustomAuthorizer = prefs?.get(PreferencesKeys.USE_CUSTOM_AUTHORIZER) == true,
+            useMicroG = prefs?.get(PreferencesKeys.USE_MICROG) == true,
+            preferredBackend = profile?.preferredBackend,
+            priorityList = app.pwhs.universalinstaller.domain.model.InstallBackend.parsePriorityList(
+                prefs?.get(PreferencesKeys.INSTALL_BACKEND_PRIORITY)
+            ),
+        )
         if (configuredBackend != "Default" && controller is app.pwhs.universalinstaller.presentation.install.controller.DefaultInstallController) {
             withContext(Dispatchers.Main) {
                 android.widget.Toast.makeText(

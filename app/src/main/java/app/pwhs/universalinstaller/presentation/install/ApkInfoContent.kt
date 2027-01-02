@@ -160,7 +160,8 @@ internal fun ApkInfoContent(
             horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            InstallerModeBadge()
+            val mappedProfile = profiles.find { it.id == currentMappingProfileId }
+            InstallerModeBadge(overrideBackend = mappedProfile?.preferredBackend, overrideProfileName = mappedProfile?.name)
         }
 
         // Pinned top header + section action chips when expanded so users toggle

@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.res.stringResource
 import app.pwhs.universalinstaller.R
+import app.pwhs.universalinstaller.domain.model.InstallerProfile
 import app.pwhs.universalinstaller.presentation.install.dialog.components.DialogPill
 import androidx.compose.material.icons.rounded.ErrorOutline
 import kotlinx.coroutines.launch
@@ -77,6 +78,8 @@ fun generateDialogParams(
     onOpenSecurity: (() -> Unit)? = null,
     onOpenAdvanced: (() -> Unit)? = null,
     onOpenDetails: (() -> Unit)? = null,
+    onProfileSelected: (InstallerProfile?) -> Unit = {},
+    onMappingChanged: (String, String?) -> Unit = { _, _ -> },
 ): DialogParams {
     return when (val stage = uiState.dialogStage) {
         DialogStage.Loading -> {
@@ -115,11 +118,14 @@ fun generateDialogParams(
                     }
                 )
             } else {
+                val activeProfile = uiState.installerProfiles.firstOrNull { it.id == uiState.selectedProfileId }
                 DialogParams(
                     icon = DialogInnerParams("icon_${info.packageName}") {
                         Box(modifier = Modifier.fillMaxWidth()) {
                             app.pwhs.universalinstaller.presentation.composable.InstallerModeBadge(
                                 compact = true,
+                                overrideBackend = activeProfile?.preferredBackend,
+                                overrideProfileName = activeProfile?.name,
                                 modifier = Modifier.align(Alignment.TopStart),
                             )
                             androidx.compose.material3.Surface(
@@ -202,6 +208,9 @@ fun generateDialogParams(
                             keepApk = keepApk,
                             onKeepApkChanged = onKeepApkChanged,
                             onChangeEngine = onChangeEngine,
+                            profiles = uiState.installerProfiles,
+                            selectedProfileId = uiState.selectedProfileId,
+                            onProfileSelected = onProfileSelected,
                         )
                     }
                 )
@@ -243,6 +252,10 @@ fun generateDialogParams(
                             onMergeSplits = onMergeSplits,
                             onSubmitToApkMirror = onSubmitToApkMirror,
                             initialTab = stage.initialTab,
+                            profiles = uiState.installerProfiles,
+                            selectedProfileId = uiState.selectedProfileId,
+                            onProfileSelected = onProfileSelected,
+                            onMappingChanged = onMappingChanged,
                         )
                     }
                 )

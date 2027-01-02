@@ -28,8 +28,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.ApkInfo
+import app.pwhs.universalinstaller.domain.model.InstallerProfile
 import app.pwhs.universalinstaller.presentation.install.AttachedObb
 import app.pwhs.universalinstaller.presentation.install.components.ModeSpecialOptionsSection
+import app.pwhs.universalinstaller.presentation.install.components.ProfilePickerCard
 import app.pwhs.universalinstaller.presentation.install.dialog.components.MenuCard
 import app.pwhs.universalinstaller.presentation.install.dialog.components.SplitChipPicker
 
@@ -46,6 +48,10 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.advancedTab(
     onToggleAllUsers: (Boolean) -> Unit,
     onSelectUserId: (Int?) -> Unit,
     onSelectAbiOverride: (String?) -> Unit = {},
+    profiles: List<InstallerProfile> = emptyList(),
+    selectedProfileId: String? = null,
+    onProfileSelected: (InstallerProfile?) -> Unit = {},
+    onMappingChanged: (String, String?) -> Unit = { _, _ -> },
 ) {
     // 1. OBB Files
     if (apkInfo.obbFileNames.isNotEmpty() || attachedObbFiles.isNotEmpty()) {
@@ -174,7 +180,19 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.advancedTab(
         }
     }
 
-    // 3. Mode-specific options (Shizuku / Root / Custom / Dhizuku / microG / Default)
+    // 3. Installer Profile
+    item(key = "installer_profile") {
+        ProfilePickerCard(
+            profiles = profiles,
+            currentMappingProfileId = selectedProfileId,
+            onProfileSelected = onProfileSelected,
+            onMappingToggle = { profileId ->
+                onMappingChanged(apkInfo.packageName, profileId)
+            },
+        )
+    }
+
+    // 4. Mode-specific options (Shizuku / Root / Custom / Dhizuku / microG / Default)
     item(key = "mode_special_options") {
         ModeSpecialOptionsSection(
             apkInfo = apkInfo,

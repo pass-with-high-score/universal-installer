@@ -6,6 +6,7 @@ import app.pwhs.universalinstaller.presentation.install.dialog.components.Dialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Info
@@ -28,6 +30,8 @@ import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -52,6 +56,7 @@ import app.pwhs.core.data.local.SharedPrefsKeys
 import app.pwhs.core.data.local.dataStore
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.ApkInfo
+import app.pwhs.universalinstaller.domain.model.InstallerProfile
 import app.pwhs.universalinstaller.presentation.composable.InstallerModeBadge
 import app.pwhs.universalinstaller.presentation.install.components.AbiIncompatibleBanner
 import app.pwhs.universalinstaller.presentation.install.components.UpdateDiffDialogPill
@@ -75,6 +80,9 @@ fun DialogPrepareContent(
     keepApk: Boolean = false,
     onKeepApkChanged: (Boolean) -> Unit = {},
     onChangeEngine: (() -> Unit)? = null,
+    profiles: List<InstallerProfile> = emptyList(),
+    selectedProfileId: String? = null,
+    onProfileSelected: (InstallerProfile?) -> Unit = {},
 ) {
     val context = LocalContext.current
     var showTrackersDialog by remember { mutableStateOf(false) }
@@ -188,8 +196,8 @@ fun DialogPrepareContent(
             }
         }
 
-        // ── Update diff / ABI warning pills (Engine & Details now live in the top header bar) ──
-        val hasStatusPills = apkInfo.isUpdateInstalled || apkInfo.isAbiIncompatible
+        // ── Update diff / ABI warning / Profile quick-pick pills ──
+        val hasStatusPills = apkInfo.isUpdateInstalled || apkInfo.isAbiIncompatible || profiles.isNotEmpty()
         if (hasStatusPills) {
             Spacer(modifier = Modifier.height(10.dp))
             FlowRow(
@@ -197,6 +205,59 @@ fun DialogPrepareContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (profiles.isNotEmpty()) {
+                    var profileMenuExpanded by remember { mutableStateOf(false) }
+                    val activeProfile = profiles.firstOrNull { it.id == selectedProfileId }
+                    Box {
+                        DialogPill(
+                            label = activeProfile?.name ?: stringResource(R.string.setting_profiles_title),
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Badge,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(14.dp),
+                                    tint = if (activeProfile != null) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                )
+                            },
+                            containerColor = if (activeProfile != null) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHigh
+                            },
+                            contentColor = if (activeProfile != null) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            onClick = { profileMenuExpanded = true },
+                        )
+                        DropdownMenu(
+                            expanded = profileMenuExpanded,
+                            onDismissRequest = { profileMenuExpanded = false },
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.install_profile_none)) },
+                                onClick = {
+                                    onProfileSelected(null)
+                                    profileMenuExpanded = false
+                                },
+                            )
+                            profiles.forEach { profile ->
+                                DropdownMenuItem(
+                                    text = { Text(profile.name) },
+                                    onClick = {
+                                        onProfileSelected(profile)
+                                        profileMenuExpanded = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
                 UpdateDiffDialogPill(
                     apkInfo = apkInfo,
                     onClick = onOpenSecurity,

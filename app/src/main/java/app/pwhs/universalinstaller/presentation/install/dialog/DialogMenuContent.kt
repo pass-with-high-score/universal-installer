@@ -96,6 +96,7 @@ import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.edit
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.ApkInfo
+import app.pwhs.universalinstaller.domain.model.InstallerProfile
 import app.pwhs.universalinstaller.domain.model.SplitEntry
 import app.pwhs.universalinstaller.domain.model.SplitType
 import app.pwhs.universalinstaller.domain.model.VtStatus
@@ -144,6 +145,10 @@ fun DialogMenuContent(
     onMergeSplits: (() -> Unit)? = null,
     onSubmitToApkMirror: (() -> Unit)? = null,
     initialTab: Int = 0,
+    profiles: List<InstallerProfile> = emptyList(),
+    selectedProfileId: String? = null,
+    onProfileSelected: (InstallerProfile?) -> Unit = {},
+    onMappingChanged: (String, String?) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -229,6 +234,10 @@ fun DialogMenuContent(
                         onToggleAllUsers = onToggleAllUsers,
                         onSelectUserId = onSelectUserId,
                         onSelectAbiOverride = onSelectAbiOverride,
+                        profiles = profiles,
+                        selectedProfileId = selectedProfileId,
+                        onProfileSelected = onProfileSelected,
+                        onMappingChanged = onMappingChanged,
                     )
                 }
                 

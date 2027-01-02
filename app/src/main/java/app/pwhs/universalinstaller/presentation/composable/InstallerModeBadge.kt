@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.pwhs.universalinstaller.R
@@ -60,6 +61,8 @@ private object InstallerModeBadgeCache {
 fun InstallerModeBadge(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    overrideBackend: String? = null,
+    overrideProfileName: String? = null,
 ) {
     val context = LocalContext.current
     val settingViewModel: SettingViewModel = koinViewModel()
@@ -200,8 +203,24 @@ fun InstallerModeBadge(
         }
     }
 
-    val label = stringResource(activeBackend.titleRes)
-    val privileged = activeBackend != InstallBackend.DEFAULT
+    val profileOverrideBackend = when (overrideBackend) {
+        "Shizuku", "Shizuku + Dhizuku" -> InstallBackend.SHIZUKU
+        "Root" -> InstallBackend.ROOT
+        "Dhizuku" -> InstallBackend.DHIZUKU
+        "Custom" -> InstallBackend.CUSTOM
+        "MicroG", "microG" -> InstallBackend.MICROG
+        "Default" -> InstallBackend.DEFAULT
+        else -> null
+    }
+    val effectiveBackend = profileOverrideBackend ?: activeBackend
+    val label = stringResource(effectiveBackend.titleRes)
+    val baseText = if (compact) label else stringResource(R.string.installer_mode_using, label)
+    val badgeText = if (profileOverrideBackend != null && !overrideProfileName.isNullOrBlank()) {
+        "$baseText · $overrideProfileName"
+    } else {
+        baseText
+    }
+    val privileged = effectiveBackend != InstallBackend.DEFAULT
     val container = if (privileged)
         MaterialTheme.colorScheme.primaryContainer
     else
@@ -220,16 +239,17 @@ fun InstallerModeBadge(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BackendIcon(
-            backend = activeBackend,
+            backend = effectiveBackend,
             modifier = Modifier.size(16.dp),
             tint = content,
         )
         Text(
-            text = if (compact) label else stringResource(R.string.installer_mode_using, label),
+            text = badgeText,
             style = MaterialTheme.typography.labelSmall,
             color = content,
             modifier = Modifier.padding(start = 6.dp),
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 

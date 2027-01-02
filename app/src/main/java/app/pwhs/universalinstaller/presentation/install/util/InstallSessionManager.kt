@@ -87,15 +87,13 @@ object InstallSessionManager {
         val useMicroG = prefs?.get(PreferencesKeys.USE_MICROG) ?: false
         val useCustomAuthorizer = prefs?.get(PreferencesKeys.USE_CUSTOM_AUTHORIZER) ?: false
         val useRoot = prefs?.get(PreferencesKeys.USE_ROOT) ?: false
-        val spoofRoot = prefs?.get(PreferencesKeys.ROOT_SET_INSTALL_SOURCE) ?: false
         val useShizuku = prefs?.get(PreferencesKeys.USE_SHIZUKU) ?: false
-        val spoofShizuku = prefs?.get(PreferencesKeys.SHIZUKU_SET_INSTALL_SOURCE) ?: false
         val useDhizuku = prefs?.get(PreferencesKeys.USE_DHIZUKU) ?: false
 
         for (backend in priorityList) {
             when (backend) {
                 app.pwhs.universalinstaller.domain.model.InstallBackend.SHIZUKU -> {
-                    if ((useShizuku || spoofShizuku) && isShizukuReadyForInstall(context)) {
+                    if (useShizuku && isShizukuReadyForInstall(context)) {
                         return shizukuController
                     }
                 }
@@ -105,7 +103,7 @@ object InstallSessionManager {
                     }
                 }
                 app.pwhs.universalinstaller.domain.model.InstallBackend.ROOT -> {
-                    if ((useRoot || spoofRoot) && rootController != null) {
+                    if (useRoot && rootController != null) {
                         val state = backendFactory.probeRootState()
                         val finalState = if (state == RootState.READY) state
                         else if (state == RootState.UNKNOWN || state == RootState.DENIED) backendFactory.requestRoot()
@@ -182,6 +180,30 @@ object InstallSessionManager {
         }
     }
 
+    internal fun resolveConfiguredBackendName(
+        useShizuku: Boolean,
+        useRoot: Boolean,
+        useDhizuku: Boolean,
+        useCustomAuthorizer: Boolean,
+        useMicroG: Boolean,
+        preferredBackend: String? = null,
+        priorityList: List<app.pwhs.universalinstaller.domain.model.InstallBackend> =
+            app.pwhs.universalinstaller.domain.model.InstallBackend.DEFAULT_ORDER,
+    ): String {
+        if (!preferredBackend.isNullOrBlank()) return preferredBackend
+        for (backend in priorityList) {
+            when (backend) {
+                app.pwhs.universalinstaller.domain.model.InstallBackend.SHIZUKU -> if (useShizuku) return "Shizuku"
+                app.pwhs.universalinstaller.domain.model.InstallBackend.ROOT -> if (useRoot) return "Root"
+                app.pwhs.universalinstaller.domain.model.InstallBackend.DHIZUKU -> if (useDhizuku) return "Dhizuku"
+                app.pwhs.universalinstaller.domain.model.InstallBackend.CUSTOM -> if (useCustomAuthorizer) return "Custom"
+                app.pwhs.universalinstaller.domain.model.InstallBackend.MICROG -> if (useMicroG) return "MicroG"
+                app.pwhs.universalinstaller.domain.model.InstallBackend.DEFAULT -> return "Default"
+            }
+        }
+        return "Default"
+    }
+
     fun isShizukuReadyForInstall(context: Context? = null): Boolean = try {
         rikka.shizuku.Shizuku.pingBinder() &&
             !rikka.shizuku.Shizuku.isPreV11() &&
@@ -225,21 +247,19 @@ object InstallSessionManager {
         val useMicroG = prefs[PreferencesKeys.USE_MICROG] ?: false
         val useCustomAuthorizer = prefs[PreferencesKeys.USE_CUSTOM_AUTHORIZER] ?: false
         val useRoot = prefs[PreferencesKeys.USE_ROOT] ?: false
-        val spoofRoot = prefs[PreferencesKeys.ROOT_SET_INSTALL_SOURCE] ?: false
         val useShizuku = prefs[PreferencesKeys.USE_SHIZUKU] ?: false
-        val spoofShizuku = prefs[PreferencesKeys.SHIZUKU_SET_INSTALL_SOURCE] ?: false
         val useDhizuku = prefs[PreferencesKeys.USE_DHIZUKU] ?: false
 
         for (backend in priorityList) {
             when (backend) {
                 app.pwhs.universalinstaller.domain.model.InstallBackend.SHIZUKU -> {
-                    if ((useShizuku || spoofShizuku) && isShizukuReadyForInstall(context)) return false
+                    if (useShizuku && isShizukuReadyForInstall(context)) return false
                 }
                 app.pwhs.universalinstaller.domain.model.InstallBackend.DHIZUKU -> {
                     if (useDhizuku && DhizukuCompat.isReady(context)) return false
                 }
                 app.pwhs.universalinstaller.domain.model.InstallBackend.ROOT -> {
-                    if (useRoot || spoofRoot) return false
+                    if (useRoot) return false
                 }
                 app.pwhs.universalinstaller.domain.model.InstallBackend.CUSTOM -> {
                     if (useCustomAuthorizer) return false

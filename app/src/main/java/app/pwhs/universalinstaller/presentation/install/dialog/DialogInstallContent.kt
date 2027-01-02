@@ -360,7 +360,11 @@ fun DialogInstallContent(
                     },
                     tonalElevation = 0.dp,
                     shadowElevation = if (isSheet) 8.dp else 12.dp,
-                    border = if (darkTheme && amoledMode) BorderStroke(1.dp, Color(0xFF262626)) else null,
+                    border = when {
+                        darkTheme && amoledMode -> BorderStroke(1.dp, Color(0xFF262626))
+                        darkTheme -> BorderStroke(1.dp, androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                        else -> null
+                    },
                 ) {
                     SheetChrome(enabled = isSheet) {
                         val params = generateDialogParams(
@@ -431,6 +435,10 @@ fun DialogInstallContent(
                             onOpenSecurity = { viewModel.dialogShowMenu(initialTab = 1) },
                             onOpenAdvanced = { viewModel.dialogShowMenu(initialTab = 3) },
                             onOpenDetails = { viewModel.dialogShowMenu(initialTab = 0) },
+                            onProfileSelected = { profile ->
+                                if (profile != null) viewModel.applyProfile(profile) else viewModel.selectProfile(null)
+                            },
+                            onMappingChanged = viewModel::setAppProfileMapping,
                         )
 
                         PositionDialog(
