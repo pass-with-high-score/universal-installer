@@ -1,0 +1,4 @@
+• Build Numbers: show versionCode beside versionName across install, update, downgrade, and batch flows
+• Test-Only APKs: detect testOnly packages with an inline Allow test packages toggle and clearer error guidance
+• Profiles & Default Installer: quick profile picker in install dialogs, profile backend badge, and animated default installer guide
+• Fixes: split-bundle icons, Shizuku/Root toggle fallback, beta updates, FGS stability, and dark-theme contrast
