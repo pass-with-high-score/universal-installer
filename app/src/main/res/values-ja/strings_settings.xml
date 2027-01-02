@@ -441,4 +441,10 @@
     <string name="default_installer_guide_mock_just_once">1回のみ</string>
     <string name="default_installer_guide_mock_always">常に</string>
     <string name="default_installer_guide_mock_system_installer">パッケージインストーラー</string>
+    <string name="setting_auto_approve_display_mode_title">承認済みアプリの既定インストール UI</string>
+    <string name="setting_auto_approve_display_mode_desc">操作を妨げないよう、自動承認されたインストールの進捗を通知パネルに表示します。</string>
+    <string name="setting_auto_approve_mode_default">既定</string>
+    <string name="setting_auto_approve_mode_notification">通知</string>
+    <string name="setting_auto_approve_mode_dialog">インストールカード</string>
+    <string name="setting_auto_approve_per_app_ui_label">インストール UI</string>
 </resources>

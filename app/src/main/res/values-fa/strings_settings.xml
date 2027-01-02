@@ -426,4 +426,10 @@
     <string name="default_installer_guide_mock_just_once">فقط یک‌بار</string>
     <string name="default_installer_guide_mock_always">همیشه</string>
     <string name="default_installer_guide_mock_system_installer">نصب‌کننده بسته</string>
+    <string name="setting_auto_approve_display_mode_title">رابط پیش‌فرض نصب برای برنامه‌های تأییدشده</string>
+    <string name="setting_auto_approve_display_mode_desc">پیشرفت نصب خودکار را در پنل اعلان نمایش دهید تا مزاحم کار فعلی شما نشود.</string>
+    <string name="setting_auto_approve_mode_default">پیش‌فرض</string>
+    <string name="setting_auto_approve_mode_notification">اعلان</string>
+    <string name="setting_auto_approve_mode_dialog">کارت نصب</string>
+    <string name="setting_auto_approve_per_app_ui_label">رابط نصب</string>
 </resources>

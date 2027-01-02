@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import app.pwhs.core.data.local.dataStore
 import app.pwhs.core.domain.AppThemePreset
 import app.pwhs.core.domain.ThemeMode
+import app.pwhs.universalinstaller.domain.manager.AutoApproveDisplayMode
 import app.pwhs.universalinstaller.domain.model.ExternalOpenMode
 import app.pwhs.universalinstaller.domain.model.InstallUiStyle
 import app.pwhs.universalinstaller.domain.model.InstallerProfile
@@ -145,6 +146,10 @@ class SettingViewModel(
     val blacklist: StateFlow<List<String>> = preferencesDelegate.blacklist
     val autoApproveEnabled: StateFlow<Boolean> = preferencesDelegate.autoApproveEnabled
     val autoApprovePackages: StateFlow<Set<String>> = preferencesDelegate.autoApprovePackages
+    val autoApproveDefaultDisplayMode: StateFlow<AutoApproveDisplayMode> =
+        preferencesDelegate.autoApproveDefaultDisplayMode
+    val autoApproveDisplayModes: StateFlow<Map<String, AutoApproveDisplayMode>> =
+        preferencesDelegate.autoApproveDisplayModes
     val analyticsEnabled: StateFlow<Boolean> = preferencesDelegate.analyticsEnabled
 
     private val _selectedLanguage = MutableStateFlow(LocaleHelper.getStoredLanguage(application))
@@ -304,6 +309,10 @@ class SettingViewModel(
         preferencesDelegate.setAutoApproveBlockTrackers(enabled)
     fun toggleAutoApprovePackage(packageName: String, approved: Boolean) =
         preferencesDelegate.toggleAutoApprovePackage(packageName, approved)
+    fun setAutoApproveDefaultDisplayMode(mode: AutoApproveDisplayMode) =
+        preferencesDelegate.setAutoApproveDefaultDisplayMode(mode)
+    fun setAutoApprovePackageDisplayMode(packageName: String, mode: AutoApproveDisplayMode) =
+        preferencesDelegate.setAutoApprovePackageDisplayMode(packageName, mode)
     fun setAutoApprovePackages(packages: Set<String>) = preferencesDelegate.setAutoApprovePackages(packages)
     fun setShowDownloadTab(enabled: Boolean) = preferencesDelegate.setShowDownloadTab(enabled)
     fun setShizukuOption(key: Preferences.Key<Boolean>, value: Boolean) = preferencesDelegate.setShizukuOption(key, value)

@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.datastore.preferences.core.Preferences
+import app.pwhs.universalinstaller.domain.manager.AutoApproveApps
 import app.pwhs.universalinstaller.domain.manager.ProfileManager
 import app.pwhs.universalinstaller.presentation.install.InstallViewModel
 import app.pwhs.universalinstaller.presentation.setting.PreferencesKeys
@@ -99,12 +100,16 @@ object DialogInstallActivityHelper {
             )
         }.getOrDefault(app.pwhs.universalinstaller.domain.model.InstallUiStyle.Dialog)
 
-    suspend fun readExternalOpenMode(context: Context): app.pwhs.universalinstaller.domain.model.ExternalOpenMode =
+    suspend fun readExternalOpenMode(
+        context: Context,
+        callerPackage: String? = null,
+    ): app.pwhs.universalinstaller.domain.model.ExternalOpenMode =
         runCatching {
             val prefs = context.dataStore.data.first()
-            app.pwhs.universalinstaller.domain.model.ExternalOpenMode.from(
+            val globalMode = app.pwhs.universalinstaller.domain.model.ExternalOpenMode.from(
                 prefs[app.pwhs.universalinstaller.presentation.setting.PreferencesKeys.EXTERNAL_OPEN_MODE]
             )
+            AutoApproveApps.resolveEffectiveOpenMode(prefs, callerPackage, globalMode)
         }.getOrDefault(app.pwhs.universalinstaller.domain.model.ExternalOpenMode.Dialog)
 
     fun handleNewIntent(

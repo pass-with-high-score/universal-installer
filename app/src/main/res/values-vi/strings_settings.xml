@@ -445,4 +445,10 @@
     <string name="setting_download_threads_subtitle">Số kết nối tối đa cho mỗi lượt tải qua URL. Cao hơn giúp tải file lớn nhanh hơn (mặc định: 4x).</string>
     <string name="setting_telegram_channel_title">Kênh Telegram</string>
     <string name="setting_telegram_channel_subtitle">Cập nhật &amp; thông báo mới</string>
+    <string name="setting_auto_approve_display_mode_title">Giao diện mặc định cho ứng dụng đã duyệt</string>
+    <string name="setting_auto_approve_display_mode_desc">Hiển thị tiến trình cài đặt tự động trên thanh thông báo để không làm gián đoạn thao tác hiện tại.</string>
+    <string name="setting_auto_approve_mode_default">Mặc định</string>
+    <string name="setting_auto_approve_mode_notification">Thông báo</string>
+    <string name="setting_auto_approve_mode_dialog">Thẻ cài đặt</string>
+    <string name="setting_auto_approve_per_app_ui_label">Giao diện cài đặt</string>
 </resources>

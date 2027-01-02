@@ -441,4 +441,10 @@
     <string name="default_installer_guide_mock_just_once">Μόνο μία φορά</string>
     <string name="default_installer_guide_mock_always">Πάντα</string>
     <string name="default_installer_guide_mock_system_installer">Πρόγραμμα εγκατάστασης πακέτων</string>
+    <string name="setting_auto_approve_display_mode_title">Προεπιλεγμένο περιβάλλον για εγκεκριμένες εφαρμογές</string>
+    <string name="setting_auto_approve_display_mode_desc">Εμφάνιση προόδου αυτόματης εγκατάστασης στις ειδοποιήσεις ώστε να μην διακόπτει τη χρήση σας.</string>
+    <string name="setting_auto_approve_mode_default">Προεπιλογή</string>
+    <string name="setting_auto_approve_mode_notification">Ειδοποίηση</string>
+    <string name="setting_auto_approve_mode_dialog">Κάρτα εγκατάστασης</string>
+    <string name="setting_auto_approve_per_app_ui_label">Περιβάλλον εγκατάστασης</string>
 </resources>

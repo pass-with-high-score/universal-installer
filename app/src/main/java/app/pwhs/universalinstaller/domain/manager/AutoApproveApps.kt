@@ -1,7 +1,22 @@
 package app.pwhs.universalinstaller.domain.manager
 
 import androidx.datastore.preferences.core.Preferences
+import app.pwhs.universalinstaller.domain.model.ExternalOpenMode
 import app.pwhs.universalinstaller.presentation.setting.PreferencesKeys
+
+/**
+ * Per-app or default install UI mode for auto-approved caller apps (#280).
+ */
+enum class AutoApproveDisplayMode(val value: String) {
+    FollowDefault("default"),
+    Notification("notification"),
+    Dialog("dialog");
+
+    companion object {
+        fun from(value: String?): AutoApproveDisplayMode =
+            entries.find { it.value == value } ?: FollowDefault
+    }
+}
 
 /**
  * Manages the whitelist of caller applications permitted to trigger automatic,
@@ -46,4 +61,84 @@ object AutoApproveApps {
 
     fun remove(current: Set<String>, packageName: String): Set<String> =
         current - packageName.trim()
+
+    fun readDefaultDisplayMode(prefs: Preferences?): AutoApproveDisplayMode =
+        AutoApproveDisplayMode.from(prefs?.get(PreferencesKeys.AUTO_APPROVE_DEFAULT_DISPLAY_MODE))
+
+    fun parseDisplayModes(raw: Set<String>): Map<String, AutoApproveDisplayMode> {
+        val result = linkedMapOf<String, AutoApproveDisplayMode>()
+        for (entry in raw) {
+            val sep = entry.indexOf('=')
+            if (sep <= 0 || sep >= entry.lastIndex) continue
+            val pkg = entry.substring(0, sep).trim()
+            val modeValue = entry.substring(sep + 1).trim()
+            if (pkg.isEmpty()) continue
+            val mode = AutoApproveDisplayMode.from(modeValue)
+            if (mode != AutoApproveDisplayMode.FollowDefault) {
+                result[pkg] = mode
+            }
+        }
+        return result
+    }
+
+    fun serializeDisplayModes(modes: Map<String, AutoApproveDisplayMode>): Set<String> =
+        modes.entries
+            .filter { it.key.isNotBlank() && it.value != AutoApproveDisplayMode.FollowDefault }
+            .map { "${it.key.trim()}=${it.value.value}" }
+            .toSet()
+
+    fun readDisplayModes(prefs: Preferences?): Map<String, AutoApproveDisplayMode> =
+        parseDisplayModes(prefs?.get(PreferencesKeys.AUTO_APPROVE_DISPLAY_MODES).orEmpty())
+
+    fun setDisplayMode(
+        current: Map<String, AutoApproveDisplayMode>,
+        packageName: String,
+        mode: AutoApproveDisplayMode,
+    ): Map<String, AutoApproveDisplayMode> {
+        val pkg = packageName.trim()
+        if (pkg.isEmpty()) return current
+        return if (mode == AutoApproveDisplayMode.FollowDefault) {
+            current - pkg
+        } else {
+            current + (pkg to mode)
+        }
+    }
+
+    fun removeDisplayMode(
+        current: Map<String, AutoApproveDisplayMode>,
+        packageName: String,
+    ): Map<String, AutoApproveDisplayMode> = current - packageName.trim()
+
+    fun resolveEffectiveOpenMode(
+        isAutoApproved: Boolean,
+        perAppMode: AutoApproveDisplayMode?,
+        defaultDisplayMode: AutoApproveDisplayMode,
+        globalMode: ExternalOpenMode,
+    ): ExternalOpenMode {
+        if (!isAutoApproved) return globalMode
+        val effective = perAppMode?.takeIf { it != AutoApproveDisplayMode.FollowDefault }
+            ?: defaultDisplayMode
+        return when (effective) {
+            AutoApproveDisplayMode.Notification -> ExternalOpenMode.AutoNotification
+            AutoApproveDisplayMode.Dialog -> ExternalOpenMode.Dialog
+            AutoApproveDisplayMode.FollowDefault -> globalMode
+        }
+    }
+
+    fun resolveEffectiveOpenMode(
+        prefs: Preferences?,
+        callerPackage: String?,
+        globalMode: ExternalOpenMode,
+    ): ExternalOpenMode {
+        val approved = isAutoApproved(prefs, callerPackage)
+        if (!approved || callerPackage.isNullOrBlank()) return globalMode
+        val perAppMode = readDisplayModes(prefs)[callerPackage.trim()]
+        val defaultMode = readDefaultDisplayMode(prefs)
+        return resolveEffectiveOpenMode(
+            isAutoApproved = true,
+            perAppMode = perAppMode,
+            defaultDisplayMode = defaultMode,
+            globalMode = globalMode,
+        )
+    }
 }

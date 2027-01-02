@@ -426,4 +426,10 @@
     <string name="default_installer_guide_mock_just_once">Csak egyszer</string>
     <string name="default_installer_guide_mock_always">Mindig</string>
     <string name="default_installer_guide_mock_system_installer">Csomagtelepítő</string>
+    <string name="setting_auto_approve_display_mode_title">Alapértelmezett telepítési felület jóváhagyott appokhoz</string>
+    <string name="setting_auto_approve_display_mode_desc">Az automatikusan jóváhagyott telepítések folyamatát az értesítési panelen jeleníti meg.</string>
+    <string name="setting_auto_approve_mode_default">Alapértelmezett</string>
+    <string name="setting_auto_approve_mode_notification">Értesítés</string>
+    <string name="setting_auto_approve_mode_dialog">Telepítési kártya</string>
+    <string name="setting_auto_approve_per_app_ui_label">Telepítési felület</string>
 </resources>

@@ -446,4 +446,10 @@
     <string name="setting_download_threads_subtitle">Max parallel connections per URL download. Higher values speed up large files (default: 4x).</string>
     <string name="setting_telegram_channel_title">Telegram Channel</string>
     <string name="setting_telegram_channel_subtitle">Updates &amp; announcements</string>
+    <string name="setting_auto_approve_display_mode_title">Default install UI for approved apps</string>
+    <string name="setting_auto_approve_display_mode_desc">Show auto-approved install progress in the notification panel so it doesn\'t interrupt what you\'re doing.</string>
+    <string name="setting_auto_approve_mode_default">Default</string>
+    <string name="setting_auto_approve_mode_notification">Notification</string>
+    <string name="setting_auto_approve_mode_dialog">Install card</string>
+    <string name="setting_auto_approve_per_app_ui_label">Install UI</string>
 </resources>

@@ -441,4 +441,10 @@
     <string name="default_installer_guide_mock_just_once">仅此一次</string>
     <string name="default_installer_guide_mock_always">始终</string>
     <string name="default_installer_guide_mock_system_installer">软件包安装程序</string>
+    <string name="setting_auto_approve_display_mode_title">已批准应用的默认安装界面</string>
+    <string name="setting_auto_approve_display_mode_desc">在通知栏中显示自动批准的安装进度，避免打断当前操作。</string>
+    <string name="setting_auto_approve_mode_default">默认</string>
+    <string name="setting_auto_approve_mode_notification">通知栏</string>
+    <string name="setting_auto_approve_mode_dialog">安装卡片</string>
+    <string name="setting_auto_approve_per_app_ui_label">安装界面</string>
 </resources>

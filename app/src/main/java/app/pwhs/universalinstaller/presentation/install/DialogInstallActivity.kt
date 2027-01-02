@@ -135,8 +135,8 @@ class DialogInstallActivity : FragmentActivity() {
     private suspend fun readInstallUiStyle(): InstallUiStyle =
         DialogInstallActivityHelper.readInstallUiStyle(this)
 
-    private suspend fun readExternalOpenMode(): ExternalOpenMode =
-        DialogInstallActivityHelper.readExternalOpenMode(this)
+    private suspend fun readExternalOpenMode(callerPackage: String?): ExternalOpenMode =
+        DialogInstallActivityHelper.readExternalOpenMode(this, callerPackage)
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
@@ -197,7 +197,9 @@ class DialogInstallActivity : FragmentActivity() {
 
         setContent {
             ProvideAdaptiveLayoutInfo(activity = this@DialogInstallActivity) {
-            val mode by produceState<ExternalOpenMode?>(null) { value = readExternalOpenMode() }
+            val mode by produceState<ExternalOpenMode?>(null, callerPackage) {
+                value = readExternalOpenMode(callerPackage)
+            }
             val forcedToDialog by forceDialogUi.collectAsState()
             val uiStyle by produceState(InstallUiStyle.Dialog) { value = readInstallUiStyle() }
             val resolvedMode = mode

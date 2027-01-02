@@ -427,4 +427,10 @@
     <string name="default_installer_guide_mock_just_once">শুধু একবার</string>
     <string name="default_installer_guide_mock_always">সর্বদা</string>
     <string name="default_installer_guide_mock_system_installer">প্যাকেজ ইনস্টলার</string>
+    <string name="setting_auto_approve_display_mode_title">অনুমোদিত অ্যাপের ডিফল্ট ইনস্টল UI</string>
+    <string name="setting_auto_approve_display_mode_desc">অটো-অনুমোদিত ইনস্টলের অগ্রগতি বিজ্ঞপ্তি প্যানেলে দেখান যাতে আপনার কাজে ব্যাঘাত না ঘটে।</string>
+    <string name="setting_auto_approve_mode_default">ডিফল্ট</string>
+    <string name="setting_auto_approve_mode_notification">বিজ্ঞপ্তি</string>
+    <string name="setting_auto_approve_mode_dialog">ইনস্টল কার্ড</string>
+    <string name="setting_auto_approve_per_app_ui_label">ইনস্টল UI</string>
 </resources>

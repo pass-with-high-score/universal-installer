@@ -441,4 +441,10 @@
     <string name="default_installer_guide_mock_just_once">مرة واحدة فقط</string>
     <string name="default_installer_guide_mock_always">دوماً</string>
     <string name="default_installer_guide_mock_system_installer">مثبّت الحزم</string>
+    <string name="setting_auto_approve_display_mode_title">واجهة التثبيت الافتراضية للتطبيقات المعتمدة</string>
+    <string name="setting_auto_approve_display_mode_desc">اعرض تقدم التثبيت التلقائي في لوحة الإشعارات حتى لا يقاطع عملك.</string>
+    <string name="setting_auto_approve_mode_default">الافتراضي</string>
+    <string name="setting_auto_approve_mode_notification">الإشعار</string>
+    <string name="setting_auto_approve_mode_dialog">بطاقة التثبيت</string>
+    <string name="setting_auto_approve_per_app_ui_label">واجهة التثبيت</string>
 </resources>

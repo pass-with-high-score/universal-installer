@@ -441,4 +441,10 @@
     <string name="default_installer_guide_mock_just_once">Sadece bir kez</string>
     <string name="default_installer_guide_mock_always">Her zaman</string>
     <string name="default_installer_guide_mock_system_installer">Paket yükleyici</string>
+    <string name="setting_auto_approve_display_mode_title">Onaylı uygulamalar için varsayılan yükleme arayüzü</string>
+    <string name="setting_auto_approve_display_mode_desc">Otomatik onaylanan yükleme ilerlemesini işinizi bölmemesi için bildirim panelinde gösterir.</string>
+    <string name="setting_auto_approve_mode_default">Varsayılan</string>
+    <string name="setting_auto_approve_mode_notification">Bildirim</string>
+    <string name="setting_auto_approve_mode_dialog">Yükleme kartı</string>
+    <string name="setting_auto_approve_per_app_ui_label">Yükleme arayüzü</string>
 </resources>

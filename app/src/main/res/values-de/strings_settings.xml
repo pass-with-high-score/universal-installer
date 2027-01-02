@@ -441,4 +441,10 @@
     <string name="default_installer_guide_mock_just_once">Nur diesmal</string>
     <string name="default_installer_guide_mock_always">Immer</string>
     <string name="default_installer_guide_mock_system_installer">Paket-Installer</string>
+    <string name="setting_auto_approve_display_mode_title">Standard-Installations-UI für freigegebene Apps</string>
+    <string name="setting_auto_approve_display_mode_desc">Zeigt den Fortschritt automatisch genehmigter Installationen in den Benachrichtigungen an.</string>
+    <string name="setting_auto_approve_mode_default">Standard</string>
+    <string name="setting_auto_approve_mode_notification">Benachrichtigung</string>
+    <string name="setting_auto_approve_mode_dialog">Installationskarte</string>
+    <string name="setting_auto_approve_per_app_ui_label">Installations-UI</string>
 </resources>

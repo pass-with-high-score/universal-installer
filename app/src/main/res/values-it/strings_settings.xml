@@ -441,4 +441,10 @@
     <string name="default_installer_guide_mock_just_once">Solo questa volta</string>
     <string name="default_installer_guide_mock_always">Sempre</string>
     <string name="default_installer_guide_mock_system_installer">Programma di installazione</string>
+    <string name="setting_auto_approve_display_mode_title">UI predefinita per le app approvate</string>
+    <string name="setting_auto_approve_display_mode_desc">Mostra l\'avanzamento dell\'installazione automatica nelle notifiche per non interromperti.</string>
+    <string name="setting_auto_approve_mode_default">Predefinito</string>
+    <string name="setting_auto_approve_mode_notification">Notifica</string>
+    <string name="setting_auto_approve_mode_dialog">Scheda di installazione</string>
+    <string name="setting_auto_approve_per_app_ui_label">UI di installazione</string>
 </resources>

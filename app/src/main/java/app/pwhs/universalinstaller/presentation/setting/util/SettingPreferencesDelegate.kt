@@ -10,6 +10,7 @@ import app.pwhs.core.domain.AppThemePreset
 import app.pwhs.core.domain.ThemeMode
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.manager.AutoApproveApps
+import app.pwhs.universalinstaller.domain.manager.AutoApproveDisplayMode
 import app.pwhs.universalinstaller.domain.manager.InstallBlacklist
 import app.pwhs.universalinstaller.domain.model.ExternalOpenMode
 import app.pwhs.universalinstaller.domain.model.InstallUiStyle
@@ -58,6 +59,14 @@ class SettingPreferencesDelegate(
     val autoApprovePackages: StateFlow<Set<String>> = dataStore.data
         .map { AutoApproveApps.read(it) }
         .stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    val autoApproveDefaultDisplayMode: StateFlow<AutoApproveDisplayMode> = dataStore.data
+        .map { AutoApproveApps.readDefaultDisplayMode(it) }
+        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), AutoApproveDisplayMode.FollowDefault)
+
+    val autoApproveDisplayModes: StateFlow<Map<String, AutoApproveDisplayMode>> = dataStore.data
+        .map { AutoApproveApps.readDisplayModes(it) }
+        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     val analyticsEnabled: StateFlow<Boolean> = dataStore.data
         .map { prefs -> prefs[SharedPrefsKeys.ANALYTICS_ENABLED] ?: true }
@@ -237,9 +246,30 @@ class SettingPreferencesDelegate(
                 val updated = if (approved) {
                     AutoApproveApps.add(current, packageName)
                 } else {
+                    val modes = AutoApproveApps.readDisplayModes(prefs)
+                    val trimmedModes = AutoApproveApps.removeDisplayMode(modes, packageName)
+                    prefs[PreferencesKeys.AUTO_APPROVE_DISPLAY_MODES] =
+                        AutoApproveApps.serializeDisplayModes(trimmedModes)
                     AutoApproveApps.remove(current, packageName)
                 }
                 prefs[PreferencesKeys.AUTO_APPROVE_PACKAGES] = updated
+            }
+        }
+    }
+
+    fun setAutoApproveDefaultDisplayMode(mode: AutoApproveDisplayMode) {
+        scope.launch {
+            dataStore.edit { it[PreferencesKeys.AUTO_APPROVE_DEFAULT_DISPLAY_MODE] = mode.value }
+        }
+    }
+
+    fun setAutoApprovePackageDisplayMode(packageName: String, mode: AutoApproveDisplayMode) {
+        scope.launch {
+            dataStore.edit { prefs ->
+                val current = AutoApproveApps.readDisplayModes(prefs)
+                val updated = AutoApproveApps.setDisplayMode(current, packageName, mode)
+                prefs[PreferencesKeys.AUTO_APPROVE_DISPLAY_MODES] =
+                    AutoApproveApps.serializeDisplayModes(updated)
             }
         }
     }

@@ -441,4 +441,10 @@
     <string name="default_installer_guide_mock_just_once">केवल एक बार</string>
     <string name="default_installer_guide_mock_always">हमेशा</string>
     <string name="default_installer_guide_mock_system_installer">पैकेज इंस्टॉलर</string>
+    <string name="setting_auto_approve_display_mode_title">स्वीकृत ऐप्स के लिए डिफ़ॉल्ट इंस्टॉल UI</string>
+    <string name="setting_auto_approve_display_mode_desc">ऑटो-स्वीकृत इंस्टॉल की प्रगति सूचना पैनल में दिखाएं ताकि आपका काम बाधित न हो।</string>
+    <string name="setting_auto_approve_mode_default">डिफ़ॉल्ट</string>
+    <string name="setting_auto_approve_mode_notification">सूचना</string>
+    <string name="setting_auto_approve_mode_dialog">इंस्टॉल कार्ड</string>
+    <string name="setting_auto_approve_per_app_ui_label">इंस्टॉल UI</string>
 </resources>

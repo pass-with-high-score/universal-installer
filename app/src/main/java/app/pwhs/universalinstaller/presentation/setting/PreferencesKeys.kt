@@ -144,6 +144,17 @@ object PreferencesKeys {
      */
     val AUTO_APPROVE_BLOCK_TRACKERS = booleanPreferencesKey("auto_approve_block_trackers")
 
+    /**
+     * Default install UI mode applied to auto-approved caller apps when no per-app override
+     * is set (`"default"`, `"notification"`, `"dialog"`).
+     */
+    val AUTO_APPROVE_DEFAULT_DISPLAY_MODE = stringPreferencesKey("auto_approve_default_display_mode")
+
+    /**
+     * Per-app install UI overrides for auto-approved caller apps (`"<packageName>=<mode>"`).
+     */
+    val AUTO_APPROVE_DISPLAY_MODES = stringSetPreferencesKey("auto_approve_display_modes")
+
     /** Whether to show the "Download" tab in the source picker on the main screen. */
     val SHOW_DOWNLOAD_TAB = booleanPreferencesKey("show_download_tab")
 

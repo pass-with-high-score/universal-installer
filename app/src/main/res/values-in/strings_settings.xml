@@ -441,4 +441,10 @@
     <string name="default_installer_guide_mock_just_once">Hanya sekali</string>
     <string name="default_installer_guide_mock_always">Selalu</string>
     <string name="default_installer_guide_mock_system_installer">Penginstal paket</string>
+    <string name="setting_auto_approve_display_mode_title">UI instal default untuk aplikasi disetujui</string>
+    <string name="setting_auto_approve_display_mode_desc">Tampilkan progres instal otomatis di panel notifikasi agar tidak mengganggu aktivitas Anda.</string>
+    <string name="setting_auto_approve_mode_default">Default</string>
+    <string name="setting_auto_approve_mode_notification">Notifikasi</string>
+    <string name="setting_auto_approve_mode_dialog">Kartu instal</string>
+    <string name="setting_auto_approve_per_app_ui_label">UI instal</string>
 </resources>

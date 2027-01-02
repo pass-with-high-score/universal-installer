@@ -66,6 +66,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.manager.AutoApproveApps
+import app.pwhs.universalinstaller.domain.manager.AutoApproveDisplayMode
 import app.pwhs.universalinstaller.presentation.composable.EmptyStateView
 import app.pwhs.universalinstaller.presentation.setting.SettingViewModel
 import app.pwhs.universalinstaller.util.AppIconData
@@ -90,6 +91,8 @@ fun AutoApproveScreen(
     val context = LocalContext.current
     val activity = context as? Activity
     val approvedPackages by viewModel.autoApprovePackages.collectAsState()
+    val defaultDisplayMode by viewModel.autoApproveDefaultDisplayMode.collectAsState()
+    val displayModes by viewModel.autoApproveDisplayModes.collectAsState()
 
     var searchQuery by remember { mutableStateOf("") }
     var installedApps by remember { mutableStateOf<List<SelectableApp>>(emptyList()) }
@@ -223,6 +226,14 @@ fun AutoApproveScreen(
                     }
                 }
 
+                // Default display mode for auto-approved apps
+                item {
+                    AutoApproveDefaultModeCard(
+                        selectedMode = defaultDisplayMode,
+                        onSelectMode = viewModel::setAutoApproveDefaultDisplayMode,
+                    )
+                }
+
                 // Preset popular sources
                 item {
                     Column(modifier = Modifier.padding(vertical = 4.dp)) {
@@ -283,10 +294,15 @@ fun AutoApproveScreen(
                 } else {
                     items(filteredApps, key = { it.packageName }) { app ->
                         val isApproved = app.packageName in approvedPackages
+                        val appMode = displayModes[app.packageName] ?: AutoApproveDisplayMode.FollowDefault
                         AppApprovalRow(
                             app = app,
                             isApproved = isApproved,
+                            displayMode = appMode,
                             onToggle = { viewModel.toggleAutoApprovePackage(app.packageName, !isApproved) },
+                            onDisplayModeChange = { newMode ->
+                                viewModel.setAutoApprovePackageDisplayMode(app.packageName, newMode)
+                            },
                         )
                     }
                 }
@@ -303,101 +319,4 @@ fun AutoApproveScreen(
             },
         )
     }
-}
-
-@Composable
-private fun AppApprovalRow(
-    app: SelectableApp,
-    isApproved: Boolean,
-    onToggle: () -> Unit,
-) {
-    val context = LocalContext.current
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = if (isApproved) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .clickable(onClick = onToggle),
-    ) {
-        ListItem(
-            headlineContent = {
-                Text(
-                    text = app.appName,
-                    maxLines = 1,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (isApproved) FontWeight.Medium else FontWeight.Normal,
-                )
-            },
-            supportingContent = {
-                Text(
-                    text = app.packageName,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                )
-            },
-            leadingContent = {
-                AsyncImage(
-                    model = ImageRequest.Builder(context).data(AppIconData(app.packageName)).build(),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(8.dp)),
-                    error = rememberVectorPainter(Icons.Rounded.Android),
-                    fallback = rememberVectorPainter(Icons.Rounded.Android),
-                )
-            },
-            trailingContent = {
-                Switch(
-                    checked = isApproved,
-                    onCheckedChange = { onToggle() },
-                )
-            },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        )
-    }
-}
-
-@Composable
-private fun AddCustomAppDialog(
-    onDismiss: () -> Unit,
-    onAdd: (String) -> Unit,
-) {
-    var text by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.padding(horizontal = 24.dp),
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-        title = { Text(stringResource(R.string.setting_auto_approve_custom_dialog_title)) },
-        text = {
-            OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
-                label = { Text(stringResource(R.string.setting_auto_approve_custom_dialog_hint)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    val trimmed = text.trim()
-                    if (trimmed.isNotBlank()) onAdd(trimmed)
-                },
-                enabled = text.trim().isNotBlank(),
-            ) {
-                Text(stringResource(R.string.setting_auto_approve_custom_dialog_add))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.cancel))
-            }
-        },
-    )
 }

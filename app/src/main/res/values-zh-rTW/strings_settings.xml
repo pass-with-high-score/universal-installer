@@ -426,4 +426,10 @@
     <string name="default_installer_guide_mock_just_once">僅限一次</string>
     <string name="default_installer_guide_mock_always">一律</string>
     <string name="default_installer_guide_mock_system_installer">套件安裝程式</string>
+    <string name="setting_auto_approve_display_mode_title">已核准應用程式的預設安裝介面</string>
+    <string name="setting_auto_approve_display_mode_desc">在通知列顯示自動核准的安裝進度，避免打斷目前操作。</string>
+    <string name="setting_auto_approve_mode_default">預設</string>
+    <string name="setting_auto_approve_mode_notification">通知列</string>
+    <string name="setting_auto_approve_mode_dialog">安裝卡片</string>
+    <string name="setting_auto_approve_per_app_ui_label">安裝介面</string>
 </resources>

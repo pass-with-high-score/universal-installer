@@ -426,4 +426,10 @@
     <string name="default_installer_guide_mock_just_once">Tylko raz</string>
     <string name="default_installer_guide_mock_always">Zawsze</string>
     <string name="default_installer_guide_mock_system_installer">Instalator pakietów</string>
+    <string name="setting_auto_approve_display_mode_title">Domyślny interfejs instalacji dla zatwierdzonych aplikacji</string>
+    <string name="setting_auto_approve_display_mode_desc">Wyświetlaj postęp automatycznie zatwierdzonych instalacji w powiadomieniach, aby nie przerywać pracy.</string>
+    <string name="setting_auto_approve_mode_default">Domyślny</string>
+    <string name="setting_auto_approve_mode_notification">Powiadomienie</string>
+    <string name="setting_auto_approve_mode_dialog">Karta instalacji</string>
+    <string name="setting_auto_approve_per_app_ui_label">Interfejs instalacji</string>
 </resources>

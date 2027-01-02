@@ -441,4 +441,10 @@
     <string name="default_installer_guide_mock_just_once">Только сейчас</string>
     <string name="default_installer_guide_mock_always">Всегда</string>
     <string name="default_installer_guide_mock_system_installer">Установщик пакетов</string>
+    <string name="setting_auto_approve_display_mode_title">Интерфейс установки для одобренных приложений</string>
+    <string name="setting_auto_approve_display_mode_desc">Показывать прогресс автоматической установки в панели уведомлений, чтобы не мешать работе.</string>
+    <string name="setting_auto_approve_mode_default">По умолчанию</string>
+    <string name="setting_auto_approve_mode_notification">Уведомление</string>
+    <string name="setting_auto_approve_mode_dialog">Карточка установки</string>
+    <string name="setting_auto_approve_per_app_ui_label">Интерфейс установки</string>
 </resources>
