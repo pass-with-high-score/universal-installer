@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">Πώς να αποτρέψετε τα παιδιά από την απεγκατάσταση ή την παράκαμψη της ασφάλειας</string>
     <string name="parental_guidance_card_btn">Προβολή οδηγού</string>
     <string name="parental_guidance_dialog_title">Ολοκληρωμένη γονική προστασία</string>
-    <string name="parental_guidance_dialog_content">Για να μην μπορούν τα παιδιά να παρακάμψουν το Universal Installer:\n\n1. Αποτροπή απεγκατάστασης:\nΤο Android επιτρέπει την απεγκατάσταση μέσω των Ρυθμίσεων. Χρησιμοποιήστε το ενσωματωμένο κλείδωμα εφαρμογών ή το Google Family Link για να κλειδώσετε τις \"Ρυθμίσεις\".\n\n2. Ανάκληση αδειών:\nΧρησιμοποιήστε την επιλογή \"Ανάκληση αδειών εγκατάστασης άλλων εφαρμογών\" παρακάτω ώστε μόνο το Universal Installer να εγκαθιστά πακέτα.</string>
+    <string name="parental_guidance_dialog_content">Για να μην μπορούν τα παιδιά να παρακάμψουν το Universal Installer:\n\n1. Αποτροπή απεγκατάστασης:\nΤο Android επιτρέπει την απεγκατάσταση μέσω των Ρυθμίσεων. Χρησιμοποιήστε το ενσωματωμένο κλείδωμα εφαρμογών ή το Google Family Link για να κλειδώσετε τις \"Ρυθμίσεις\".\n\n2. Διαχείριση αδειών εγκατάστασης:\nΑνοίξτε Ρυθμίσεις Android &gt; Εφαρμογές &gt; Ειδική πρόσβαση &gt; Εγκατάσταση άγνωστων εφαρμογών για να απενεργοποιήσετε τις άδειες εγκατάστασης για προγράμματα περιήγησης ή διαχειριστές αρχείων που δεν θέλετε να εγκαθιστούν εφαρμογές.</string>
     <string name="setting_security_group_privileged">Προηγμένη προστασία (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Απαιτείται Shizuku ή Root για την ενεργοποίηση αυτών των επιλογών</string>
     <string name="setting_disable_system_installer_title">Πάγωμα προγράμματος εγκατάστασης συστήματος</string>

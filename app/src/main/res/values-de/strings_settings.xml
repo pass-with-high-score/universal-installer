@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">So verhindern Sie die Deinstallation oder Umgehung der Sicherheit durch Kinder</string>
     <string name="parental_guidance_card_btn">Leitfaden ansehen</string>
     <string name="parental_guidance_dialog_title">Umfassender Schutz durch Kindersicherung</string>
-    <string name="parental_guidance_dialog_content">Damit Kinder Universal Installer nicht umgehen können:\n\n1. Deinstallation verhindern:\nAndroid erlaubt das Deinstallieren über die Einstellungen. Nutze die integrierte App-Sperre oder Google Family Link, um die App \"Einstellungen\" zu sperren.\n\n2. Berechtigungen entziehen:\nNutze unten \"Installationsberechtigungen anderer Apps entziehen\", damit nur Universal Installer Pakete installieren kann.</string>
+    <string name="parental_guidance_dialog_content">Damit Kinder Universal Installer nicht umgehen können:\n\n1. Deinstallation verhindern:\nAndroid erlaubt das Deinstallieren über die Einstellungen. Nutze die integrierte App-Sperre oder Google Family Link, um die App \"Einstellungen\" zu sperren.\n\n2. Installationsberechtigungen verwalten:\nÖffne Android-Einstellungen &gt; Apps &gt; Spezieller App-Zugriff &gt; Unbekannte Apps installieren, um die Installationsberechtigung für Browser oder Dateimanager zu deaktivieren, die keine Apps installieren sollen.</string>
     <string name="setting_security_group_privileged">Erweiterter Schutz (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Shizuku oder Root ist erforderlich, um diese Optionen zu aktivieren</string>
     <string name="setting_disable_system_installer_title">System-Paket-Installer einfrieren</string>

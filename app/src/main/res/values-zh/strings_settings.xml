@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">如何防止孩子卸载应用或绕过安全防护</string>
     <string name="parental_guidance_card_btn">查看指南</string>
     <string name="parental_guidance_dialog_title">全方位家长控制防护</string>
-    <string name="parental_guidance_dialog_content">为确保孩子无法绕过 Universal Installer：\n\n1. 防止卸载：\nAndroid 允许通过系统设置卸载。请使用手机自带的应用锁（如三星安全文件夹/应用锁、小米应用锁）或 Google Family Link 锁定“设置”应用。\n\n2. 撤销权限：\n使用下方的“撤销其他应用的安装权限”，确保只有 Universal Installer 可以安装软件包。</string>
+    <string name="parental_guidance_dialog_content">为确保孩子无法绕过 Universal Installer：\n\n1. 防止卸载：\nAndroid 允许通过系统设置卸载。请使用手机自带的应用锁（如三星安全文件夹/应用锁、小米应用锁）或 Google Family Link 锁定“设置”应用。\n\n2. 管理安装权限：\n打开 Android 设置 &gt; 应用 &gt; 特殊应用权限 &gt; 安装未知应用，关闭不希望用于安装应用的浏览器或文件管理器的安装权限。</string>
     <string name="setting_security_group_privileged">高级保护（Shizuku / Root）</string>
     <string name="setting_security_privileged_not_running">需要 Shizuku 或 Root 才能启用这些选项</string>
     <string name="setting_disable_system_installer_title">冻结系统软件包安装程序</string>

@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">Як запобігти видаленню додатка або обходу захисту дітьми</string>
     <string name="parental_guidance_card_btn">Переглянути посібник</string>
     <string name="parental_guidance_dialog_title">Комплексний батьківський захист</string>
-    <string name="parental_guidance_dialog_content">Щоб діти не могли обійти Universal Installer:\n\n1. Запобігайте видаленню:\nAndroid дозволяє видаляти додатки через Налаштування. Використовуйте вбудоване блокування додатків або Google Family Link, щоб заблокувати «Налаштування».\n\n2. Скасуйте дозволи:\nСкористайтеся опцією «Скасувати дозволи на встановлення в інших додатків», щоб лише Universal Installer мав права встановлювати пакети.</string>
+    <string name="parental_guidance_dialog_content">Щоб діти не могли обійти Universal Installer:\n\n1. Запобігайте видаленню:\nAndroid дозволяє видаляти додатки через Налаштування. Використовуйте вбудоване блокування додатків або Google Family Link, щоб заблокувати «Налаштування».\n\n2. Керуйте дозволами на встановлення:\nВідкрийте Налаштування Android &gt; Додатки &gt; Спеціальний доступ &gt; Встановлення невідомих додатків і вимкніть дозвіл на встановлення для браузерів або файлових менеджерів, яким не потрібно встановлювати додатки.</string>
     <string name="setting_security_group_privileged">Розширений захист (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Для активації цих параметрів потрібен Shizuku або Root</string>
     <string name="setting_disable_system_installer_title">Заморозити системний інсталятор пакетів</string>

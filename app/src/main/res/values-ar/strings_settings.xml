@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">كيفية منع الأطفال من إلغاء تثبيت التطبيق أو تجاوز الأمان</string>
     <string name="parental_guidance_card_btn">عرض الدليل</string>
     <string name="parental_guidance_dialog_title">حماية أبوية شاملة</string>
-    <string name="parental_guidance_dialog_content">لضمان عدم تمكن الأطفال من تجاوز Universal Installer:\n\n1. منع إلغاء التثبيت:\nيسمح Android بإلغاء التثبيت عبر الإعدادات. استخدم قفل التطبيقات المدمج أو Google Family Link لقفل تطبيق \"الإعدادات\".\n\n2. سحب الأذونات:\nاستخدم خيار \"سحب أذونات التثبيت من التطبيقات الأخرى\" أدناه لضمان أن Universal Installer فقط يمكنه تثبيت الحزم.</string>
+    <string name="parental_guidance_dialog_content">لضمان عدم تمكن الأطفال من تجاوز Universal Installer:\n\n1. منع إلغاء التثبيت:\nيسمح Android بإلغاء التثبيت عبر الإعدادات. استخدم قفل التطبيقات المدمج أو Google Family Link لقفل تطبيق \"الإعدادات\".\n\n2. إدارة أذونات التثبيت:\nافتح إعدادات Android &gt; التطبيقات &gt; الوصول الخاص &gt; تثبيت التطبيقات غير المعروفة لإيقاف أذونات التثبيت للمتصفحات أو مديري الملفات التي لا تريد لها تثبيت التطبيقات.</string>
     <string name="setting_security_group_privileged">حماية متقدمة (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">يلزم توفر Shizuku أو Root لتفعيل هذه الخيارات</string>
     <string name="setting_disable_system_installer_title">تجميد مثبت حزم النظام</string>

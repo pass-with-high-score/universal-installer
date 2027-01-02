@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">Cara mencegah anak menghapus aplikasi atau melewati keamanan</string>
     <string name="parental_guidance_card_btn">Lihat Panduan</string>
     <string name="parental_guidance_dialog_title">Perlindungan Orang Tua Menyeluruh</string>
-    <string name="parental_guidance_dialog_content">Agar anak-anak tidak dapat melewati Universal Installer:\n\n1. Cegah pencopotan:\nAndroid mengizinkan pencopotan melalui Setelan. Gunakan Kunci Aplikasi bawaan atau Google Family Link untuk mengunci aplikasi \"Setelan\".\n\n2. Cabut izin:\nGunakan \"Cabut izin instal aplikasi lain\" di bawah agar hanya Universal Installer yang dapat menginstal paket.</string>
+    <string name="parental_guidance_dialog_content">Agar anak-anak tidak dapat melewati Universal Installer:\n\n1. Cegah pencopotan:\nAndroid mengizinkan pencopotan melalui Setelan. Gunakan Kunci Aplikasi bawaan atau Google Family Link untuk mengunci aplikasi \"Setelan\".\n\n2. Kelola izin pemasangan:\nBuka Setelan Android &gt; Aplikasi &gt; Akses aplikasi khusus &gt; Instal aplikasi yang tidak dikenal untuk menonaktifkan izin pemasangan pada browser atau pengelola file yang tidak ingin diizinkan menginstal aplikasi.</string>
     <string name="setting_security_group_privileged">Perlindungan Tingkat Lanjut (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Diperlukan Shizuku atau Root untuk mengaktifkan opsi ini</string>
     <string name="setting_disable_system_installer_title">Bekukan Penginstal Paket Sistem</string>

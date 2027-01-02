@@ -304,31 +304,6 @@
     <string name="sig_cert_issuer">Đơn vị cấp</string>
     <string name="sig_cert_algorithm">Thuật toán</string>
     <string name="sig_cert_validity">Hiệu lực</string>
-
-    <!-- Cloud Sync Account Switching & Pro Transfer -->
-    <string name="cloud_sync_pro_conflict_free_banner">Gói Google Play Pro trên máy này đang gắn với %1$s. Email hiện tại đang ở gói Miễn phí.</string>
-    <string name="cloud_sync_pro_conflict_own_pro_banner">Gói Google Play Pro trên máy này đang gắn với %1$s. Tài khoản này đang dùng gói Pro riêng.</string>
-    <string name="cloud_sync_transfer_pro_btn">Chuyển Pro sang email này</string>
-    <string name="cloud_sync_transfer_pro_dialog_title">Chuyển gói Pro sang email này?</string>
-    <string name="cloud_sync_transfer_pro_dialog_desc">Thao tác này sẽ chuyển liên kết Google Play Pro từ %1$s sang %2$s. Các thiết bị đang đăng nhập %1$s sẽ mất slot Pro (vẫn giữ Cloud Sync). Chỉ có thể chuyển 1 lần mỗi 30 ngày.</string>
-    <string name="cloud_sync_transfer_pro_confirm_btn">Chuyển Pro</string>
-    <string name="cloud_sync_transfer_pro_success_toast">Đã chuyển Pro sang %1$s</string>
-    <string name="cloud_sync_err_transfer_cooldown">Gói Pro vừa được chuyển gần đây. Vui lòng thử lại sau %1$d ngày.</string>
-    <string name="cloud_sync_err_purchase_inactive">Gói Google Play Pro này đã hết hạn hoặc bị hoàn tiền.</string>
-    <string name="cloud_sync_err_transfer_unavailable">Không thể xác minh gói Google Play Pro trên thiết bị này.</string>
-    <string name="cloud_sync_switch_restore_title">Phát hiện bản sao lưu của tài khoản này</string>
-    <string name="cloud_sync_switch_restore_desc">Bạn vừa đổi sang %1$s. Hãy khôi phục bản sao lưu trên Cloud trước khi tải lên để tránh ghi đè dữ liệu cũ.</string>
-    <string name="cloud_sync_switch_restore_btn">Khôi phục ngay</string>
-    <string name="cloud_sync_switch_keep_local_btn">Giữ trên máy</string>
-    <string name="pro_bound_other_account_title">Gói Pro đang gắn với tài khoản khác</string>
-    <string name="pro_bound_other_account_desc">Gói Google Play Pro trên thiết bị này đã được liên kết với %1$s. Để dùng Pro trên %2$s, hãy mở Đồng bộ đám mây để chuyển Pro sang email này, hoặc đăng nhập lại bằng %1$s.</string>
-    <string name="pro_bound_other_account_got_it">Đã hiểu</string>
-    <string name="cloud_sync_support_title">Mất tài khoản hoặc cần khôi phục Pro?</string>
-    <string name="cloud_sync_support_desc">Liên hệ hỗ trợ kèm hóa đơn Google Play (mã đơn GPA) để chúng tôi hỗ trợ khôi phục gói Pro.</string>
-    <string name="cloud_sync_support_btn">Liên hệ hỗ trợ</string>
-    <string name="cloud_sync_device_connected_toast">Đã kết nối thiết bị: %1$s</string>
-    <string name="pro_manage_cloud_sync_btn">Quản lý Cloud Sync &amp; Thiết bị</string>
-    <string name="cloud_sync_err_pro_required">Tính năng này yêu cầu tài khoản Pro đang hoạt động.</string>
     <string name="pro_link_email_reminder_title">Liên kết email để bảo vệ gói Pro</string>
     <string name="pro_link_email_reminder_desc">Đăng nhập email trong Đồng bộ đám mây để sao lưu cài đặt và dùng Universal Installer Pro trên tối đa 5 thiết bị (Điện thoại, TV, Wear OS).</string>
     <string name="pro_link_email_reminder_action">Liên kết email</string>

@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">子どものアプリ削除やセキュリティ回避を防ぐ方法</string>
     <string name="parental_guidance_card_btn">ガイドを見る</string>
     <string name="parental_guidance_dialog_title">包括的なペアレンタル保護</string>
-    <string name="parental_guidance_dialog_content">お子様が Universal Installer を回避できないようにするには:\n\n1. アンインストールを防ぐ:\nAndroid ではシステム設定からアンインストールできます。端末のアプリロック機能や Google Family Link で「設定」アプリをロックしてください。\n\n2. 権限を取り消す:\n下の「他のアプリのインストール権限を取り消す」を使用して、Universal Installer のみがパッケージをインストールできるようにしてください。</string>
+    <string name="parental_guidance_dialog_content">お子様が Universal Installer を回避できないようにするには:\n\n1. アンインストールを防ぐ:\nAndroid ではシステム設定からアンインストールできます。端末のアプリロック機能や Google Family Link で「設定」アプリをロックしてください。\n\n2. インストール権限を管理する:\nAndroid の「設定」&gt;「アプリ」&gt;「特別なアプリアクセス」&gt;「不明なアプリのインストール」を開き、アプリをインストールさせたくないブラウザやファイルマネージャーのインストール権限をオフにしてください。</string>
     <string name="setting_security_group_privileged">高度な保護（Shizuku / Root）</string>
     <string name="setting_security_privileged_not_running">これらのオプションを有効にするには Shizuku または Root が必要です</string>
     <string name="setting_disable_system_installer_title">システムインストーラーを凍結</string>

@@ -297,7 +297,7 @@
     <string name="parental_guidance_card_subtitle">如何防止孩子解除安裝應用程式或繞過安全防護</string>
     <string name="parental_guidance_card_btn">查看指南</string>
     <string name="parental_guidance_dialog_title">全面的家長保護</string>
-    <string name="parental_guidance_dialog_content">為確保孩子無法繞過 Universal Installer：\n\n1. 防止解除安裝：\nAndroid 允許透過系統設定解除安裝。請使用手機內建的應用程式鎖（例如三星安全資料夾/應用程式鎖、小米應用程式鎖）或 Google Family Link 鎖定「設定」應用程式。\n\n2. 撤銷權限：\n使用下方的「撤銷其他應用程式的安裝權限」，確保只有 Universal Installer 可以安裝套件。</string>
+    <string name="parental_guidance_dialog_content">為確保孩子無法繞過 Universal Installer：\n\n1. 防止解除安裝：\nAndroid 允許透過系統設定解除安裝。請使用手機內建的應用程式鎖（例如三星安全資料夾/應用程式鎖、小米應用程式鎖）或 Google Family Link 鎖定「設定」應用程式。\n\n2. 管理安裝權限：\n開啟 Android 設定 &gt; 應用程式 &gt; 特殊應用程式存取權 &gt; 安裝未知應用程式，關閉不希望用於安裝應用程式的瀏覽器或檔案管理員的安裝權限。</string>
     <string name="setting_security_group_privileged">進階保護（Shizuku / Root）</string>
     <string name="setting_security_privileged_not_running">需要 Shizuku、Porter 或 Root 才能啟用這些選項</string>
     <string name="setting_disable_system_installer_title">凍結系統套件安裝程式</string>

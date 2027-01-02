@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">बच्चों को ऐप हटाने या सुरक्षा बायपास करने से कैसे रोकें</string>
     <string name="parental_guidance_card_btn">मार्गदर्शिका देखें</string>
     <string name="parental_guidance_dialog_title">व्यापक अभिभावकीय सुरक्षा</string>
-    <string name="parental_guidance_dialog_content">बच्चे Universal Installer को बायपास न कर सकें इसके लिए:\n\n1. अनइंस्टॉल रोकें:\nAndroid सिस्टम सेटिंग्स से अनइंस्टॉल की अनुमति देता है। \"सेटिंग्स\" ऐप को लॉक करने के लिए बिल्ट-इन ऐप लॉक या Google Family Link का उपयोग करें।\n\n2. अनुमतियाँ वापस लें:\nयह सुनिश्चित करने के लिए कि केवल Universal Installer पैकेज इंस्टॉल कर सके, नीचे \"अन्य ऐप्स की इंस्टॉल अनुमति रद्द करें\" का उपयोग करें।</string>
+    <string name="parental_guidance_dialog_content">बच्चे Universal Installer को बायपास न कर सकें इसके लिए:\n\n1. अनइंस्टॉल रोकें:\nAndroid सिस्टम सेटिंग्स से अनइंस्टॉल की अनुमति देता है। \"सेटिंग्स\" ऐप को लॉक करने के लिए बिल्ट-इन ऐप लॉक या Google Family Link का उपयोग करें।\n\n2. इंस्टॉल अनुमतियाँ प्रबंधित करें:\nAndroid सेटिंग्स &gt; ऐप्स &gt; विशेष एक्सेस &gt; अज्ञात ऐप्स इंस्टॉल करें खोलें और जिन ब्राउज़र या फ़ाइल मैनेजर को आप ऐप्स इंस्टॉल करने की अनुमति नहीं देना चाहते, उनकी इंस्टॉल अनुमति बंद कर दें।</string>
     <string name="setting_security_group_privileged">उन्नत सुरक्षा (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">इन विकल्पों को सक्षम करने के लिए Shizuku या Root आवश्यक है</string>
     <string name="setting_disable_system_installer_title">सिस्टम पैकेज इंस्टॉलर फ्रीज करें</string>

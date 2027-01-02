@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">Como evitar que crianças desinstalem o app ou contornem a segurança</string>
     <string name="parental_guidance_card_btn">Ver Guia</string>
     <string name="parental_guidance_dialog_title">Proteção Parental Completa</string>
-    <string name="parental_guidance_dialog_content">Para evitar que crianças burlem o Universal Installer:\n\n1. Evite a desinstalação:\nO Android permite desinstalar pelas Configurações. Use o bloqueio de apps integrado ou o Google Family Link para bloquear o app \"Configurações\".\n\n2. Revogue permissões:\nUse \"Revogar permissões de instalação de outros apps\" abaixo para garantir que apenas o Universal Installer possa instalar pacotes.</string>
+    <string name="parental_guidance_dialog_content">Para evitar que crianças burlem o Universal Installer:\n\n1. Evite a desinstalação:\nO Android permite desinstalar pelas Configurações. Use o bloqueio de apps integrado ou o Google Family Link para bloquear o app \"Configurações\".\n\n2. Gerencie permissões de instalação:\nAbra Configurações do Android &gt; Apps &gt; Acesso especial a apps &gt; Instalar apps desconhecidos para desativar a permissão de instalação em navegadores ou gerenciadores de arquivos que você não quer que instalem apps.</string>
     <string name="setting_security_group_privileged">Proteção Avançada (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Shizuku ou Root é necessário para ativar essas opções</string>
     <string name="setting_disable_system_installer_title">Congelar instalador de pacotes do sistema</string>

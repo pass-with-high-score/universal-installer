@@ -298,7 +298,7 @@
     <string name="parental_guidance_card_subtitle">Как предотвратить удаление приложения или обход защиты детьми</string>
     <string name="parental_guidance_card_btn">Смотреть руководство</string>
     <string name="parental_guidance_dialog_title">Комплексная родительская защита</string>
-    <string name="parental_guidance_dialog_content">Чтобы дети не могли обойти Universal Installer:\n\n1. Предотвратите удаление:\nAndroid позволяет удалять приложения через Настройки. Используйте встроенную блокировку приложений или Google Family Link, чтобы заблокировать «Настройки».\n\n2. Отзовите разрешения:\nИспользуйте «Отозвать права установки у других приложений» ниже, чтобы только Universal Installer мог устанавливать пакеты.</string>
+    <string name="parental_guidance_dialog_content">Чтобы дети не могли обойти Universal Installer:\n\n1. Предотвратите удаление:\nAndroid позволяет удалять приложения через Настройки. Используйте встроенную блокировку приложений или Google Family Link, чтобы заблокировать «Настройки».\n\n2. Управляйте разрешениями на установку:\nОткройте Настройки Android &gt; Приложения &gt; Специальный доступ &gt; Установка неизвестных приложений и отключите разрешение на установку для браузеров и файловых менеджеров, которым не следует устанавливать приложения.</string>
     <string name="setting_security_group_privileged">Расширенная защита (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Для включения этих опций требуется Shizuku или Root</string>
     <string name="setting_disable_system_installer_title">Заморозить системный установщик пакетов</string>

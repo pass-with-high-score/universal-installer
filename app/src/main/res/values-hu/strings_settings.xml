@@ -297,7 +297,7 @@
     <string name="parental_guidance_card_subtitle">Hogyan akadályozd meg, hogy a gyerekek eltávolítsák az alkalmazást vagy megkerüljék a védelmet</string>
     <string name="parental_guidance_card_btn">Útmutató megtekintése</string>
     <string name="parental_guidance_dialog_title">Átfogó szülői védelem</string>
-    <string name="parental_guidance_dialog_content">Hogy a gyermekek ne kerülhessék meg a Universal Installert:\n\n1. Eltávolítás megakadályozása:\nAz Android lehetővé teszi az eltávolítást a Beállításokból. Használd a beépített alkalmazászárat vagy a Google Family Linket a \"Beállítások\" zárolásához.\n\n2. Jogosultságok visszavonása:\nHasználd lent a \"Más alkalmazások telepítési engedélyeinek visszavonása\" opciót, hogy csak a Universal Installer telepíthessen csomagokat.</string>
+    <string name="parental_guidance_dialog_content">Hogy a gyermekek ne kerülhessék meg a Universal Installert:\n\n1. Eltávolítás megakadályozása:\nAz Android lehetővé teszi az eltávolítást a Beállításokból. Használd a beépített alkalmazászárat vagy a Google Family Linket a \"Beállítások\" zárolásához.\n\n2. Telepítési engedélyek kezelése:\nNyisd meg az Android Beállítások &gt; Alkalmazások &gt; Különleges alkalmazás-hozzáférés &gt; Ismeretlen alkalmazások telepítése menüt, és kapcsold ki a telepítési engedélyt azoknál a böngészőknél vagy fájlkezelőknél, amelyeknek nem engeded a telepítést.</string>
     <string name="setting_security_group_privileged">Speciális védelem (Shizuku / Root)</string>
     <string name="setting_security_privileged_not_running">Ezekhez az opciókhoz Shizuku, Porter vagy Root szükséges</string>
     <string name="setting_disable_system_installer_title">Rendszer csomagtelepítőjének fagyasztása</string>
