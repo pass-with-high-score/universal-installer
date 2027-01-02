@@ -34,6 +34,7 @@ import timber.log.Timber
 data class UninstallOptions(
     val useShizuku: Boolean = false,
     val useRoot: Boolean = false,
+    val useCustomAuthorizer: Boolean = false,
     val keepData: Boolean = false,
     val allUsers: Boolean = false,
 )
@@ -88,15 +89,17 @@ object ManageUninstallHelper {
             val prefs = context.dataStore.data.first()
             val useShizuku = prefs[PreferencesKeys.USE_SHIZUKU] ?: false
             val useRoot = prefs[PreferencesKeys.USE_ROOT] ?: false
-            val isPrivileged = useShizuku || useRoot
+            val useCustomAuthorizer = prefs[PreferencesKeys.USE_CUSTOM_AUTHORIZER] ?: false
+            val isPrivileged = useShizuku || useRoot || useCustomAuthorizer
             UninstallOptions(
                 useShizuku = useShizuku,
                 useRoot = useRoot,
+                useCustomAuthorizer = useCustomAuthorizer,
                 keepData = isPrivileged && (prefs[PreferencesKeys.SHIZUKU_UNINSTALL_KEEP_DATA] ?: false),
                 allUsers = isPrivileged && (prefs[PreferencesKeys.SHIZUKU_UNINSTALL_ALL_USERS] ?: false),
             )
         } catch (_: Exception) {
-            UninstallOptions(useShizuku = false, useRoot = false, keepData = false, allUsers = false)
+            UninstallOptions()
         }
     }
 
@@ -111,10 +114,14 @@ object ManageUninstallHelper {
     ): Boolean {
         val opts = readUninstallOptions(context)
         val notifId = notifier.notifySingleStart(appName)
-        val ok = performUninstall(context, packageName, appName, opts, packageUninstaller, uninstallLogDao)
-        if (ok) onSuccess()
-        notifier.notifySingleResult(notifId, appName, success = ok)
-        return ok
+        var ok = false
+        try {
+            ok = performUninstall(context, packageName, appName, opts, packageUninstaller, uninstallLogDao)
+            if (ok) onSuccess()
+            return ok
+        } finally {
+            notifier.notifySingleResult(notifId, appName, success = ok)
+        }
     }
 
     suspend fun runBatchUninstall(
@@ -133,18 +140,22 @@ object ManageUninstallHelper {
         var successful = 0
         var failed = 0
         val lookup = apps.associateBy { it.packageName }
-        packages.forEachIndexed { index, pkg ->
-            val appName = lookup[pkg]?.appName ?: pkg
-            notifier.notifyBatchProgress(notifId, completed = index, total = total, currentAppName = appName)
-            val ok = performUninstall(context, pkg, appName, opts, packageUninstaller, uninstallLogDao)
-            if (ok) {
-                successful++
-                onAppRemoved(pkg)
-            } else {
-                failed++
+        try {
+            packages.forEachIndexed { index, pkg ->
+                val appName = lookup[pkg]?.appName ?: pkg
+                notifier.notifyBatchProgress(notifId, completed = index, total = total, currentAppName = appName)
+                val ok = performUninstall(context, pkg, appName, opts, packageUninstaller, uninstallLogDao)
+                if (ok) {
+                    successful++
+                    onAppRemoved(pkg)
+                } else {
+                    failed++
+                }
             }
+        } finally {
+            val remainingFailed = (total - successful - failed).coerceAtLeast(0)
+            notifier.notifyBatchDone(notifId, successful = successful, failed = failed + remainingFailed)
         }
-        notifier.notifyBatchDone(notifId, successful = successful, failed = failed)
     }
 
     suspend fun handleSystemAppPromptConfirmation(
@@ -229,15 +240,35 @@ object ManageUninstallHelper {
         uninstallLogDao: UninstallLogDao,
         backendFactory: InstallerBackendFactory? = null,
     ): Boolean {
-        val useIntentBased = !opts.useShizuku && !opts.useRoot && isSelfDefaultUninstaller(context)
+        if (!opts.useShizuku && !opts.useRoot && opts.useCustomAuthorizer) {
+            val result = UninstallSessionWatchdog.uninstallViaCustomShell(
+                context = context,
+                packageName = packageName,
+                keepData = opts.keepData,
+                allUsers = opts.allUsers,
+            )
+            return if (result.isSuccess) {
+                Timber.d("Custom shell uninstalled $packageName successfully")
+                saveLog(uninstallLogDao, packageName, appName, success = true, errorMessage = null)
+                true
+            } else {
+                val err = result.exceptionOrNull()?.message ?: "Custom shell uninstall failed"
+                Timber.e("Custom shell uninstall failed for $packageName: $err")
+                saveLog(uninstallLogDao, packageName, appName, success = false, errorMessage = err)
+                false
+            }
+        }
+
+        val isSystemUninstaller = !opts.useShizuku && !opts.useRoot && !opts.useCustomAuthorizer
+        val useIntentBased = isSystemUninstaller &&
+            UninstallSessionWatchdog.shouldPreferIntentBasedUninstaller(context)
         try {
             val session = packageUninstaller.createSession(packageName) {
                 confirmation = Confirmation.IMMEDIATE
                 if (useIntentBased) {
-                    // When this app is the default uninstaller, PackageInstallerBasedUninstallActivity
-                    // delegates to DialogUninstallActivity, which finishes without triggering
-                    // PackageInstaller's status broadcast — causing an infinite loading overlay.
-                    // INTENT_BASED relies on EXTRA_RETURN_RESULT instead and completes immediately.
+                    // Self-default uninstaller or MIUI/HyperOS packageinstaller may not emit
+                    // PackageInstaller's status broadcast after completion, causing session.await()
+                    // to hang indefinitely. INTENT_BASED uses EXTRA_RETURN_RESULT instead.
                     uninstallerType = UninstallerType.INTENT_BASED
                 }
                 if (opts.useShizuku) {
@@ -249,6 +280,25 @@ object ManageUninstallHelper {
                     libsu {
                         keepData = opts.keepData
                         allUsers = opts.allUsers
+                    }
+                }
+            }
+            if (isSystemUninstaller) {
+                return when (
+                    val outcome = UninstallSessionWatchdog.awaitSystemUninstallSession(
+                        context = context,
+                        packageName = packageName,
+                        session = session,
+                    )
+                ) {
+                    SystemUninstallOutcome.Succeeded -> {
+                        Timber.d("Uninstalled $packageName successfully")
+                        saveLog(uninstallLogDao, packageName, appName, success = true, errorMessage = null)
+                        true
+                    }
+                    is SystemUninstallOutcome.Failed -> {
+                        saveLog(uninstallLogDao, packageName, appName, success = false, errorMessage = outcome.reason)
+                        false
                     }
                 }
             }

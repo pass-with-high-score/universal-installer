@@ -122,9 +122,11 @@ class DialogUninstallActivity : ComponentActivity() {
             val defaultDeleteSystemApp = prefs?.get(PreferencesKeys.PRIVILEGED_UNINSTALL_DELETE_SYSTEM_APP) ?: isSystemApp
             val useShizukuPref = prefs?.get(PreferencesKeys.USE_SHIZUKU) ?: false
             val useRootPref = prefs?.get(PreferencesKeys.USE_ROOT) ?: false
+            val useCustomPref = prefs?.get(PreferencesKeys.USE_CUSTOM_AUTHORIZER) ?: false
 
-            val isPrivileged by produceState(initialValue = useShizukuPref || useRootPref) {
-                value = useShizukuPref || useRootPref || (privilegedProvider.resolveExecutor(requestIfNeeded = false) != null)
+            val isPrivileged by produceState(initialValue = useShizukuPref || useRootPref || useCustomPref) {
+                value = useShizukuPref || useRootPref || useCustomPref ||
+                    (privilegedProvider.resolveExecutor(requestIfNeeded = false) != null)
             }
 
             val darkTheme = when (themeMode) {
@@ -161,6 +163,7 @@ class DialogUninstallActivity : ComponentActivity() {
                             allUsers = allUsers,
                             useShizuku = useShizukuPref,
                             useRoot = useRootPref,
+                            useCustomAuthorizer = useCustomPref,
                             returnResult = returnResult,
                         )
                     },
@@ -224,6 +227,7 @@ class DialogUninstallActivity : ComponentActivity() {
         allUsers: Boolean,
         useShizuku: Boolean,
         useRoot: Boolean,
+        useCustomAuthorizer: Boolean,
         returnResult: Boolean,
     ) {
         lifecycleScope.launch {
@@ -231,7 +235,7 @@ class DialogUninstallActivity : ComponentActivity() {
             val effectiveUseShizuku = useShizuku || executor == PrivilegedExecutor.Shizuku
             val effectiveUseRoot = useRoot || executor == PrivilegedExecutor.Root
 
-            if (!effectiveUseShizuku && !effectiveUseRoot &&
+            if (!effectiveUseShizuku && !effectiveUseRoot && !useCustomAuthorizer &&
                 ManageUninstallHelper.isSelfDefaultUninstaller(this@DialogUninstallActivity)
             ) {
                 val fallback = ManageUninstallHelper.findFallbackUninstallerComponent(this@DialogUninstallActivity)
@@ -283,6 +287,7 @@ class DialogUninstallActivity : ComponentActivity() {
                 val opts = UninstallOptions(
                     useShizuku = effectiveUseShizuku,
                     useRoot = effectiveUseRoot,
+                    useCustomAuthorizer = useCustomAuthorizer,
                     keepData = keepData,
                     allUsers = allUsers,
                 )
