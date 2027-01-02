@@ -89,6 +89,12 @@
     <string name="session_stalled_open_security">Security settings</string>
     <string name="apk_legacy_target_sdk_title">Legacy app (Target SDK %d)</string>
     <string name="apk_legacy_target_sdk_desc">Built for an older version of Android. System verification or Google Play Protect may take longer or decline installation on newer devices.</string>
+    <string name="apk_test_only_title">Test-only package</string>
+    <string name="apk_test_only_enable_desc">This APK is marked as test-only. Enable \"%1$s\" to install it.</string>
+    <string name="apk_test_only_enabled_desc">\"%1$s\" is enabled — ready to install.</string>
+    <string name="apk_test_only_requires_privileged_desc">This APK is marked as test-only. Switch to Shizuku or Root and enable \"%1$s\" to install it.</string>
+    <string name="install_error_test_only_title">Test-only package blocked</string>
+    <string name="install_error_test_only_guidance">This APK has the android:testOnly flag. Switch to Shizuku or Root and enable \"%1$s\" to install it.</string>
     <string name="install_prompt_notif_legacy_target">Legacy app (Target SDK %1$d) — verification may take longer.</string>
     <string name="install_notif_stalled_title">%1$s · Waiting on verification</string>
     <string name="apk_info_label_package">Package</string>

@@ -592,4 +592,10 @@
     <string name="apk_cert_debug_warning">使用 Android Debug 金鑰簽署 — 不適用於正式發行版本</string>
     <string name="apk_cert_unavailable">無法取得此套件的簽章憑證詳細資訊。</string>
     <string name="apk_cert_copied_toast">已複製 %1$s</string>
+    <string name="apk_test_only_title">僅限測試套件</string>
+    <string name="apk_test_only_enable_desc">此 APK 標記為僅限測試。請啟用「%1$s」以進行安裝。</string>
+    <string name="apk_test_only_enabled_desc">已啟用「%1$s」 — 可以安裝。</string>
+    <string name="apk_test_only_requires_privileged_desc">此 APK 標記為僅限測試。請切換至 Shizuku 或 Root 並啟用「%1$s」以進行安裝。</string>
+    <string name="install_error_test_only_title">已封鎖僅限測試套件</string>
+    <string name="install_error_test_only_guidance">此 APK 包含 android:testOnly 旗標。請切換至 Shizuku 或 Root 並啟用「%1$s」以進行安裝。</string>
 </resources>

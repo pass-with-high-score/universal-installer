@@ -29,6 +29,7 @@ import app.pwhs.core.util.AndroidVersionUtil
 import app.pwhs.core.util.openUriSafely
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.ApkInfo
+import app.pwhs.universalinstaller.presentation.install.util.VersionDisplayFormatter
 import app.pwhs.universalinstaller.presentation.setting.SettingActivity
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -206,9 +207,13 @@ fun ApkInfoChipsRow(
                 onClick = { onExpandSection(ApkDetailSection.PERMISSIONS) },
             )
         }
-        if (isExpanded && apkInfo.versionName.isNotBlank()) {
+        if (isExpanded && (apkInfo.versionName.isNotBlank() || apkInfo.versionCode > 0L)) {
             InfoChip(
-                label = stringResource(R.string.apk_info_version_chip, apkInfo.versionName),
+                label = VersionDisplayFormatter.format(
+                    versionName = apkInfo.versionName,
+                    versionCode = apkInfo.versionCode,
+                    prefixV = true,
+                ),
             )
         }
         if (apkInfo.splitCount > 1) {

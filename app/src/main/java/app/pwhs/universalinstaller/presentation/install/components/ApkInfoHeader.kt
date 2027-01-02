@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.universalinstaller.domain.model.ApkInfo
+import app.pwhs.universalinstaller.presentation.install.util.VersionDisplayFormatter
 
 @Composable
 fun ApkInfoHeader(
@@ -102,11 +103,35 @@ fun ApkInfoHeader(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                val newVersionText = VersionDisplayFormatter.format(
+                    versionName = apkInfo.versionName,
+                    versionCode = apkInfo.versionCode,
+                    prefixV = true,
+                    fallbackWhenBlank = "?",
+                )
+                val isDowngrade = apkInfo.isUpdateInstalled &&
+                    apkInfo.versionCode < (apkInfo.installedVersionCode ?: 0L)
+                val versionText = if (apkInfo.isUpdateInstalled) {
+                    val oldVersionText = VersionDisplayFormatter.format(
+                        versionName = apkInfo.installedVersionName,
+                        versionCode = apkInfo.installedVersionCode,
+                        prefixV = true,
+                        fallbackWhenBlank = "?",
+                    )
+                    "$oldVersionText → $newVersionText"
+                } else {
+                    newVersionText
+                }
                 Text(
-                    text = "v${apkInfo.versionName}",
+                    text = versionText,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    color = when {
+                        isDowngrade -> MaterialTheme.colorScheme.error
+                        apkInfo.isUpdateInstalled -> MaterialTheme.colorScheme.primary
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    fontWeight = if (apkInfo.isUpdateInstalled) FontWeight.Medium else FontWeight.Normal,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

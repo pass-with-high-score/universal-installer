@@ -599,4 +599,10 @@
     <string name="apk_cert_debug_warning">Android Debug anahtarıyla imzalanmış — üretim sürümü için uygun değildir</string>
     <string name="apk_cert_unavailable">Bu paket için imza sertifikası ayrıntıları mevcut değil.</string>
     <string name="apk_cert_copied_toast">%1$s kopyalandı</string>
+    <string name="apk_test_only_title">Yalnızca test paketi</string>
+    <string name="apk_test_only_enable_desc">Bu APK yalnızca test amaçlı olarak işaretlenmiş. Yüklemek için \"%1$s\" seçeneğini etkinleştirin.</string>
+    <string name="apk_test_only_enabled_desc">\"%1$s\" etkinleştirildi — yüklemeye hazır.</string>
+    <string name="apk_test_only_requires_privileged_desc">Bu APK yalnızca test amaçlı olarak işaretlenmiş. Yüklemek için Shizuku veya Root moduna geçip \"%1$s\" seçeneğini etkinleştirin.</string>
+    <string name="install_error_test_only_title">Test paketi engellendi</string>
+    <string name="install_error_test_only_guidance">Bu APK android:testOnly bayrağına sahip. Yüklemek için Shizuku veya Root moduna geçip \"%1$s\" seçeneğini etkinleştirin.</string>
 </resources>

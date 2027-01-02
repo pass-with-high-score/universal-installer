@@ -593,4 +593,10 @@
     <string name="apk_cert_debug_warning">Android Debug কী দিয়ে স্বাক্ষরিত — প্রোডাকশন রিলিজের জন্য নয়</string>
     <string name="apk_cert_unavailable">এই প্যাকেজের জন্য সাইনিং সার্টিফিকেটের বিবরণ উপলব্ধ নয়।</string>
     <string name="apk_cert_copied_toast">%1$s কপি করা হয়েছে</string>
+    <string name="apk_test_only_title">শুধুমাত্র-পরীক্ষার প্যাকেজ</string>
+    <string name="apk_test_only_enable_desc">এই APK টি শুধুমাত্র-পরীক্ষার জন্য চিহ্নিত। ইনস্টল করতে \"%1$s\" চালু করুন।</string>
+    <string name="apk_test_only_enabled_desc">\"%1$s\" চালু আছে — ইনস্টল করার জন্য প্রস্তুত।</string>
+    <string name="apk_test_only_requires_privileged_desc">এই APK টি শুধুমাত্র-পরীক্ষার জন্য চিহ্নিত। ইনস্টল করতে Shizuku বা Root এ যান এবং \"%1$s\" চালু করুন।</string>
+    <string name="install_error_test_only_title">শুধুমাত্র-পরীক্ষার প্যাকেজ ব্লক করা হয়েছে</string>
+    <string name="install_error_test_only_guidance">এই APK তে android:testOnly ফ্ল্যাগ রয়েছে। ইনস্টল করতে Shizuku বা Root এ যান এবং \"%1$s\" চালু করুন।</string>
 </resources>

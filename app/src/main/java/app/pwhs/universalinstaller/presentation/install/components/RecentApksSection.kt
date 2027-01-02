@@ -57,6 +57,7 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import app.pwhs.core.install.BaseApkExtractor
 import app.pwhs.core.install.BundleArchiveFallbackReader
 import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.presentation.install.ApkScanner
@@ -112,8 +113,9 @@ fun RecentApksSection(
                 } else {
                     val pm = context.packageManager
                     val cacheDir = context.cacheDir
+                    val deviceDpi = context.resources.displayMetrics.densityDpi
                     val cachedByFile = cached.associateBy { it.file }
-                    files.map { file -> cachedByFile[file] ?: loadApkVisual(pm, cacheDir, file) }
+                    files.map { file -> cachedByFile[file] ?: loadApkVisual(pm, cacheDir, deviceDpi, file) }
                 }
             }
         } else {
@@ -267,13 +269,14 @@ fun RecentApksSection(
 private fun loadApkVisual(
     pm: PackageManager,
     cacheDir: File,
+    deviceDpi: Int,
     file: FoundPackageFile,
 ): RecentApkUiItem {
     val fallbackLabel = file.name.substringBeforeLast('.')
     if (file.extension == "apk") {
         return readSingleApkVisual(pm, file, file.path, fallbackLabel)
     }
-    return readBundleVisual(pm, cacheDir, file, fallbackLabel)
+    return readBundleVisual(pm, cacheDir, deviceDpi, file, fallbackLabel)
 }
 
 private fun readSingleApkVisual(
@@ -281,6 +284,7 @@ private fun readSingleApkVisual(
     file: FoundPackageFile,
     apkPath: String,
     fallbackLabel: String,
+    splitPaths: List<String> = emptyList(),
 ): RecentApkUiItem {
     val pkgInfo = runCatching {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -293,6 +297,11 @@ private fun readSingleApkVisual(
     val appInfo = pkgInfo?.applicationInfo?.apply {
         sourceDir = apkPath
         publicSourceDir = apkPath
+        if (splitPaths.isNotEmpty()) {
+            val arr = splitPaths.toTypedArray()
+            splitSourceDirs = arr
+            splitPublicSourceDirs = arr
+        }
     }
     val label = appInfo?.let { runCatching { it.loadLabel(pm).toString() }.getOrNull() }
         ?.takeIf { it.isNotBlank() }
@@ -306,6 +315,7 @@ private fun readSingleApkVisual(
 private fun readBundleVisual(
     pm: PackageManager,
     cacheDir: File,
+    deviceDpi: Int,
     file: FoundPackageFile,
     fallbackLabel: String,
 ): RecentApkUiItem {
@@ -337,14 +347,33 @@ private fun readBundleVisual(
                 lower.endsWith(".apk") && !lower.startsWith("split_") && !lower.startsWith("config.")
             } ?: return@use RecentApkUiItem(file = file, label = fallbackLabel, icon = null)
 
-            val tempApk = File(cacheDir, "recent_icon_${System.nanoTime()}.apk")
+            val densityEntry = BaseApkExtractor.selectBestDensitySplitName(
+                entries.map { it.name },
+                deviceDpi,
+            )?.let { target -> entries.firstOrNull { it.name == target } }
+
+            val stamp = System.nanoTime()
+            val tempApk = File(cacheDir, "recent_icon_${stamp}.apk")
+            val tempDensityApk = densityEntry?.let { File(cacheDir, "recent_icon_density_${stamp}.apk") }
             try {
                 zip.getInputStream(baseEntry).use { input ->
                     tempApk.outputStream().use { output -> input.copyTo(output, bufferSize = 64 * 1024) }
                 }
-                readSingleApkVisual(pm, file, tempApk.absolutePath, fallbackLabel)
+                val splitPaths = if (densityEntry != null && tempDensityApk != null) {
+                    val copied = runCatching {
+                        zip.getInputStream(densityEntry).use { input ->
+                            tempDensityApk.outputStream().use { output -> input.copyTo(output, bufferSize = 64 * 1024) }
+                        }
+                        tempDensityApk.exists() && tempDensityApk.length() > 0L
+                    }.getOrDefault(false)
+                    if (copied) listOf(tempDensityApk.absolutePath) else emptyList()
+                } else {
+                    emptyList()
+                }
+                readSingleApkVisual(pm, file, tempApk.absolutePath, fallbackLabel, splitPaths)
             } finally {
                 runCatching { tempApk.delete() }
+                runCatching { tempDensityApk?.delete() }
             }
         }
     }.getOrElse {

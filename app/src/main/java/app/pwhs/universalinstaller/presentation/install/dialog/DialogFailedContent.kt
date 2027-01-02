@@ -62,6 +62,7 @@ import app.pwhs.universalinstaller.R
 import app.pwhs.universalinstaller.domain.model.InstallUiStyle
 import app.pwhs.universalinstaller.presentation.install.DialogTarget
 import app.pwhs.universalinstaller.presentation.install.InstallErrorHelper
+import app.pwhs.universalinstaller.presentation.install.components.TestOnlyPackageBanner
 import app.pwhs.universalinstaller.presentation.setting.SettingActivity
 import kotlinx.coroutines.launch
 
@@ -235,7 +236,14 @@ fun DialogFailedContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (InstallErrorHelper.shouldSuggestShizuku(errorMessage)) {
+        val isTestOnlyError = InstallErrorHelper.isTestOnlyError(context, errorMessage)
+        if (isTestOnlyError) {
+            TestOnlyPackageBanner(
+                isTestOnly = true,
+                onChangeEngine = onChangeEngine,
+                modifier = Modifier.padding(bottom = 10.dp),
+            )
+        } else if (InstallErrorHelper.shouldSuggestShizuku(errorMessage)) {
             FilledTonalButton(
                 onClick = {
                     context.startActivity(Intent(context, SettingActivity::class.java))

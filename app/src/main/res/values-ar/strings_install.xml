@@ -603,4 +603,10 @@
     <string name="apk_cert_debug_warning">موقّع بمفتاح Android Debug — غير مخصص للإصدار الرسمي</string>
     <string name="apk_cert_unavailable">تفاصيل شهادة التوقيع غير متاحة لهذه الحزمة.</string>
     <string name="apk_cert_copied_toast">تم نسخ %1$s</string>
+    <string name="apk_test_only_title">حزمة للاختبار فقط</string>
+    <string name="apk_test_only_enable_desc">تم تمييز ملف APK هذا للاختبار فقط. فعّل \"%1$s\" لتثبيته.</string>
+    <string name="apk_test_only_enabled_desc">تم تفعيل \"%1$s\" — جاهز للتثبيت.</string>
+    <string name="apk_test_only_requires_privileged_desc">تم تمييز ملف APK هذا للاختبار فقط. بدّل إلى Shizuku أو Root وفعّل \"%1$s\" لتثبيته.</string>
+    <string name="install_error_test_only_title">تم حظر حزمة الاختبار فقط</string>
+    <string name="install_error_test_only_guidance">يحتوي ملف APK هذا على العلامة android:testOnly. بدّل إلى Shizuku أو Root وفعّل \"%1$s\" لتثبيته.</string>
 </resources>

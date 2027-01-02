@@ -611,4 +611,10 @@
     <string name="apk_cert_debug_warning">Ký bằng khóa Android Debug — không phải bản phát hành chính thức</string>
     <string name="apk_cert_unavailable">Không có thông tin chứng chỉ ký cho gói này.</string>
     <string name="apk_cert_copied_toast">Đã sao chép %1$s</string>
+    <string name="apk_test_only_title">Gói chỉ thử nghiệm</string>
+    <string name="apk_test_only_enable_desc">Tệp APK này được đánh dấu chỉ thử nghiệm. Hãy bật \"%1$s\" để cài đặt.</string>
+    <string name="apk_test_only_enabled_desc">Đã bật \"%1$s\" — sẵn sàng cài đặt.</string>
+    <string name="apk_test_only_requires_privileged_desc">Tệp APK này được đánh dấu chỉ thử nghiệm. Chuyển sang Shizuku hoặc Root và bật \"%1$s\" để cài đặt.</string>
+    <string name="install_error_test_only_title">Đã chặn gói chỉ thử nghiệm</string>
+    <string name="install_error_test_only_guidance">Tệp APK này có cờ android:testOnly. Chuyển sang Shizuku hoặc Root và bật \"%1$s\" để cài đặt.</string>
 </resources>

@@ -599,4 +599,10 @@
     <string name="apk_cert_debug_warning">Android Debug कुंजी से हस्ताक्षरित — प्रोडक्शन रिलीज़ के लिए नहीं है</string>
     <string name="apk_cert_unavailable">इस पैकेज के लिए साइनिंग सर्टिफ़िकेट विवरण उपलब्ध नहीं है।</string>
     <string name="apk_cert_copied_toast">%1$s कॉपी किया गया</string>
+    <string name="apk_test_only_title">केवल-परीक्षण पैकेज</string>
+    <string name="apk_test_only_enable_desc">यह APK केवल-परीक्षण के रूप में चिह्नित है। इसे इंस्टॉल करने के लिए \"%1$s\" चालू करें।</string>
+    <string name="apk_test_only_enabled_desc">\"%1$s\" चालू है — इंस्टॉल करने के लिए तैयार।</string>
+    <string name="apk_test_only_requires_privileged_desc">यह APK केवल-परीक्षण के रूप में चिह्नित है। इसे इंस्टॉल करने के लिए Shizuku या Root पर स्विच करें और \"%1$s\" चालू करें।</string>
+    <string name="install_error_test_only_title">केवल-परीक्षण पैकेज अवरुद्ध</string>
+    <string name="install_error_test_only_guidance">इस APK में android:testOnly फ़्लैग है। इसे इंस्टॉल करने के लिए Shizuku या Root पर स्विच करें और \"%1$s\" चालू करें।</string>
 </resources>

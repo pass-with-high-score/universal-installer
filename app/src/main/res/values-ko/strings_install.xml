@@ -598,4 +598,10 @@
     <string name="apk_cert_debug_warning">Android Debug 키로 서명됨 — 정식 배포용이 아님</string>
     <string name="apk_cert_unavailable">이 패키지의 서명 인증서 세부 정보를 사용할 수 없습니다.</string>
     <string name="apk_cert_copied_toast">%1$s 복사됨</string>
+    <string name="apk_test_only_title">테스트 전용 패키지</string>
+    <string name="apk_test_only_enable_desc">이 APK는 테스트 전용으로 표시되어 있습니다. 설치하려면 \"%1$s\"을(를) 활성화하세요.</string>
+    <string name="apk_test_only_enabled_desc">\"%1$s\"이(가) 활성화되었습니다 — 설치할 준비가 되었습니다.</string>
+    <string name="apk_test_only_requires_privileged_desc">이 APK는 테스트 전용으로 표시되어 있습니다. Shizuku 또는 Root로 전환하고 \"%1$s\"을(를) 활성화하세요.</string>
+    <string name="install_error_test_only_title">테스트 전용 패키지 차단됨</string>
+    <string name="install_error_test_only_guidance">이 APK에는 android:testOnly 플래그가 있습니다. Shizuku 또는 Root로 전환하고 \"%1$s\"을(를) 활성화하세요.</string>
 </resources>

@@ -63,6 +63,7 @@ import app.pwhs.universalinstaller.util.SignatureCheck
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.rounded.GppBad
 import app.pwhs.universalinstaller.presentation.composable.AppModalBottomSheet
+import app.pwhs.universalinstaller.presentation.install.util.VersionDisplayFormatter
 
 /**
  * A risk the user must explicitly confirm before installing. We surface only items
@@ -119,8 +120,16 @@ fun detectInstallRisks(
     val risks = mutableListOf<InstallRisk>()
     if (isDowngrade(apkInfo)) {
         risks += InstallRisk.Downgrade(
-            installedVersionName = apkInfo.installedVersionName.orEmpty().ifBlank { "?" },
-            newVersionName = apkInfo.versionName.ifBlank { "?" },
+            installedVersionName = VersionDisplayFormatter.format(
+                versionName = apkInfo.installedVersionName,
+                versionCode = apkInfo.installedVersionCode,
+                fallbackWhenBlank = "?",
+            ),
+            newVersionName = VersionDisplayFormatter.format(
+                versionName = apkInfo.versionName,
+                versionCode = apkInfo.versionCode,
+                fallbackWhenBlank = "?",
+            ),
         )
     }
     // Only `true` counts. `null` means the check couldn't run and must not raise an alarm.

@@ -1,13 +1,7 @@
 package app.pwhs.universalinstaller.presentation.install.dialog
 
-import android.text.format.Formatter
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import app.pwhs.universalinstaller.presentation.install.dialog.components.DialogPill
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.basicMarquee
@@ -23,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Info
@@ -63,6 +56,7 @@ import app.pwhs.universalinstaller.presentation.composable.InstallerModeBadge
 import app.pwhs.universalinstaller.presentation.install.components.AbiIncompatibleBanner
 import app.pwhs.universalinstaller.presentation.install.components.UpdateDiffDialogPill
 import app.pwhs.universalinstaller.presentation.install.components.LegacyTargetSdkHintBanner
+import app.pwhs.universalinstaller.presentation.install.components.TestOnlyPackageBanner
 import app.pwhs.universalinstaller.presentation.install.dialog.AbiIncompatibleDialog
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -80,6 +74,7 @@ fun DialogPrepareContent(
     showKeepApkOption: Boolean = false,
     keepApk: Boolean = false,
     onKeepApkChanged: (Boolean) -> Unit = {},
+    onChangeEngine: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     var showTrackersDialog by remember { mutableStateOf(false) }
@@ -98,118 +93,13 @@ fun DialogPrepareContent(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // ── Version & Size (single compact metadata row) ──
-        val sizeText = if (apkInfo.fileSizeBytes > 0) Formatter.formatFileSize(context, apkInfo.fileSizeBytes) else null
-        AnimatedContent(
-            targetState = Triple(isUpdate, isDowngrade, apkInfo.versionName),
-            transitionSpec = {
-                fadeIn(tween(200)) togetherWith fadeOut(tween(200))
-            },
-            label = "VersionAnimation",
-        ) { (update, downgrade, newVersion) ->
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                val oldVer = installedVersionName?.takeIf { it.isNotBlank() } ?: "?"
-                val useStacked = oldVer.length + newVersion.length > 26 || oldVer.length > 16 || newVersion.length > 16
-                when {
-                    useStacked && (update || downgrade) -> {
-                        val accent = if (downgrade) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-                        Text(
-                            text = if (downgrade) "⚠ $oldVer" else oldVer,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (downgrade) accent.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.fillMaxWidth().basicMarquee(),
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                                contentDescription = null,
-                                tint = accent,
-                                modifier = Modifier.padding(end = 4.dp).size(15.dp),
-                            )
-                            Text(
-                                text = newVersion,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = accent,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.basicMarquee(),
-                            )
-                        }
-                    }
-                    downgrade -> {
-                        Text(
-                            text = stringResource(R.string.dialog_version_downgrade, oldVer, newVersion),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    update -> {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = oldVer,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(horizontal = 4.dp).size(15.dp),
-                            )
-                            Text(
-                                text = newVersion,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                        }
-                    }
-                    else -> {
-                        Text(
-                            text = "$newVersion (${apkInfo.versionCode})",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-                if (sizeText != null) {
-                    Text(
-                        text = sizeText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
-            }
-        }
+        DialogVersionComparisonSection(
+            apkInfo = apkInfo,
+            installedVersionName = installedVersionName,
+            installedVersionCode = installedVersionCode,
+            isUpdate = isUpdate,
+            isDowngrade = isDowngrade,
+        )
 
         // ── Warning Chips ──
         val hasChips = isDowngrade || apkInfo.splitCount > 1 || apkInfo.obbFileNames.isNotEmpty() || apkInfo.isAndroidAutoSupported || apkInfo.isRootRequested || apkInfo.isShizukuRequested
@@ -348,6 +238,12 @@ fun DialogPrepareContent(
         TrackerScanCard(
             apkInfo = apkInfo,
             onShowTrackers = { showTrackersDialog = true },
+            modifier = Modifier.padding(bottom = 12.dp),
+        )
+
+        TestOnlyPackageBanner(
+            isTestOnly = apkInfo.isTestOnly,
+            onChangeEngine = onChangeEngine,
             modifier = Modifier.padding(bottom = 12.dp),
         )
 

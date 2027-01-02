@@ -599,4 +599,10 @@
     <string name="apk_cert_debug_warning">Υπογεγραμμένο με κλειδί Android Debug — δεν προορίζεται για έκδοση παραγωγής</string>
     <string name="apk_cert_unavailable">Οι λεπτομέρειες του πιστοποιητικού υπογραφής δεν είναι διαθέσιμες για αυτό το πακέτο.</string>
     <string name="apk_cert_copied_toast">Αντιγράφηκε: %1$s</string>
+    <string name="apk_test_only_title">Πακέτο μόνο για δοκιμή</string>
+    <string name="apk_test_only_enable_desc">Αυτό το APK έχει επισημανθεί ως δοκιμαστικό. Ενεργοποιήστε το «%1$s» για να το εγκαταστήσετε.</string>
+    <string name="apk_test_only_enabled_desc">Το «%1$s» είναι ενεργοποιημένο — έτοιμο για εγκατάσταση.</string>
+    <string name="apk_test_only_requires_privileged_desc">Αυτό το APK έχει επισημανθεί ως δοκιμαστικό. Αλλάξτε σε Shizuku ή Root και ενεργοποιήστε το «%1$s» για εγκατάσταση.</string>
+    <string name="install_error_test_only_title">Αποκλείστηκε πακέτο δοκιμής</string>
+    <string name="install_error_test_only_guidance">Αυτό το APK διαθέτει τη σημαία android:testOnly. Αλλάξτε σε Shizuku ή Root και ενεργοποιήστε το «%1$s» για εγκατάσταση.</string>
 </resources>

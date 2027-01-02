@@ -16,6 +16,7 @@ data class FallbackManifestInfo(
     val permissions: List<String> = emptyList(),
     val isWearOsSupported: Boolean = false,
     val isAndroidAutoSupported: Boolean = false,
+    val isTestOnly: Boolean = false,
 )
 
 /**
@@ -34,6 +35,7 @@ object ApkManifestFallbackParser {
     private const val TYPE_STRING = 0x03
     private const val TYPE_INT_DEC = 0x10
     private const val TYPE_INT_HEX = 0x11
+    private const val TYPE_INT_BOOLEAN = 0x12
 
     private const val ATTR_LABEL = 0x01010001
     private const val ATTR_NAME = 0x01010003
@@ -41,6 +43,7 @@ object ApkManifestFallbackParser {
     private const val ATTR_VERSION_CODE = 0x0101021b
     private const val ATTR_VERSION_NAME = 0x0101021c
     private const val ATTR_TARGET_SDK = 0x01010270
+    private const val ATTR_TEST_ONLY = 0x01010272
     private const val ATTR_COMPILE_SDK = 0x01010572
     private const val ATTR_VERSION_CODE_MAJOR = 0x01010576
 
@@ -84,6 +87,7 @@ object ApkManifestFallbackParser {
         val permissions = LinkedHashSet<String>()
         var isWearOs = false
         var isCar = false
+        var isTestOnly = false
 
         while (pos + 8 <= totalSize) {
             val chunkType = buf.getShort(pos).toInt() and 0xFFFF
@@ -164,6 +168,13 @@ object ApkManifestFallbackParser {
                                     if ((resId == ATTR_LABEL || attrName == "label") && valueType == TYPE_STRING && strVal != null) {
                                         appLabel = strVal
                                     }
+                                    if (resId == ATTR_TEST_ONLY || attrName == "testOnly") {
+                                        isTestOnly = if (valueType == TYPE_INT_BOOLEAN || valueType == TYPE_INT_DEC || valueType == TYPE_INT_HEX) {
+                                            data != 0
+                                        } else {
+                                            strVal.equals("true", ignoreCase = true)
+                                        }
+                                    }
                                 }
                                 "meta-data" -> {
                                     if ((resId == ATTR_NAME || attrName == "name") && strVal in CAR_META_KEYS) {
@@ -199,6 +210,7 @@ object ApkManifestFallbackParser {
             permissions = permissions.toList(),
             isWearOsSupported = isWearOs,
             isAndroidAutoSupported = isCar,
+            isTestOnly = isTestOnly,
         )
     }
 

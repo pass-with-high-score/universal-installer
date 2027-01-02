@@ -23,6 +23,9 @@ object InstallErrorClassifier {
         if (isStorage) {
             return "storage"
         }
+        if (InstallErrorHelper.isTestOnlyFailure(failure)) {
+            return "test_only"
+        }
         if (InstallErrorHelper.isUserRestrictedFailure(failure)) {
             return "blocked"
         }
@@ -70,6 +73,9 @@ object InstallErrorClassifier {
             val match = PM_ERROR_CODE_REGEX.find(rawMessage)
             if (match != null) return match.groupValues[1]
             return "INSTALL_FAILED_HYPEROS_ISOLATION_VIOLATION"
+        }
+        if (InstallErrorHelper.isTestOnlyFailure(failure)) {
+            return "INSTALL_FAILED_TEST_ONLY"
         }
         if (InstallErrorHelper.isUserRestrictedFailure(failure)) {
             val match = PM_ERROR_CODE_REGEX.find(rawMessage)
@@ -129,6 +135,8 @@ object InstallErrorClassifier {
                 "insufficient_storage"
             "PARSE" in upperCode || "INVALID_APK" in upperCode || "BAD_MANIFEST" in upperCode || failure is InstallFailure.Invalid ->
                 "corrupted_package"
+            "TEST_ONLY" in upperCode || InstallErrorHelper.isTestOnlyFailure(failure) ->
+                "test_only"
             "RESTRICTED" in upperCode || "PERMISSION" in upperCode || InstallErrorHelper.isUserRestrictedFailure(failure) || failure is InstallFailure.Blocked ->
                 "permission_denied"
             "ABI" in upperCode || "SDK" in upperCode || "FEATURE" in upperCode || failure is InstallFailure.Incompatible ->
@@ -164,6 +172,9 @@ object InstallErrorClassifier {
         }
         if (InstallErrorHelper.isIsolationViolationMessage(rawMessage)) {
             return "INSTALL_FAILED_HYPEROS_ISOLATION_VIOLATION"
+        }
+        if (InstallErrorHelper.isTestOnlyMessage(rawMessage)) {
+            return "INSTALL_FAILED_TEST_ONLY"
         }
         if (InstallErrorHelper.isSecurityMessage(rawMessage)) {
             return "INSTALL_FAILED_SECURITY_EXCEPTION"

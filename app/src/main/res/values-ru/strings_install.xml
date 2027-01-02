@@ -601,4 +601,10 @@
     <string name="apk_cert_debug_warning">Подписано ключом Android Debug — не для релизных сборок</string>
     <string name="apk_cert_unavailable">Сведения о сертификате подписи недоступны для этого пакета.</string>
     <string name="apk_cert_copied_toast">Скопировано: %1$s</string>
+    <string name="apk_test_only_title">Пакет только для тестов</string>
+    <string name="apk_test_only_enable_desc">Этот APK помечен как тестовый. Включите «%1$s», чтобы установить его.</string>
+    <string name="apk_test_only_enabled_desc">«%1$s» включено — можно устанавливать.</string>
+    <string name="apk_test_only_requires_privileged_desc">Этот APK помечен как тестовый. Переключитесь на Shizuku или Root и включите «%1$s», чтобы установить его.</string>
+    <string name="install_error_test_only_title">Тестовый пакет заблокирован</string>
+    <string name="install_error_test_only_guidance">У этого APK установлен флаг android:testOnly. Переключитесь на Shizuku или Root и включите «%1$s», чтобы установить его.</string>
 </resources>

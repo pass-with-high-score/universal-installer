@@ -593,4 +593,10 @@
     <string name="apk_cert_debug_warning">امضاشده با کلید Android Debug — مناسب انتشار نهایی نیست</string>
     <string name="apk_cert_unavailable">جزئیات گواهی امضا برای این بسته در دسترس نیست.</string>
     <string name="apk_cert_copied_toast">%1$s کپی شد</string>
+    <string name="apk_test_only_title">بسته مخصوص تست</string>
+    <string name="apk_test_only_enable_desc">این APK به‌عنوان بسته آزمایشی علامت‌گذاری شده است. برای نصب آن، \"%1$s\" را فعال کنید.</string>
+    <string name="apk_test_only_enabled_desc">\"%1$s\" فعال است — آماده نصب.</string>
+    <string name="apk_test_only_requires_privileged_desc">این APK به‌عنوان بسته آزمایشی علامت‌گذاری شده است. برای نصب، به Shizuku یا Root بروید و \"%1$s\" را فعال کنید.</string>
+    <string name="install_error_test_only_title">بسته آزمایشی مسدود شد</string>
+    <string name="install_error_test_only_guidance">این APK دارای پرچم android:testOnly است. برای نصب، به Shizuku یا Root بروید و \"%1$s\" را فعال کنید.</string>
 </resources>

@@ -600,4 +600,10 @@
     <string name="apk_cert_debug_warning">Firmado con clave Android Debug — no apto para producción</string>
     <string name="apk_cert_unavailable">Los detalles del certificado de firma no están disponibles para este paquete.</string>
     <string name="apk_cert_copied_toast">%1$s copiado</string>
+    <string name="apk_test_only_title">Paquete solo de prueba</string>
+    <string name="apk_test_only_enable_desc">Este APK está marcado como solo de prueba. Activa \"%1$s\" para instalarlo.</string>
+    <string name="apk_test_only_enabled_desc">\"%1$s\" está activado — listo para instalar.</string>
+    <string name="apk_test_only_requires_privileged_desc">Este APK está marcado como solo de prueba. Cambia a Shizuku o Root y activa \"%1$s\" para instalarlo.</string>
+    <string name="install_error_test_only_title">Paquete solo de prueba bloqueado</string>
+    <string name="install_error_test_only_guidance">Este APK tiene la marca android:testOnly. Cambia a Shizuku o Root y activa \"%1$s\" para instalarlo.</string>
 </resources>

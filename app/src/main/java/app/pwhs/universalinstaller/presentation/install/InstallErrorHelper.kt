@@ -208,6 +208,11 @@ object InstallErrorHelper {
             "NOT ENOUGH SPACE" in upper
     }
 
+    fun isTestOnlyMessage(message: String?): Boolean = "TEST_ONLY" in message.orEmpty().uppercase()
+    fun isTestOnlyFailure(failure: InstallFailure): Boolean = isTestOnlyMessage(failure.message) || (failure is InstallFailure.Exceptional && isTestOnlyMessage(failure.exception.message))
+    fun isTestOnlyError(context: Context, message: String?): Boolean = isTestOnlyMessage(message) || message.orEmpty().contains(context.getString(R.string.install_error_test_only_title), ignoreCase = true)
+    private fun testOnlyErrorInfo(context: Context): ErrorInfo = ErrorInfo(context.getString(R.string.install_error_test_only_title), context.getString(R.string.install_error_test_only_guidance, context.getString(R.string.dialog_menu_allow_test)))
+
     fun isUserRestrictedMessage(message: String?): Boolean =
         "USER_RESTRICTED" in message.orEmpty().uppercase()
 
@@ -216,7 +221,7 @@ object InstallErrorHelper {
             (failure is InstallFailure.Exceptional && isUserRestrictedMessage(failure.exception.message))
 
     fun isMiuiSuspectMessage(message: String?): Boolean {
-        if (isFrpMessage(message.orEmpty()) || isInsufficientStorageMessage(message)) return false
+        if (isFrpMessage(message.orEmpty()) || isInsufficientStorageMessage(message) || isTestOnlyMessage(message)) return false
         return isUserRestrictedMessage(message) || isIsolationViolationMessage(message)
     }
 
@@ -230,7 +235,7 @@ object InstallErrorHelper {
     }
 
     fun isMiuiSuspect(failure: InstallFailure): Boolean {
-        if (isFrpFailure(failure)) return false
+        if (isFrpFailure(failure) || isTestOnlyFailure(failure)) return false
         val msg = failure.message.orEmpty()
         if (isInsufficientStorageMessage(msg)) return false
         if (failure is InstallFailure.Exceptional && isInsufficientStorageMessage(failure.exception.message)) {
@@ -331,6 +336,7 @@ object InstallErrorHelper {
                 guidance = msg.ifEmpty { failure.message.orEmpty() },
             )
         }
+        if (isTestOnlyFailure(failure)) return testOnlyErrorInfo(context)
         if (isUserRestrictedFailure(failure)) {
             val detail = msg.ifBlank { (failure as? InstallFailure.Exceptional)?.exception?.message }
             return userRestrictedErrorInfo(context, detail)
@@ -431,6 +437,7 @@ object InstallErrorHelper {
                 guidance = message.orEmpty(),
             )
         }
+        if (isTestOnlyMessage(message)) return testOnlyErrorInfo(context)
         if (isUserRestrictedMessage(message)) {
             return userRestrictedErrorInfo(context, message)
         }

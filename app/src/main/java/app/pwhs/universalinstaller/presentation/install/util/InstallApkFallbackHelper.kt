@@ -23,6 +23,7 @@ internal data class FallbackApkParsed(
     val permissions: List<String> = emptyList(),
     val isAndroidAutoSupported: Boolean = false,
     val isWearOsSupported: Boolean = false,
+    val isTestOnly: Boolean = false,
 )
 
 /**
@@ -60,12 +61,33 @@ internal object InstallApkFallbackHelper {
             permissions = manifest?.permissions.orEmpty(),
             isAndroidAutoSupported = manifest?.isAndroidAutoSupported == true,
             isWearOsSupported = manifest?.isWearOsSupported == true,
+            isTestOnly = manifest?.isTestOnly == true,
         )
     }
 
     fun loadBundleIconDrawable(context: Context, originalUri: Uri): Drawable? =
         BundleArchiveFallbackReader.decodeBundleIcon(context, originalUri, maxSizePx = 256)
             ?.let { BitmapDrawable(context.resources, it) }
+
+    fun extractDensitySplitForIcon(
+        context: Context,
+        splitEntries: List<app.pwhs.universalinstaller.domain.model.SplitEntry>,
+    ): File? {
+        val density = splitEntries.firstOrNull {
+            it.type == app.pwhs.universalinstaller.domain.model.SplitType.ScreenDensity && it.selected
+        } ?: splitEntries.firstOrNull {
+            it.type == app.pwhs.universalinstaller.domain.model.SplitType.ScreenDensity
+        } ?: return null
+        val temp = File(context.cacheDir, "temp_density_split_${System.nanoTime()}.apk")
+        return runCatching {
+            context.contentResolver.openInputStream(density.uri)?.use { input ->
+                temp.outputStream().use { output -> input.copyTo(output, bufferSize = 64 * 1024) }
+            } ?: return@runCatching null
+            temp.takeIf { it.exists() && it.length() > 0L }
+        }.onFailure {
+            runCatching { temp.delete() }
+        }.getOrNull()
+    }
 
     fun detectSigningSchemes(apkFile: File): List<String> {
         if (!apkFile.exists() || !apkFile.isFile) return emptyList()

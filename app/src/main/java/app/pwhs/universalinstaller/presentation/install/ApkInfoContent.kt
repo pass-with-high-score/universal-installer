@@ -62,6 +62,7 @@ import app.pwhs.universalinstaller.presentation.install.components.ApkInfoModals
 import app.pwhs.universalinstaller.presentation.install.components.DetailsCard
 import app.pwhs.universalinstaller.presentation.install.components.InstallBlockedBanner
 import app.pwhs.universalinstaller.presentation.install.components.LegacyTargetSdkHintBanner
+import app.pwhs.universalinstaller.presentation.install.components.TestOnlyPackageBanner
 import app.pwhs.universalinstaller.presentation.install.components.ModeSpecialOptionsSection
 import app.pwhs.universalinstaller.presentation.install.components.ObbAttachCard
 import app.pwhs.universalinstaller.presentation.install.components.PermissionsCard
@@ -243,6 +244,7 @@ internal fun ApkInfoContent(
                     onShowTrackers = { showTrackersDialog = true },
                     modifier = Modifier.padding(top = 8.dp),
                 )
+                TestOnlyPackageBanner(apkInfo.isTestOnly, modifier = Modifier.padding(top = 8.dp))
                 LegacyTargetSdkHintBanner(apkInfo.targetSdkVersion, Modifier.padding(top = 8.dp))
             } else {
                 when (selectedSection) {

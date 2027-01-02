@@ -598,4 +598,10 @@
     <string name="apk_cert_debug_warning">Ditandatangani dengan kunci Android Debug — bukan untuk rilis produksi</string>
     <string name="apk_cert_unavailable">Detail sertifikat penandatanganan tidak tersedia untuk paket ini.</string>
     <string name="apk_cert_copied_toast">%1$s disalin</string>
+    <string name="apk_test_only_title">Paket khusus pengujian</string>
+    <string name="apk_test_only_enable_desc">APK ini ditandai sebagai khusus pengujian. Aktifkan \"%1$s\" untuk menginstalnya.</string>
+    <string name="apk_test_only_enabled_desc">\"%1$s\" sudah aktif — siap diinstal.</string>
+    <string name="apk_test_only_requires_privileged_desc">APK ini ditandai sebagai khusus pengujian. Beralih ke Shizuku atau Root lalu aktifkan \"%1$s\" untuk menginstalnya.</string>
+    <string name="install_error_test_only_title">Paket khusus pengujian diblokir</string>
+    <string name="install_error_test_only_guidance">APK ini memiliki flag android:testOnly. Beralih ke Shizuku atau Root lalu aktifkan \"%1$s\" untuk menginstalnya.</string>
 </resources>

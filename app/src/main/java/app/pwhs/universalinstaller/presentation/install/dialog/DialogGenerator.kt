@@ -201,6 +201,7 @@ fun generateDialogParams(
                             showKeepApkOption = showKeepApkOption,
                             keepApk = keepApk,
                             onKeepApkChanged = onKeepApkChanged,
+                            onChangeEngine = onChangeEngine,
                         )
                     }
                 )

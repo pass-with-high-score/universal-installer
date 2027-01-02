@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.core.graphics.drawable.toBitmap
 import app.pwhs.core.domain.PackageMetadata
 import app.pwhs.core.install.ApkManifestFallbackParser
+import app.pwhs.core.install.BaseApkExtractor
 import app.pwhs.core.install.BundleArchiveFallbackReader
 import app.pwhs.core.install.ZipPackageInspector
 import app.pwhs.core.install.ZipPackageType
@@ -38,24 +39,38 @@ class ApkMetadataReader(private val context: Context) {
     }
 
     private fun readBundleMetadata(uri: Uri): PackageMetadata? {
-        val baseApkUri = runCatching {
+        var foundBase: Uri? = null
+        val densityCandidates = mutableListOf<Pair<String, Uri>>()
+        runCatching {
             val apks = ZippedApkSplits.getApksForUri(uri, context)
             try {
-                var found: Uri? = null
                 for (apk in apks) {
-                    if (apk is Apk.Base) {
-                        found = apk.uri
-                        break
+                    if (apk is Apk.Base && foundBase == null) {
+                        foundBase = apk.uri
+                    } else if (apk !is Apk.Base) {
+                        densityCandidates.add(apk.name to apk.uri)
                     }
                 }
-                found
             } finally {
                 apks.close()
             }
-        }.getOrNull()
+        }
 
+        val baseApkUri = foundBase
         if (baseApkUri != null) {
-            return readSingleApkMetadata(baseApkUri, isBundle = true, sourceBundleUri = uri)
+            val bestName = BaseApkExtractor.selectBestDensitySplitName(
+                densityCandidates.map { it.first },
+                context.resources.displayMetrics.densityDpi,
+            )
+            val densityUri = bestName?.let { target ->
+                densityCandidates.firstOrNull { it.first == target }?.second
+            }
+            return readSingleApkMetadata(
+                uri = baseApkUri,
+                isBundle = true,
+                sourceBundleUri = uri,
+                densitySplitUri = densityUri,
+            )
         }
 
         // Fallback for generic ZIPs containing any standalone .apk
@@ -91,6 +106,7 @@ class ApkMetadataReader(private val context: Context) {
         uri: Uri,
         isBundle: Boolean = false,
         sourceBundleUri: Uri? = null,
+        densitySplitUri: Uri? = null,
     ): PackageMetadata? {
         val directFile = if (uri.scheme == "file" && !uri.path.isNullOrBlank()) File(uri.path!!) else null
         val targetFile = if (directFile != null && directFile.exists() && directFile.canRead()) {
@@ -108,6 +124,7 @@ class ApkMetadataReader(private val context: Context) {
             }
         }
         val isTemp = targetFile != directFile
+        var densityTempFile: File? = null
 
         try {
             val pm = context.packageManager
@@ -140,6 +157,22 @@ class ApkMetadataReader(private val context: Context) {
             // Important: set source paths so loadIcon/loadLabel work correctly
             appInfo.sourceDir = targetFile.absolutePath
             appInfo.publicSourceDir = targetFile.absolutePath
+            if (densitySplitUri != null) {
+                val tempSplit = File(context.cacheDir, "temp_meta_density_${System.nanoTime()}.apk")
+                val copied = runCatching {
+                    context.contentResolver.openInputStream(densitySplitUri)?.use { input ->
+                        tempSplit.outputStream().use { output -> input.copyTo(output) }
+                    } != null
+                }.getOrDefault(false)
+                if (copied && tempSplit.exists() && tempSplit.length() > 0L) {
+                    densityTempFile = tempSplit
+                    val arr = arrayOf(tempSplit.absolutePath)
+                    appInfo.splitSourceDirs = arr
+                    appInfo.splitPublicSourceDirs = arr
+                } else {
+                    runCatching { tempSplit.delete() }
+                }
+            }
 
             val requestedPerms = pi.requestedPermissions?.toList().orEmpty()
 
@@ -160,6 +193,7 @@ class ApkMetadataReader(private val context: Context) {
             if (isTemp) {
                 targetFile.delete()
             }
+            densityTempFile?.delete()
         }
     }
 }

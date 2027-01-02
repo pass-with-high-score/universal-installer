@@ -593,4 +593,10 @@
     <string name="apk_cert_debug_warning">Android Debug kulccsal aláírva — nem éles kiadáshoz</string>
     <string name="apk_cert_unavailable">Az aláíró tanúsítvány részletei nem érhetők el ehhez a csomaghoz.</string>
     <string name="apk_cert_copied_toast">Másolva: %1$s</string>
+    <string name="apk_test_only_title">Csak teszt csomag</string>
+    <string name="apk_test_only_enable_desc">Ez az APK tesztcsomagként van megjelölve. A telepítéshez engedélyezd a(z) „%1$s” lehetőséget.</string>
+    <string name="apk_test_only_enabled_desc">A(z) „%1$s” engedélyezve van — készen áll a telepítésre.</string>
+    <string name="apk_test_only_requires_privileged_desc">Ez az APK tesztcsomagként van megjelölve. A telepítéshez válts Shizuku vagy Root módra, és engedélyezd a(z) „%1$s” lehetőséget.</string>
+    <string name="install_error_test_only_title">Tesztcsomag letiltva</string>
+    <string name="install_error_test_only_guidance">Ez az APK android:testOnly jelzővel rendelkezik. A telepítéshez válts Shizuku vagy Root módra, és engedélyezd a(z) „%1$s” lehetőséget.</string>
 </resources>

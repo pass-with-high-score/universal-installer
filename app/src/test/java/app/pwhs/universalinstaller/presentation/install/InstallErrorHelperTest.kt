@@ -139,4 +139,29 @@ class InstallErrorHelperTest {
         assertEquals("permission_denied", classified.errorType)
         assertEquals("user_restricted", classified.errorReason)
     }
+
+    @Test
+    fun `test only failures classify distinctly and are not miui suspect`() {
+        val raw = "INSTALL_FAILED_TEST_ONLY: failed to install test-only APK"
+        val generic = InstallFailure.Generic(raw)
+        val exceptional = InstallFailure.Exceptional(RuntimeException(raw))
+
+        org.junit.Assert.assertTrue(InstallErrorHelper.isTestOnlyMessage(raw))
+        org.junit.Assert.assertTrue(InstallErrorHelper.isTestOnlyFailure(generic))
+        org.junit.Assert.assertTrue(InstallErrorHelper.isTestOnlyFailure(exceptional))
+        org.junit.Assert.assertFalse(InstallErrorHelper.isTestOnlyMessage("INSTALL_FAILED_USER_RESTRICTED"))
+
+        org.junit.Assert.assertFalse(InstallErrorHelper.isMiuiSuspect(generic))
+        org.junit.Assert.assertFalse(InstallErrorHelper.isMiuiSuspectMessage(raw))
+
+        assertEquals("test_only", InstallErrorHelper.failureKey(generic))
+        assertEquals("INSTALL_FAILED_TEST_ONLY", InstallErrorHelper.extractErrorCode(generic))
+        assertEquals("test_only", InstallErrorHelper.classifyErrorType(generic))
+        assertEquals("INSTALL_FAILED_TEST_ONLY", InstallErrorClassifier.extractErrorCodeFromMessage(raw))
+
+        val classified = InstallHistoryRecorder.classifyException(RuntimeException("Failure [$raw]"))
+        assertEquals("INSTALL_FAILED_TEST_ONLY", classified.errorCode)
+        assertEquals("test_only", classified.errorType)
+        assertEquals("test_only", classified.errorReason)
+    }
 }

@@ -598,4 +598,10 @@
     <string name="apk_cert_debug_warning">Android Debug キーで署名されています — 本番リリース用ではありません</string>
     <string name="apk_cert_unavailable">このパッケージの署名証明書の詳細は利用できません。</string>
     <string name="apk_cert_copied_toast">%1$s をコピーしました</string>
+    <string name="apk_test_only_title">テスト専用パッケージ</string>
+    <string name="apk_test_only_enable_desc">この APK はテスト専用としてマークされています。インストールするには「%1$s」を有効にしてください。</string>
+    <string name="apk_test_only_enabled_desc">「%1$s」は有効です — インストールできます。</string>
+    <string name="apk_test_only_requires_privileged_desc">この APK はテスト専用としてマークされています。Shizuku または Root に切り替えて「%1$s」を有効にしてください。</string>
+    <string name="install_error_test_only_title">テスト専用パッケージがブロックされました</string>
+    <string name="install_error_test_only_guidance">この APK には android:testOnly フラグがあります。Shizuku または Root に切り替えて「%1$s」を有効にしてください。</string>
 </resources>

@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import app.pwhs.universalinstaller.presentation.install.util.VersionDisplayFormatter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -164,10 +165,28 @@ internal fun EntryRow(
                 )
                 AnimatedVisibility(visible = !failed, enter = fadeIn(), exit = fadeOut()) {
                     val detail = buildList {
-                        val ver = entry.apkInfo.versionName
-                        if (ver.isNotBlank()) {
-                            add(if (ver.startsWith("v", ignoreCase = true)) ver else "v$ver")
+                        val verText = if (entry.apkInfo.isUpdateInstalled) {
+                            val oldVer = VersionDisplayFormatter.format(
+                                versionName = entry.apkInfo.installedVersionName,
+                                versionCode = entry.apkInfo.installedVersionCode,
+                                prefixV = true,
+                                fallbackWhenBlank = "?",
+                            )
+                            val newVer = VersionDisplayFormatter.format(
+                                versionName = entry.apkInfo.versionName,
+                                versionCode = entry.apkInfo.versionCode,
+                                prefixV = true,
+                                fallbackWhenBlank = "?",
+                            )
+                            "$oldVer → $newVer"
+                        } else {
+                            VersionDisplayFormatter.format(
+                                versionName = entry.apkInfo.versionName,
+                                versionCode = entry.apkInfo.versionCode,
+                                prefixV = true,
+                            )
                         }
+                        if (verText.isNotBlank()) add(verText)
                         if (entry.apkInfo.fileSizeBytes > 0) {
                             add(Formatter.formatShortFileSize(context, entry.apkInfo.fileSizeBytes))
                         }

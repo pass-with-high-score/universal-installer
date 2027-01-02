@@ -600,4 +600,10 @@
     <string name="apk_cert_debug_warning">Semnat cu cheia Android Debug — nu este pentru lansare în producție</string>
     <string name="apk_cert_unavailable">Detaliile certificatului de semnare nu sunt disponibile pentru acest pachet.</string>
     <string name="apk_cert_copied_toast">Copiat %1$s</string>
+    <string name="apk_test_only_title">Pachet doar pentru test</string>
+    <string name="apk_test_only_enable_desc">Acest APK este marcat doar pentru test. Activează „%1$s” pentru a-l instala.</string>
+    <string name="apk_test_only_enabled_desc">„%1$s” este activat — gata de instalare.</string>
+    <string name="apk_test_only_requires_privileged_desc">Acest APK este marcat doar pentru test. Comută la Shizuku sau Root și activează „%1$s” pentru a-l instala.</string>
+    <string name="install_error_test_only_title">Pachet de test blocat</string>
+    <string name="install_error_test_only_guidance">Acest APK are marcajul android:testOnly. Comută la Shizuku sau Root și activează „%1$s” pentru a-l instala.</string>
 </resources>
