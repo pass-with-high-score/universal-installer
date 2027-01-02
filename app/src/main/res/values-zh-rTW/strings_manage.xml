@@ -400,4 +400,24 @@
     <string name="inspector_btn_settings">設定</string>
     <string name="inspector_privileged_enabled">%s 已啟用 — 已解鎖開關。</string>
     <string name="inspector_privileged_open_settings">請在設定中啟動 Shizuku 或授予 Root 權限。</string>
+    <string name="inspector_tab_files">檔案</string>
+    <string name="inspector_files_search_hint">搜尋 APK 內的檔案…</string>
+    <string name="inspector_files_parent_dir">上層資料夾</string>
+    <string name="inspector_files_folder_meta">%1$d 個檔案 · %2$s</string>
+    <string name="inspector_files_summary">%1$d 個檔案 · 未壓縮 %2$s</string>
+    <string name="inspector_files_search_count">找到 %d 個相符檔案</string>
+    <string name="inspector_files_empty">此壓縮檔內找不到檔案。</string>
+    <string name="inspector_files_no_results">找不到相符的檔案。</string>
+    <string name="inspector_files_extract">擷取</string>
+    <string name="inspector_files_share">分享</string>
+    <string name="inspector_files_copy_path">複製路徑</string>
+    <string name="inspector_files_copy_text">複製文字</string>
+    <string name="inspector_files_path_copied">已複製路徑</string>
+    <string name="inspector_files_saved">已儲存 %s</string>
+    <string name="inspector_files_save_failed">匯出檔案失敗：%s</string>
+    <string name="inspector_files_size_pair">%1$s（壓縮後 %2$s）</string>
+    <string name="inspector_files_decoded_xml">已解碼二進位 XML</string>
+    <string name="inspector_files_preview_truncated">檔案較大，預覽已截斷。擷取後可檢視完整內容。</string>
+    <string name="inspector_files_binary_hint">二進位檔案預覽（前 2 KB 十六進位）。擷取或分享以使用外部工具檢視。</string>
+    <string name="inspector_files_image_error">無法解碼此圖片。</string>
 </resources>

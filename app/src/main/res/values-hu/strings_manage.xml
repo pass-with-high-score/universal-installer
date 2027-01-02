@@ -400,4 +400,24 @@
     <string name="inspector_btn_settings">Beállítások</string>
     <string name="inspector_privileged_enabled">%s engedélyezve — a kapcsolók feloldva.</string>
     <string name="inspector_privileged_open_settings">Indítsd el a Shizuku-t vagy adj Root-jogot a Beállításokban.</string>
+    <string name="inspector_tab_files">Fájlok</string>
+    <string name="inspector_files_search_hint">Fájlok keresése az APK-ban…</string>
+    <string name="inspector_files_parent_dir">Szülőmappa</string>
+    <string name="inspector_files_folder_meta">%1$d fájl · %2$s</string>
+    <string name="inspector_files_summary">%1$d fájl · %2$s tömörítetlen</string>
+    <string name="inspector_files_search_count">%d egyező fájl</string>
+    <string name="inspector_files_empty">Nem találhatók fájlok ebben az archívumban.</string>
+    <string name="inspector_files_no_results">Nincs találat.</string>
+    <string name="inspector_files_extract">Kibontás</string>
+    <string name="inspector_files_share">Megosztás</string>
+    <string name="inspector_files_copy_path">Útvonal másolása</string>
+    <string name="inspector_files_copy_text">Szöveg másolása</string>
+    <string name="inspector_files_path_copied">Útvonal másolva</string>
+    <string name="inspector_files_saved">Mentve: %s</string>
+    <string name="inspector_files_save_failed">Fájl exportálása sikertelen: %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s tömörítve)</string>
+    <string name="inspector_files_decoded_xml">Dekódolt bináris XML</string>
+    <string name="inspector_files_preview_truncated">Az előnézet a nagy fájlméret miatt csonkolva van. Bontsd ki a teljes tartalomhoz.</string>
+    <string name="inspector_files_binary_hint">Bináris előnézet (első 2 KB hex dump). Kibontva vagy megosztva külsőleg is megtekinthető.</string>
+    <string name="inspector_files_image_error">Ez a kép nem dekódolható.</string>
 </resources>

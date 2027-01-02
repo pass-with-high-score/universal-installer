@@ -401,4 +401,24 @@
     <string name="inspector_btn_settings">設定</string>
     <string name="inspector_privileged_enabled">%s が有効になりました — スイッチのロックを解除しました。</string>
     <string name="inspector_privileged_open_settings">設定で Shizuku を起動するか Root 権限を付与してください。</string>
+    <string name="inspector_tab_files">ファイル</string>
+    <string name="inspector_files_search_hint">APK内のファイルを検索…</string>
+    <string name="inspector_files_parent_dir">親フォルダー</string>
+    <string name="inspector_files_folder_meta">%1$d 個 · %2$s</string>
+    <string name="inspector_files_summary">%1$d 個 · 非圧縮 %2$s</string>
+    <string name="inspector_files_search_count">%d 件一致</string>
+    <string name="inspector_files_empty">このアーカイブ内にファイルが見つかりません。</string>
+    <string name="inspector_files_no_results">一致するファイルがありません。</string>
+    <string name="inspector_files_extract">抽出</string>
+    <string name="inspector_files_share">共有</string>
+    <string name="inspector_files_copy_path">パスをコピー</string>
+    <string name="inspector_files_copy_text">テキストをコピー</string>
+    <string name="inspector_files_path_copied">パスをコピーしました</string>
+    <string name="inspector_files_saved">%s を保存しました</string>
+    <string name="inspector_files_save_failed">エクスポートに失敗しました: %s</string>
+    <string name="inspector_files_size_pair">%1$s (圧縮時 %2$s)</string>
+    <string name="inspector_files_decoded_xml">デコード済みバイナリXML</string>
+    <string name="inspector_files_preview_truncated">ファイルが大きいためプレビューを省略しました。全文を見るには抽出してください。</string>
+    <string name="inspector_files_binary_hint">バイナリプレビュー (先頭 2 KB の16進ダンプ)。外部で確認するには抽出または共有してください。</string>
+    <string name="inspector_files_image_error">この画像をデコードできません。</string>
 </resources>

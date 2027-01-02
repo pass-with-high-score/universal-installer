@@ -401,4 +401,24 @@
     <string name="inspector_btn_settings">Ρυθμίσεις</string>
     <string name="inspector_privileged_enabled">%s ενεργοποιήθηκε — οι διακόπτες ξεκλειδώθηκαν.</string>
     <string name="inspector_privileged_open_settings">Εκκινήστε το Shizuku ή παραχωρήστε δικαιώματα Root στις Ρυθμίσεις.</string>
+    <string name="inspector_tab_files">Αρχεία</string>
+    <string name="inspector_files_search_hint">Αναζήτηση αρχείων στο APK…</string>
+    <string name="inspector_files_parent_dir">Γονικός φάκελος</string>
+    <string name="inspector_files_folder_meta">%1$d αρχείο(α) · %2$s</string>
+    <string name="inspector_files_summary">%1$d αρχείο(α) · %2$s ασυμπίεστα</string>
+    <string name="inspector_files_search_count">%d αντίστοιχα αρχεία</string>
+    <string name="inspector_files_empty">Δεν βρέθηκαν αρχεία σε αυτό το αρχείο.</string>
+    <string name="inspector_files_no_results">Δεν βρέθηκαν αντίστοιχα αρχεία.</string>
+    <string name="inspector_files_extract">Εξαγωγή</string>
+    <string name="inspector_files_share">Κοινοποίηση</string>
+    <string name="inspector_files_copy_path">Αντιγραφή διαδρομής</string>
+    <string name="inspector_files_copy_text">Αντιγραφή κειμένου</string>
+    <string name="inspector_files_path_copied">Η διαδρομή αντιγράφηκε</string>
+    <string name="inspector_files_saved">Αποθηκεύτηκε: %s</string>
+    <string name="inspector_files_save_failed">Αποτυχία εξαγωγής αρχείου: %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s συμπιεσμένο)</string>
+    <string name="inspector_files_decoded_xml">Αποκωδικοποιημένο Binary XML</string>
+    <string name="inspector_files_preview_truncated">Η προεπισκόπηση περικόπηκε λόγω μεγάλου μεγέθους. Κάντε εξαγωγή για πλήρη προβολή.</string>
+    <string name="inspector_files_binary_hint">Προεπισκόπηση δυαδικού αρχείου (πρώτα 2 KB hex). Κάντε εξαγωγή ή κοινοποίηση για εξωτερική προβολή.</string>
+    <string name="inspector_files_image_error">Δεν ήταν δυνατή η αποκωδικοποίηση αυτής της εικόνας.</string>
 </resources>

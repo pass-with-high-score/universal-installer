@@ -401,4 +401,24 @@
     <string name="inspector_btn_settings">Ayarlar</string>
     <string name="inspector_privileged_enabled">%s etkinleştirildi — anahtarlar açıldı.</string>
     <string name="inspector_privileged_open_settings">Ayarlar\'dan Shizuku\'yu başlatın veya Root izni verin.</string>
+    <string name="inspector_tab_files">Dosyalar</string>
+    <string name="inspector_files_search_hint">APK içindeki dosyaları ara…</string>
+    <string name="inspector_files_parent_dir">Üst klasör</string>
+    <string name="inspector_files_folder_meta">%1$d dosya · %2$s</string>
+    <string name="inspector_files_summary">%1$d dosya · %2$s sıkıştırılmamış</string>
+    <string name="inspector_files_search_count">%d eşleşen dosya</string>
+    <string name="inspector_files_empty">Bu arşiv içinde dosya bulunamadı.</string>
+    <string name="inspector_files_no_results">Eşleşen dosya bulunamadı.</string>
+    <string name="inspector_files_extract">Çıkar</string>
+    <string name="inspector_files_share">Paylaş</string>
+    <string name="inspector_files_copy_path">Yolu kopyala</string>
+    <string name="inspector_files_copy_text">Metni kopyala</string>
+    <string name="inspector_files_path_copied">Yol kopyalandı</string>
+    <string name="inspector_files_saved">%s kaydedildi</string>
+    <string name="inspector_files_save_failed">Dosya dışa aktarılamadı: %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s sıkıştırılmış)</string>
+    <string name="inspector_files_decoded_xml">Çözülmüş İkili XML</string>
+    <string name="inspector_files_preview_truncated">Büyük dosya nedeniyle önizleme kısaltıldı. Tamamını görmek için çıkarın.</string>
+    <string name="inspector_files_binary_hint">İkili dosya önizlemesi (ilk 2 KB hex). Dışarıda incelemek için çıkarın veya paylaşın.</string>
+    <string name="inspector_files_image_error">Bu görsel çözümlenemedi.</string>
 </resources>

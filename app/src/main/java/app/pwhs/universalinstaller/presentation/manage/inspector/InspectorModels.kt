@@ -6,6 +6,7 @@ enum class InspectorTab(val index: Int) {
     Signature(2),
     Components(3),
     Manifest(4),
+    Files(5),
 }
 
 data class ApkSizeBreakdown(

@@ -401,4 +401,24 @@
     <string name="inspector_btn_settings">Налаштування</string>
     <string name="inspector_privileged_enabled">Увімкнено %s — перемикачі розблоковано.</string>
     <string name="inspector_privileged_open_settings">Запустіть Shizuku або надайте Root у налаштуваннях.</string>
+    <string name="inspector_tab_files">Файли</string>
+    <string name="inspector_files_search_hint">Пошук файлів усередині APK…</string>
+    <string name="inspector_files_parent_dir">Батьківська тека</string>
+    <string name="inspector_files_folder_meta">%1$d файл(ів) · %2$s</string>
+    <string name="inspector_files_summary">%1$d файл(ів) · %2$s без стиснення</string>
+    <string name="inspector_files_search_count">Знайдено файлів: %d</string>
+    <string name="inspector_files_empty">У цьому архіві немає файлів.</string>
+    <string name="inspector_files_no_results">Відповідні файли не знайдено.</string>
+    <string name="inspector_files_extract">Витягти</string>
+    <string name="inspector_files_share">Поділитися</string>
+    <string name="inspector_files_copy_path">Копіювати шлях</string>
+    <string name="inspector_files_copy_text">Копіювати текст</string>
+    <string name="inspector_files_path_copied">Шлях скопійовано</string>
+    <string name="inspector_files_saved">Збережено: %s</string>
+    <string name="inspector_files_save_failed">Не вдалося експортувати файл: %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s стиснуто)</string>
+    <string name="inspector_files_decoded_xml">Декодований бінарний XML</string>
+    <string name="inspector_files_preview_truncated">Попередній перегляд обрізано через великий розмір файлу. Витягніть його для повного перегляду.</string>
+    <string name="inspector_files_binary_hint">Перегляд бінарного файлу (перші 2 КБ hex). Витягніть або поділіться для огляду.</string>
+    <string name="inspector_files_image_error">Не вдалося декодувати це зображення.</string>
 </resources>

@@ -401,4 +401,24 @@
     <string name="inspector_btn_settings">설정</string>
     <string name="inspector_privileged_enabled">%s 활성화됨 — 스위치가 잠금 해제되었습니다.</string>
     <string name="inspector_privileged_open_settings">설정에서 Shizuku를 시작하거나 Root 권한을 부여하세요.</string>
+    <string name="inspector_tab_files">파일</string>
+    <string name="inspector_files_search_hint">APK 내부 파일 검색…</string>
+    <string name="inspector_files_parent_dir">상위 폴더</string>
+    <string name="inspector_files_folder_meta">%1$d개 파일 · %2$s</string>
+    <string name="inspector_files_summary">%1$d개 파일 · 압축 해제 %2$s</string>
+    <string name="inspector_files_search_count">일치하는 파일 %d개</string>
+    <string name="inspector_files_empty">이 압축 파일 안에 파일이 없습니다.</string>
+    <string name="inspector_files_no_results">일치하는 파일이 없습니다.</string>
+    <string name="inspector_files_extract">추출</string>
+    <string name="inspector_files_share">공유</string>
+    <string name="inspector_files_copy_path">경로 복사</string>
+    <string name="inspector_files_copy_text">텍스트 복사</string>
+    <string name="inspector_files_path_copied">경로를 복사했습니다</string>
+    <string name="inspector_files_saved">%s 저장됨</string>
+    <string name="inspector_files_save_failed">파일 내보내기 실패: %s</string>
+    <string name="inspector_files_size_pair">%1$s (압축됨 %2$s)</string>
+    <string name="inspector_files_decoded_xml">디코딩된 바이너리 XML</string>
+    <string name="inspector_files_preview_truncated">파일이 커서 미리보기가 잘렸습니다. 전체 내용을 보려면 추출하세요.</string>
+    <string name="inspector_files_binary_hint">바이너리 파일 미리보기 (처음 2 KB 16진수). 외부에서 확인하려면 추출하거나 공유하세요.</string>
+    <string name="inspector_files_image_error">이 이미지를 디코딩할 수 없습니다.</string>
 </resources>

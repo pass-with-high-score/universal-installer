@@ -401,4 +401,24 @@
     <string name="inspector_btn_settings">Setări</string>
     <string name="inspector_privileged_enabled">%s activat — comutatoarele sunt deblocate.</string>
     <string name="inspector_privileged_open_settings">Pornește Shizuku sau acordă Root în Setări.</string>
+    <string name="inspector_tab_files">Fișiere</string>
+    <string name="inspector_files_search_hint">Caută fișiere în APK…</string>
+    <string name="inspector_files_parent_dir">Folder părinte</string>
+    <string name="inspector_files_folder_meta">%1$d fișier(e) · %2$s</string>
+    <string name="inspector_files_summary">%1$d fișier(e) · %2$s necomprimat</string>
+    <string name="inspector_files_search_count">%d fișier(e) găsite</string>
+    <string name="inspector_files_empty">Nu s-au găsit fișiere în această arhivă.</string>
+    <string name="inspector_files_no_results">Niciun fișier potrivit.</string>
+    <string name="inspector_files_extract">Extrage</string>
+    <string name="inspector_files_share">Distribuie</string>
+    <string name="inspector_files_copy_path">Copiază calea</string>
+    <string name="inspector_files_copy_text">Copiază textul</string>
+    <string name="inspector_files_path_copied">Cale copiată</string>
+    <string name="inspector_files_saved">Salvat: %s</string>
+    <string name="inspector_files_save_failed">Export eșuat: %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s comprimat)</string>
+    <string name="inspector_files_decoded_xml">XML binar decodat</string>
+    <string name="inspector_files_preview_truncated">Previzualizare trunchiată pentru fișier mare. Extrage-l pentru conținutul complet.</string>
+    <string name="inspector_files_binary_hint">Previzualizare binară (primii 2 KB hex). Extrage sau distribuie pentru inspectare externă.</string>
+    <string name="inspector_files_image_error">Această imagine nu poate fi decodată.</string>
 </resources>

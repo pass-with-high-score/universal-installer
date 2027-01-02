@@ -7,7 +7,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,18 +15,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -53,8 +48,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,10 +61,6 @@ import app.pwhs.universalinstaller.presentation.composable.InstallPriorityBottom
 import app.pwhs.universalinstaller.presentation.manage.permissions.AppPermissionsActivity
 import app.pwhs.universalinstaller.presentation.manage.sheets.ManageSecurityScanSheet
 import app.pwhs.universalinstaller.presentation.setting.SettingViewModel
-import app.pwhs.universalinstaller.util.AppIconData
-import coil3.compose.SubcomposeAsyncImage
-import coil3.compose.SubcomposeAsyncImageContent
-import coil3.request.ImageRequest
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import androidx.compose.material.icons.rounded.Policy
@@ -310,6 +299,11 @@ fun AppInspectorScreen(
                         onClick = { scope.launch { pagerState.animateScrollToPage(InspectorTab.Manifest.index) } },
                         text = { Text(stringResource(R.string.inspector_tab_manifest)) },
                     )
+                    Tab(
+                        selected = pagerState.currentPage == InspectorTab.Files.index,
+                        onClick = { scope.launch { pagerState.animateScrollToPage(InspectorTab.Files.index) } },
+                        text = { Text(stringResource(R.string.inspector_tab_files)) },
+                    )
                 }
                 if (uiState.isBackingUp) {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -408,6 +402,13 @@ fun AppInspectorScreen(
                                     onRequestLoad = viewModel::loadManifestIfNeeded,
                                 )
                             }
+                            InspectorTab.Files.index -> {
+                                InspectorFilesTab(
+                                    overview = uiState.overview,
+                                    splits = uiState.splits,
+                                    isExternalApk = uiState.isExternalApk,
+                                )
+                            }
                         }
                     }
                 }
@@ -446,50 +447,6 @@ fun AppInspectorScreen(
             sourceApkPath = ov.sourceDir,
             onDismiss = viewModel::dismissVtSheet,
             onRescan = { viewModel.scanVirusTotal(context) },
-        )
-    }
-}
-
-@Composable
-private fun InspectorAppIcon(
-    packageName: String,
-    isExternalApk: Boolean,
-    externalBitmap: android.graphics.Bitmap?,
-) {
-    val context = LocalContext.current
-    val iconModifier = Modifier
-        .size(34.dp)
-        .clip(RoundedCornerShape(9.dp))
-
-    if (isExternalApk) {
-        if (externalBitmap != null) {
-            Image(
-                bitmap = remember(externalBitmap) { externalBitmap.asImageBitmap() },
-                contentDescription = null,
-                modifier = iconModifier,
-            )
-        } else {
-            Icon(
-                imageVector = Icons.Rounded.Android,
-                contentDescription = null,
-                modifier = iconModifier,
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-            )
-        }
-    } else if (packageName.isNotBlank()) {
-        SubcomposeAsyncImage(
-            model = ImageRequest.Builder(context).data(AppIconData(packageName)).build(),
-            contentDescription = null,
-            modifier = iconModifier,
-            error = {
-                Icon(
-                    imageVector = Icons.Rounded.Android,
-                    contentDescription = null,
-                    modifier = iconModifier,
-                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-                )
-            },
-            success = { SubcomposeAsyncImageContent() },
         )
     }
 }

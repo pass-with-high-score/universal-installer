@@ -400,4 +400,24 @@
     <string name="inspector_btn_settings">تنظیمات</string>
     <string name="inspector_privileged_enabled">%s فعال شد — کلیدها باز شدند.</string>
     <string name="inspector_privileged_open_settings">در تنظیمات، Shizuku را اجرا کنید یا دسترسی Root بدهید.</string>
+    <string name="inspector_tab_files">فایل‌ها</string>
+    <string name="inspector_files_search_hint">جستجوی فایل‌ها داخل APK…</string>
+    <string name="inspector_files_parent_dir">پوشه والد</string>
+    <string name="inspector_files_folder_meta">%1$d فایل · %2$s</string>
+    <string name="inspector_files_summary">%1$d فایل · %2$s بدون فشرده‌سازی</string>
+    <string name="inspector_files_search_count">%d فایل منطبق</string>
+    <string name="inspector_files_empty">فایلی داخل این بسته پیدا نشد.</string>
+    <string name="inspector_files_no_results">فایل منطبقی پیدا نشد.</string>
+    <string name="inspector_files_extract">استخراج</string>
+    <string name="inspector_files_share">اشتراک‌گذاری</string>
+    <string name="inspector_files_copy_path">کپی مسیر</string>
+    <string name="inspector_files_copy_text">کپی متن</string>
+    <string name="inspector_files_path_copied">مسیر کپی شد</string>
+    <string name="inspector_files_saved">%s ذخیره شد</string>
+    <string name="inspector_files_save_failed">خطا در خروجی گرفتن فایل: %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s فشرده)</string>
+    <string name="inspector_files_decoded_xml">XML باینری رمزگشایی‌شده</string>
+    <string name="inspector_files_preview_truncated">پیش‌نمایش به دلیل بزرگی فایل کوتاه شد. برای مشاهده کامل آن را استخراج کنید.</string>
+    <string name="inspector_files_binary_hint">پیش‌نمایش فایل باینری (2 کیلوبایت اول hex). برای بررسی بیشتر استخراج یا به اشتراک بگذارید.</string>
+    <string name="inspector_files_image_error">امکان رمزگشایی این تصویر وجود ندارد.</string>
 </resources>

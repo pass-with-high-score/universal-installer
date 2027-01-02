@@ -401,4 +401,24 @@
     <string name="inspector_btn_settings">Настройки</string>
     <string name="inspector_privileged_enabled">Включён %s — переключатели разблокированы.</string>
     <string name="inspector_privileged_open_settings">Запустите Shizuku или выдайте Root в настройках.</string>
+    <string name="inspector_tab_files">Файлы</string>
+    <string name="inspector_files_search_hint">Поиск файлов внутри APK…</string>
+    <string name="inspector_files_parent_dir">Родительская папка</string>
+    <string name="inspector_files_folder_meta">%1$d файл(ов) · %2$s</string>
+    <string name="inspector_files_summary">%1$d файл(ов) · %2$s без сжатия</string>
+    <string name="inspector_files_search_count">Найдено файлов: %d</string>
+    <string name="inspector_files_empty">В этом архиве нет файлов.</string>
+    <string name="inspector_files_no_results">Подходящие файлы не найдены.</string>
+    <string name="inspector_files_extract">Извлечь</string>
+    <string name="inspector_files_share">Поделиться</string>
+    <string name="inspector_files_copy_path">Копировать путь</string>
+    <string name="inspector_files_copy_text">Копировать текст</string>
+    <string name="inspector_files_path_copied">Путь скопирован</string>
+    <string name="inspector_files_saved">Сохранено: %s</string>
+    <string name="inspector_files_save_failed">Не удалось экспортировать файл: %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s сжато)</string>
+    <string name="inspector_files_decoded_xml">Декодированный бинарный XML</string>
+    <string name="inspector_files_preview_truncated">Предпросмотр обрезан из-за большого размера файла. Извлеките его для просмотра целиком.</string>
+    <string name="inspector_files_binary_hint">Предпросмотр бинарного файла (первые 2 КБ hex). Извлеките или поделитесь для просмотра.</string>
+    <string name="inspector_files_image_error">Не удалось декодировать изображение.</string>
 </resources>

@@ -401,4 +401,24 @@
     <string name="inspector_btn_settings">Paramètres</string>
     <string name="inspector_privileged_enabled">%s activé — commutateurs déverrouillés.</string>
     <string name="inspector_privileged_open_settings">Démarrez Shizuku ou accordez Root dans les Paramètres.</string>
+    <string name="inspector_tab_files">Fichiers</string>
+    <string name="inspector_files_search_hint">Rechercher dans l\'APK…</string>
+    <string name="inspector_files_parent_dir">Dossier parent</string>
+    <string name="inspector_files_folder_meta">%1$d fichier(s) · %2$s</string>
+    <string name="inspector_files_summary">%1$d fichier(s) · %2$s non compressés</string>
+    <string name="inspector_files_search_count">%d fichier(s) trouvé(s)</string>
+    <string name="inspector_files_empty">Aucun fichier trouvé dans cette archive.</string>
+    <string name="inspector_files_no_results">Aucun fichier correspondant.</string>
+    <string name="inspector_files_extract">Extraire</string>
+    <string name="inspector_files_share">Partager</string>
+    <string name="inspector_files_copy_path">Copier le chemin</string>
+    <string name="inspector_files_copy_text">Copier le texte</string>
+    <string name="inspector_files_path_copied">Chemin copié</string>
+    <string name="inspector_files_saved">%s enregistré</string>
+    <string name="inspector_files_save_failed">Échec de l\'export : %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s compressé)</string>
+    <string name="inspector_files_decoded_xml">XML binaire décodé</string>
+    <string name="inspector_files_preview_truncated">Aperçu tronqué (fichier volumineux). Extrayez-le pour tout afficher.</string>
+    <string name="inspector_files_binary_hint">Aperçu binaire (2 premiers Ko en hex). Extrayez ou partagez le fichier pour l\'inspecter.</string>
+    <string name="inspector_files_image_error">Impossible de décoder cette image.</string>
 </resources>

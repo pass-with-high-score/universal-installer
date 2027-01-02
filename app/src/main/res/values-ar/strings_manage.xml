@@ -401,4 +401,24 @@
     <string name="inspector_btn_settings">الإعدادات</string>
     <string name="inspector_privileged_enabled">تم تفعيل %s — تم فتح المفاتيح.</string>
     <string name="inspector_privileged_open_settings">شغّل Shizuku أو امنح صلاحية Root من الإعدادات.</string>
+    <string name="inspector_tab_files">الملفات</string>
+    <string name="inspector_files_search_hint">ابحث عن ملفات داخل APK…</string>
+    <string name="inspector_files_parent_dir">المجلد الأصلي</string>
+    <string name="inspector_files_folder_meta">%1$d ملف · %2$s</string>
+    <string name="inspector_files_summary">%1$d ملف · %2$s غير مضغوط</string>
+    <string name="inspector_files_search_count">%d ملف مطابق</string>
+    <string name="inspector_files_empty">لم يتم العثور على ملفات داخل هذا الأرشيف.</string>
+    <string name="inspector_files_no_results">لم يتم العثور على ملفات مطابقة.</string>
+    <string name="inspector_files_extract">استخراج</string>
+    <string name="inspector_files_share">مشاركة</string>
+    <string name="inspector_files_copy_path">نسخ المسار</string>
+    <string name="inspector_files_copy_text">نسخ النص</string>
+    <string name="inspector_files_path_copied">تم نسخ المسار</string>
+    <string name="inspector_files_saved">تم حفظ %s</string>
+    <string name="inspector_files_save_failed">فشل تصدير الملف: %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s مضغوط)</string>
+    <string name="inspector_files_decoded_xml">XML ثنائي مفكوك</string>
+    <string name="inspector_files_preview_truncated">تم اقتطاع المعاينة لأن الملف كبير. استخرجه لعرض المحتوى الكامل.</string>
+    <string name="inspector_files_binary_hint">معاينة ملف ثنائي (أول 2 كيلوبايت hex). استخرجه أو شاركه لفحصه خارجيًا.</string>
+    <string name="inspector_files_image_error">تعذر فك ترميز هذه الصورة.</string>
 </resources>

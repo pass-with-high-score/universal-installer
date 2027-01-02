@@ -401,4 +401,24 @@
     <string name="inspector_btn_settings">Pengaturan</string>
     <string name="inspector_privileged_enabled">%s diaktifkan — sakelar terbuka.</string>
     <string name="inspector_privileged_open_settings">Mulai Shizuku atau berikan izin Root di Pengaturan.</string>
+    <string name="inspector_tab_files">File</string>
+    <string name="inspector_files_search_hint">Cari file di dalam APK…</string>
+    <string name="inspector_files_parent_dir">Folder induk</string>
+    <string name="inspector_files_folder_meta">%1$d file · %2$s</string>
+    <string name="inspector_files_summary">%1$d file · %2$s tidak terkompresi</string>
+    <string name="inspector_files_search_count">%d file cocok</string>
+    <string name="inspector_files_empty">Tidak ada file di dalam arsip ini.</string>
+    <string name="inspector_files_no_results">Tidak ada file yang cocok.</string>
+    <string name="inspector_files_extract">Ekstrak</string>
+    <string name="inspector_files_share">Bagikan</string>
+    <string name="inspector_files_copy_path">Salin path</string>
+    <string name="inspector_files_copy_text">Salin teks</string>
+    <string name="inspector_files_path_copied">Path disalin</string>
+    <string name="inspector_files_saved">%s disimpan</string>
+    <string name="inspector_files_save_failed">Gagal mengekspor file: %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s terkompresi)</string>
+    <string name="inspector_files_decoded_xml">XML Biner Terdekode</string>
+    <string name="inspector_files_preview_truncated">Pratinjau dipotong untuk file besar. Ekstrak untuk melihat isi lengkap.</string>
+    <string name="inspector_files_binary_hint">Pratinjau file biner (hex dump 2 KB pertama). Ekstrak atau bagikan untuk memeriksa secara eksternal.</string>
+    <string name="inspector_files_image_error">Tidak dapat mendekode gambar ini.</string>
 </resources>

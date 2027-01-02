@@ -401,4 +401,24 @@
     <string name="backup_status_newer">Newer than installed</string>
     <string name="backup_status_older">Older than installed</string>
     <string name="backup_status_not_installed">Not installed</string>
+    <string name="inspector_tab_files">Files</string>
+    <string name="inspector_files_search_hint">Search files inside APK…</string>
+    <string name="inspector_files_parent_dir">Parent folder</string>
+    <string name="inspector_files_folder_meta">%1$d file(s) · %2$s</string>
+    <string name="inspector_files_summary">%1$d file(s) · %2$s uncompressed</string>
+    <string name="inspector_files_search_count">%d matching file(s)</string>
+    <string name="inspector_files_empty">No files found inside this archive.</string>
+    <string name="inspector_files_no_results">No matching files found.</string>
+    <string name="inspector_files_extract">Extract</string>
+    <string name="inspector_files_share">Share</string>
+    <string name="inspector_files_copy_path">Copy path</string>
+    <string name="inspector_files_copy_text">Copy text</string>
+    <string name="inspector_files_path_copied">Path copied</string>
+    <string name="inspector_files_saved">Saved %s</string>
+    <string name="inspector_files_save_failed">Failed to export file: %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s compressed)</string>
+    <string name="inspector_files_decoded_xml">Decoded Binary XML</string>
+    <string name="inspector_files_preview_truncated">Preview truncated for large file. Extract it to view the full contents.</string>
+    <string name="inspector_files_binary_hint">Binary file preview (first 2 KB hex dump). Extract or share to inspect externally.</string>
+    <string name="inspector_files_image_error">Unable to decode this image.</string>
 </resources>

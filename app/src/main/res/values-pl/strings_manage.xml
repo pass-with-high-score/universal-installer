@@ -400,4 +400,24 @@
     <string name="inspector_btn_settings">Ustawienia</string>
     <string name="inspector_privileged_enabled">Włączono %s — przełączniki odblokowane.</string>
     <string name="inspector_privileged_open_settings">Uruchom Shizuku lub przyznaj Root w Ustawieniach.</string>
+    <string name="inspector_tab_files">Pliki</string>
+    <string name="inspector_files_search_hint">Szukaj plików wewnątrz APK…</string>
+    <string name="inspector_files_parent_dir">Folder nadrzędny</string>
+    <string name="inspector_files_folder_meta">%1$d plik(ów) · %2$s</string>
+    <string name="inspector_files_summary">%1$d plik(ów) · %2$s bez kompresji</string>
+    <string name="inspector_files_search_count">%d pasujących plików</string>
+    <string name="inspector_files_empty">Nie znaleziono plików w tym archiwum.</string>
+    <string name="inspector_files_no_results">Nie znaleziono pasujących plików.</string>
+    <string name="inspector_files_extract">Wyodrębnij</string>
+    <string name="inspector_files_share">Udostępnij</string>
+    <string name="inspector_files_copy_path">Kopiuj ścieżkę</string>
+    <string name="inspector_files_copy_text">Kopiuj tekst</string>
+    <string name="inspector_files_path_copied">Skopiowano ścieżkę</string>
+    <string name="inspector_files_saved">Zapisano %s</string>
+    <string name="inspector_files_save_failed">Nie udało się wyeksportować pliku: %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s skompresowane)</string>
+    <string name="inspector_files_decoded_xml">Zdekodowany binarny XML</string>
+    <string name="inspector_files_preview_truncated">Podgląd skrócony dla dużego pliku. Wyodrębnij go, aby zobaczyć całość.</string>
+    <string name="inspector_files_binary_hint">Podgląd pliku binarnego (pierwsze 2 KB hex). Wyodrębnij lub udostępnij, aby sprawdzić zewnętrznie.</string>
+    <string name="inspector_files_image_error">Nie można zdekodować tego obrazu.</string>
 </resources>

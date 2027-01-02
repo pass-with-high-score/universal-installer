@@ -401,4 +401,24 @@
     <string name="backup_status_newer">Mới hơn bản đang cài</string>
     <string name="backup_status_older">Cũ hơn bản đang cài</string>
     <string name="backup_status_not_installed">Đã gỡ khỏi máy</string>
+    <string name="inspector_tab_files">Tệp tin</string>
+    <string name="inspector_files_search_hint">Tìm tệp bên trong APK…</string>
+    <string name="inspector_files_parent_dir">Thư mục cha</string>
+    <string name="inspector_files_folder_meta">%1$d tệp · %2$s</string>
+    <string name="inspector_files_summary">%1$d tệp · %2$s chưa nén</string>
+    <string name="inspector_files_search_count">%d tệp phù hợp</string>
+    <string name="inspector_files_empty">Không tìm thấy tệp nào trong gói này.</string>
+    <string name="inspector_files_no_results">Không tìm thấy tệp phù hợp.</string>
+    <string name="inspector_files_extract">Trích xuất</string>
+    <string name="inspector_files_share">Chia sẻ</string>
+    <string name="inspector_files_copy_path">Sao chép đường dẫn</string>
+    <string name="inspector_files_copy_text">Sao chép nội dung</string>
+    <string name="inspector_files_path_copied">Đã sao chép đường dẫn</string>
+    <string name="inspector_files_saved">Đã lưu %s</string>
+    <string name="inspector_files_save_failed">Không thể xuất tệp: %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s đã nén)</string>
+    <string name="inspector_files_decoded_xml">XML nhị phân đã giải mã</string>
+    <string name="inspector_files_preview_truncated">Nội dung xem trước đã bị rút gọn do tệp lớn. Hãy trích xuất để xem toàn bộ.</string>
+    <string name="inspector_files_binary_hint">Xem trước tệp nhị phân (2 KB đầu dạng hex). Trích xuất hoặc chia sẻ để xem bằng công cụ khác.</string>
+    <string name="inspector_files_image_error">Không thể giải mã hình ảnh này.</string>
 </resources>

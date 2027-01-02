@@ -401,4 +401,24 @@
     <string name="inspector_btn_settings">सेटिंग्स</string>
     <string name="inspector_privileged_enabled">%s सक्षम — स्विच अनलॉक हो गए।</string>
     <string name="inspector_privileged_open_settings">सेटिंग्स में Shizuku शुरू करें या Root अनुमति दें।</string>
+    <string name="inspector_tab_files">फ़ाइलें</string>
+    <string name="inspector_files_search_hint">APK के अंदर फ़ाइलें खोजें…</string>
+    <string name="inspector_files_parent_dir">पैरेंट फ़ोल्डर</string>
+    <string name="inspector_files_folder_meta">%1$d फ़ाइल(ें) · %2$s</string>
+    <string name="inspector_files_summary">%1$d फ़ाइल(ें) · %2$s अनकम्प्रेस्ड</string>
+    <string name="inspector_files_search_count">%d मेल खाने वाली फ़ाइल(ें)</string>
+    <string name="inspector_files_empty">इस संग्रह के अंदर कोई फ़ाइल नहीं मिली।</string>
+    <string name="inspector_files_no_results">कोई मेल खाने वाली फ़ाइल नहीं मिली।</string>
+    <string name="inspector_files_extract">निकालें</string>
+    <string name="inspector_files_share">साझा करें</string>
+    <string name="inspector_files_copy_path">पथ कॉपी करें</string>
+    <string name="inspector_files_copy_text">टेक्स्ट कॉपी करें</string>
+    <string name="inspector_files_path_copied">पथ कॉपी किया गया</string>
+    <string name="inspector_files_saved">%s सहेजा गया</string>
+    <string name="inspector_files_save_failed">फ़ाइल निर्यात करने में विफल: %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s कम्प्रेस्ड)</string>
+    <string name="inspector_files_decoded_xml">डिकोड किया गया बाइनरी XML</string>
+    <string name="inspector_files_preview_truncated">बड़ी फ़ाइल के लिए पूर्वावलोकन छोटा किया गया है। पूरा देखने के लिए निकालें।</string>
+    <string name="inspector_files_binary_hint">बाइनरी फ़ाइल पूर्वावलोकन (पहले 2 KB हेक्स डंप)। बाहर जाँचने के लिए निकालें या साझा करें।</string>
+    <string name="inspector_files_image_error">इस छवि को डिकोड नहीं किया जा सका।</string>
 </resources>

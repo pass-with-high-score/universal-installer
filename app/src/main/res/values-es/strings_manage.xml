@@ -401,4 +401,24 @@
     <string name="inspector_btn_settings">Ajustes</string>
     <string name="inspector_privileged_enabled">%s activado — interruptores desbloqueados.</string>
     <string name="inspector_privileged_open_settings">Inicia Shizuku o concede Root en Ajustes.</string>
+    <string name="inspector_tab_files">Archivos</string>
+    <string name="inspector_files_search_hint">Buscar archivos dentro del APK…</string>
+    <string name="inspector_files_parent_dir">Carpeta superior</string>
+    <string name="inspector_files_folder_meta">%1$d archivo(s) · %2$s</string>
+    <string name="inspector_files_summary">%1$d archivo(s) · %2$s sin comprimir</string>
+    <string name="inspector_files_search_count">%d archivo(s) coincidente(s)</string>
+    <string name="inspector_files_empty">No se encontraron archivos en este archivo comprimido.</string>
+    <string name="inspector_files_no_results">No se encontraron archivos coincidentes.</string>
+    <string name="inspector_files_extract">Extraer</string>
+    <string name="inspector_files_share">Compartir</string>
+    <string name="inspector_files_copy_path">Copiar ruta</string>
+    <string name="inspector_files_copy_text">Copiar texto</string>
+    <string name="inspector_files_path_copied">Ruta copiada</string>
+    <string name="inspector_files_saved">Guardado %s</string>
+    <string name="inspector_files_save_failed">Error al exportar archivo: %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s comprimido)</string>
+    <string name="inspector_files_decoded_xml">XML binario decodificado</string>
+    <string name="inspector_files_preview_truncated">Vista previa truncada por archivo grande. Extráelo para ver el contenido completo.</string>
+    <string name="inspector_files_binary_hint">Vista previa de archivo binario (primeros 2 KB en hex). Extráelo o compártelo para inspeccionarlo.</string>
+    <string name="inspector_files_image_error">No se pudo decodificar esta imagen.</string>
 </resources>

@@ -401,4 +401,24 @@
     <string name="inspector_btn_settings">Impostazioni</string>
     <string name="inspector_privileged_enabled">%s abilitato — interruttori sbloccati.</string>
     <string name="inspector_privileged_open_settings">Avvia Shizuku o concedi Root nelle Impostazioni.</string>
+    <string name="inspector_tab_files">File</string>
+    <string name="inspector_files_search_hint">Cerca file nell\'APK…</string>
+    <string name="inspector_files_parent_dir">Cartella superiore</string>
+    <string name="inspector_files_folder_meta">%1$d file · %2$s</string>
+    <string name="inspector_files_summary">%1$d file · %2$s non compressi</string>
+    <string name="inspector_files_search_count">%d file corrispondenti</string>
+    <string name="inspector_files_empty">Nessun file trovato in questo archivio.</string>
+    <string name="inspector_files_no_results">Nessun file corrispondente.</string>
+    <string name="inspector_files_extract">Estrai</string>
+    <string name="inspector_files_share">Condividi</string>
+    <string name="inspector_files_copy_path">Copia percorso</string>
+    <string name="inspector_files_copy_text">Copia testo</string>
+    <string name="inspector_files_path_copied">Percorso copiato</string>
+    <string name="inspector_files_saved">%s salvato</string>
+    <string name="inspector_files_save_failed">Esportazione non riuscita: %s</string>
+    <string name="inspector_files_size_pair">%1$s (%2$s compresso)</string>
+    <string name="inspector_files_decoded_xml">XML binario decodificato</string>
+    <string name="inspector_files_preview_truncated">Anteprima troncata per file grande. Estrailo per vedere tutto il contenuto.</string>
+    <string name="inspector_files_binary_hint">Anteprima binaria (primi 2 KB hex). Estrai o condividi per ispezionare esternamente.</string>
+    <string name="inspector_files_image_error">Impossibile decodificare questa immagine.</string>
 </resources>
