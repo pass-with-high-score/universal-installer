@@ -38,6 +38,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.pwhs.core.util.PermissionMonitor
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -140,6 +142,14 @@ fun DialogInstallContent(
             it[app.pwhs.universalinstaller.presentation.setting.PreferencesKeys.USE_MICROG] != true
     } ?: true
     var pendingRisks by remember { mutableStateOf<List<InstallRisk>>(emptyList()) }
+
+    LifecycleResumeEffect(uiState.dialogStage) {
+        PermissionMonitor.stop()
+        if (uiState.dialogStage == DialogStage.PermissionRequired && canInstallPackages()) {
+            viewModel.dialogReturnToPrepare()
+        }
+        onPauseOrDispose {}
+    }
 
     LaunchedEffect(autoBlockedRisks) {
         if (autoBlockedRisks.isNotEmpty() && pendingRisks.isEmpty()) {

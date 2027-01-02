@@ -98,6 +98,12 @@ class InstallDialogDelegate {
         _dialogStage.value = DialogStage.PermissionRequired
     }
 
+    fun returnToPrepare() {
+        if (_dialogStage.value == DialogStage.PermissionRequired) {
+            _dialogStage.value = DialogStage.Prepare
+        }
+    }
+
     fun close() {
         _dialogStage.value = DialogStage.None
         _downloadProgress.value = null

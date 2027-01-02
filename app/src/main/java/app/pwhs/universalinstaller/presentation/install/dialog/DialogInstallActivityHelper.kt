@@ -26,6 +26,8 @@ import java.io.IOException
 
 object DialogInstallActivityHelper {
 
+    const val EXTRA_PERMISSION_RETURN = "extra_permission_return"
+
     fun reportParseProblem(cause: Throwable, viewModel: InstallViewModel) {
         val unreadable = cause is SecurityException ||
             cause is FileNotFoundException ||
@@ -70,8 +72,22 @@ object DialogInstallActivityHelper {
         return configuredBackend to isBackendReady
     }
 
-    fun openInstallPermissionSettings(activity: Activity) {
-        PermissionMonitor.start(activity) { activity.packageManager.canRequestPackageInstalls() }
+    fun openInstallPermissionSettings(
+        activity: Activity,
+        fallbackUri: Uri? = null,
+    ) {
+        val returnIntent = Intent(activity, activity::class.java).apply {
+            putExtra(EXTRA_PERMISSION_RETURN, true)
+        }
+        DialogInstallUriHelper.forwardIncomingUris(activity.intent, returnIntent)
+        if (returnIntent.data == null && returnIntent.clipData == null && fallbackUri != null) {
+            returnIntent.data = fallbackUri
+            returnIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        PermissionMonitor.start(activity, returnIntent) {
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                activity.packageManager.canRequestPackageInstalls()
+        }
         PermissionSettingsHelper.openInstallPermission(activity)
     }
 
@@ -97,6 +113,7 @@ object DialogInstallActivityHelper {
         viewModel: InstallViewModel,
         scope: kotlinx.coroutines.CoroutineScope,
     ) {
+        if (intent.getBooleanExtra(EXTRA_PERMISSION_RETURN, false)) return
         val uris = DialogInstallUriHelper.collectIncomingUris(intent)
         if (uris.isEmpty()) return
 

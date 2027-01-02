@@ -221,6 +221,7 @@ class InstallViewModel(
     fun dialogReadFailed(reason: String) = dialogDelegate.readFailed(reason)
     fun dialogParseFailed(reason: String) = dialogDelegate.parseFailed(reason)
     fun dialogPermissionRequired() = dialogDelegate.permissionRequired()
+    fun dialogReturnToPrepare() = dialogDelegate.returnToPrepare()
 
     private val _storageWarningInfo = MutableStateFlow<StorageWarningInfo?>(null)
     val storageWarningInfo: StateFlow<StorageWarningInfo?> = _storageWarningInfo.asStateFlow()

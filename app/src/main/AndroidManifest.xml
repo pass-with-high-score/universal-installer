@@ -140,7 +140,6 @@
             android:exported="true"
             android:label="@string/installer_dialog_label"
             android:launchMode="singleInstance"
-            android:noHistory="true"
             android:taskAffinity=""
             android:theme="@style/Theme.UniversalInstaller.Dialog">
 

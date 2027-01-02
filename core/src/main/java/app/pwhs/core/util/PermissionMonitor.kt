@@ -30,16 +30,21 @@ object PermissionMonitor {
 
     private var job: Job? = null
 
-    fun start(activity: Activity, check: () -> Boolean) {
+    fun start(
+        activity: Activity,
+        returnIntent: Intent? = null,
+        check: () -> Boolean,
+    ) {
         job?.cancel()
         val appContext = activity.applicationContext
         val activityClass = activity.javaClass
+        val safeReturnIntent = returnIntent?.let { Intent(it) }
         job = CoroutineScope(Dispatchers.Main).launch {
             delay(500)
             var attempts = 0
             while (attempts < 600) {
                 if (check()) {
-                    bringAppToFront(appContext, activityClass)
+                    bringAppToFront(appContext, activityClass, safeReturnIntent)
                     break
                 }
                 delay(500)
@@ -60,9 +65,13 @@ object PermissionMonitor {
     @Volatile
     private var lastContext: Context? = null
 
-    private fun bringAppToFront(context: Context, activityClass: Class<out Activity>) {
+    private fun bringAppToFront(
+        context: Context,
+        activityClass: Class<out Activity>,
+        returnIntent: Intent? = null,
+    ) {
         lastContext = context
-        val intent = Intent(context, activityClass).apply {
+        val intent = (returnIntent?.let { Intent(it) } ?: Intent(context, activityClass)).apply {
             addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or

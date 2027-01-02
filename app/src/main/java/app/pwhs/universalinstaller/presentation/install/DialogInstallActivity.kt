@@ -32,7 +32,6 @@ import app.pwhs.universalinstaller.presentation.install.util.InstallSessionManag
 import app.pwhs.core.data.local.dataStore
 import app.pwhs.core.domain.AppThemePreset
 import app.pwhs.core.domain.ThemeMode
-import app.pwhs.core.util.PermissionMonitor
 import app.pwhs.universalinstaller.IntentHandoff
 import app.pwhs.universalinstaller.domain.model.ExternalOpenMode
 import app.pwhs.universalinstaller.domain.model.InstallUiStyle
@@ -102,7 +101,7 @@ class DialogInstallActivity : FragmentActivity() {
     ): Boolean = DialogInstallActivityHelper.canInstallPackages(this, prefs, profileId)
 
     private fun openInstallPermissionSettings() =
-        DialogInstallActivityHelper.openInstallPermissionSettings(this)
+        DialogInstallActivityHelper.openInstallPermissionSettings(this, viewModel.pendingOriginalUri)
 
     private var skipInitialParse = false
     private val forceDialogUi = MutableStateFlow(false)
