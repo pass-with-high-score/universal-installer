@@ -4,12 +4,17 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
+import app.pwhs.core.network.DownloadResult
+import app.pwhs.core.network.NetworkApkDownloader
+import app.pwhs.core.network.SegmentedDownloadEngine
 import app.pwhs.core.receiver.ReceivedApk
 import app.pwhs.core.receiver.TvReceiverState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import android.util.Log
 import java.io.File
+import java.util.Locale
+import java.util.zip.ZipFile
 
 /**
  * Takes an APK handed to the TV app by another app ("Open with") and feeds it into the same
@@ -28,11 +33,46 @@ object ExternalApkIntake {
     /** Marks an intent as already taken, so an Activity recreate doesn't ingest it twice. */
     private const val EXTRA_CONSUMED = "app.pwhs.tv.INTAKE_CONSUMED"
 
+    fun isSupportedScheme(scheme: String?): Boolean =
+        scheme == "content" || scheme == "file" || scheme == "http" || scheme == "https"
+
+    fun isLocalProxyHost(host: String?): Boolean {
+        val h = host?.lowercase(Locale.ROOT) ?: return false
+        return h == "127.0.0.1" || h == "localhost" || h == "::1" || h == "[::1]"
+    }
+
+    /**
+     * Returns true when [file] is a ZIP archive that wraps one or more nested `.apk` entries
+     * without a root `AndroidManifest.xml` (e.g., an APK-in-ZIP opened from an SMB share whose
+     * URL does not expose a `.zip` filename).
+     */
+    fun containsNestedApkEntries(file: File): Boolean {
+        if (!file.exists() || !file.isFile || !file.canRead()) return false
+        return runCatching {
+            ZipFile(file).use { zip ->
+                var hasNestedApk = false
+                val entries = zip.entries()
+                while (entries.hasMoreElements()) {
+                    val entry = entries.nextElement()
+                    if (entry.isDirectory) continue
+                    val name = entry.name.trimStart('/')
+                    if (name.equals("AndroidManifest.xml", ignoreCase = true)) {
+                        return@use false
+                    }
+                    if (name.lowercase(Locale.ROOT).endsWith(".apk")) {
+                        hasNestedApk = true
+                    }
+                }
+                hasNestedApk
+            }
+        }.getOrDefault(false)
+    }
+
     /** Every URI an install intent can arrive under: VIEW data, SEND stream, or ClipData. */
     fun urisFrom(intent: Intent?): List<Uri> {
         if (intent == null || intent.getBooleanExtra(EXTRA_CONSUMED, false)) return emptyList()
         val out = mutableListOf<Uri>()
-        intent.data?.takeIf { it.scheme == "content" || it.scheme == "file" }?.let(out::add)
+        intent.data?.takeIf { isSupportedScheme(it.scheme) }?.let(out::add)
         @Suppress("DEPRECATION")
         when (intent.action) {
             Intent.ACTION_SEND ->
@@ -44,7 +84,7 @@ object ExternalApkIntake {
         intent.clipData?.let { clip ->
             for (i in 0 until clip.itemCount) {
                 val u = clip.getItemAt(i).uri ?: continue
-                if (u.scheme == "content" || u.scheme == "file") out.add(u)
+                if (isSupportedScheme(u.scheme)) out.add(u)
             }
         }
         return out.distinct()
@@ -76,7 +116,19 @@ object ExternalApkIntake {
         }
     }
 
-    private fun stage(context: Context, uri: Uri, fileName: String): File? {
+    private suspend fun stage(context: Context, uri: Uri, fileName: String): File? {
+        if (uri.scheme == "http" || uri.scheme == "https") {
+            val downloader = NetworkApkDownloader(context)
+            val maxConnections = if (isLocalProxyHost(uri.host)) {
+                1
+            } else {
+                SegmentedDownloadEngine.DEFAULT_MAX_CONNECTIONS
+            }
+            return when (val result = downloader.download(uri.toString(), maxConnections = maxConnections)) {
+                is DownloadResult.Success -> result.file
+                else -> null
+            }
+        }
         // A file:// URI is already on disk and readable — MANAGE_EXTERNAL_STORAGE is declared —
         // so use it where it lies instead of duplicating a package that can be hundreds of MB.
         if (uri.scheme == "file") {

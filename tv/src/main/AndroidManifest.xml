@@ -121,6 +121,8 @@
                 <data android:mimeType="application/zip" />
                 <data android:mimeType="application/x-zip-compressed" />
                 <data android:mimeType="application/x-zip" />
+                <data android:mimeType="application/x-compressed" />
+                <data android:mimeType="multipart/x-zip" />
             </intent-filter>
 
             <!-- Package and split archive files with generic MIME types, restricted by extension -->
@@ -133,6 +135,7 @@
 
                 <data android:scheme="content" />
                 <data android:scheme="file" />
+                <data android:host="*" />
 
                 <data android:mimeType="application/octet-stream" />
 
@@ -155,7 +158,13 @@
                 <data android:pathPattern=".*\\.apkm" />
                 <data android:pathPattern=".*\\.APKM" />
                 <data android:pathPattern=".*\\.zip" />
+                <data android:pathPattern=".*\\..*\\.zip" />
+                <data android:pathPattern=".*\\..*\\..*\\.zip" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.zip" />
                 <data android:pathPattern=".*\\.ZIP" />
+                <data android:pathPattern=".*\\..*\\.ZIP" />
+                <data android:pathPattern=".*\\..*\\..*\\.ZIP" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.ZIP" />
             </intent-filter>
 
             <!-- Package files opened by extension without explicit MIME type -->
@@ -167,6 +176,7 @@
 
                 <data android:scheme="content" />
                 <data android:scheme="file" />
+                <data android:host="*" />
 
                 <data android:pathSuffix=".apk" />
                 <data android:pathSuffix=".APK" />
@@ -187,7 +197,115 @@
                 <data android:pathPattern=".*\\.apkm" />
                 <data android:pathPattern=".*\\.APKM" />
                 <data android:pathPattern=".*\\.zip" />
+                <data android:pathPattern=".*\\..*\\.zip" />
+                <data android:pathPattern=".*\\..*\\..*\\.zip" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.zip" />
                 <data android:pathPattern=".*\\.ZIP" />
+                <data android:pathPattern=".*\\..*\\.ZIP" />
+                <data android:pathPattern=".*\\..*\\..*\\.ZIP" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.ZIP" />
+            </intent-filter>
+
+            <!-- HTTP/HTTPS URLs (including MiXplorer local SMB proxy http://127.0.0.1:port/...) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.INSTALL_PACKAGE" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:host="*" />
+
+                <data android:mimeType="application/vnd.android.package-archive" />
+                <data android:mimeType="application/vnd.apkm" />
+                <data android:mimeType="application/xapk-package-archive" />
+                <data android:mimeType="application/x-xapk" />
+                <data android:mimeType="application/apks" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/x-zip" />
+                <data android:mimeType="application/x-compressed" />
+                <data android:mimeType="multipart/x-zip" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.INSTALL_PACKAGE" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:host="*" />
+                <data android:mimeType="application/octet-stream" />
+
+                <data android:pathSuffix=".apk" />
+                <data android:pathSuffix=".APK" />
+                <data android:pathSuffix=".apks" />
+                <data android:pathSuffix=".APKS" />
+                <data android:pathSuffix=".xapk" />
+                <data android:pathSuffix=".XAPK" />
+                <data android:pathSuffix=".apkm" />
+                <data android:pathSuffix=".APKM" />
+                <data android:pathSuffix=".zip" />
+                <data android:pathSuffix=".ZIP" />
+                <data android:pathPattern=".*\\.apk" />
+                <data android:pathPattern=".*\\.APK" />
+                <data android:pathPattern=".*\\.apks" />
+                <data android:pathPattern=".*\\.APKS" />
+                <data android:pathPattern=".*\\.xapk" />
+                <data android:pathPattern=".*\\.XAPK" />
+                <data android:pathPattern=".*\\.apkm" />
+                <data android:pathPattern=".*\\.APKM" />
+                <data android:pathPattern=".*\\.zip" />
+                <data android:pathPattern=".*\\..*\\.zip" />
+                <data android:pathPattern=".*\\..*\\..*\\.zip" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.zip" />
+                <data android:pathPattern=".*\\.ZIP" />
+                <data android:pathPattern=".*\\..*\\.ZIP" />
+                <data android:pathPattern=".*\\..*\\..*\\.ZIP" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.ZIP" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:host="*" />
+
+                <data android:pathSuffix=".apk" />
+                <data android:pathSuffix=".APK" />
+                <data android:pathSuffix=".apks" />
+                <data android:pathSuffix=".APKS" />
+                <data android:pathSuffix=".xapk" />
+                <data android:pathSuffix=".XAPK" />
+                <data android:pathSuffix=".apkm" />
+                <data android:pathSuffix=".APKM" />
+                <data android:pathSuffix=".zip" />
+                <data android:pathSuffix=".ZIP" />
+                <data android:pathPattern=".*\\.apk" />
+                <data android:pathPattern=".*\\.APK" />
+                <data android:pathPattern=".*\\.apks" />
+                <data android:pathPattern=".*\\.APKS" />
+                <data android:pathPattern=".*\\.xapk" />
+                <data android:pathPattern=".*\\.XAPK" />
+                <data android:pathPattern=".*\\.apkm" />
+                <data android:pathPattern=".*\\.APKM" />
+                <data android:pathPattern=".*\\.zip" />
+                <data android:pathPattern=".*\\..*\\.zip" />
+                <data android:pathPattern=".*\\..*\\..*\\.zip" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.zip" />
+                <data android:pathPattern=".*\\.ZIP" />
+                <data android:pathPattern=".*\\..*\\.ZIP" />
+                <data android:pathPattern=".*\\..*\\..*\\.ZIP" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.ZIP" />
             </intent-filter>
 
             <!-- Share intents from file managers and other apps for package formats only. -->
@@ -202,9 +320,12 @@
                 <data android:mimeType="application/xapk-package-archive" />
                 <data android:mimeType="application/x-xapk" />
                 <data android:mimeType="application/apks" />
+                <data android:mimeType="application/octet-stream" />
                 <data android:mimeType="application/zip" />
                 <data android:mimeType="application/x-zip-compressed" />
                 <data android:mimeType="application/x-zip" />
+                <data android:mimeType="application/x-compressed" />
+                <data android:mimeType="multipart/x-zip" />
             </intent-filter>
         </activity>
 

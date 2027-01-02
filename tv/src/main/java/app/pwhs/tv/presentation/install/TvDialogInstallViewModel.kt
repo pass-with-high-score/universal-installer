@@ -24,6 +24,9 @@ import app.pwhs.core.domain.scanner.impl.VirusTotalScanner
 import app.pwhs.core.domain.scanner.toVtResult
 import app.pwhs.core.install.ApkInstaller
 import app.pwhs.core.install.RootInstaller
+import app.pwhs.core.network.DownloadResult
+import app.pwhs.core.network.NetworkApkDownloader
+import app.pwhs.core.network.SegmentedDownloadEngine
 import app.pwhs.core.telemetry.AnalyticsHelper
 import app.pwhs.core.telemetry.TelemetryEvents
 import app.pwhs.core.util.RootShell
@@ -32,6 +35,7 @@ import app.pwhs.tv.BuildConfig
 import app.pwhs.tv.install.ShizukuInstaller
 import app.pwhs.tv.install.TvInstallBackend
 import app.pwhs.tv.install.TvShizuku
+import app.pwhs.tv.presentation.receive.ExternalApkIntake
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -79,8 +83,15 @@ class TvDialogInstallViewModel(application: Application) : AndroidViewModel(appl
             }
 
             val (stagedUri, sizeBytes, fileName) = staged
-            val isBundle = fileName.isBundleName()
-            val meta = metadataReader.readMetadata(stagedUri, isBundle)
+            var isBundle = fileName.isBundleName()
+            var meta = metadataReader.readMetadata(stagedUri, isBundle)
+            if (meta == null && !isBundle) {
+                val stagedFile = stagedUri.path?.let(::File)
+                if (stagedFile != null && ExternalApkIntake.containsNestedApkEntries(stagedFile)) {
+                    isBundle = true
+                    meta = metadataReader.readMetadata(stagedUri, isBundle = true)
+                }
+            }
 
             if (meta == null) {
                 _state.value = TvInstallState.ParseError("Could not parse APK metadata.")
@@ -353,6 +364,18 @@ class TvDialogInstallViewModel(application: Application) : AndroidViewModel(appl
     }
 
     private suspend fun stageApk(uri: Uri): Triple<Uri, Long, String>? = withContext(Dispatchers.IO) {
+        if (uri.scheme == "http" || uri.scheme == "https") {
+            val downloader = NetworkApkDownloader(context)
+            val maxConnections = if (ExternalApkIntake.isLocalProxyHost(uri.host)) {
+                1
+            } else {
+                SegmentedDownloadEngine.DEFAULT_MAX_CONNECTIONS
+            }
+            return@withContext when (val result = downloader.download(uri.toString(), maxConnections = maxConnections)) {
+                is DownloadResult.Success -> Triple(Uri.fromFile(result.file), result.totalBytes, result.fileName)
+                else -> null
+            }
+        }
         val fileName = getDisplayName(uri)
         if (uri.scheme == "file") {
             val existing = uri.path?.let(::File)
