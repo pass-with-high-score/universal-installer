@@ -135,7 +135,7 @@ internal fun ApkCertificateDetailCard(
                                 cert.signingSchemes.forEach { scheme ->
                                     BadgeChip(
                                         text = scheme.uppercase(),
-                                        color = MaterialTheme.colorScheme.primary,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                                     )
                                 }
@@ -157,7 +157,7 @@ internal fun ApkCertificateDetailCard(
                             label = stringResource(R.string.apk_cert_issuer),
                             value = cert.issuer,
                             badgeText = if (cert.isSelfSigned) stringResource(R.string.apk_cert_self_signed) else null,
-                            badgeColor = MaterialTheme.colorScheme.secondary,
+                            badgeColor = MaterialTheme.colorScheme.onSecondaryContainer,
                             badgeBg = MaterialTheme.colorScheme.secondaryContainer,
                             onCopy = { copyValue("Issuer", cert.issuer) },
                         )
@@ -175,7 +175,7 @@ internal fun ApkCertificateDetailCard(
                             label = stringResource(R.string.apk_cert_valid_until),
                             value = dateFmt.format(Date(cert.validUntilMs)),
                             badgeText = if (isExpired) stringResource(R.string.apk_cert_expired_badge) else null,
-                            badgeColor = MaterialTheme.colorScheme.error,
+                            badgeColor = MaterialTheme.colorScheme.onErrorContainer,
                             badgeBg = MaterialTheme.colorScheme.errorContainer,
                         )
                     }
@@ -307,10 +307,10 @@ private fun BadgeChip(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp),
             fontWeight = FontWeight.Bold,
             color = color,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
         )
     }
 }
@@ -320,7 +320,7 @@ private fun CertFieldRow(
     label: String,
     value: String,
     badgeText: String? = null,
-    badgeColor: Color = MaterialTheme.colorScheme.primary,
+    badgeColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     badgeBg: Color = MaterialTheme.colorScheme.primaryContainer,
     monospace: Boolean = false,
     onCopy: (() -> Unit)? = null,

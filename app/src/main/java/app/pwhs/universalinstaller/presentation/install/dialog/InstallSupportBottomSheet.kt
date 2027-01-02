@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +42,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -177,7 +177,7 @@ fun InstallSupportBottomSheet(
                     Icon(
                         imageVector = Icons.Rounded.SupportAgent,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(24.dp),
                     )
                 }
@@ -204,8 +204,9 @@ fun InstallSupportBottomSheet(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.25f),
+                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
                 ),
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
@@ -214,7 +215,7 @@ fun InstallSupportBottomSheet(
                             text = target.appName,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -223,7 +224,7 @@ fun InstallSupportBottomSheet(
                     Text(
                         text = errorMessage.ifBlank { stringResource(R.string.dialog_failed_title) },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f),
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -350,7 +351,7 @@ private fun SupportOptionCard(
                 Icon(
                     painter = icon,
                     contentDescription = null,
-                    tint = Color.Unspecified,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(22.dp),
                 )
             }

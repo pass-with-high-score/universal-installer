@@ -156,12 +156,13 @@ internal fun SmartErrorDoctorCard(
                             text = stringResource(R.string.error_doctor_steps_header),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                         remediation.steps.forEachIndexed { idx, step ->
                             Text(
                                 text = "${idx + 1}. $step",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                                 modifier = Modifier.padding(top = 3.dp),
                             )
                         }
@@ -234,7 +235,8 @@ internal fun SmartErrorDoctorCard(
 private fun DoctorSurface(modifier: Modifier, content: @Composable () -> Unit) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(14.dp)) { content() }
@@ -256,12 +258,13 @@ private fun DoctorHeader(resp: DiagnoseResponse) {
                 text = resp.title.ifBlank { stringResource(R.string.error_doctor_card_title) },
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             if (resp.plainExplanation.isNotBlank()) {
                 Text(
                     text = resp.plainExplanation,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
