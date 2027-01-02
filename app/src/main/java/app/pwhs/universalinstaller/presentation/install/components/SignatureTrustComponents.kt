@@ -139,6 +139,7 @@ fun SignatureIntelBadge(
                 accentColor = extendedColors.success,
                 containerColor = extendedColors.success.copy(alpha = 0.12f),
                 borderColor = extendedColors.success.copy(alpha = 0.35f),
+                subtitleColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f),
                 modifier = modifier,
             )
         }
@@ -149,8 +150,9 @@ fun SignatureIntelBadge(
                 title = stringResource(R.string.trust_sig_modified_title),
                 subtitle = stringResource(R.string.trust_sig_modified_desc),
                 accentColor = extendedColors.warning,
-                containerColor = extendedColors.warningContainer.copy(alpha = 0.55f),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 borderColor = extendedColors.warning.copy(alpha = 0.45f),
+                subtitleColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f),
                 modifier = modifier,
             )
         }
@@ -165,10 +167,11 @@ fun SignatureIntelBadge(
                 icon = Icons.Rounded.Dangerous,
                 title = stringResource(R.string.trust_sig_critical_title),
                 subtitle = subtitle,
-                accentColor = MaterialTheme.colorScheme.error,
+                accentColor = MaterialTheme.colorScheme.onErrorContainer,
                 containerColor = MaterialTheme.colorScheme.errorContainer,
                 borderColor = MaterialTheme.colorScheme.error,
                 borderWidthDp = 1.5f,
+                subtitleColor = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.92f),
                 modifier = modifier,
             )
         }
@@ -186,6 +189,7 @@ private fun SignatureBannerSurface(
     containerColor: Color,
     borderColor: Color,
     borderWidthDp: Float = 1f,
+    subtitleColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f),
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -218,7 +222,7 @@ private fun SignatureBannerSurface(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = subtitleColor,
                 )
             }
         }

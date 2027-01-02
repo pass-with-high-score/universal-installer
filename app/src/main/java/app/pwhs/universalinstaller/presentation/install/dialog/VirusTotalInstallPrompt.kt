@@ -206,11 +206,8 @@ fun VirusTotalInstallPrompt(
             currentStatus == VtStatus.CLEAN && vt != null && vt.isPrecheckOnly -> {
                 val isTooLarge = apkInfo.fileSizeBytes > app.pwhs.core.domain.scanner.impl.VirusDetecScanner.MAX_FILE_SIZE_BYTES
                 val accent = if (isTooLarge) extendedColors.warning else MaterialTheme.colorScheme.primary
-                val bg = if (isTooLarge) {
-                    extendedColors.warning.copy(alpha = 0.12f)
-                } else {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f)
-                }
+                val titleColor = if (isTooLarge) extendedColors.warning else MaterialTheme.colorScheme.onSurface
+                val border = if (isTooLarge) extendedColors.warning.copy(alpha = 0.45f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SecurityStatusCard(
                         icon = Icons.Rounded.Shield,
@@ -223,8 +220,10 @@ fun VirusTotalInstallPrompt(
                             else R.string.apk_info_vt_precheck_clean,
                         ),
                         accentColor = accent,
-                        containerColor = bg,
-                        borderColor = accent.copy(alpha = 0.30f),
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        borderColor = border,
+                        titleColor = titleColor,
+                        subtitleColor = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isTooLarge) 0.85f else 0.82f),
                         trailingActionIcon = if (!isTooLarge) Icons.Rounded.CloudUpload else null,
                         onClick = {
                             if (isTooLarge) {
@@ -253,8 +252,10 @@ fun VirusTotalInstallPrompt(
                     title = stringResource(R.string.apk_info_vt_chip_clean) + scoreSuffix,
                     subtitle = stringResource(R.string.vt_scan_card_tap_details),
                     accentColor = extendedColors.success,
-                    containerColor = extendedColors.success.copy(alpha = 0.10f),
+                    containerColor = extendedColors.success.copy(alpha = 0.14f),
                     borderColor = extendedColors.success.copy(alpha = 0.35f),
+                    titleColor = extendedColors.success,
+                    subtitleColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                     onClick = { showDetailSheet = true },
                 )
             }
@@ -262,8 +263,14 @@ fun VirusTotalInstallPrompt(
             (currentStatus == VtStatus.MALICIOUS || currentStatus == VtStatus.SUSPICIOUS) && vt != null -> {
                 val threatCount = vt.malicious + vt.suspicious
                 val isSevere = currentStatus == VtStatus.MALICIOUS
-                val containerColor = if (isSevere) MaterialTheme.colorScheme.errorContainer else extendedColors.warningContainer
+                val containerColor = if (isSevere) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh
                 val contentColor = if (isSevere) MaterialTheme.colorScheme.onErrorContainer else extendedColors.warning
+                val borderColor = if (isSevere) MaterialTheme.colorScheme.error else extendedColors.warning.copy(alpha = 0.45f)
+                val subtitleColor = if (isSevere) {
+                    MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.90f)
+                } else {
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
+                }
                 val titleText = if (vt.report != null) {
                     stringResource(R.string.apk_info_vt_chip_flagged, threatCount) + " (${vt.report!!.riskScore}/100)"
                 } else {
@@ -275,7 +282,9 @@ fun VirusTotalInstallPrompt(
                     subtitle = stringResource(R.string.apk_info_vt_view_details),
                     accentColor = contentColor,
                     containerColor = containerColor,
-                    borderColor = contentColor.copy(alpha = 0.6f),
+                    borderColor = borderColor,
+                    titleColor = contentColor,
+                    subtitleColor = subtitleColor,
                     onClick = { showDetailSheet = true },
                 )
             }
@@ -287,8 +296,10 @@ fun VirusTotalInstallPrompt(
                     title = stringResource(R.string.apk_info_vt_btn_upload_and_scan),
                     subtitle = stringResource(R.string.apk_info_vt_desc_not_found),
                     accentColor = MaterialTheme.colorScheme.primary,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
-                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                    titleColor = MaterialTheme.colorScheme.onSurface,
+                    subtitleColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.82f),
                     trailingActionIcon = Icons.Rounded.CloudUpload,
                     onClick = {
                         onScan()
@@ -318,8 +329,10 @@ fun VirusTotalInstallPrompt(
                     title = title,
                     subtitle = subtitle,
                     accentColor = extendedColors.warning,
-                    containerColor = extendedColors.warningContainer.copy(alpha = 0.65f),
-                    borderColor = extendedColors.warning.copy(alpha = 0.25f),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    borderColor = extendedColors.warning.copy(alpha = 0.45f),
+                    titleColor = extendedColors.warning,
+                    subtitleColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                     onClick = { showQuotaSheet = true },
                 )
             }
@@ -330,8 +343,10 @@ fun VirusTotalInstallPrompt(
                     title = stringResource(R.string.dialog_failed_retry),
                     subtitle = stringResource(R.string.apk_info_vt_desc_error_default),
                     accentColor = MaterialTheme.colorScheme.error,
-                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
-                    borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.35f),
+                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f),
+                    borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.45f),
+                    titleColor = MaterialTheme.colorScheme.onErrorContainer,
+                    subtitleColor = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.88f),
                     onClick = {
                         onScan()
                         onOpenScanProgress()
@@ -346,8 +361,10 @@ fun VirusTotalInstallPrompt(
                         title = stringResource(R.string.scan_virustotal_btn),
                         subtitle = stringResource(R.string.apk_info_vt_scan_title),
                         accentColor = MaterialTheme.colorScheme.primary,
-                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f),
-                        borderColor = MaterialTheme.colorScheme.outlineVariant,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                        titleColor = MaterialTheme.colorScheme.onSurface,
+                        subtitleColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.82f),
                         trailingActionIcon = Icons.Rounded.CloudUpload,
                         onClick = {
                             onScan()
@@ -396,131 +413,5 @@ fun VirusTotalInstallPrompt(
             onDismissRequest = { showUpgradeProSheet = false },
             source = paywallSource,
         )
-    }
-}
-
-@Composable
-private fun AutoScanWithProChip(onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.AutoAwesome,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(15.dp),
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.dialog_quick_check_auto_scan_pro),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(1f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(16.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun SecurityStatusCard(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    accentColor: Color,
-    containerColor: Color,
-    @Suppress("UNUSED_PARAMETER") borderColor: Color,
-    trailingActionIcon: ImageVector? = null,
-    iconOverride: Int? = null,
-    onClick: () -> Unit,
-) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
-        color = containerColor,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val iconRes = iconOverride ?: when (icon) {
-                Icons.Rounded.GppGood -> app.pwhs.core.R.drawable.ic_shield_safe
-                Icons.Rounded.Warning -> if (accentColor == MaterialTheme.colorScheme.error) {
-                    app.pwhs.core.R.drawable.ic_shield_danger
-                } else {
-                    app.pwhs.core.R.drawable.ic_shield_warning
-                }
-                else -> app.pwhs.core.R.drawable.ic_shield_ready
-            }
-            Image(
-                painter = painterResource(iconRes),
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-            )
-            Spacer(Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = accentColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (subtitle.isNotBlank()) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            Spacer(Modifier.width(8.dp))
-            if (trailingActionIcon != null) {
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = accentColor,
-                    modifier = Modifier.size(32.dp),
-                ) {
-                    androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = trailingActionIcon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
-            } else {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-        }
     }
 }
